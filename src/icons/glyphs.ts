@@ -17,6 +17,7 @@ export const GLYPHS = {
   dots: { body: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2.2"/>', filled: false },
   export: { body: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4"/>', filled: false },
   funnel: { body: '<path d="M2.5 3.5h11l-4.25 5v4l-2.5 1.25V8.5z"/>', filled: false },
+  minus: { body: '<path d="M4 8h8" stroke-width="2"/>', filled: false },
   pause: { body: '<path d="M6 4v8M10 4v8"/>', filled: false },
   play: { body: '<path d="M5 3.25v9.5L12.5 8z"/>', filled: false },
   stop: {
