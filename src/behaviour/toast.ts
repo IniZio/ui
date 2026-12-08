@@ -42,15 +42,29 @@ function settle(stack: HTMLElement) {
   if (!engaged && !clock.id) run(stack, clock);
 }
 
+/** The toast that takes focus when this one closes: the one written before it, else the one after. */
+function neighbour(toast: HTMLElement) {
+  const shown = [...toast.parentElement!.querySelectorAll<HTMLElement>(`${TOAST}:not([hidden])`)];
+  const at = shown.indexOf(toast);
+  return shown[at - 1] ?? shown[at + 1] ?? null;
+}
+
 function dismiss(toast: HTMLElement) {
   const stack = viewportOf(toast);
   if (!stack) return;
   const focused = toast.contains(document.activeElement);
+  const keyboard = focused && document.activeElement!.matches(':focus-visible');
+  const next = neighbour(toast);
   toast.hidden = true;
+  if (next && keyboard) {
+    next.tabIndex = -1;
+    next.focus();
+    return;
+  }
   const clock = clockOf(stack);
   clock.focus = false;
   const opener = openers.get(stack);
-  if (stack.querySelector(`${TOAST}:not([hidden])`)) settle(stack);
+  if (next) settle(stack);
   else stack.hidePopover();
   if (focused && opener?.isConnected && opener instanceof HTMLElement) opener.focus();
 }
