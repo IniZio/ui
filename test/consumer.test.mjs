@@ -46,7 +46,18 @@ test('the ./os.js export is a classic script that only adds listeners on documen
   const listened = [];
   const document = { addEventListener: (type) => listened.push(type) };
   new Script(code).runInContext(createContext({ document }));
-  assert.deepEqual(listened, ['keydown']);
+  assert.deepEqual(listened, [
+    'keydown',
+    'keydown',
+    'toggle',
+    'click',
+    'mouseover',
+    'mouseover',
+    'mouseout',
+    'focusin',
+    'focusout',
+    'keydown',
+  ]);
 });
 
 test('Icon renders the os-icon class, hidden unless it has a label', () => {

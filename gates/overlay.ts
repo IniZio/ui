@@ -11,7 +11,9 @@ export type Action =
   | { focus: ByRole }
   | { press: string }
   /** A click on the page corner, outside any centred popup. */
-  | { click: 'outside' };
+  | { click: 'outside' }
+  /** Rests the pointer on an element, or moves it to the page corner. */
+  | { hover: ByRole | 'outside' };
 
 export type Expectation =
   | { focused: ByRole }
@@ -39,7 +41,10 @@ export async function openOverlay(page: Page, step: OpenStep) {
 async function act(page: Page, action: Action) {
   if ('focus' in action) await find(page, action.focus).focus();
   else if ('press' in action) await page.keyboard.press(action.press);
-  else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
+  else if ('hover' in action) {
+    if (action.hover === 'outside') await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4);
+    else await find(page, action.hover).hover();
+  } else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
 }
 
 async function check(page: Page, want: Expectation, label: string) {

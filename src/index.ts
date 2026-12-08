@@ -25,3 +25,5 @@ export * from './components/Skeleton';
 export * from './components/Pager';
 export * from './components/Status';
 export * from './components/Table';
+export * from './components/Menu';
+export * from './components/Tooltip';
