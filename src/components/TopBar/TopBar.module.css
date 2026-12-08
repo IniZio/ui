@@ -1,5 +1,5 @@
 @layer components {
-  /* The bar is 40px tall and ends in one hairline. Hover is half the step to the current fill. */
+  /* The bar ends in one hairline. Hover and current are the bar's own two steps toward its text. */
   .root {
     border-bottom: 1px solid var(--chrome-line);
     background: var(--chrome);
@@ -10,7 +10,7 @@
     align-items: center;
     gap: 16px;
     width: min(1120px, 100% - 32px);
-    height: 40px;
+    height: var(--h-title-bar);
     margin-inline: auto;
   }
   .brand {
@@ -39,7 +39,7 @@
   }
   .link:hover,
   .end > button:hover {
-    background: color-mix(in oklch, var(--chrome-current) 50%, var(--chrome));
+    background: var(--chrome-hover);
   }
   .link:active,
   .link[aria-current='page'],

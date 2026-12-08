@@ -61,14 +61,15 @@
   .root tbody tr[data-disabled] > td {
     color: inherit;
   }
-  .root tbody tr[aria-selected='true'],
-  .root tbody tr[aria-selected='true']:hover,
-  .root tbody tr[aria-selected='true']:active,
-  .root tbody tr[data-selected],
-  .root tbody tr[data-selected]:hover,
-  .root tbody tr[data-selected]:active {
+  .root tbody tr:is([aria-selected='true'], [data-selected]) {
     background: var(--selected);
     color: var(--on-selected);
+  }
+  .root tbody tr:is([aria-selected='true'], [data-selected]):hover {
+    background: var(--selected-hover);
+  }
+  .root tbody tr:is([aria-selected='true'], [data-selected]):active {
+    background: var(--selected-pressed);
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
     border-top-color: transparent;

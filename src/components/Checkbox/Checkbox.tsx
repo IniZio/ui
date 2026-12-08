@@ -36,7 +36,9 @@ export function Checkbox({
         <span className={s.tick}>
           <Icon name="tick" />
         </span>
-        <span className={s.dash} />
+        <span className={s.dash}>
+          <Icon name="minus" />
+        </span>
       </span>
       {children}
     </label>

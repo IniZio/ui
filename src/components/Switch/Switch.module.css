@@ -45,24 +45,19 @@
     background: var(--selected);
   }
   .input:checked:where(:hover, .root:hover *):where(:enabled) {
-    background: color-mix(
-      in oklch,
-      var(--selected),
-      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 12%
-    );
+    background: var(--selected-hover);
   }
   .input:checked:where(:active, .root:active *):where(:enabled) {
-    background: color-mix(
-      in oklch,
-      var(--selected),
-      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 24%
-    );
+    background: var(--selected-pressed);
   }
   .input:disabled,
   .input[aria-disabled='true'],
   .input[data-disabled] {
     border-color: var(--line);
     background: transparent;
+  }
+  .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
+    background: var(--line);
   }
   .thumb {
     align-self: center;
