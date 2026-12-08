@@ -11,7 +11,10 @@ const meta = {
   component: IconButton,
   args: { label: 'Notifications', icon: 'bell', size: 'md', disabled: false },
   argTypes: {
-    label: { control: 'text', description: 'Accessible name and tooltip.' },
+    label: {
+      control: 'text',
+      description: 'Accessible name, shown as a tooltip on hover and keyboard focus.',
+    },
     icon: { control: 'select', options: GLYPH_NAMES },
     size: { control: 'inline-radio', options: SIZES },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the glyph.' },

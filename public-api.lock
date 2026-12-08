@@ -58,6 +58,12 @@ os-select
 os-select-control
 os-select-glyph
 os-separator
+os-sheet-backdrop
+os-sheet-body
+os-sheet-foot
+os-sheet-head
+os-sheet-popup
+os-sheet-title
 os-sidebar
 os-sidebar-label
 os-sidebar-link

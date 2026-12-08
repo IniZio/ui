@@ -144,3 +144,31 @@
   gap: 2px;
   padding: 48px;
 }
+
+.specimen-facts {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 10px 12px;
+  margin: 0;
+}
+
+.specimen-facts dt {
+  font-weight: var(--weight-strong);
+}
+
+.specimen-facts dd {
+  margin: 0;
+}
+
+.specimen-link {
+  margin: 16px 0 0;
+}
+
+.specimen-log {
+  margin: 12px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,71 @@
+<button type="button" class="os-button" data-variant="default" data-size="md" commandfor="os-sheet-demo" command="show-modal" aria-haspopup="dialog">Run details</button>
+<dialog id="os-sheet-demo" class="os-sheet-popup" data-size="md" closedby="any" aria-labelledby="os-sheet-demo-title">
+  <div class="os-sheet-head">
+    <h2 class="os-sheet-title" id="os-sheet-demo-title">Run details</h2>
+    <button type="button" class="os-icon-button" data-size="md" aria-label="Close" aria-describedby="os-sheet-demo-close-tip" commandfor="os-sheet-demo" command="close"><svg class="os-icon" aria-hidden="true" data-glyph="close"><use href="/dist/icons.svg#close"></use></svg></button>
+    <div id="os-sheet-demo-close-tip" class="os-tooltip-popup" popover="manual" role="tooltip">Close</div>
+  </div>
+  <div class="os-sheet-body" tabindex="-1" autofocus>
+    <dl class="specimen-facts">
+      <dt>Run</dt>
+      <dd>4182</dd>
+      <dt>Branch</dt>
+      <dd>fix/login-timeout</dd>
+      <dt>Commit</dt>
+      <dd>9f3c2ab</dd>
+      <dt>Runner</dt>
+      <dd>linux-x64</dd>
+      <dt>Started</dt>
+      <dd>Today 09:41</dd>
+      <dt>Duration</dt>
+      <dd>3 min 12 s</dd>
+      <dt>Started by</dt>
+      <dd>Ada</dd>
+    </dl>
+    <p class="specimen-link"><a href="#">Open the full log</a></p>
+    <pre class="specimen-log">09:41:02  checkout      ok
+09:41:05  install       ok
+09:41:08  build         ok
+09:41:11  lint          ok
+09:41:14  unit tests    ok
+09:41:17  browser tests ok
+09:41:20  package       ok
+09:41:23  upload        ok
+09:41:26  checkout      ok
+09:41:29  install       ok
+09:41:32  build         ok
+09:41:35  lint          ok
+09:41:38  unit tests    ok
+09:41:41  browser tests ok
+09:41:44  package       ok
+09:41:47  upload        ok
+09:41:50  checkout      ok
+09:41:53  install       ok
+09:41:56  build         ok
+09:41:59  lint          ok
+09:42:02  unit tests    ok
+09:42:05  browser tests ok
+09:42:08  package       ok
+09:42:11  upload        ok
+09:42:14  checkout      ok
+09:42:17  install       ok
+09:42:20  build         ok
+09:42:23  lint          ok
+09:42:26  unit tests    ok
+09:42:29  browser tests ok
+09:42:32  package       ok
+09:42:35  upload        ok
+09:42:38  checkout      ok
+09:42:41  install       ok
+09:42:44  build         ok
+09:42:47  lint          ok
+09:42:50  unit tests    ok
+09:42:53  browser tests failed: exit 1
+09:42:56  package       ok
+09:42:59  upload        ok</pre>
+  </div>
+  <div class="os-sheet-foot">
+    <button type="button" class="os-button" data-variant="default" data-size="md" commandfor="os-sheet-demo" command="close">Download log</button>
+    <button type="button" class="os-button" data-variant="primary" data-size="md" commandfor="os-sheet-demo" command="close">Rerun</button>
+  </div>
+</dialog>

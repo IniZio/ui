@@ -5,14 +5,11 @@ import s from './Tooltip.module.css';
 /** How long the pointer rests on the control before the tooltip shows, in ms. os.js uses the same. */
 const DELAY = 400;
 
-/** Drops the attribute Base UI sets on an open trigger, which IconButton draws as pressed. */
-const REST_LOOK = { 'data-popup-open': undefined };
-
 export type TooltipProps = {
   /** Short plain text that names or explains the control. */
   label: string;
-  /** The control it describes, such as an IconButton. It must pass DOM props and a ref through. */
-  children: ReactElement;
+  /** The control it describes, such as a Button. It must pass DOM props and a ref through. */
+  children: ReactElement<{ 'data-popup-open'?: string }>;
 };
 
 /** A short label above a control, shown on hover after a delay and on keyboard focus. Built on Base UI. */
@@ -32,7 +29,7 @@ export function Tooltip({ label, children }: TooltipProps) {
     >
       <BaseTooltip.Trigger
         ref={trigger}
-        render={(props) => cloneElement(children, { ...props, ...REST_LOOK })}
+        render={cloneElement(children, { 'data-popup-open': children.props['data-popup-open'] })}
         delay={DELAY}
         closeOnClick={false}
         aria-describedby={open ? id : undefined}

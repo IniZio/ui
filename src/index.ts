@@ -18,6 +18,7 @@ export * from './components/Pager';
 export * from './components/Panel';
 export * from './components/Select';
 export * from './components/Separator';
+export * from './components/Sheet';
 export * from './components/Sidebar';
 export * from './components/Skeleton';
 export * from './components/Status';
