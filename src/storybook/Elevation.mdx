@@ -1,0 +1,35 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './TokenTable';
+import './specimen.css';
+
+<Meta title="Foundations/Elevation" />
+
+# Elevation
+
+A surface gets a line or a shadow, never both. Only menus, dialogs and toasts float. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+
+<TokenTable
+  tokens={['shadow-float', 'scrim']}
+  sample={(t) =>
+    t === 'scrim' ? (
+      <span
+        style={{ display: 'inline-block', width: 96, height: 48, background: 'var(--scrim)' }}
+      />
+    ) : (
+      <span
+        style={{
+          display: 'inline-block',
+          width: 96,
+          height: 48,
+          background: 'var(--float)',
+          borderRadius: 'var(--radius-float)',
+          boxShadow: 'var(--shadow-float)',
+        }}
+      />
+    )
+  }
+/>
+
+## Layers
+
+<TokenTable tokens={['z-sticky', 'z-pop', 'z-modal', 'z-toast']} />
