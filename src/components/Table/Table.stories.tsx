@@ -58,15 +58,6 @@ const SAMPLES: Sample[] = [
     selected: true,
   },
   {
-    state: 'hover',
-    label: 'selected · hover',
-    id: 'run_3a09c5',
-    name: 'Rebase stack',
-    duration: '0m 09s',
-    started: '1 h ago',
-    selected: true,
-  },
-  {
     state: 'disabled',
     label: 'disabled',
     id: 'run_2b17f8',
@@ -74,6 +65,15 @@ const SAMPLES: Sample[] = [
     duration: '-',
     started: '2 h ago',
     disabled: true,
+  },
+  {
+    state: 'hover',
+    label: 'selected · hover',
+    id: 'run_3a09c5',
+    name: 'Rebase stack',
+    duration: '0m 09s',
+    started: '1 h ago',
+    selected: true,
   },
 ];
 

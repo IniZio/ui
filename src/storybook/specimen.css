@@ -117,3 +117,10 @@
   border-top: 1px solid var(--line-strong);
   background: var(--raised);
 }
+
+.specimen-foot {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px 0 12px;
+}

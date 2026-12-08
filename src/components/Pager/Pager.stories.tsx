@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   decorators: [
     (Story) => (
-      <div className="specimen-well">
+      <div className="specimen-well specimen-foot">
         <Story />
       </div>
     ),
@@ -42,7 +42,7 @@ export const AllVariants: Story = {
     <div className="specimen-grid" data-columns="2">
       {PAGES.flatMap((page) => [
         <span key={`${page.name}-name`}>{page.name}</span>,
-        <span key={page.name} className="specimen-well">
+        <span key={page.name} className="specimen-well specimen-foot">
           <Pager
             {...args}
             aria-label={`Pagination, ${page.name}`}
