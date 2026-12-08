@@ -3,6 +3,7 @@ import type { BrowserContext, Page } from '@playwright/test';
 /** The states the Storybook story forces with the pseudo-states add-on, on the same elements. */
 export const FORCED_STATES = [
   { selector: '[data-state="hover"]', pseudo: 'hover' },
+  { selector: '[data-state="pressed"]', pseudo: 'active' },
   { selector: '[data-state="focus"]', pseudo: 'focus-visible' },
 ] as const;
 

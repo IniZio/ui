@@ -1,6 +1,18 @@
 .specimen-grid {
   display: inline-grid;
-  grid-template-columns: repeat(5, max-content);
+  grid-template-columns: repeat(6, max-content);
   gap: 12px;
   align-items: center;
+}
+
+.token-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.token-table th,
+.token-table td {
+  padding: 6px 12px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
 }

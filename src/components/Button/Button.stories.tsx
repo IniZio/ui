@@ -4,7 +4,7 @@ import { Button } from './Button';
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'] as const;
 const SIZES = ['sm', 'md'] as const;
-const STATES = ['rest', 'hover', 'focus', 'disabled'] as const;
+const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
 const meta = {
   title: 'Base Components/Forms/Button',
@@ -24,7 +24,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every variant and size in rest, hover, focus and disabled states. Leave review comments here. */
+/** Every variant and size in rest, hover, pressed, focus and disabled states. Leave review comments here. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid">
@@ -53,6 +53,10 @@ export const AllVariants: Story = {
   ),
   parameters: {
     controls: { disable: true },
-    pseudo: { hover: '[data-state="hover"]', focusVisible: '[data-state="focus"]' },
+    pseudo: {
+      hover: '[data-state="hover"]',
+      active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
+    },
   },
 };

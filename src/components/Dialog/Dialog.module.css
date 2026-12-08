@@ -8,35 +8,33 @@
     inset: 0;
     z-index: var(--z-modal);
   }
+  /* A floating surface: shadow with its own contact ring, no border. */
   .popup {
     position: fixed;
     inset: 0;
     z-index: var(--z-modal);
     margin: auto;
-    width: min(400px, calc(100vw - 32px));
+    width: min(380px, calc(100vw - 32px));
     height: fit-content;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: var(--raised);
+    padding: 16px;
+    border: 0;
+    border-radius: var(--radius-float);
+    background: var(--float);
     color: var(--text);
-    box-shadow: var(--shadow-pop);
+    box-shadow: var(--shadow-float);
   }
   .title {
-    font-family: var(--font-head);
     font-size: var(--text-section);
     line-height: var(--lh-section);
     font-weight: var(--weight-head);
-    letter-spacing: var(--tracking-head);
   }
   .text {
-    margin-top: 6px;
-    color: var(--muted);
+    margin-top: 4px;
   }
   .actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 16px;
   }
 }

@@ -12,7 +12,7 @@ const meta = {
     text: 'This removes the project and its history. You cannot undo it.',
     actions: (
       <>
-        <DialogClose render={<Button variant="quiet" />}>Cancel</DialogClose>
+        <DialogClose render={<Button />}>Cancel</DialogClose>
         <DialogClose render={<Button variant="destructive" />}>Delete</DialogClose>
       </>
     ),
