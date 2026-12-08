@@ -1,49 +1,33 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import type { ComponentGates } from './density.ts';
 import { PATHS } from './env.ts';
 
 /** One directory under src/components, classified by what the gates can run on it. */
 export type Component =
-  | { kind: 'dual'; name: string; storyId: string; fixture: string }
-  | { kind: 'react-only'; name: string; reason: string }
+  | { kind: 'dual'; name: string; storyId: string; fixture: string; gates: ComponentGates }
+  | { kind: 'react-only'; name: string; storyId: string; reason: string; gates: ComponentGates }
   | { kind: 'broken'; name: string; problems: string[] };
 
 export type Dual = Extract<Component, { kind: 'dual' }>;
+export type Gated = Exclude<Component, { kind: 'broken' }>;
 
 type IndexEntry = { id: string; type: string; importPath: string; exportName?: string };
+type StorybookIndexFile = { entries?: Record<string, IndexEntry> };
+
+const REQUIRED_STORIES = ['Default', 'AllVariants'] as const;
 
 export const fixturePath = (name: string) => join(PATHS.components, name, `${name}.html`);
-
-type StorybookIndexFile = { entries?: Record<string, IndexEntry> };
-type ReactOnlyFile = Record<string, string>;
-
-function readJson<T>(path: string, hint: string): T {
-  if (!existsSync(path)) throw new Error(`${path} is missing. ${hint}`);
-  return JSON.parse(readFileSync(path, 'utf8')) as T;
-}
+const gatesPath = (name: string) => join(PATHS.components, name, `${name}.gates.ts`);
+export const exportLine = (name: string) => `export * from './components/${name}';`;
 
 function readIndex(): IndexEntry[] {
-  const { entries } = readJson<StorybookIndexFile>(
-    join(PATHS.storybook, 'index.json'),
-    'Run make storybook-build first.',
-  );
+  const path = join(PATHS.storybook, 'index.json');
+  if (!existsSync(path)) throw new Error(`${path} is missing. Run make storybook-build first.`);
+  const { entries } = JSON.parse(readFileSync(path, 'utf8')) as StorybookIndexFile;
   if (!entries) throw new Error('storybook-static/index.json has no entries');
   return Object.values(entries);
-}
-
-function readReactOnly(): Map<string, string> {
-  const raw = readJson<ReactOnlyFile>(
-    PATHS.reactOnly,
-    'It lists the components with no plain-HTML rendering.',
-  );
-  const map = new Map<string, string>();
-  for (const [name, reason] of Object.entries(raw)) {
-    if (String(reason).trim() === '') {
-      throw new Error(`gates/react-only.json: ${name} needs a non-empty reason string`);
-    }
-    map.set(name, reason);
-  }
-  return map;
 }
 
 export function findStory(index: IndexEntry[], name: string, exportName: string) {
@@ -53,54 +37,75 @@ export function findStory(index: IndexEntry[], name: string, exportName: string)
   )?.id;
 }
 
-function classify(name: string, index: IndexEntry[], reactOnly: Map<string, string>): Component {
-  const hasFixture = existsSync(fixturePath(name));
-  const reason = reactOnly.get(name);
-  if (reason !== undefined) {
-    return hasFixture
-      ? {
-          kind: 'broken',
-          name,
-          problems: [`${name}.html exists, so remove ${name} from gates/react-only.json`],
-        }
-      : { kind: 'react-only', name, reason };
+type Loaded = { ok: true; gates: ComponentGates } | { ok: false; problem: string };
+
+async function loadGates(name: string): Promise<Loaded> {
+  const path = gatesPath(name);
+  if (!existsSync(path)) {
+    return {
+      ok: false,
+      problem: `no ${name}.gates.ts (copy the shape from Button/Button.gates.ts)`,
+    };
   }
-  const problems: string[] = [];
-  if (!hasFixture) {
-    problems.push(
-      `no fixture src/components/${name}/${name}.html (add it, or list ${name} in gates/react-only.json with a reason)`,
-    );
+  const mod = (await import(pathToFileURL(path).href)) as { default?: ComponentGates };
+  if (!mod.default || !Array.isArray(mod.default.density)) {
+    return { ok: false, problem: `${name}.gates.ts has no default export with a density array` };
   }
-  const storyId = findStory(index, name, 'AllVariants');
-  if (!storyId) problems.push(`no AllVariants story in storybook-static/index.json`);
-  if (problems.length > 0 || !storyId) return { kind: 'broken', name, problems };
-  return { kind: 'dual', name, storyId, fixture: fixturePath(name) };
+  return { ok: true, gates: mod.default };
 }
 
-export function discover(): Component[] {
+function structureProblems(name: string, index: IndexEntry[], entry: string): string[] {
+  const problems: string[] = [];
+  if (!existsSync(join(PATHS.components, name, 'index.ts'))) {
+    problems.push(`no src/components/${name}/index.ts with the public exports`);
+  }
+  if (!entry.split('\n').includes(exportLine(name))) {
+    problems.push(`src/index.ts lacks the line: ${exportLine(name)}`);
+  }
+  for (const story of REQUIRED_STORIES) {
+    if (!findStory(index, name, story)) problems.push(`no ${story} story in storybook-static`);
+  }
+  return problems;
+}
+
+function fixtureProblems(name: string, gates: ComponentGates, hasFixture: boolean): string[] {
+  const reason = gates.reactOnly;
+  if (reason === undefined) {
+    return hasFixture
+      ? []
+      : [`no fixture ${name}.html (add it, or set reactOnly with a reason in ${name}.gates.ts)`];
+  }
+  if (reason.trim() === '') return [`${name}.gates.ts: reactOnly needs a non-empty reason`];
+  return hasFixture ? [`${name}.html exists, so remove reactOnly from ${name}.gates.ts`] : [];
+}
+
+async function classify(name: string, index: IndexEntry[], entry: string): Promise<Component> {
+  const loaded = await loadGates(name);
+  const hasFixture = existsSync(fixturePath(name));
+  const problems = structureProblems(name, index, entry);
+  if (!loaded.ok) return { kind: 'broken', name, problems: [loaded.problem, ...problems] };
+  const { gates } = loaded;
+  problems.push(...fixtureProblems(name, gates, hasFixture));
+  const storyId = findStory(index, name, 'AllVariants');
+  if (problems.length > 0 || !storyId) return { kind: 'broken', name, problems };
+  return gates.reactOnly === undefined
+    ? { kind: 'dual', name, storyId, fixture: fixturePath(name), gates }
+    : { kind: 'react-only', name, storyId, reason: gates.reactOnly, gates };
+}
+
+/** Every component folder, with the gate data its own <Name>.gates.ts declares. */
+export async function discover(): Promise<Component[]> {
   const index = readIndex();
-  const reactOnly = readReactOnly();
+  const entry = readFileSync(PATHS.index, 'utf8');
   const dirs = readdirSync(PATHS.components, { withFileTypes: true })
     .flatMap((d) => (d.isDirectory() ? [d.name] : []))
     .sort();
-  const found = dirs.map((name) => classify(name, index, reactOnly));
-  const stale = [...reactOnly.keys()].flatMap<Component>((name) =>
-    dirs.includes(name)
-      ? []
-      : [
-          {
-            kind: 'broken',
-            name,
-            problems: [
-              `gates/react-only.json lists ${name}, but src/components/${name} does not exist`,
-            ],
-          },
-        ],
-  );
-  return [...found, ...stale];
+  return Promise.all(dirs.map((name) => classify(name, index, entry)));
 }
 
 export const duals = (all: Component[]): Dual[] => all.filter((c): c is Dual => c.kind === 'dual');
+export const gated = (all: Component[]): Gated[] =>
+  all.filter((c): c is Gated => c.kind !== 'broken');
 
 export function storyIdOf(name: string, exportName: string): string {
   const id = findStory(readIndex(), name, exportName);

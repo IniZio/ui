@@ -6,7 +6,7 @@ import { forceStates } from '../pseudo.ts';
 import { discover, duals } from '../registry.ts';
 
 // G1. The story and the fixture paint the same pixels, within 0.1%.
-for (const component of duals(discover())) {
+for (const component of duals(await discover())) {
   for (const { theme, scheme } of MATRIX) {
     test(`G1 parity: ${component.name} ${theme}/${scheme}`, async ({ page, context }, info) => {
       await openStory(page, component.storyId, theme, scheme);

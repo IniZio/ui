@@ -10,7 +10,8 @@ export const CONTROL_RADIUS = {
 
 export const FLOAT_RADIUS_EXTRA = 2;
 
-export type Probe = {
+/** One fixed size the design language names, measured on the first element the selector finds. */
+export type DensityRow = {
   name: string;
   selector: string;
   height?: number;
@@ -19,36 +20,14 @@ export type Probe = {
   fontWeight?: number;
   border?: number;
   padding?: number;
-  radius: 'control' | 'float';
+  radius?: 'control' | 'float';
 };
 
-export const BUTTON_PROBES: readonly Probe[] = [
-  {
-    name: 'Button md',
-    selector: '[data-variant="default"][data-size="md"][data-state="rest"]',
-    height: 28,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: 500,
-    border: 1,
-    radius: 'control',
-  },
-  {
-    name: 'Button sm',
-    selector: '[data-variant="default"][data-size="sm"][data-state="rest"]',
-    height: 26,
-    fontSize: 13,
-    lineHeight: 18,
-    fontWeight: 500,
-    border: 1,
-    radius: 'control',
-  },
-];
-
-export const DIALOG_PROBE: Probe = {
-  name: 'Dialog popup',
-  selector: '[role="dialog"]',
-  padding: 16,
-  border: 0,
-  radius: 'float',
+/**
+ * What the gates know about one component. Lives in src/components/<Name>/<Name>.gates.ts as the
+ * default export. reactOnly gives the reason a component has no plain-HTML fixture yet.
+ */
+export type ComponentGates = {
+  density: readonly DensityRow[];
+  reactOnly?: string;
 };

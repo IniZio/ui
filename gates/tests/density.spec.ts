@@ -1,14 +1,8 @@
 import { expect, test, type Locator } from '@playwright/test';
-import {
-  BUTTON_PROBES,
-  CONTROL_RADIUS,
-  DIALOG_PROBE,
-  FLOAT_RADIUS_EXTRA,
-  type Probe,
-} from '../density.ts';
-import { MATRIX, THEMES, type Theme } from '../env.ts';
+import { CONTROL_RADIUS, FLOAT_RADIUS_EXTRA, type DensityRow } from '../density.ts';
+import { MATRIX, type Theme } from '../env.ts';
 import { openFixture, openStory } from '../pages.ts';
-import { storyIdOf } from '../registry.ts';
+import { discover, gated } from '../registry.ts';
 
 type Sizes = Record<string, number>;
 
@@ -28,17 +22,21 @@ async function measure(target: Locator): Promise<Sizes> {
   });
 }
 
-function expected(probe: Probe, theme: Theme): Sizes {
+function radiusOf(row: DensityRow, theme: Theme): number | undefined {
+  if (row.radius === undefined) return undefined;
   const control = CONTROL_RADIUS[theme];
-  const radius = probe.radius === 'control' ? control : control + FLOAT_RADIUS_EXTRA;
+  return row.radius === 'control' ? control : control + FLOAT_RADIUS_EXTRA;
+}
+
+function expected(row: DensityRow, theme: Theme): Sizes {
   const sizes = {
-    height: probe.height,
-    fontSize: probe.fontSize,
-    lineHeight: probe.lineHeight,
-    fontWeight: probe.fontWeight,
-    border: probe.border,
-    padding: probe.padding,
-    radius,
+    height: row.height,
+    fontSize: row.fontSize,
+    lineHeight: row.lineHeight,
+    fontWeight: row.fontWeight,
+    border: row.border,
+    padding: row.padding,
+    radius: radiusOf(row, theme),
   };
   return Object.fromEntries(Object.entries(sizes).filter(([, v]) => v !== undefined)) as Sizes;
 }
@@ -46,28 +44,22 @@ function expected(probe: Probe, theme: Theme): Sizes {
 const pick = (all: Sizes, keys: Sizes) =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, all[k]]));
 
-for (const { theme, scheme } of MATRIX) {
-  for (const rendering of ['react', 'html'] as const) {
-    test(`G6 density: Button ${rendering} ${theme}/${scheme}`, async ({ page }) => {
-      if (rendering === 'react') {
-        await openStory(page, storyIdOf('Button', 'AllVariants'), theme, scheme);
-      } else {
-        await openFixture(page, 'Button', theme, scheme);
-      }
-      for (const probe of BUTTON_PROBES) {
-        const want = expected(probe, theme);
-        const got = await measure(page.locator(probe.selector).first());
-        expect.soft(pick(got, want), probe.name).toEqual(want);
-      }
-    });
+// G6. Every row in a component's <Name>.gates.ts, in the story and, when it exists, the fixture.
+for (const component of gated(await discover())) {
+  if (component.gates.density.length === 0) continue;
+  const renderings =
+    component.kind === 'dual' ? (['react', 'html'] as const) : (['react'] as const);
+  for (const { theme, scheme } of MATRIX) {
+    for (const rendering of renderings) {
+      test(`G6 density: ${component.name} ${rendering} ${theme}/${scheme}`, async ({ page }) => {
+        if (rendering === 'react') await openStory(page, component.storyId, theme, scheme);
+        else await openFixture(page, component.name, theme, scheme);
+        for (const row of component.gates.density) {
+          const want = expected(row, theme);
+          const got = await measure(page.locator(row.selector).first());
+          expect.soft(pick(got, want), row.name).toEqual(want);
+        }
+      });
+    }
   }
-}
-
-for (const theme of THEMES) {
-  test(`G6 density: Dialog react ${theme}/light`, async ({ page }) => {
-    await openStory(page, storyIdOf('Dialog', 'Default'), theme, 'light');
-    const want = expected(DIALOG_PROBE, theme);
-    const got = await measure(page.locator(DIALOG_PROBE.selector));
-    expect(pick(got, want), DIALOG_PROBE.name).toEqual(want);
-  });
 }

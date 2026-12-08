@@ -132,7 +132,7 @@ Glyphs are filled shapes, not icons from a set. The label beside them stays in t
 | Icon and glyph      | 14                                  | `--glyph`        |
 | Content width       | 1120 max                            |                  |
 
-The density gate in [`gates/density.ts`](../gates/density.ts) checks the sizes of the components that exist in both renderings.
+The density gate checks these sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 
 ## Knobs
 

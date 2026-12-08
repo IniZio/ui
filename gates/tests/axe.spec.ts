@@ -23,7 +23,7 @@ const nodesOf = (results: Awaited<ReturnType<typeof scan>>['violations']) =>
     ),
   );
 
-for (const component of duals(discover())) {
+for (const component of duals(await discover())) {
   for (const { theme, scheme } of MATRIX) {
     const label = `${component.name} ${theme}/${scheme}`;
     test(`G2 axe react: ${label}`, async ({ page }) => {

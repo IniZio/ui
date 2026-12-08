@@ -10,7 +10,7 @@ const FORBIDDEN = [
   { what: 'a script element', pattern: /<script[\s>]/i },
 ];
 
-for (const component of duals(discover())) {
+for (const component of duals(await discover())) {
   test(`G3 csp: ${component.name} fixture has no style or script`, () => {
     const source = readFileSync(component.fixture, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
     const found = FORBIDDEN.flatMap((f) => (f.pattern.test(source) ? [f.what] : []));

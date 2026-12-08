@@ -1,6 +1,10 @@
 import { resolve } from 'node:path';
 
-export const PORT = 4830;
+/** GATES_PORT lets several worktrees run the gates at once. */
+export const PORT = Number(process.env.GATES_PORT ?? 4830);
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
+  throw new Error(`GATES_PORT must be a port number, got ${process.env.GATES_PORT}`);
+}
 export const ORIGIN = `http://127.0.0.1:${PORT}`;
 
 export const ROOT = resolve(import.meta.dirname, '..');
@@ -12,8 +16,8 @@ export const PATHS = {
   specimen: resolve(ROOT, 'src/storybook'),
   fonts: resolve(ROOT, 'node_modules/@fontsource'),
   preview: resolve(ROOT, '.storybook/preview.tsx'),
-  reactOnly: resolve(ROOT, 'gates/react-only.json'),
   out: resolve(ROOT, 'gates/.out'),
+  index: resolve(ROOT, 'src/index.ts'),
 } as const;
 
 export const THEMES = ['default', 'review', 'host', 'moor', 'authgear', 'workflow'] as const;
