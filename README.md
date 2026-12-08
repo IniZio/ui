@@ -33,20 +33,20 @@ Stylelint blocks colour literals and `--k-*` reads in component CSS. Components 
 
 ## Commands
 
-| Command                | What it does                                                    |
-| ---------------------- | --------------------------------------------------------------- |
-| `make setup`           | Installs from the lockfile with pnpm.                           |
-| `make build`           | Writes `dist/os.css`, `dist/fonts.css`, the fonts and the JS.   |
-| `make test`            | Builds, then tests the built package through its exports map.   |
-| `make lint`            | Runs `tsc --noEmit`, eslint and stylelint.                      |
-| `make format`          | Formats with prettier.                                          |
-| `make check-format`    | Fails when a file needs formatting.                             |
-| `make storybook`       | Starts Storybook on port 6006.                                  |
-| `make storybook-build` | Writes `storybook-static/`.                                     |
-| `make audit`           | Runs `pnpm audit`.                                              |
-| `make gates`           | Runs the Playwright gates: parity, axe, CSP, contrast, density. |
-| `make ci`              | Runs every check above, gates included.                         |
+| Command                | What it does                                                  |
+| ---------------------- | ------------------------------------------------------------- |
+| `make setup`           | Installs from the lockfile with pnpm.                         |
+| `make build`           | Writes `dist/os.css`, `dist/fonts.css`, the fonts and the JS. |
+| `make test`            | Builds, then tests the built package through its exports map. |
+| `make lint`            | Runs `tsc --noEmit`, eslint and stylelint.                    |
+| `make format`          | Formats with prettier.                                        |
+| `make check-format`    | Fails when a file needs formatting.                           |
+| `make storybook`       | Starts Storybook on port 6006.                                |
+| `make storybook-build` | Writes `storybook-static/`.                                   |
+| `make audit`           | Runs `pnpm audit`.                                            |
+| `make gates`           | Runs the Playwright gates. `GATES_PORT` sets the server port. |
+| `make ci`              | Runs every check above, gates included.                       |
 
 ## Storybook
 
-Storybook is the component registry. See [docs/storybook.md](docs/storybook.md). The design decisions are in [docs/charter.md](docs/charter.md). The visual rules are in [docs/design-language.md](docs/design-language.md).
+Storybook is the component registry. See [docs/storybook.md](docs/storybook.md). To add a component, see [docs/adding-a-component.md](docs/adding-a-component.md). The design decisions are in [docs/charter.md](docs/charter.md). The visual rules are in [docs/design-language.md](docs/design-language.md).

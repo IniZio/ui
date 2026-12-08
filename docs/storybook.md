@@ -33,11 +33,11 @@ The the team design system's Storybook follows the team's internal Storybook gui
 
 ## Sidebar
 
-| Group                          | Contains                                               | How the title is set |
-| ------------------------------ | ------------------------------------------------------ | -------------------- |
-| `Introduction/*`               | Overview                                               | MDX `<Meta title>`   |
-| `Foundations/*`                | Colors, Typography, Spacing, Radius, Elevation, Motion | MDX `<Meta title>`   |
-| `Base Components/<Category>/*` | Every component                                        | explicit `title`     |
+| Group                          | Contains                                                      | How the title is set |
+| ------------------------------ | ------------------------------------------------------------- | -------------------- |
+| `Introduction/*`               | Overview                                                      | MDX `<Meta title>`   |
+| `Foundations/*`                | Colors, Typography, Spacing, Radius, Elevation, Motion, Icons | MDX `<Meta title>`   |
+| `Base Components/<Category>/*` | Every component                                               | explicit `title`     |
 
 Base Components are grouped by category. The categories are Forms, Feedback, Overlays, Navigation and Data Display. The system has no product knowledge, so it has no `Components`, `Screens` or `Legacy` groups.
 
@@ -47,6 +47,7 @@ Base Components are grouped by category. The categories are Forms, Feedback, Ove
 | ------------------------ | -------------------------------- |
 | `src/components/Button/` | `Base Components/Forms`          |
 | `src/components/Dialog/` | `Base Components/Overlays`       |
+| `src/components/Icon/`   | `Base Components/Data Display`   |
 | `src/storybook/`         | `Introduction` and `Foundations` |
 
 ## Status tags
