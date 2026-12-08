@@ -9,7 +9,7 @@ export default {
     {
       name: 'Tab rest',
       selector: '[role="tab"][data-state="rest"]',
-      height: 32,
+      height: 26,
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
@@ -19,7 +19,7 @@ export default {
     {
       name: 'Tab selected',
       selector: '[role="tab"][aria-selected="true"]',
-      height: 32,
+      height: 26,
       fontWeight: 500,
     },
   ],

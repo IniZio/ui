@@ -35,6 +35,13 @@ os-icon
 os-icon-button
 os-input
 os-kbd
+os-menu-heading
+os-menu-item
+os-menu-label
+os-menu-popup
+os-menu-positioner
+os-menu-separator
+os-menu-shortcut
 os-page-head
 os-page-head-actions
 os-page-head-subtitle
@@ -72,6 +79,8 @@ os-toast-action
 os-toast-close
 os-toast-text
 os-toast-viewport
+os-tooltip-popup
+os-tooltip-positioner
 os-top-bar
 os-top-bar-brand
 os-top-bar-end

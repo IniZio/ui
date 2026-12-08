@@ -5,23 +5,17 @@
     font-size: var(--text-body);
     line-height: var(--lh-body);
   }
-  /* One hairline under the whole list. The selected tab covers it with the heavy rule, so the rule
-     reads as a mark on the line and not as a second line. A fill never reaches the rule. */
   .list {
     display: flex;
     gap: 2px;
-    border-bottom: 1px solid var(--line);
   }
   .tab {
     flex: none;
-    height: var(--h-row);
-    margin-bottom: -1px;
-    padding: 0 12px;
+    height: var(--h-control-sm);
+    padding: 0 10px;
     border: 0;
-    border-bottom: var(--rule-heavy) solid transparent;
-    border-radius: var(--radius-control) var(--radius-control) 0 0;
+    border-radius: var(--radius-control);
     background: transparent;
-    background-clip: padding-box;
     color: var(--text);
     font: inherit;
     white-space: nowrap;
@@ -34,7 +28,7 @@
     background: var(--pressed);
   }
   .tab[aria-selected='true'] {
-    border-bottom-color: var(--rule);
+    background: var(--current);
     font-weight: var(--weight-strong);
   }
   .tab:disabled,

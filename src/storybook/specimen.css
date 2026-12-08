@@ -130,3 +130,13 @@
 .specimen-tabs {
   width: 560px;
 }
+
+.specimen-overlay {
+  padding: 24px;
+}
+
+.specimen-tooltips {
+  display: flex;
+  gap: 2px;
+  padding: 48px;
+}
