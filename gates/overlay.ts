@@ -60,9 +60,13 @@ async function check(page: Page, want: Expectation, label: string) {
     .toBe(true);
 }
 
+/** GATES_STEP_DELAY=1500 holds the runner that many ms before each step, as a starved host does. */
+const STEP_DELAY = Number(process.env.GATES_STEP_DELAY) || 0;
+
 /** Runs every step in order, soft-asserting each, so one report names every failing step. */
 export async function runKeyboard(page: Page, steps: readonly KeyStep[], rendering: string) {
   for (const step of steps) {
+    if (STEP_DELAY > 0) await new Promise((done) => setTimeout(done, STEP_DELAY));
     for (const action of step.do ?? []) await act(page, action);
     await check(page, step.expect, `${rendering}: ${step.name}`);
   }
