@@ -35,6 +35,7 @@
     "storybook": "storybook dev -p 6006",
     "storybook-build": "storybook build",
     "gates": "playwright test -c gates/playwright.config.ts",
+    "list-checks": "node gates/list-checks.ts",
     "new-component": "node scripts/new-component.mjs"
   },
   "dependencies": {

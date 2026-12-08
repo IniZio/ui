@@ -140,6 +140,26 @@ for (const required of REQUIRED) {
   }
 }
 
+/** The gates server is the runner's child. It exits when the runner is gone, even a killed one. */
+function runnerIsGone(pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch {
+    return true;
+  }
+  try {
+    return /^\d+ \(.*\) Z/s.test(readFileSync(`/proc/${pid}/stat`, 'utf8'));
+  } catch {
+    return false;
+  }
+}
+const runner = Number(process.env.GATES_OWNER_PID);
+if (Number.isInteger(runner) && runner > 0) {
+  setInterval(() => {
+    if (runnerIsGone(runner)) process.exit(0);
+  }, 500);
+}
+
 createServer((req, res) => {
   const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
   if (url.pathname === '/favicon.ico') return send(res, 204);
