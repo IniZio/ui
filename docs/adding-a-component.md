@@ -44,11 +44,11 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 
 ## CSS
 
-| Rule            | Example                                                                      |
-| --------------- | ---------------------------------------------------------------------------- |
-| State selectors | `.root:disabled, .root[aria-disabled='true'], .root[data-disabled]` together |
-| Tokens only     | `color: var(--text)`. Stylelint rejects colour literals and `--k-*` reads.   |
-| Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.     |
+| Rule            | Example                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| State selectors | `.root:disabled, .root[aria-disabled='true'], .root[data-disabled]` together  |
+| Tokens only     | `color: var(--os-text)`. Stylelint rejects colour literals and `--k-*` reads. |
+| Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.      |
 
 ## States
 

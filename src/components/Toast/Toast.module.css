@@ -1,11 +1,11 @@
-@layer components {
+@layer os.components {
   /* A floating surface in the corner: shadow with its own contact ring, no border. The glyph carries
      the tone. The viewport is a popover in plain HTML and a portalled div in React, so it places
      itself and shows only while open. */
   .viewport {
     position: fixed;
     inset: auto 16px 16px auto;
-    z-index: var(--z-toast);
+    z-index: var(--os-z-toast);
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -14,7 +14,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    color: var(--text);
+    color: var(--os-text);
     overflow: visible;
   }
   .viewport[popover]:not(:popover-open) {
@@ -25,12 +25,12 @@
     align-items: flex-start;
     gap: 8px;
     padding: 6px 6px 6px 12px;
-    border-radius: var(--radius-float);
-    background: var(--float);
-    color: var(--text);
-    box-shadow: var(--shadow-float);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    border-radius: var(--os-radius-float);
+    background: var(--os-float);
+    color: var(--os-text);
+    box-shadow: var(--os-shadow-float);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   /* A toast past the provider's limit waits, inert, until one ahead of it closes. */
   .root[hidden],
@@ -38,34 +38,34 @@
     display: none;
   }
   .root > svg {
-    margin-top: calc((var(--h-control-sm) - var(--glyph)) / 2);
-    color: var(--muted);
+    margin-top: calc((var(--os-h-control-sm) - var(--os-glyph)) / 2);
+    color: var(--os-muted);
   }
   .root[data-tone='ok'] > svg {
-    color: var(--ok);
+    color: var(--os-ok);
   }
   .root[data-tone='info'] > svg {
-    color: var(--info);
+    color: var(--os-info);
   }
   .root[data-tone='warn'] > svg {
-    color: var(--warn);
+    color: var(--os-warn);
   }
   .root[data-tone='bad'] > svg {
-    color: var(--bad);
+    color: var(--os-bad);
   }
   .text {
     flex: 1;
     min-width: 0;
     margin: 0;
-    padding-block: calc((var(--h-control-sm) - var(--lh-body)) / 2);
+    padding-block: calc((var(--os-h-control-sm) - var(--os-lh-body)) / 2);
     font: inherit;
   }
   .action,
   .close {
     flex: none;
-    height: var(--h-control-sm);
+    height: var(--os-h-control-sm);
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--os-radius-control);
     background: transparent;
     color: inherit;
     font: inherit;
@@ -73,12 +73,12 @@
   }
   .action {
     padding: 0 8px;
-    font-weight: var(--weight-strong);
+    font-weight: var(--os-weight-strong);
   }
   .close {
     display: grid;
     place-items: center;
-    width: var(--h-control-sm);
+    width: var(--os-h-control-sm);
     padding: 0;
   }
   .action:hover,

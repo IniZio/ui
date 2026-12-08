@@ -1,21 +1,21 @@
-@layer components {
+@layer os.components {
   /* Same fill, text and steps as the TopBar links. Like the bar, it ends in one hairline where it meets the
      content, because a chrome fill can equal the window. */
   .root {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    width: var(--w-sidebar);
+    width: var(--os-w-sidebar);
     padding: 8px;
-    border-inline-end: 1px solid var(--chrome-line);
-    background: var(--chrome);
-    color: var(--on-chrome);
+    border-inline-end: 1px solid var(--os-chrome-line);
+    background: var(--os-chrome);
+    color: var(--os-on-chrome);
   }
   .label {
     padding: 4px 8px;
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
-    font-weight: var(--weight-head);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-head);
   }
   .list {
     display: grid;
@@ -24,23 +24,23 @@
   .link {
     display: flex;
     align-items: center;
-    height: var(--h-control);
+    height: var(--os-h-control);
     padding: 0 8px;
-    border-radius: var(--radius-control);
+    border-radius: var(--os-radius-control);
     color: inherit;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
     text-decoration: none;
   }
   .link:hover {
-    background: var(--chrome-hover);
+    background: var(--os-chrome-hover);
   }
   .link:active,
   .link[aria-current='page'] {
-    background: var(--chrome-current);
+    background: var(--os-chrome-current);
   }
   .link[aria-current='page'] {
-    font-weight: var(--weight-strong);
+    font-weight: var(--os-weight-strong);
   }
   .link:focus-visible {
     outline-color: currentcolor;

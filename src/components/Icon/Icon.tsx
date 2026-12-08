@@ -11,7 +11,7 @@ export type IconProps = Omit<ComponentProps<'svg'>, 'children' | 'dangerouslySet
   label?: string;
 };
 
-/** A glyph from the icon table, sized by --glyph and coloured by the text colour. */
+/** A glyph from the icon table, sized by --os-glyph and coloured by the text colour. */
 export function Icon({ name, label, ...rest }: IconProps) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   return (

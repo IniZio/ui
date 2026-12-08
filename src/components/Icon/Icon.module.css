@@ -1,10 +1,10 @@
-@layer components {
+@layer os.components {
   /* Stroke style lives here, not on the glyph, so the inline SVG and the sprite share it. */
   .root {
     display: inline-block;
     flex: none;
-    width: var(--glyph);
-    height: var(--glyph);
+    width: var(--os-glyph);
+    height: var(--os-glyph);
     vertical-align: middle;
     fill: none;
     stroke: currentColor;

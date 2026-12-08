@@ -1,33 +1,33 @@
-@layer components {
+@layer os.components {
   /* Every region opens with one 1px strong rule and draws no side or bottom line.
      A well is also one tone step from the window and separates its head and foot with hairlines. */
   .root {
     min-width: 0;
-    border-top: 1px solid var(--line-strong);
-    border-radius: var(--radius-pane);
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    border-top: 1px solid var(--os-line-strong);
+    border-radius: var(--os-radius-pane);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root[data-variant='well'] {
-    background: var(--raised);
+    background: var(--os-raised);
   }
   .head {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: var(--h-pane-head);
+    min-height: var(--os-h-pane-head);
   }
   .root[data-variant='well'] .head {
     padding: 0 8px 0 12px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--os-line);
   }
   .title {
     min-width: 0;
     margin: 0;
-    font-size: var(--text-section);
-    line-height: var(--lh-section);
-    font-weight: var(--weight-head);
+    font-size: var(--os-text-section);
+    line-height: var(--os-lh-section);
+    font-weight: var(--os-weight-head);
   }
   .actions {
     display: flex;
@@ -43,16 +43,16 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    color: var(--muted);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
   }
   .root[data-variant='section'] .foot {
     padding-top: 12px;
   }
   .root[data-variant='well'] .foot {
-    min-height: var(--h-pane-head);
+    min-height: var(--os-h-pane-head);
     padding: 0 8px 0 12px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--os-line);
   }
 }

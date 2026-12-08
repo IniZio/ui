@@ -1,26 +1,26 @@
-@layer components {
+@layer os.components {
   /* The track is a control: control height as line height, control radius, one 1px boundary.
      On is selected, one solid fill. The thumb is a mark: control radius minus 1px. */
   .root {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    min-height: var(--h-control);
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    min-height: var(--os-h-control);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
     font-weight: 400;
     cursor: default;
     user-select: none;
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) {
-    color: var(--disabled);
+    color: var(--os-disabled);
   }
   .track {
     display: inline-grid;
     flex: none;
     width: 32px;
-    height: var(--lh-body);
+    height: var(--os-lh-body);
   }
   .input,
   .thumb {
@@ -29,35 +29,35 @@
   .input {
     width: 100%;
     height: 100%;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-control);
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--os-radius-control);
     appearance: none;
-    background: var(--raised);
+    background: var(--os-raised);
   }
   .input:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--hover);
+    background: var(--os-hover);
   }
   .input:where(:active, .root:active *):where(:enabled) {
-    background: var(--pressed);
+    background: var(--os-pressed);
   }
   .input:checked {
-    border-color: var(--selected);
-    background: var(--selected);
+    border-color: var(--os-selected);
+    background: var(--os-selected);
   }
   .input:checked:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--selected-hover);
+    background: var(--os-selected-hover);
   }
   .input:checked:where(:active, .root:active *):where(:enabled) {
-    background: var(--selected-pressed);
+    background: var(--os-selected-pressed);
   }
   .input:disabled,
   .input[aria-disabled='true'],
   .input[data-disabled] {
-    border-color: var(--line);
+    border-color: var(--os-line);
     background: transparent;
   }
   .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
-    background: var(--line);
+    background: var(--os-line);
   }
   .thumb {
     align-self: center;
@@ -65,19 +65,19 @@
     width: 12px;
     height: 12px;
     margin-inline-start: 3px;
-    border-radius: var(--radius-mark);
-    background: var(--line-strong);
+    border-radius: var(--os-radius-mark);
+    background: var(--os-line-strong);
     pointer-events: none;
-    transition: transform var(--dur-fast) var(--ease);
+    transition: transform var(--os-dur-fast) var(--os-ease);
   }
   .input:checked ~ .thumb {
-    background: var(--on-selected);
+    background: var(--os-on-selected);
     transform: translateX(14px);
   }
   .input:disabled ~ .thumb,
   .input[aria-disabled='true'] ~ .thumb,
   .input[data-disabled] ~ .thumb {
-    background: var(--disabled);
+    background: var(--os-disabled);
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {

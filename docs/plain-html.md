@@ -4,14 +4,21 @@ A plain-HTML product uses the same stylesheet as a React product. It writes the 
 
 ## Load the package
 
-The package exports four files for plain HTML. They are os.css, fonts.css, icons.svg and os.js. Copy them from `dist/` and serve them from the product's own origin.
+The package exports five files for plain HTML. They are os.css, base.css, fonts.css, icons.svg and os.js. Copy them from `dist/` and serve them from the product's own origin.
+
+A product built only from the package loads base.css before os.css. base.css styles the page itself. It sets the reset, body font, colour and background, selection, links and focus ring.
 
 ```html
 <link rel="stylesheet" href="/static/os/fonts.css" />
+<link rel="stylesheet" href="/static/os/base.css" />
 <link rel="stylesheet" href="/static/os/os.css" />
 <script src="/static/os/os.js" defer></script>
 ```
 
+A product that keeps its own page styles leaves base.css out. os.css then changes only elements with an `os-*` class and what sits inside them.
+
+- A product whose CSS uses cascade layers declares the order once, before any stylesheet loads, as in `@layer theme, base, os, components, utilities;`. The package's layers all sit under `os`.
+- Dark mode follows `color-scheme`. Set `data-scheme="dark"` on `<html>`, or keep the product's own rule, such as `:root.dark { color-scheme: dark; }`.
 - fonts.css is optional. It references its woff2 files by relative URL, so keep them beside it.
 - Icons come from the sprite, as in `<svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#bell"></use></svg>`.
 - os.js runs under `script-src 'self'`. It has no inline script and writes no `style` attribute.
