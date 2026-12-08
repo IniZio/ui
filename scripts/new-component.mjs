@@ -8,7 +8,6 @@ import * as prettier from 'prettier';
 import { scopedName } from '../vite.config.ts';
 
 const CATEGORIES = ['Forms', 'Feedback', 'Overlays', 'Navigation', 'Data Display'];
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'];
 const root = fileURLToPath(new URL('..', import.meta.url));
 const ENTRY = join(root, 'src/index.ts');
 const EXPORT_PREFIX = "export * from './components/";
@@ -35,20 +34,11 @@ import s from './${name}.module.css';
 export type ${name}Props = ComponentProps<'div'> & {
   /** Visual weight. Each value renders as data-variant and gets a rule in the CSS. */
   variant?: 'default';
-  /** Blocks interaction and dims the ${name}. */
-  disabled?: boolean;
 };
 
 /** Replace with a one-line summary of what ${name} is for. */
-export function ${name}({ variant = 'default', disabled = false, ...rest }: ${name}Props) {
-  return (
-    <div
-      {...rest}
-      className={s.root}
-      data-variant={variant}
-      data-disabled={disabled ? '' : undefined}
-    />
-  );
+export function ${name}({ variant = 'default', ...rest }: ${name}Props) {
+  return <div {...rest} className={s.root} data-variant={variant} />;
 }
 `;
 
@@ -60,17 +50,6 @@ const css = `@layer components {
     font-size: var(--text-body);
     line-height: var(--lh-body);
   }
-  .root:hover {
-    background: var(--hover);
-  }
-  .root:active {
-    background: var(--pressed);
-  }
-  .root:disabled,
-  .root[aria-disabled='true'],
-  .root[data-disabled] {
-    background: transparent;
-  }
 }
 `;
 
@@ -79,16 +58,14 @@ import '../../storybook/specimen.css';
 import { ${name} } from './${name}';
 
 const VARIANTS = ['default'] as const;
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
 const meta = {
   title: 'Base Components/${category}/${name}',
   component: ${name},
-  args: { children: '${name}', variant: 'default', disabled: false },
+  args: { children: '${name}', variant: 'default' },
   argTypes: {
     children: { description: '${name} content.' },
     variant: { control: 'inline-radio', options: VARIANTS },
-    disabled: { control: 'boolean' },
   },
 } satisfies Meta<typeof ${name}>;
 
@@ -98,51 +75,26 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every variant in rest, hover, pressed, focus and disabled states. */
+/** Every variant. Add a column per state the component has, and declare each forced state in ${name}.gates.ts. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="specimen-grid">
-      <span />
-      {STATES.map((state) => (
-        <span key={state}>{state}</span>
-      ))}
+    <div className="specimen-grid" data-columns="2">
       {VARIANTS.flatMap((variant) => [
-        <span key={variant}>{variant}</span>,
-        ...STATES.map((state) => (
-          <${name}
-            key={\`\${variant}-\${state}\`}
-            {...args}
-            variant={variant}
-            disabled={state === 'disabled'}
-            data-state={state}
-          >
-            ${name}
-          </${name}>
-        )),
+        <span key={\`\${variant}-name\`}>{variant}</span>,
+        <${name} key={variant} {...args} variant={variant}>
+          ${name}
+        </${name}>,
       ])}
     </div>
   ),
-  parameters: {
-    controls: { disable: true },
-    pseudo: {
-      hover: '[data-state="hover"]',
-      active: '[data-state="pressed"]',
-      focusVisible: '[data-state="focus"]',
-    },
-  },
+  parameters: { controls: { disable: true } },
 };
 `;
 
-const cells = STATES.map((state) => {
-  const disabled = state === 'disabled' ? ' data-disabled=""' : '';
-  return `  <div class="${cls}" data-variant="default" data-state="${state}"${disabled}>${name}</div>`;
-});
 const fixture = [
-  '<div class="specimen-grid">',
-  '  <span></span>',
-  ...STATES.map((state) => `  <span>${state}</span>`),
+  '<div class="specimen-grid" data-columns="2">',
   '  <span>default</span>',
-  ...cells,
+  `  <div class="${cls}" data-variant="default">${name}</div>`,
   '</div>',
   '',
 ].join('\n');
@@ -152,8 +104,8 @@ const gates = `import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
-      name: '${name} default',
-      selector: '[data-variant="default"][data-state="rest"]',
+      name: '${name} root',
+      selector: '.${cls}',
       fontSize: 13,
       lineHeight: 18,
     },
