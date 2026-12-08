@@ -58,6 +58,8 @@
 
 .specimen-surfaces > span {
   line-height: var(--h-control);
+}
+
 .specimen-menu {
   display: flex;
   flex-direction: column;
