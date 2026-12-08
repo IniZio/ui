@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Sidebar.module.css';
 
 type DataAttributes = { [attribute: `data-${string}`]: string | undefined };
@@ -25,9 +26,9 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
 };
 
 /** A vertical navigation list on the chrome tokens, with a current link and optional group headings. */
-export function Sidebar({ groups, label = 'Sections', ...rest }: SidebarProps) {
+export function Sidebar({ groups, label = 'Sections', className, ...rest }: SidebarProps) {
   return (
-    <nav {...rest} className={s.root} aria-label={label}>
+    <nav {...rest} className={cx(s.root, className)} aria-label={label}>
       {groups.map((group, index) => (
         <div key={group.label ?? index} className={s.group}>
           {group.label && (
@@ -36,9 +37,13 @@ export function Sidebar({ groups, label = 'Sections', ...rest }: SidebarProps) {
             </p>
           )}
           <ul className={s.list} aria-label={group.label}>
-            {group.links.map(({ label: text, current, ...link }) => (
+            {group.links.map(({ label: text, current, className: linkClass, ...link }) => (
               <li key={text}>
-                <a {...link} className={s.link} aria-current={current ? 'page' : undefined}>
+                <a
+                  {...link}
+                  className={cx(s.link, linkClass)}
+                  aria-current={current ? 'page' : undefined}
+                >
                   {text}
                 </a>
               </li>

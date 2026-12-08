@@ -21,8 +21,8 @@ const meta = {
     title: { control: 'text' },
     text: { control: 'text' },
     action: { control: false },
-    glyph: { control: 'select', options: ['box', 'funnel', 'bell', 'upload'] },
-    headingLevel: { control: 'inline-radio', options: [2, 3, 4] },
+    glyph: { control: 'select', options: ['box', 'funnel', 'bell', 'upload', 'search'] },
+    headingLevel: { control: 'inline-radio', options: [1, 2, 3, 4] },
   },
   parameters: { layout: 'padded' },
 } satisfies Meta<typeof EmptyState>;
@@ -33,7 +33,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** The title with a sentence and an action, with a sentence, and alone, plus a second glyph. An empty state has no interactive states of its own. */
+/** The title with a sentence and an action, with a sentence, and alone, plus a second glyph and a glyph passed as a node. An empty state has no interactive states of its own. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-surfaces">
@@ -50,6 +50,8 @@ export const AllVariants: Story = {
         text="Change the status or clear the search to see more."
         action={<Button>Clear filters</Button>}
       />
+      <span>glyph as node</span>
+      <EmptyState glyph={<Icon name="search" />} title="No results" />
     </div>
   ),
   parameters: { controls: { disable: true } },

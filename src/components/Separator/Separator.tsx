@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Separator.module.css';
 
 export type SeparatorProps = Omit<ComponentProps<'div'>, 'children'> & {
@@ -15,12 +16,19 @@ export function Separator({
   orientation = 'horizontal',
   rank = 'line',
   decorative = false,
+  className,
   ...rest
 }: SeparatorProps) {
   const a11y = decorative
     ? { role: 'none' }
     : { role: 'separator', 'aria-orientation': orientation };
   return (
-    <div {...rest} {...a11y} className={s.root} data-orientation={orientation} data-rank={rank} />
+    <div
+      {...rest}
+      {...a11y}
+      className={cx(s.root, className)}
+      data-orientation={orientation}
+      data-rank={rank}
+    />
   );
 }

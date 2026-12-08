@@ -1,4 +1,5 @@
-import { cloneElement, useId, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, useId, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import { cx } from '../../cx';
 import s from './Field.module.css';
 
 type ControlProps = {
@@ -8,7 +9,7 @@ type ControlProps = {
   'aria-invalid'?: boolean | 'true' | 'false' | 'grammar' | 'spelling';
 };
 
-export type FieldProps = {
+export type FieldProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** Text of the label, in the left column. */
   label: ReactNode;
   /** Muted hint under the control. */
@@ -22,7 +23,15 @@ export type FieldProps = {
 };
 
 /** Wraps one control with a label, help text and an error message, and wires them together. */
-export function Field({ label, help, error, disabled = false, children }: FieldProps) {
+export function Field({
+  label,
+  help,
+  error,
+  disabled = false,
+  children,
+  className,
+  ...rest
+}: FieldProps) {
   const auto = useId();
   const controlId = children.props.id ?? auto;
   const helpId = `${controlId}-help`;
@@ -36,7 +45,8 @@ export function Field({ label, help, error, disabled = false, children }: FieldP
     .join(' ');
   return (
     <div
-      className={s.root}
+      {...rest}
+      className={cx(s.root, className)}
       data-invalid={error ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
     >

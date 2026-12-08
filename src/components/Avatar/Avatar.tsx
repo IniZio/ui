@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Avatar.module.css';
 
 export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
@@ -21,9 +22,9 @@ function initialsOf(name: string): string {
 }
 
 /** A round person mark with initials. Neutral fill, no accent. */
-export function Avatar({ name, initials, size = 'md', ...rest }: AvatarProps) {
+export function Avatar({ name, initials, size = 'md', className, ...rest }: AvatarProps) {
   return (
-    <span {...rest} className={s.root} role="img" aria-label={name} data-size={size}>
+    <span {...rest} className={cx(s.root, className)} role="img" aria-label={name} data-size={size}>
       {initials ?? initialsOf(name)}
     </span>
   );

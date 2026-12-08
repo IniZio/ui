@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Kbd.module.css';
 
 export type KbdProps = ComponentProps<'kbd'> & {
@@ -7,6 +8,6 @@ export type KbdProps = ComponentProps<'kbd'> & {
 };
 
 /** One key of a keyboard shortcut. Mono text, boxed only when it stands alone. */
-export function Kbd({ variant = 'auto', ...rest }: KbdProps) {
-  return <kbd {...rest} className={s.root} data-variant={variant} />;
+export function Kbd({ variant = 'auto', className, ...rest }: KbdProps) {
+  return <kbd {...rest} className={cx(s.root, className)} data-variant={variant} />;
 }

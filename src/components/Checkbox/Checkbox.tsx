@@ -1,5 +1,6 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps } from 'react';
 import { Icon } from '../Icon';
+import { cx } from '../../cx';
 import s from './Checkbox.module.css';
 
 export type CheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & {
@@ -9,11 +10,12 @@ export type CheckboxProps = Omit<ComponentProps<'input'>, 'type' | 'size'> & {
   invalid?: boolean;
 };
 
-/** A native checkbox with a label. Rest props go to the input, children become the label text. */
+/** A native checkbox with a label. className goes to the label, other props to the input, children become the label text. */
 export function Checkbox({
   indeterminate = false,
   invalid = false,
   children,
+  className,
   ref,
   ...rest
 }: CheckboxProps) {
@@ -23,7 +25,7 @@ export function Checkbox({
     if (input.current) input.current.indeterminate = indeterminate;
   });
   return (
-    <label className={s.root}>
+    <label className={cx(s.root, className)}>
       <span className={s.box}>
         <input
           {...rest}

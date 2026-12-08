@@ -47,13 +47,13 @@ const actions = (
 /** Play with every prop via controls. */
 export const Default: Story = { args: { actions } };
 
-/** Title with subtitle and actions, title with subtitle, and title alone. No interactive states. */
+/** Title with subtitle and actions, title with subtitle, and title alone. The title takes focus from code. No interactive states. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-stack">
       <PageHead {...args} actions={actions} />
-      <PageHead {...args} />
-      <PageHead {...args} subtitle={undefined} />
+      <PageHead {...args} title="Releases" />
+      <PageHead {...args} title="Settings" subtitle={undefined} />
     </div>
   ),
   parameters: { controls: { disable: true } },

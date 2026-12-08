@@ -11,6 +11,9 @@
     font-weight: var(--os-weight-head);
     letter-spacing: var(--os-tracking-title);
   }
+  .title:focus:not(:focus-visible) {
+    outline: none;
+  }
   .subtitle {
     color: var(--os-muted);
     font-size: var(--os-text-body);

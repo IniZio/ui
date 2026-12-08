@@ -44,10 +44,10 @@
   .root td[data-kind='muted'] {
     color: var(--os-muted);
   }
-  .root tbody tr:hover {
+  .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
     background: var(--os-hover);
   }
-  .root tbody tr:active {
+  .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
     background: var(--os-pressed);
   }
   .root tbody tr:focus-visible {
@@ -66,10 +66,10 @@
     background: var(--os-selected);
     color: var(--os-on-selected);
   }
-  .root tbody tr:is([aria-selected='true'], [data-selected]):hover {
+  .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
     background: var(--os-selected-hover);
   }
-  .root tbody tr:is([aria-selected='true'], [data-selected]):active {
+  .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background: var(--os-selected-pressed);
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) > td {

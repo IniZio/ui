@@ -12,7 +12,8 @@
     "dist"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "./dist/os.js"
   ],
   "exports": {
     ".": {
@@ -39,15 +40,14 @@
     "list-checks": "node gates/list-checks.ts",
     "new-component": "node scripts/new-component.mjs"
   },
-  "dependencies": {
-    "@base-ui/react": "1.9.0"
-  },
   "peerDependencies": {
+    "@base-ui/react": "^1.8.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@base-ui/react": "1.9.0",
     "@eslint/js": "10.0.1",
     "@fontsource/bricolage-grotesque": "5.3.0",
     "@fontsource/figtree": "5.3.0",

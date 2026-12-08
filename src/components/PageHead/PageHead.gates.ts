@@ -19,4 +19,16 @@ export default {
       fontWeight: 400,
     },
   ],
+  keyboard: [
+    {
+      name: 'a button holds focus',
+      do: [{ focus: { role: 'button', name: 'Export' } }],
+      expect: { focused: { role: 'button', name: 'Export' } },
+    },
+    {
+      name: 'focus() on the title takes focus from the button',
+      do: [{ focus: { role: 'heading', name: 'Runs' } }],
+      expect: { focused: { role: 'heading', name: 'Runs' } },
+    },
+  ],
 } satisfies ComponentGates;

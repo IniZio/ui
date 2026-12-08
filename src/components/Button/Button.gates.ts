@@ -22,6 +22,17 @@ export default {
       border: 1,
       radius: 'control',
     },
+    {
+      name: 'Button busy',
+      selector: '.os-button[data-variant="default"][data-size="md"][data-state="busy"]',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 500,
+      border: 1,
+      radius: 'control',
+    },
+    { name: 'Button busy glyph', selector: '.os-button[data-state="busy"] > svg', height: 14 },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

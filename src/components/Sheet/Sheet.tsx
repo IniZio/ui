@@ -1,5 +1,5 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { useRef, type ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton';
 import s from './Sheet.module.css';
 
@@ -55,7 +55,11 @@ export function Sheet({
 }
 
 /** Opens the surrounding sheet when pressed. */
-export const SheetTrigger = BaseDialog.Trigger;
+export function SheetTrigger(props: ComponentProps<typeof BaseDialog.Trigger>) {
+  return <BaseDialog.Trigger {...props} />;
+}
 
 /** Closes the surrounding sheet when pressed. */
-export const SheetClose = BaseDialog.Close;
+export function SheetClose(props: ComponentProps<typeof BaseDialog.Close>) {
+  return <BaseDialog.Close {...props} />;
+}

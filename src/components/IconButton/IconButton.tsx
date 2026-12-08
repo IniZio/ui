@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Icon, type GlyphName } from '../Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { cx } from '../../cx';
 import s from './IconButton.module.css';
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
@@ -18,11 +19,18 @@ export function IconButton({
   icon,
   size = 'md',
   type = 'button',
+  className,
   ...rest
 }: IconButtonProps) {
   return (
     <Tooltip label={label}>
-      <button {...rest} type={type} className={s.root} aria-label={label} data-size={size}>
+      <button
+        {...rest}
+        type={type}
+        className={cx(s.root, className)}
+        aria-label={label}
+        data-size={size}
+      >
         <Icon name={icon} />
       </button>
     </Tooltip>

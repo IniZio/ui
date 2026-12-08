@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Input.module.css';
 
 export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
@@ -9,11 +10,11 @@ export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
 };
 
 /** Single-line text entry. Renders a native input with data-size and, when invalid, aria-invalid. */
-export function Input({ size = 'md', invalid = false, ...rest }: InputProps) {
+export function Input({ size = 'md', invalid = false, className, ...rest }: InputProps) {
   return (
     <input
       {...rest}
-      className={s.root}
+      className={cx(s.root, className)}
       data-size={size}
       data-invalid={invalid ? '' : undefined}
       aria-invalid={invalid ? true : rest['aria-invalid']}
