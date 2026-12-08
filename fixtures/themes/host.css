@@ -1,12 +1,11 @@
 @layer tokens {
   :root[data-theme='host'] {
     --k-accent: #3857f7;
-    --k-tint-h: 255;
-    --k-tint-c: 0.006;
-    --k-font-body: 'Inter', system-ui, sans-serif;
-    --k-font-head: 'Inter', system-ui, sans-serif;
-    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --k-head-tracking: -0.01em;
+    --k-hue: 255;
+    --k-chroma: 0.002;
+    --k-paper: oklch(1 0 0);
+    --k-radius: 2px;
+    --k-depth: 0.04;
     --k-primary: var(--ink);
     --k-on-primary: var(--on-ink);
   }

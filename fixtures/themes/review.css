@@ -1,11 +1,9 @@
 @layer tokens {
   :root[data-theme='review'] {
     --k-accent: oklch(0.545 0.21 262);
-    --k-tint-h: 265;
-    --k-tint-c: 0.018;
-    --k-font-body: 'Inter', system-ui, sans-serif;
-    --k-font-head: 'Inter', system-ui, sans-serif;
-    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
-    --k-head-tracking: -0.015em;
+    --k-hue: 262;
+    --k-chroma: 0.014;
+    --k-chrome: oklch(0.29 0.075 264);
+    --k-radius: 2px;
   }
 }
