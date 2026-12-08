@@ -100,7 +100,7 @@ The first and last columns are close. The last wins on structure and needs no Ta
 
 | Tier | Components |
 |---|---|
-| 1, in two or more products | button, icon button, pill, input, textarea, select, checkbox, switch, field, banner, panel, table, pager, tabs, menu, dialog, sheet, tooltip, toast, skeleton, empty state, error state, kbd, separator, avatar, page head, top bar, sidebar |
+| 1, in two or more products | button, icon button, status, icon, input, textarea, select, checkbox, switch, field, banner, panel, table, pager, tabs, menu, dialog, sheet, tooltip, toast, skeleton, empty state, error state, kbd, separator, avatar, page head, top bar, sidebar |
 | 2, patterns | data table with sort and filter, filter bar, command palette, log block, code block, diff view, markdown prose, file tree, form section, stat, timeline |
 | 3, stays in the product | explorer, annotations, citation, terminal, YAML editor |
 
@@ -117,8 +117,34 @@ flowchart LR
 
 The look is defined in [design-language.md](design-language.md).
 
+## Pilot
+
+The first product was a review tool. It keeps its own shell, font and utility CSS, and moved two pages to the package. The pages were a table of review attempts and a table of repositories with a filter and switches.
+
+The first round found the package was a bad guest. The second round ran after the fixes and deleted every workaround but one.
+
+| Finding in round one | What changed in the package | Round two |
+|---|---|---|
+| Five token names collided with the product's own | Every token is `--os-*`. Knobs stay `--k-*`. | 11 re-declared tokens deleted |
+| Layer order depended on import order | All rules sit in sub-layers of one `os` layer | One layer line in the product |
+| The stylesheet restyled `body` and `::selection` | `os.css` matches package elements only. `base.css` is separate and optional. | Override deleted |
+| `className` was dropped | Every root merges it. A test renders every export. | Utilities sit on the component |
+| The page heading could not take focus | The heading has `tabindex="-1"` and a ref prop | Helper deleted |
+| Two copies of Base UI shipped | Base UI is a peer dependency | One copy. Page chunk 10.6 kB to 3.8 kB gzip. |
+| No busy, retry or custom-glyph states | `busy`, `retrying`, heading levels 1 to 4, glyph slots | Product code uses them |
+| The tarball breaks an offline container build | None. The package needs a registry. | Still needed |
+
+Decisions the pilot settled:
+
+- A product adopts page by page. Untouched routes compared pixel for pixel against the build before the pilot, and they matched.
+- A product keeps its utility CSS for layout. The package does not map its tokens into it.
+- A product keeps its font through `--k-font-text` while it migrates, so old and new pages read as one product.
+- A product replaces its toast provider in one step. Two toast stacks on one page overlap, so the package offers no second placement.
+- The package has no pill. A private repository shows as muted text after its name. That costs some scanning speed and stays the rule.
+
+A guest-mode gate now loads the package beside a hostile host stylesheet in both load orders. It fails when a package rule leaks out or a host rule leaks in.
+
 ## Open questions
 
-- Package registry home. The repository is public `IniZio/design-system` for now.
-- Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
+- Package registry home. The repository is public `IniZio/design-system` for now. The pilot cannot merge in its product until the package installs from a registry.
 - Three plain HTML overlay cases are unsolved. A toast pushed by the server has nothing to show it. A swap while a popup is open is untested. A popup near a screen edge is not shifted back into view.
