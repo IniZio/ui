@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
 import { Button } from './Button';
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'] as const;
@@ -26,23 +27,14 @@ export const Default: Story = {};
 /** Every variant and size in rest, hover, focus and disabled states. Leave review comments here. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div
-      style={{
-        display: 'grid',
-        gridTemplateColumns: `max-content repeat(${STATES.length}, max-content)`,
-        gap: 12,
-        alignItems: 'center',
-      }}
-    >
+    <div className="specimen-grid">
       <span />
       {STATES.map((state) => (
         <span key={state}>{state}</span>
       ))}
       {VARIANTS.flatMap((variant) =>
         SIZES.flatMap((size) => [
-          <span key={`${variant}-${size}`}>
-            {variant} · {size}
-          </span>,
+          <span key={`${variant}-${size}`}>{`${variant} · ${size}`}</span>,
           ...STATES.map((state) => (
             <Button
               key={`${variant}-${size}-${state}`}

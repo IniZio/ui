@@ -1,0 +1,6 @@
+.specimen-grid {
+  display: inline-grid;
+  grid-template-columns: repeat(5, max-content);
+  gap: 12px;
+  align-items: center;
+}
