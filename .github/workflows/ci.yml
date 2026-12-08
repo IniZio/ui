@@ -32,4 +32,11 @@ jobs:
       - run: make check-public-api
       - run: make check-themes
       - run: make test
-      - run: make storybook-build
+      - run: make gates
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: gates-out
+          path: gates/.out
+          if-no-files-found: ignore

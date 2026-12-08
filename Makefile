@@ -1,4 +1,4 @@
-.PHONY: setup audit lint format check-format build test storybook storybook-build ci
+.PHONY: setup audit lint format check-format build test storybook storybook-build gates ci
 .PHONY: check-public-api update-public-api check-themes
 
 setup:
@@ -28,10 +28,6 @@ storybook:
 storybook-build:
 	pnpm storybook-build
 
-ci: setup check-format lint build test storybook-build
-
-ci: check-public-api check-themes
-
 check-public-api: build
 	node scripts/public-api.mjs check
 
@@ -40,3 +36,8 @@ update-public-api: build
 
 check-themes:
 	node scripts/check-themes.mjs
+
+gates: build storybook-build
+	pnpm gates
+
+ci: setup check-format lint build check-public-api check-themes test storybook-build gates
