@@ -56,7 +56,7 @@ The package is private and not published. React 19 is a peer dependency.
 - The main stylesheet ships no font files. An optional fonts stylesheet ships IBM Plex Sans 400, 500 and 600 and IBM Plex Mono 400, latin subset. The font knobs name Plex first and fall back to system stacks.
 - `fixtures/themes` holds five test themes. They are not part of the package.
 
-Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.
+`make lint` also runs [`check-token-refs.mjs`](scripts/check-token-refs.mjs), which fails on any `--os-*` name that no stylesheet declares. Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.
 
 [`prefix-tokens.mjs`](scripts/prefix-tokens.mjs) renames bare token names to `--os-*` and old layer names to `os.*`. Run `node scripts/prefix-tokens.mjs` after merging CSS written against the old names. It is safe to rerun.
 
