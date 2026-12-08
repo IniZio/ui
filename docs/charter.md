@@ -120,4 +120,4 @@ The look of the chosen prototype is rejected (2026-12-08). It matches the preset
 - First pilot product.
 - Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
 - Whether the Authgear portal adopts the system or is only a reference.
-- Plain HTML behaviour for menu, dialog and tabs: ship one small script, or rely on native `<dialog>` and popover.
+- How plain HTML gets menu, dialog and tab behaviour. Either the package ships one small script, or pages rely on native `<dialog>` and popover.
