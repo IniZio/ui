@@ -1,0 +1,86 @@
+import { Toast as BaseToast } from '@base-ui/react/toast';
+import type { ReactNode } from 'react';
+import { Icon, type GlyphName } from '../Icon/Icon';
+import s from './Toast.module.css';
+
+export type ToastTone = 'ok' | 'info' | 'warn' | 'bad';
+
+const GLYPH = {
+  ok: 'status-ok',
+  info: 'status-info',
+  warn: 'status-warn',
+  bad: 'status-bad',
+} as const satisfies Record<ToastTone, GlyphName>;
+
+export type ToastOptions = {
+  /** The message, in one short sentence. It is also the toast's accessible name. */
+  text: string;
+  /** What the toast reports. Sets the glyph shape and colour. */
+  tone?: ToastTone;
+  /** A button after the message, such as Undo. Pressing it also dismisses the toast. */
+  action?: { label: string; onClick?: () => void };
+  /** Milliseconds before the toast dismisses itself. The timer pauses on hover and focus. */
+  timeout?: number;
+};
+
+export type ToastProviderProps = {
+  /** The app. Any component below it can call useToast. */
+  children: ReactNode;
+};
+
+/** Holds the toast queue and draws the corner stack. Mount it once, near the root. */
+export function ToastProvider({ children }: ToastProviderProps) {
+  return (
+    <BaseToast.Provider limit={5}>
+      {children}
+      <ToastStack />
+    </BaseToast.Provider>
+  );
+}
+
+/** Returns add, to show a toast, and close, to dismiss one by the id add returned. */
+export function useToast() {
+  const { add, close } = BaseToast.useToastManager();
+  return {
+    add: ({ text, tone = 'info', action, timeout }: ToastOptions): string =>
+      add({
+        title: text,
+        type: tone,
+        timeout,
+        actionProps: action ? { children: action.label, onClick: action.onClick } : undefined,
+      }),
+    close,
+  };
+}
+
+function ToastStack() {
+  const { toasts, close } = BaseToast.useToastManager();
+  return (
+    <BaseToast.Portal>
+      <BaseToast.Viewport className={s.viewport}>
+        {toasts
+          .map((toast) => {
+            const tone = (toast.type ?? 'info') as ToastTone;
+            const text = String(toast.title ?? '');
+            return (
+              <BaseToast.Root key={toast.id} toast={toast} className={s.root} data-tone={tone}>
+                <Icon name={GLYPH[tone]} />
+                <BaseToast.Title className={s.text} />
+                {toast.actionProps ? (
+                  <BaseToast.Action className={s.action} onClick={() => close(toast.id)} />
+                ) : null}
+                <BaseToast.Close
+                  className={s.close}
+                  aria-label={`Dismiss ${text}`}
+                  aria-hidden={false}
+                >
+                  <Icon name="close" />
+                </BaseToast.Close>
+              </BaseToast.Root>
+            );
+          })
+          .reverse()}
+      </BaseToast.Viewport>
+    </BaseToast.Portal>
+  );
+}
