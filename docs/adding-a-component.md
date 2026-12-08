@@ -14,25 +14,26 @@ The category is one of Forms, Feedback, Overlays, Navigation or Data Display.
 
 Every fact about a component lives in its folder. Only [`src/index.ts`](../src/index.ts) and [`public-api.lock`](../public-api.lock) are shared. Both merge by union, so parallel branches do not conflict there.
 
-| File                 | Purpose                                                                    |
-| -------------------- | -------------------------------------------------------------------------- |
-| `<Name>.tsx`         | React component. Variants are typed props.                                 |
-| `<Name>.module.css`  | Styles. Class `root` becomes `os-<name>`, class `x` becomes `os-<name>-x`. |
-| `<Name>.stories.tsx` | `Default` and `AllVariants` stories.                                       |
-| `<Name>.html`        | Plain-HTML fixture. The parity gate compares it with `AllVariants`.        |
-| `<Name>.gates.ts`    | Density rows, and `reactOnly` with a reason when there is no fixture.      |
-| `index.ts`           | Public exports of the component.                                           |
-| `src/index.ts` line  | `export * from './components/<Name>';`, kept sorted.                       |
+| File                 | Purpose                                                                                |
+| -------------------- | -------------------------------------------------------------------------------------- |
+| `<Name>.tsx`         | React component. Variants are typed props.                                             |
+| `<Name>.module.css`  | Styles. Class `root` becomes `os-<name>`, class `x` becomes `os-<name>-x`.             |
+| `<Name>.stories.tsx` | `Default` and `AllVariants` stories.                                                   |
+| `<Name>.html`        | Plain-HTML fixture. The parity gate compares it with `AllVariants`.                    |
+| `<Name>.gates.ts`    | Density rows, forced `states`, and `reactOnly` with a reason when there is no fixture. |
+| `index.ts`           | Public exports of the component.                                                       |
+| `src/index.ts` line  | `export * from './components/<Name>';`, kept sorted.                                   |
 
-The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the export line, either story, or both a fixture and a `reactOnly` reason.
+The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the export line, either story, or both a fixture and a `reactOnly` reason. It also fails a density selector that does not name the component's class.
 
 ## Stories
 
 - [ ] `Default` renders from args, with controls.
-- [ ] `AllVariants` is a `specimen-grid` with rest, hover, pressed, focus and disabled columns where they apply.
-- [ ] Each cell carries `data-state`. `parameters.pseudo` forces hover, pressed and focus on it.
+- [ ] `AllVariants` is a `specimen-grid` with a column for each state the component really has.
+- [ ] Each cell carries `data-state`. `parameters.pseudo` forces the declared states on it.
+- [ ] The states are declared in `<Name>.gates.ts`. See [States](#states).
 - [ ] No inline styles. The CSP gate fails a `style` attribute.
-- [ ] A grid with no interactive states sets `interactive: false` in `<Name>.gates.ts`.
+- [ ] No decorator on the story meta. A meta decorator also wraps `AllVariants`, so the story gains markup the fixture lacks and parity fails. Put a decorator on `Default` only.
 - [ ] A grid of small specimens sets `parityCells`, so parity also compares each cell.
 
 ## Fixture
@@ -49,22 +50,47 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 | Tokens only     | `color: var(--text)`. Stylelint rejects colour literals and `--k-*` reads.   |
 | Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.     |
 
+## States
+
+A state is a fact about the component. Declare it in `<Name>.gates.ts` only when the component has it.
+
+```ts
+states: ['hover', 'pressed', 'focus'],
+```
+
+`states` lists the forced states the `AllVariants` grid shows, from `hover`, `pressed` and `focus`. Leave it out for a static component, because the default is an empty list. Most components are static.
+
+The gate forces exactly the declared states, on the story and on the fixture. It fails in two cases.
+
+- A declared state has no `data-state` cell.
+- The grid has a `data-state="hover"`, `"pressed"` or `"focus"` cell the component does not declare.
+
+`rest`, `disabled`, `invalid`, `selected` and `current` need no declaration, because nothing is forced for them.
+
+Declare only what a user can do. A button, link, tab, checkbox, switch and selectable row can be hovered, pressed and focused. A text field and a select can be hovered and focused. Pressing a text field only puts the caret in it, and pressing a select opens its list, so neither gets a pressed fill. Do not add a state to satisfy the gate.
+
 ## Density
 
 Overlays declare an `open` step and a `keyboard` table in `<Name>.gates.ts`. See [plain HTML](plain-html.md).
 
 Add a row to `<Name>.gates.ts` for every fixed size the [design language](design-language.md) names, such as height, padding, radius or type size. The density gate measures each row in every theme and scheme, in both renderings.
 
+- A row measures every element its selector finds. One element that differs fails the row, and the message says which one.
+- `border` and `padding` take one number for all four sides. They also take an object that names only the sides that matter, such as `border: { bottom: 2 }` for the rule under table column heads.
+- A selector must contain the component's class, such as `.os-input[data-size="md"]`. A bare `[data-size="md"]` also matches a component nested in the story.
+- A selector that must skip some elements says so, such as `.os-icon[data-glyph="bell"]:not(.specimen-zoom *)`.
+
 ## Gates
 
-| Task                            | Command                                                 |
-| ------------------------------- | ------------------------------------------------------- |
-| Run the gates                   | `make gates`                                            |
-| Run them beside another tree    | `GATES_PORT=4841 make gates`                            |
-| Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)  |
-| List every check the suite runs | `make list-checks`                                      |
-| After a class or token change   | `make update-public-api`, then commit `public-api.lock` |
-| After a merge                   | `make update-public-api`                                |
+| Task                            | Command                                                            |
+| ------------------------------- | ------------------------------------------------------------------ |
+| Run the gates                   | `make gates`                                                       |
+| Run one component               | `pnpm exec playwright test -c gates/playwright.config.ts -g Input` |
+| Run them beside another tree    | `GATES_PORT=4841 make gates`                                       |
+| Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)             |
+| List every check the suite runs | `make list-checks`                                                 |
+| After a class or token change   | `make update-public-api`, then commit `public-api.lock`            |
+| After a merge                   | `make update-public-api`                                           |
 
 The gates run one test per component. It walks all twelve theme and scheme pairs on one story page and one fixture page. Every gate on a pair is a named step. A red line names the gate, component, rendering and pair, for example `G2 axe | IconButton | html | review/dark`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme and scheme the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
 
