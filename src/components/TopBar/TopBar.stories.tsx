@@ -1,0 +1,62 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { IconButton } from '../IconButton';
+import { TopBar } from './TopBar';
+
+const meta = {
+  title: 'Base Components/Navigation/TopBar',
+  component: TopBar,
+  parameters: { layout: 'fullscreen' },
+  args: {
+    brand: 'Console',
+    navLabel: 'Main',
+    links: [
+      { label: 'Runs', href: '#', current: true },
+      { label: 'Jobs', href: '#' },
+      { label: 'Settings', href: '#' },
+    ],
+    end: <IconButton label="Notifications" icon="bell" />,
+  },
+  argTypes: {
+    brand: { description: 'Product name or logo.' },
+    navLabel: { control: 'text' },
+    links: { control: 'object' },
+    end: { control: false },
+  },
+} satisfies Meta<typeof TopBar>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Play with every prop via controls. */
+export const Default: Story = {};
+
+/** One bar with a link in each state: current, rest, hover, pressed and focus. */
+export const AllVariants: Story = {
+  render: (args) => (
+    <TopBar
+      {...args}
+      links={[
+        { label: 'Current', href: '#', current: true, 'data-state': 'current' },
+        { label: 'Rest', href: '#', 'data-state': 'rest' },
+        { label: 'Hover', href: '#', 'data-state': 'hover' },
+        { label: 'Pressed', href: '#', 'data-state': 'pressed' },
+        { label: 'Focus', href: '#', 'data-state': 'focus' },
+      ]}
+      end={
+        <>
+          <IconButton label="Notifications" icon="bell" />
+          <IconButton label="More" icon="dots" />
+        </>
+      }
+    />
+  ),
+  parameters: {
+    controls: { disable: true },
+    pseudo: {
+      hover: '[data-state="hover"]',
+      active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
+    },
+  },
+};

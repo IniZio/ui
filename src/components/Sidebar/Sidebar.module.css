@@ -1,0 +1,46 @@
+@layer components {
+  /* Same fill, text and current step as the TopBar links. Tone separates it from the window, so it draws no line. */
+  .root {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 224px;
+    padding: 8px;
+    background: var(--chrome);
+    color: var(--on-chrome);
+  }
+  .label {
+    padding: 4px 8px;
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    font-weight: var(--weight-head);
+  }
+  .list {
+    display: grid;
+    gap: 2px;
+  }
+  .link {
+    display: flex;
+    align-items: center;
+    height: var(--h-control);
+    padding: 0 8px;
+    border-radius: var(--radius-control);
+    color: inherit;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    text-decoration: none;
+  }
+  .link:hover {
+    background: color-mix(in oklch, var(--chrome-current) 50%, var(--chrome));
+  }
+  .link:active,
+  .link[aria-current='page'] {
+    background: var(--chrome-current);
+  }
+  .link[aria-current='page'] {
+    font-weight: var(--weight-strong);
+  }
+  .link:focus-visible {
+    outline-color: currentcolor;
+  }
+}

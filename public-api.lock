@@ -14,8 +14,23 @@ os-field-error
 os-field-help
 os-field-label
 os-icon
+os-icon-button
 os-input
+os-page-head
+os-page-head-actions
+os-page-head-subtitle
+os-page-head-title
+os-sidebar
+os-sidebar-label
+os-sidebar-link
+os-sidebar-list
 os-textarea
+os-top-bar
+os-top-bar-brand
+os-top-bar-end
+os-top-bar-inner
+os-top-bar-link
+os-top-bar-nav
 
 [tokens]
 --accent
