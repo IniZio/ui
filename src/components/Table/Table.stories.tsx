@@ -1,0 +1,169 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { Table, TableCell, TableRow } from './Table';
+
+type Sample = {
+  state: string;
+  label: string;
+  id: string;
+  name: string;
+  duration: string;
+  started: string;
+  selected?: boolean;
+  disabled?: boolean;
+  focusable?: boolean;
+};
+
+const SAMPLES: Sample[] = [
+  {
+    state: 'rest',
+    label: 'rest',
+    id: 'run_8f3a2c',
+    name: 'Fix flaky login test',
+    duration: '4m 12s',
+    started: '2 min ago',
+  },
+  {
+    state: 'hover',
+    label: 'hover',
+    id: 'run_7b91de',
+    name: 'Bump Tailwind to 4.3.5',
+    duration: '1m 03s',
+    started: '9 min ago',
+  },
+  {
+    state: 'pressed',
+    label: 'pressed',
+    id: 'run_6c44aa',
+    name: 'Add contrast test',
+    duration: '0m 48s',
+    started: '12 min ago',
+  },
+  {
+    state: 'focus',
+    label: 'focus',
+    id: 'run_5e10f7',
+    name: 'Deploy preview',
+    duration: '12m 40s',
+    started: '20 min ago',
+    focusable: true,
+  },
+  {
+    state: 'selected',
+    label: 'selected',
+    id: 'run_4d72b0',
+    name: 'Nightly audit',
+    duration: '27m 09s',
+    started: '31 min ago',
+    selected: true,
+  },
+  {
+    state: 'hover',
+    label: 'selected · hover',
+    id: 'run_3a09c5',
+    name: 'Rebase stack',
+    duration: '0m 09s',
+    started: '1 h ago',
+    selected: true,
+  },
+  {
+    state: 'disabled',
+    label: 'disabled',
+    id: 'run_2b17f8',
+    name: 'Archive logs',
+    duration: '-',
+    started: '2 h ago',
+    disabled: true,
+  },
+];
+
+const meta = {
+  title: 'Base Components/Data Display/Table',
+  component: Table,
+  args: { 'aria-label': 'Runs' },
+  argTypes: {
+    'aria-label': { control: 'text', description: 'Accessible name of the table.' },
+    children: { control: false },
+  },
+} satisfies Meta<typeof Table>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+function Head() {
+  return (
+    <thead>
+      <tr>
+        <TableCell header>State</TableCell>
+        <TableCell header>Run</TableCell>
+        <TableCell header>Name</TableCell>
+        <TableCell header align="end">
+          Duration
+        </TableCell>
+        <TableCell header>Started</TableCell>
+      </tr>
+    </thead>
+  );
+}
+
+/** Play with the table name via controls. */
+export const Default: Story = {
+  render: (args) => (
+    <div className="specimen-well">
+      <Table {...args}>
+        <Head />
+        <tbody>
+          {SAMPLES.flatMap((row) =>
+            row.state === 'rest' || row.state === 'selected'
+              ? [
+                  <TableRow key={row.id} selected={row.selected}>
+                    <TableCell>{row.label}</TableCell>
+                    <TableCell kind="id">{row.id}</TableCell>
+                    <TableCell>{row.name}</TableCell>
+                    <TableCell align="end">{row.duration}</TableCell>
+                    <TableCell kind="muted">{row.started}</TableCell>
+                  </TableRow>,
+                ]
+              : [],
+          )}
+        </tbody>
+      </Table>
+    </div>
+  ),
+};
+
+/** Heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. */
+export const AllVariants: Story = {
+  render: (args) => (
+    <div className="specimen-well">
+      <Table {...args}>
+        <Head />
+        <tbody>
+          {SAMPLES.map((row) => (
+            <TableRow
+              key={row.id}
+              selected={row.selected}
+              disabled={row.disabled}
+              tabIndex={row.focusable ? 0 : undefined}
+              data-state={row.state}
+            >
+              <TableCell>{row.label}</TableCell>
+              <TableCell kind="id">{row.id}</TableCell>
+              <TableCell>{row.name}</TableCell>
+              <TableCell align="end">{row.duration}</TableCell>
+              <TableCell kind="muted">{row.started}</TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  ),
+  parameters: {
+    controls: { disable: true },
+    pseudo: {
+      hover: '[data-state="hover"]',
+      active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
+    },
+  },
+};

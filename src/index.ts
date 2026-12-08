@@ -22,3 +22,6 @@ export * from './components/Panel';
 export * from './components/Kbd';
 export * from './components/Separator';
 export * from './components/Skeleton';
+export * from './components/Pager';
+export * from './components/Status';
+export * from './components/Table';

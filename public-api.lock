@@ -65,6 +65,10 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
+os-pager
+os-pager-label
+os-status
+os-table
 
 [tokens]
 --accent
