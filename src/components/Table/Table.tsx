@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Table.module.css';
 
 export type TableProps = ComponentProps<'table'>;
@@ -8,6 +9,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   selected?: boolean;
   /** Dims the row and removes its hover and pressed fills. */
   disabled?: boolean;
+  /** The row can be pressed, such as a link or a row that opens a pane. Only then does it fill on hover and press. */
+  interactive?: boolean;
 };
 
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
@@ -20,12 +23,17 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
 };
 
 /** A data table with a heavy rule under the column heads and a hairline between rows. */
-export function Table(props: TableProps) {
-  return <table {...props} className={s.root} />;
+export function Table({ className, ...rest }: TableProps) {
+  return <table {...rest} className={cx(s.root, className)} />;
 }
 
 /** A table row. The selected row takes one solid fill and the on-selected text colour. */
-export function TableRow({ selected = false, disabled = false, ...rest }: TableRowProps) {
+export function TableRow({
+  selected = false,
+  disabled = false,
+  interactive = false,
+  ...rest
+}: TableRowProps) {
   return (
     <tr
       {...rest}
@@ -33,6 +41,7 @@ export function TableRow({ selected = false, disabled = false, ...rest }: TableR
       aria-disabled={disabled ? true : undefined}
       data-selected={selected ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
+      data-interactive={interactive ? '' : undefined}
     />
   );
 }

@@ -1,4 +1,5 @@
 import { useId, type ComponentProps, type ReactNode } from 'react';
+import { cx } from '../../cx';
 import s from './Panel.module.css';
 
 export type PanelProps = Omit<ComponentProps<'section'>, 'title'> & {
@@ -24,12 +25,18 @@ export function Panel({
   children,
   variant = 'section',
   headingLevel = 2,
+  className,
   ...rest
 }: PanelProps) {
   const titleId = useId();
   const Heading = `h${headingLevel}` as const;
   return (
-    <section {...rest} className={s.root} data-variant={variant} aria-labelledby={titleId}>
+    <section
+      {...rest}
+      className={cx(s.root, className)}
+      data-variant={variant}
+      aria-labelledby={titleId}
+    >
       <div className={s.head}>
         <Heading className={s.title} id={titleId}>
           {title}

@@ -1,0 +1,146 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as design from '@inizio/ui';
+
+// The rule: a component's root takes a className after its own class, and every other prop the
+// component does not use itself, so a host can place it with layout utilities.
+// The list of components comes from the package's exports. A new export must be added to CASES
+// or to EXCEPTIONS, so this test cannot pass while a component drops className.
+
+const HOST = { className: 'host-probe', 'data-probe': 'yes' };
+
+const dialog = (trigger) =>
+  h(design.Dialog, {
+    open: false,
+    onOpenChange() {},
+    title: 't',
+    text: 't',
+    actions: null,
+    trigger,
+  });
+const sheet = (trigger) =>
+  h(design.Sheet, { open: false, onOpenChange() {}, title: 't', trigger }, 'body');
+const tabs = (part) => h(design.Tabs, { defaultValue: 'a' }, part);
+const rows = (row) => h('table', null, h('tbody', null, row));
+
+/**
+ * props: what the component needs to render. wrap: a parent it needs, so the root is not the first tag.
+ * control: the tag that takes the data attribute when the component splits its props between a
+ * wrapper (className) and a native control (everything else). bare: the root has no class of its own.
+ */
+const CASES = {
+  Avatar: { props: { name: 'Ada Lovelace' } },
+  Banner: { props: { children: 'Saved' } },
+  Button: { props: { children: 'Save' } },
+  Checkbox: { props: { children: 'Agree' }, control: 'input' },
+  DialogTrigger: { props: { children: 'Open' }, wrap: (el) => dialog(el), bare: true },
+  EmptyState: { props: { title: 'Nothing here' } },
+  ErrorState: { props: { title: 'Failed' } },
+  Field: { props: { label: 'Name', children: h(design.Input) } },
+  Icon: { props: { name: 'bell' } },
+  IconButton: { props: { label: 'Search', icon: 'search' } },
+  Input: { props: {} },
+  Kbd: { props: { children: 'K' } },
+  PageHead: { props: { title: 'Runs' } },
+  Pager: { props: { label: '1-6 of 24' } },
+  Panel: { props: { title: 'Section', children: 'Body' } },
+  Select: { props: { children: h('option', null, 'One') }, control: 'select' },
+  Separator: { props: {} },
+  SheetTrigger: { props: { children: 'Open' }, wrap: (el) => sheet(el), bare: true },
+  Sidebar: { props: { groups: [] } },
+  Skeleton: { props: {} },
+  Status: { props: { children: 'Passed' } },
+  Switch: { props: { children: 'On' }, control: 'input' },
+  Table: { props: {} },
+  TableCell: { props: { children: 'x' }, wrap: (el) => rows(h('tr', null, el)), bare: true },
+  TableRow: { props: { children: h('td') }, wrap: rows, bare: true },
+  Tabs: { props: { defaultValue: 'a' } },
+  TabsList: { props: { label: 'Views' }, wrap: tabs },
+  TabsPanel: { props: { value: 'a' }, wrap: tabs },
+  TabsTab: {
+    props: { value: 'a', children: 'A' },
+    wrap: (el) => tabs(h(design.TabsList, { label: 'v' }, el)),
+  },
+  Textarea: { props: {} },
+  TopBar: { props: { brand: 'Brand' } },
+};
+
+/** Components with no single element of their own to carry a host class. Their prop types have no className, so tsc rejects one. */
+const EXCEPTIONS = {
+  Dialog:
+    'Renders a trigger slot and a portal popup. The popup mounts only when open, so there is no root.',
+  DialogClose:
+    'Renders only inside the open popup, which a portal mounts after hydration. Base UI passes className through.',
+  Menu: 'Renders its trigger and a portal popup. The popup mounts only when open, so there is no root.',
+  MenuGroup: 'Renders only inside the open Menu popup.',
+  MenuItem: 'Renders only inside the open Menu popup.',
+  MenuSeparator: 'Renders only inside the open Menu popup.',
+  Sheet:
+    'Renders a trigger slot and a portal popup. The popup mounts only when open, so there is no root.',
+  SheetClose:
+    'Renders only inside the open popup, which a portal mounts after hydration. Base UI passes className through.',
+  ToastProvider: 'Renders its children and a portal viewport. It has no element of its own.',
+  Tooltip:
+    'Renders the child it wraps and a portal popup. The child is the host element, so it keeps its own className.',
+};
+
+const exported = Object.keys(design)
+  .filter((name) => /^[A-Z]/.test(name))
+  .sort();
+
+/** The opening tags of a markup string, in document order. */
+const tagsOf = (html) =>
+  [...html.matchAll(/<([a-z][a-z0-9-]*)((?:\s[^>]*?)?)>/g)].map(([, name, attrs]) => ({
+    name,
+    attrs,
+  }));
+const classOf = (attrs) => /\sclass="([^"]*)"/.exec(` ${attrs}`)?.[1]?.split(/\s+/) ?? [];
+
+test('every exported component is a case or a stated exception, and nothing stale is listed', (t) => {
+  const listed = [...Object.keys(CASES), ...Object.keys(EXCEPTIONS)].sort();
+  assert.deepEqual(listed, exported);
+  for (const [name, reason] of Object.entries(EXCEPTIONS)) assert.ok(reason.length > 20, name);
+  t.diagnostic(
+    `className test covers ${Object.keys(CASES).length} of ${exported.length} exported components`,
+  );
+  for (const [component, reason] of Object.entries(EXCEPTIONS)) {
+    t.diagnostic(`exception ${component}: ${reason}`);
+  }
+});
+
+for (const [name, { props, wrap, control, bare }] of Object.entries(CASES)) {
+  test(`${name} passes className after its own class and a data attribute to its root`, () => {
+    const element = h(design[name], { ...props, ...HOST });
+    const tags = tagsOf(renderToStaticMarkup(wrap ? wrap(element) : element));
+    const hosted = tags.filter((tag) => classOf(tag.attrs).includes('host-probe'));
+    assert.equal(hosted.length, 1, `${name}: className reached ${hosted.length} elements`);
+    const [root] = hosted;
+    if (!wrap) assert.equal(root, tags[0], `${name}: className is not on the root element`);
+    const classes = classOf(root.attrs);
+    assert.equal(classes.at(-1), 'host-probe', `${name}: className is not last`);
+    if (!bare)
+      assert.match(classes[0] ?? '', /^os-/, `${name}: its own class is gone or not first`);
+    const carrier = control ? tags.find((tag) => tag.name === control) : root;
+    assert.ok(carrier, `${name}: no <${control}> rendered`);
+    assert.match(
+      carrier.attrs,
+      /data-probe="yes"/,
+      `${name}: data attribute did not reach <${carrier.name}>`,
+    );
+  });
+}
+
+test('a link in Sidebar and TopBar keeps its own className after the component class', () => {
+  const link = { label: 'Runs', href: '/runs', className: 'host-probe' };
+  const sidebar = renderToStaticMarkup(h(design.Sidebar, { groups: [{ links: [link] }] }));
+  const topBar = renderToStaticMarkup(h(design.TopBar, { brand: 'B', links: [link] }));
+  for (const html of [sidebar, topBar]) {
+    const anchor = tagsOf(html).find((tag) => tag.name === 'a');
+    assert.ok(anchor);
+    const classes = classOf(anchor.attrs);
+    assert.match(classes[0] ?? '', /^os-/);
+    assert.equal(classes.at(-1), 'host-probe');
+  }
+});

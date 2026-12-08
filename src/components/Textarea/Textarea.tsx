@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Textarea.module.css';
 
 export type TextareaProps = ComponentProps<'textarea'> & {
@@ -7,11 +8,11 @@ export type TextareaProps = ComponentProps<'textarea'> & {
 };
 
 /** Multi-line text entry. Renders a native textarea with the same shape as Input. */
-export function Textarea({ invalid = false, ...rest }: TextareaProps) {
+export function Textarea({ invalid = false, className, ...rest }: TextareaProps) {
   return (
     <textarea
       {...rest}
-      className={s.root}
+      className={cx(s.root, className)}
       data-invalid={invalid ? '' : undefined}
       aria-invalid={invalid ? true : rest['aria-invalid']}
     />

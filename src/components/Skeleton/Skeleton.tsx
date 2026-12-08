@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './Skeleton.module.css';
 
 export type SkeletonProps = Omit<ComponentProps<'div'>, 'children'> & {
@@ -15,12 +16,13 @@ export function Skeleton({
   variant = 'text',
   size = 'md',
   length = 'full',
+  className,
   ...rest
 }: SkeletonProps) {
   return (
     <div
       {...rest}
-      className={s.root}
+      className={cx(s.root, className)}
       aria-hidden="true"
       data-variant={variant}
       data-size={size}

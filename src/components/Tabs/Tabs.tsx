@@ -1,5 +1,6 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import type { ComponentProps, ReactNode } from 'react';
+import { cx } from '../../cx';
 import s from './Tabs.module.css';
 
 export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
@@ -12,14 +13,14 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
 };
 
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
-export function Tabs({ value, defaultValue, onValueChange, ...rest }: TabsProps) {
+export function Tabs({ value, defaultValue, onValueChange, className, ...rest }: TabsProps) {
   return (
     <BaseTabs.Root
       {...rest}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
-      className={s.root}
+      className={cx(s.root, className)}
     />
   );
 }
@@ -30,8 +31,8 @@ export type TabsListProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
 };
 
 /** The row of tabs. Arrow keys, Home and End move between them. */
-export function TabsList({ label, ...rest }: TabsListProps) {
-  return <BaseTabs.List {...rest} aria-label={label} className={s.list} />;
+export function TabsList({ label, className, ...rest }: TabsListProps) {
+  return <BaseTabs.List {...rest} aria-label={label} className={cx(s.list, className)} />;
 }
 
 export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {
@@ -44,9 +45,9 @@ export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {
 };
 
 /** One tab. The selected tab is marked by weight and a rule under it. */
-export function TabsTab({ value, children, disabled, ...rest }: TabsTabProps) {
+export function TabsTab({ value, children, disabled, className, ...rest }: TabsTabProps) {
   return (
-    <BaseTabs.Tab {...rest} value={value} disabled={disabled} className={s.tab}>
+    <BaseTabs.Tab {...rest} value={value} disabled={disabled} className={cx(s.tab, className)}>
       {children}
     </BaseTabs.Tab>
   );
@@ -58,6 +59,6 @@ export type TabsPanelProps = Omit<ComponentProps<'div'>, 'defaultValue'> & {
 };
 
 /** The content of one tab. Only the selected panel is shown. */
-export function TabsPanel({ value, ...rest }: TabsPanelProps) {
-  return <BaseTabs.Panel {...rest} value={value} className={s.panel} />;
+export function TabsPanel({ value, className, ...rest }: TabsPanelProps) {
+  return <BaseTabs.Panel {...rest} value={value} className={cx(s.panel, className)} />;
 }
