@@ -51,6 +51,8 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 
 ## Density
 
+Overlays declare an `open` step and a `keyboard` table in `<Name>.gates.ts`. See [plain HTML](plain-html.md).
+
 Add a row to `<Name>.gates.ts` for every fixed size the [design language](design-language.md) names, such as height, padding, radius or type size. The density gate measures each row in every theme and scheme, in both renderings.
 
 ## Gates
