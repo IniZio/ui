@@ -29,6 +29,7 @@ if (existsSync(dir)) usage('src/components/' + name + ' already exists.');
 const cls = scopedName('root', name + '.module.css');
 
 const component = `import type { ComponentProps } from 'react';
+import { cx } from '../../cx';
 import s from './${name}.module.css';
 
 export type ${name}Props = ComponentProps<'div'> & {
@@ -37,8 +38,8 @@ export type ${name}Props = ComponentProps<'div'> & {
 };
 
 /** Replace with a one-line summary of what ${name} is for. */
-export function ${name}({ variant = 'default', ...rest }: ${name}Props) {
-  return <div {...rest} className={s.root} data-variant={variant} />;
+export function ${name}({ variant = 'default', className, ...rest }: ${name}Props) {
+  return <div {...rest} className={cx(s.root, className)} data-variant={variant} />;
 }
 `;
 

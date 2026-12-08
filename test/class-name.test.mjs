@@ -6,8 +6,9 @@ import * as design from '@inizio/ui';
 
 // The rule: a component's root takes a className after its own class, and every other prop the
 // component does not use itself, so a host can place it with layout utilities.
-// The list of components comes from the package's exports. A new export must be added to CASES
-// or to EXCEPTIONS, so this test cannot pass while a component drops className.
+// The list of components comes from the package's exports. An export with no entry in CASES is
+// rendered with no props, so a new component is covered from its first commit. One that needs
+// props to render gets a CASES entry; one with no root of its own gets an EXCEPTIONS entry.
 
 const HOST = { className: 'host-probe', 'data-probe': 'yes' };
 
@@ -98,19 +99,25 @@ const tagsOf = (html) =>
   }));
 const classOf = (attrs) => /\sclass="([^"]*)"/.exec(` ${attrs}`)?.[1]?.split(/\s+/) ?? [];
 
-test('every exported component is a case or a stated exception, and nothing stale is listed', (t) => {
-  const listed = [...Object.keys(CASES), ...Object.keys(EXCEPTIONS)].sort();
-  assert.deepEqual(listed, exported);
-  for (const [name, reason] of Object.entries(EXCEPTIONS)) assert.ok(reason.length > 20, name);
-  t.diagnostic(
-    `className test covers ${Object.keys(CASES).length} of ${exported.length} exported components`,
+const covered = exported.filter((name) => !(name in EXCEPTIONS));
+
+test('nothing stale is listed, and no component is both a case and an exception', (t) => {
+  const listed = [...Object.keys(CASES), ...Object.keys(EXCEPTIONS)];
+  assert.deepEqual(
+    listed.filter((name) => !exported.includes(name)),
+    [],
+    'listed but not exported',
   );
+  assert.equal(new Set(listed).size, listed.length, 'a component is listed twice');
+  for (const [name, reason] of Object.entries(EXCEPTIONS)) assert.ok(reason.length > 20, name);
+  t.diagnostic(`className test covers ${covered.length} of ${exported.length} exported components`);
   for (const [component, reason] of Object.entries(EXCEPTIONS)) {
     t.diagnostic(`exception ${component}: ${reason}`);
   }
 });
 
-for (const [name, { props, wrap, control, bare }] of Object.entries(CASES)) {
+for (const name of covered) {
+  const { props = {}, wrap, control, bare } = CASES[name] ?? {};
   test(`${name} passes className after its own class and a data attribute to its root`, () => {
     const element = h(design[name], { ...props, ...HOST });
     const tags = tagsOf(renderToStaticMarkup(wrap ? wrap(element) : element));
