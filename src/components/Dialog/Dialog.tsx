@@ -1,0 +1,35 @@
+import { Dialog as BaseDialog } from '@base-ui/react/dialog';
+import type { ReactNode } from 'react';
+import s from './Dialog.module.css';
+
+export type DialogProps = {
+  /** Whether the dialog is shown. */
+  open: boolean;
+  /** Called with the next open state when the user closes or opens the dialog. */
+  onOpenChange: (open: boolean) => void;
+  /** Heading that names the dialog for assistive technology. */
+  title: ReactNode;
+  /** Supporting text under the title. */
+  text: ReactNode;
+  /** Buttons shown at the bottom, right aligned. */
+  actions: ReactNode;
+};
+
+/** Modal dialog with a title, text and an action row. Built on Base UI. */
+export function Dialog({ open, onOpenChange, title, text, actions }: DialogProps) {
+  return (
+    <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
+      <BaseDialog.Portal>
+        <BaseDialog.Backdrop className={s.backdrop} />
+        <BaseDialog.Popup className={s.popup}>
+          <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
+          <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
+          <div className={s.actions}>{actions}</div>
+        </BaseDialog.Popup>
+      </BaseDialog.Portal>
+    </BaseDialog.Root>
+  );
+}
+
+/** Closes the surrounding dialog when pressed. */
+export const DialogClose = BaseDialog.Close;

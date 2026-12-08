@@ -1,0 +1,60 @@
+@layer components {
+  .root {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--h-control);
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--radius-control);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-strong);
+    white-space: nowrap;
+    cursor: pointer;
+    background: var(--hover);
+    color: var(--text);
+    transition: background-color var(--dur-fast) var(--ease);
+  }
+  .root:hover {
+    background: color-mix(in oklch, var(--hover), var(--text) 7%);
+  }
+  .root[data-variant='quiet'] {
+    background: transparent;
+  }
+  .root[data-variant='quiet']:hover {
+    background: var(--hover);
+  }
+  .root[data-variant='primary'] {
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .root[data-variant='primary']:hover {
+    background: color-mix(in oklch, var(--primary), var(--on-primary) 12%);
+  }
+  .root[data-variant='danger'] {
+    color: var(--bad);
+  }
+  .root[data-variant='destructive'] {
+    background: var(--bad-fill);
+    color: var(--on-bad);
+  }
+  .root[data-variant='destructive']:hover {
+    background: color-mix(in oklch, var(--bad-fill), var(--on-bad) 12%);
+  }
+  .root[data-size='sm'] {
+    height: var(--h-control-sm);
+    padding: 0 10px;
+  }
+  .root:disabled,
+  .root[aria-disabled='true'],
+  .root[data-disabled] {
+    background: var(--sunken);
+    color: var(--disabled);
+    cursor: not-allowed;
+  }
+  .root[data-variant='quiet']:disabled {
+    background: transparent;
+  }
+}

@@ -1,0 +1,9 @@
+@layer tokens {
+  :root[data-theme='authgear'] {
+    --k-accent: #176df3;
+    --k-tint-h: 255;
+    --k-tint-c: 0.008;
+    --k-font-body: 'Inter', system-ui, sans-serif;
+    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}

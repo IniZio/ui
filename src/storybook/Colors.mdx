@@ -1,0 +1,66 @@
+import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Foundations/Colors" />
+
+# Colors
+
+Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change.
+
+<ColorPalette>
+  <ColorItem
+    title="Surface"
+    subtitle="--bg, --raised, --sunken, --hover, --selected"
+    colors={{
+      bg: 'var(--bg)',
+      raised: 'var(--raised)',
+      sunken: 'var(--sunken)',
+      hover: 'var(--hover)',
+      selected: 'var(--selected)',
+    }}
+  />
+  <ColorItem
+    title="Text"
+    subtitle="--text, --muted, --faint, --disabled"
+    colors={{
+      text: 'var(--text)',
+      muted: 'var(--muted)',
+      faint: 'var(--faint)',
+      disabled: 'var(--disabled)',
+    }}
+  />
+  <ColorItem
+    title="Line"
+    subtitle="--line, --line-strong"
+    colors={{ line: 'var(--line)', 'line-strong': 'var(--line-strong)' }}
+  />
+  <ColorItem
+    title="Accent"
+    subtitle="--accent, --accent-fill, --accent-soft, --primary"
+    colors={{
+      accent: 'var(--accent)',
+      'accent-fill': 'var(--accent-fill)',
+      'accent-soft': 'var(--accent-soft)',
+      primary: 'var(--primary)',
+    }}
+  />
+  <ColorItem
+    title="Status"
+    subtitle="--ok, --warn, --bad, --info"
+    colors={{
+      ok: 'var(--ok)',
+      warn: 'var(--warn)',
+      bad: 'var(--bad)',
+      info: 'var(--info)',
+    }}
+  />
+  <ColorItem
+    title="Status soft"
+    subtitle="--ok-soft, --warn-soft, --bad-soft, --info-soft"
+    colors={{
+      'ok-soft': 'var(--ok-soft)',
+      'warn-soft': 'var(--warn-soft)',
+      'bad-soft': 'var(--bad-soft)',
+      'info-soft': 'var(--info-soft)',
+    }}
+  />
+</ColorPalette>

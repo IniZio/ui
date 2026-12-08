@@ -1,0 +1,6 @@
+dist
+storybook-static
+.local-shots
+pnpm-lock.yaml
+node_modules
+docs/charter.md
