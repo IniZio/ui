@@ -1,3 +1,5 @@
+import type { KeyStep, OpenStep } from './overlay.ts';
+
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
 export const CONTROL_RADIUS = {
   default: 3,
@@ -34,4 +36,8 @@ export type ComponentGates = {
   interactive?: false;
   /** Selector of AllVariants cells the parity gate also compares one by one, for small specimens. */
   parityCells?: string;
+  /** An overlay: parity, axe and density run after this step opens it, in both renderings. */
+  open?: OpenStep;
+  /** Steps the keyboard gate runs on the story, the fixture, and the fixture inserted after load. */
+  keyboard?: readonly KeyStep[];
 };

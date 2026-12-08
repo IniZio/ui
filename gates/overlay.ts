@@ -1,0 +1,61 @@
+import { expect, type Locator, type Page } from '@playwright/test';
+import { VIEWPORT } from './env.ts';
+
+/** An element found by its ARIA role and accessible name, so one query fits both renderings. */
+export type ByRole = { role: Parameters<Page['getByRole']>[0]; name?: string };
+
+/** How the gates open an overlay before parity, axe and density measure it. */
+export type OpenStep = { activate: ByRole; shows: ByRole };
+
+export type Action =
+  | { focus: ByRole }
+  | { press: string }
+  /** A click on the page corner, outside any centred popup. */
+  | { click: 'outside' };
+
+export type Expectation =
+  | { focused: ByRole }
+  /** Focus is on the element or inside it. */
+  | { focusIn: ByRole }
+  | { shown: ByRole }
+  | { hidden: ByRole };
+
+/** One row of a keyboard table: actions in order, then one expected state. */
+export type KeyStep = { name: string; do?: readonly Action[]; expect: Expectation };
+
+const find = (page: Page, q: ByRole): Locator =>
+  page.getByRole(q.role, q.name === undefined ? {} : { name: q.name, exact: true });
+
+/** Clicks the trigger, waits for the overlay, and parks the pointer so no hover state remains. */
+export async function openOverlay(page: Page, step: OpenStep) {
+  await find(page, step.activate).click();
+  await expect(find(page, step.shows)).toBeVisible();
+  await page.mouse.move(0, 0);
+  await page.evaluate(
+    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+  );
+}
+
+async function act(page: Page, action: Action) {
+  if ('focus' in action) await find(page, action.focus).focus();
+  else if ('press' in action) await page.keyboard.press(action.press);
+  else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
+}
+
+async function check(page: Page, want: Expectation, label: string) {
+  if ('focused' in want) return expect.soft(find(page, want.focused), label).toBeFocused();
+  if ('shown' in want) return expect.soft(find(page, want.shown), label).toBeVisible();
+  if ('hidden' in want) return expect.soft(find(page, want.hidden), label).toHaveCount(0);
+  const within = find(page, want.focusIn);
+  await expect.soft
+    .poll(() => within.evaluate((el) => el.contains(document.activeElement)), { message: label })
+    .toBe(true);
+}
+
+/** Runs every step in order, soft-asserting each, so one report names every failing step. */
+export async function runKeyboard(page: Page, steps: readonly KeyStep[], rendering: string) {
+  for (const step of steps) {
+    for (const action of step.do ?? []) await act(page, action);
+    await check(page, step.expect, `${rendering}: ${step.name}`);
+  }
+}
