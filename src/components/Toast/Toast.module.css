@@ -1,0 +1,92 @@
+@layer components {
+  /* A floating surface in the corner: shadow with its own contact ring, no border. The glyph carries
+     the tone. The viewport is a popover in plain HTML and a portalled div in React, so it places
+     itself and shows only while open. */
+  .viewport {
+    position: fixed;
+    inset: auto 16px 16px auto;
+    z-index: var(--z-toast);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(360px, calc(100vw - 32px));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    overflow: visible;
+  }
+  .viewport[popover]:not(:popover-open) {
+    display: none;
+  }
+  .root {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 6px 6px 6px 12px;
+    border-radius: var(--radius-float);
+    background: var(--float);
+    color: var(--text);
+    box-shadow: var(--shadow-float);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  /* A toast past the provider's limit waits, inert, until one ahead of it closes. */
+  .root[hidden],
+  .root[data-limited] {
+    display: none;
+  }
+  .root > svg {
+    margin-top: calc((var(--h-control-sm) - var(--glyph)) / 2);
+    color: var(--muted);
+  }
+  .root[data-tone='ok'] > svg {
+    color: var(--ok);
+  }
+  .root[data-tone='info'] > svg {
+    color: var(--info);
+  }
+  .root[data-tone='warn'] > svg {
+    color: var(--warn);
+  }
+  .root[data-tone='bad'] > svg {
+    color: var(--bad);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding-block: calc((var(--h-control-sm) - var(--lh-body)) / 2);
+    font: inherit;
+  }
+  .action,
+  .close {
+    flex: none;
+    height: var(--h-control-sm);
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+  }
+  .action {
+    padding: 0 8px;
+    font-weight: var(--weight-strong);
+  }
+  .close {
+    display: grid;
+    place-items: center;
+    width: var(--h-control-sm);
+    padding: 0;
+  }
+  .action:hover,
+  .close:hover {
+    background: color-mix(in oklch, currentcolor 9%, transparent);
+  }
+  .action:active,
+  .close:active {
+    background: color-mix(in oklch, currentcolor 16%, transparent);
+  }
+}

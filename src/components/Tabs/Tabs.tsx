@@ -1,0 +1,63 @@
+import { Tabs as BaseTabs } from '@base-ui/react/tabs';
+import type { ComponentProps, ReactNode } from 'react';
+import s from './Tabs.module.css';
+
+export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
+  /** Value of the selected tab, when the parent holds the state. */
+  value?: string;
+  /** Value of the tab selected first, when the Tabs hold the state. */
+  defaultValue?: string;
+  /** Called with the value of the tab the user selected. */
+  onValueChange?: (value: string) => void;
+};
+
+/** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
+export function Tabs({ value, defaultValue, onValueChange, ...rest }: TabsProps) {
+  return (
+    <BaseTabs.Root
+      {...rest}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+      className={s.root}
+    />
+  );
+}
+
+export type TabsListProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
+  /** Names the list of tabs for assistive technology. */
+  label: string;
+};
+
+/** The row of tabs. Arrow keys, Home and End move between them. */
+export function TabsList({ label, ...rest }: TabsListProps) {
+  return <BaseTabs.List {...rest} aria-label={label} className={s.list} />;
+}
+
+export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {
+  /** Matches the value of the TabsPanel this tab shows. */
+  value: string;
+  /** The tab label. Keep it to one or two words. */
+  children: ReactNode;
+  /** Blocks selection and takes the tab out of the arrow key order. */
+  disabled?: boolean;
+};
+
+/** One tab. The selected tab is marked by weight and a rule under it. */
+export function TabsTab({ value, children, disabled, ...rest }: TabsTabProps) {
+  return (
+    <BaseTabs.Tab {...rest} value={value} disabled={disabled} className={s.tab}>
+      {children}
+    </BaseTabs.Tab>
+  );
+}
+
+export type TabsPanelProps = Omit<ComponentProps<'div'>, 'defaultValue'> & {
+  /** Matches the value of the TabsTab that shows this panel. */
+  value: string;
+};
+
+/** The content of one tab. Only the selected panel is shown. */
+export function TabsPanel({ value, ...rest }: TabsPanelProps) {
+  return <BaseTabs.Panel {...rest} value={value} className={s.panel} />;
+}

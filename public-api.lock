@@ -62,7 +62,16 @@ os-switch-input
 os-switch-thumb
 os-switch-track
 os-table
+os-tabs
+os-tabs-list
+os-tabs-panel
+os-tabs-tab
 os-textarea
+os-toast
+os-toast-action
+os-toast-close
+os-toast-text
+os-toast-viewport
 os-top-bar
 os-top-bar-brand
 os-top-bar-end

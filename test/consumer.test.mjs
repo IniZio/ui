@@ -43,10 +43,27 @@ test('the ./os.js export is a classic script that only adds listeners on documen
   assert.match(href, /\/dist\/os\.js$/);
   const code = await readFile(fileURLToPath(href), 'utf8');
   assert.doesNotMatch(code, /setAttribute\(\s*['"`]style/);
-  const listened = [];
-  const document = { addEventListener: (type) => listened.push(type) };
+  const listened = new Map();
+  const document = { addEventListener: (type, _fn, capture) => listened.set(type, capture) };
   new Script(code).runInContext(createContext({ document }));
-  assert.deepEqual(listened, ['keydown']);
+  assert.deepEqual([...listened.keys()].sort(), [
+    'click',
+    'focusin',
+    'focusout',
+    'keydown',
+    'mouseout',
+    'mouseover',
+    'toggle',
+  ]);
+});
+
+test('os.js captures toggle, which does not bubble, and bubbles every other event', async () => {
+  const href = import.meta.resolve('@inizio/ui/os.js');
+  const code = await readFile(fileURLToPath(href), 'utf8');
+  const listened = new Map();
+  const document = { addEventListener: (type, _fn, capture) => listened.set(type, capture) };
+  new Script(code).runInContext(createContext({ document }));
+  for (const [type, capture] of listened) assert.equal(capture, type === 'toggle', type);
 });
 
 test('Icon renders the os-icon class, hidden unless it has a label', () => {

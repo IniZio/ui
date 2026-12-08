@@ -1,0 +1,85 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { Button } from '../Button/Button';
+import { ToastProvider, useToast, type ToastTone } from './Toast';
+
+const TONES = ['ok', 'info', 'warn', 'bad'] as const satisfies readonly ToastTone[];
+
+type ToastDemoProps = {
+  /** The message. */
+  text: string;
+  /** What the toast reports. */
+  tone: ToastTone;
+  /** Label of the action button. Empty for no action. */
+  action: string;
+  /** Milliseconds before the toast dismisses itself. */
+  timeout: number;
+};
+
+/** Shows one toast from a button. */
+function ToastDemo({ text, tone, action, timeout }: ToastDemoProps) {
+  const toast = useToast();
+  return (
+    <Button
+      onClick={() =>
+        toast.add({ text, tone, action: action ? { label: action } : undefined, timeout })
+      }
+    >
+      Show notification
+    </Button>
+  );
+}
+
+const meta = {
+  title: 'Base Components/Feedback/Toast',
+  component: ToastDemo,
+  args: { text: 'Run queued', tone: 'ok', action: 'Undo', timeout: 5000 },
+  argTypes: {
+    text: { control: 'text' },
+    tone: { control: 'inline-radio', options: TONES },
+    action: { control: 'text' },
+    timeout: { control: 'number' },
+  },
+  decorators: [
+    (Story) => (
+      <ToastProvider>
+        <Story />
+      </ToastProvider>
+    ),
+  ],
+  parameters: { docs: { story: { inline: false, iframeHeight: 240 } } },
+} satisfies Meta<typeof ToastDemo>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Play with every prop via controls, then press the button to show a toast. */
+export const Default: Story = {};
+
+const ALL = [
+  { tone: 'ok', text: 'Run queued', action: 'Undo' },
+  { tone: 'info', text: 'Maintenance starts at 22:00 UTC.', action: null },
+  { tone: 'warn', text: '2 runs are waiting for approval.', action: 'Review' },
+  { tone: 'bad', text: 'The deploy to production failed.', action: 'View log' },
+] as const;
+
+function AllToasts() {
+  const toast = useToast();
+  return (
+    <Button
+      onClick={() => {
+        for (const { tone, text, action } of ALL) {
+          toast.add({ text, tone, action: action ? { label: action } : undefined, timeout: 5000 });
+        }
+      }}
+    >
+      Show notifications
+    </Button>
+  );
+}
+
+/** The button opens one toast of every tone, as a stack. The gates open it, then measure and drive it. */
+export const AllVariants: Story = {
+  render: () => <AllToasts />,
+  parameters: { controls: { disable: true } },
+};
