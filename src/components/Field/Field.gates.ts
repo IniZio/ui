@@ -1,0 +1,26 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+
+export default {
+  interactive: false,
+  density: [
+    {
+      name: 'Field label',
+      selector: '.os-field-label',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 28,
+    },
+    {
+      name: 'Field help',
+      selector: '.os-field-help',
+      fontSize: 12,
+      lineHeight: 16,
+    },
+    {
+      name: 'Field error',
+      selector: '.os-field-error',
+      fontSize: 12,
+      lineHeight: 16,
+    },
+  ],
+} satisfies ComponentGates;

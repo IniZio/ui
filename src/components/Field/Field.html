@@ -1,0 +1,20 @@
+<div class="specimen-form">
+  <div class="os-field">
+    <label class="os-field-label" for="field-name">Name</label>
+    <input class="os-input" data-size="md" id="field-name" value="Fix flaky login test">
+  </div>
+  <div class="os-field">
+    <label class="os-field-label" for="field-notes">Notes</label>
+    <textarea class="os-textarea" rows="3" id="field-notes" aria-describedby="field-notes-help" placeholder="Why this run?"></textarea>
+    <p class="os-field-help" id="field-notes-help">Shown in the run summary.</p>
+  </div>
+  <div class="os-field" data-invalid="">
+    <label class="os-field-label" for="field-timeout">Timeout</label>
+    <input class="os-input" data-size="md" id="field-timeout" aria-describedby="field-timeout-error" aria-invalid="true" value="abc">
+    <p class="os-field-error" id="field-timeout-error">Enter a number of minutes.</p>
+  </div>
+  <div class="os-field" data-disabled="">
+    <label class="os-field-label" for="field-runner">Runner</label>
+    <input class="os-input" data-size="md" id="field-runner" disabled value="linux-x64">
+  </div>
+</div>
