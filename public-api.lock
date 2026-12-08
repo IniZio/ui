@@ -3,10 +3,10 @@
 # Run "make update-public-api" after an intended change.
 
 [classes]
+os-avatar
 os-banner
 os-banner-action
 os-banner-text
-os-avatar
 os-button
 os-checkbox
 os-checkbox-box
@@ -34,6 +34,7 @@ os-field-label
 os-icon
 os-icon-button
 os-input
+os-kbd
 os-page-head
 os-page-head-actions
 os-page-head-subtitle
@@ -47,10 +48,12 @@ os-panel-title
 os-select
 os-select-control
 os-select-glyph
+os-separator
 os-sidebar
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-skeleton
 os-switch
 os-switch-input
 os-switch-thumb
@@ -62,9 +65,6 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
-os-kbd
-os-separator
-os-skeleton
 
 [tokens]
 --accent
