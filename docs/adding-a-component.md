@@ -33,6 +33,7 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 - [ ] Each cell carries `data-state`. `parameters.pseudo` forces hover, pressed and focus on it.
 - [ ] No inline styles. The CSP gate fails a `style` attribute.
 - [ ] A grid with no interactive states sets `interactive: false` in `<Name>.gates.ts`.
+- [ ] A grid of small specimens sets `parityCells`, so parity also compares each cell.
 
 ## Fixture
 

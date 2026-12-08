@@ -11,6 +11,11 @@
   gap: 8px;
 }
 
+.specimen-zoom {
+  --glyph: 48px;
+  display: contents;
+}
+
 .token-table {
   border-collapse: collapse;
   width: 100%;

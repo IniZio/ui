@@ -19,13 +19,16 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every glyph in the table. Icons have no interactive states. */
+/** Every glyph at --glyph and at 48px, so the parity gate sees a changed stroke. No interactive states. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid">
       {GLYPH_NAMES.map((name) => (
         <span key={name} className="specimen-cell">
           <Icon name={name} />
+          <span className="specimen-zoom">
+            <Icon name={name} />
+          </span>
           {name}
         </span>
       ))}

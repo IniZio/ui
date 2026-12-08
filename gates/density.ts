@@ -32,4 +32,6 @@ export type ComponentGates = {
   reactOnly?: string;
   /** false when AllVariants has no hover, pressed or focus column, so the fixture forces none. */
   interactive?: false;
+  /** Selector of AllVariants cells the parity gate also compares one by one, for small specimens. */
+  parityCells?: string;
 };

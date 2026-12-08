@@ -1,36 +1,60 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { compare, MAX_DIFF_RATIO, writeEvidence } from '../compare.ts';
 import { MATRIX } from '../env.ts';
 import { fixtureRoot, openFixture, openStory, placeStoryAtOrigin, storyRoot } from '../pages.ts';
 import { forceStates } from '../pseudo.ts';
 import { discover, duals } from '../registry.ts';
 
-// G1. The story and the fixture paint the same pixels, within 0.1%.
+const shot = { animations: 'disabled' } as const;
+
+async function cellShots(page: Page, selector: string | undefined): Promise<Buffer[]> {
+  if (!selector) return [];
+  const cells = await page.locator(selector).all();
+  return Promise.all(cells.map((cell) => cell.screenshot(shot)));
+}
+
+/** Soft-asserts that two screenshots match within the limit; returns the ratio when sizes match. */
+function expectSame(label: string, story: Buffer, fixture: Buffer): number | null {
+  const result = compare(story, fixture);
+  if (!result.sameSize) {
+    writeEvidence(label, story, fixture);
+    expect
+      .soft(result.fixture, `${label}: size story ${result.story} vs fixture ${result.fixture}`)
+      .toEqual(result.story);
+    return null;
+  }
+  if (result.ratio > MAX_DIFF_RATIO) writeEvidence(label, story, fixture, result.diff);
+  expect
+    .soft(result.ratio, `${label}: differing pixels, limit ${MAX_DIFF_RATIO * 100}%`)
+    .toBeLessThanOrEqual(MAX_DIFF_RATIO);
+  return result.ratio;
+}
+
+// G1. The story and the fixture paint the same pixels, within 0.1%, as a whole and per cell.
 for (const component of duals(await discover())) {
+  const cells = component.gates.parityCells;
   for (const { theme, scheme } of MATRIX) {
     test(`G1 parity: ${component.name} ${theme}/${scheme}`, async ({ page, context }, info) => {
       await openStory(page, component.storyId, theme, scheme);
       await placeStoryAtOrigin(page);
-      const story = await storyRoot(page).screenshot({ animations: 'disabled' });
+      const story = await storyRoot(page).screenshot(shot);
+      const storyCells = await cellShots(page, cells);
 
       await openFixture(page, component.name, theme, scheme);
       if (component.gates.interactive !== false) await forceStates(context, page);
-      const fixture = await fixtureRoot(page).screenshot({ animations: 'disabled' });
+      const fixture = await fixtureRoot(page).screenshot(shot);
+      const fixtureCells = await cellShots(page, cells);
 
-      const result = compare(story, fixture);
       const label = `${component.name}__${theme}__${scheme}`;
-      if (!result.sameSize) {
-        writeEvidence(label, story, fixture);
-        expect
-          .soft(result.fixture, `size story ${result.story} vs fixture ${result.fixture}`)
-          .toEqual(result.story);
-        return;
+      const ratio = expectSame(label, story, fixture);
+      if (ratio !== null) {
+        info.annotations.push({ type: 'diff', description: `${(ratio * 100).toFixed(4)}%` });
       }
-      info.annotations.push({ type: 'diff', description: `${(result.ratio * 100).toFixed(4)}%` });
-      if (result.ratio > MAX_DIFF_RATIO) writeEvidence(label, story, fixture, result.diff);
-      expect(result.ratio, `differing pixels, limit ${MAX_DIFF_RATIO * 100}%`).toBeLessThanOrEqual(
-        MAX_DIFF_RATIO,
-      );
+      expect.soft(fixtureCells.length, `${cells} count`).toBe(storyCells.length);
+      storyCells.forEach((cell, i) => {
+        const other = fixtureCells[i];
+        if (other) expectSame(`${label}__cell${i}`, cell, other);
+      });
     });
   }
 }
