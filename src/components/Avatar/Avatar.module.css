@@ -1,0 +1,30 @@
+@layer components {
+  /* Round is the one shape the design language gives an avatar. Neutral fill: accent never sits on a surface. */
+  .root {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    background: var(--pressed);
+    color: var(--text);
+    font-size: var(--text-small);
+    line-height: 1;
+    font-weight: var(--weight-head);
+    white-space: nowrap;
+    overflow: hidden;
+    user-select: none;
+  }
+  .root[data-size='sm'] {
+    width: 24px;
+    height: 24px;
+    font-size: 11px;
+  }
+  .root[data-size='lg'] {
+    width: 36px;
+    height: 36px;
+    font-size: var(--text-body);
+  }
+}

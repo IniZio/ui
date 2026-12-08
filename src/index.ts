@@ -1,6 +1,7 @@
 import './styles/index.css';
 
 export * from './components/Banner';
+export * from './components/Avatar';
 export * from './components/Button';
 export * from './components/Checkbox';
 export * from './components/Dialog';
@@ -18,3 +19,6 @@ export * from './components/EmptyState';
 export * from './components/ErrorState';
 export * from './components/Icon';
 export * from './components/Panel';
+export * from './components/Kbd';
+export * from './components/Separator';
+export * from './components/Skeleton';

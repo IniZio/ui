@@ -1,0 +1,27 @@
+@layer components {
+  /* A line is a fill, not a border, so it has no corners and no second edge. Colour follows rank. */
+  .root {
+    flex: none;
+    align-self: stretch;
+    background: var(--line);
+  }
+  .root[data-orientation='horizontal'] {
+    height: 1px;
+  }
+  .root[data-orientation='vertical'] {
+    width: 1px;
+    min-height: var(--glyph);
+  }
+  .root[data-rank='strong'] {
+    background: var(--line-strong);
+  }
+  .root[data-rank='rule'] {
+    background: var(--rule);
+  }
+  .root[data-rank='rule'][data-orientation='horizontal'] {
+    height: var(--rule-heavy);
+  }
+  .root[data-rank='rule'][data-orientation='vertical'] {
+    width: var(--rule-heavy);
+  }
+}

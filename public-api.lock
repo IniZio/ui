@@ -6,6 +6,7 @@
 os-banner
 os-banner-action
 os-banner-text
+os-avatar
 os-button
 os-checkbox
 os-checkbox-box
@@ -61,6 +62,9 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
+os-kbd
+os-separator
+os-skeleton
 
 [tokens]
 --accent

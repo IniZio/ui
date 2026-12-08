@@ -58,4 +58,41 @@
 
 .specimen-surfaces > span {
   line-height: var(--h-control);
+.specimen-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+}
+
+.specimen-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  height: var(--h-control);
+  padding: 0 8px;
+  border-radius: var(--radius-mark);
+  color: var(--text);
+}
+.specimen-menu-item[data-highlighted] {
+  background: var(--selected);
+  color: var(--on-selected);
+}
+.specimen-menu-item[data-disabled] {
+  color: var(--disabled);
+}
+
+.specimen-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  width: 140px;
+}
+
+.specimen-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--h-control);
 }
