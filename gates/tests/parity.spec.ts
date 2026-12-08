@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { compare, MAX_DIFF_RATIO, writeEvidence } from '../compare.ts';
 import { MATRIX } from '../env.ts';
 import { fixtureRoot, openFixture, openStory, placeStoryAtOrigin, storyRoot } from '../pages.ts';
+import { openOverlay } from '../overlay.ts';
 import { forceStates } from '../pseudo.ts';
 import { discover, duals } from '../registry.ts';
 
@@ -32,17 +33,19 @@ function expectSame(label: string, story: Buffer, fixture: Buffer): number | nul
 
 // G1. The story and the fixture paint the same pixels, within 0.1%, as a whole and per cell.
 for (const component of duals(await discover())) {
-  const cells = component.gates.parityCells;
+  const { open, parityCells: cells } = component.gates;
   for (const { theme, scheme } of MATRIX) {
     test(`G1 parity: ${component.name} ${theme}/${scheme}`, async ({ page, context }, info) => {
       await openStory(page, component.storyId, theme, scheme);
       await placeStoryAtOrigin(page);
-      const story = await storyRoot(page).screenshot(shot);
+      if (open) await openOverlay(page, open);
+      const story = await (open ? page : storyRoot(page)).screenshot(shot);
       const storyCells = await cellShots(page, cells);
 
       await openFixture(page, component.name, theme, scheme);
       if (component.gates.interactive !== false) await forceStates(context, page);
-      const fixture = await fixtureRoot(page).screenshot(shot);
+      if (open) await openOverlay(page, open);
+      const fixture = await (open ? page : fixtureRoot(page)).screenshot(shot);
       const fixtureCells = await cellShots(page, cells);
 
       const label = `${component.name}__${theme}__${scheme}`;

@@ -1,6 +1,7 @@
 import { expect, test, type Locator } from '@playwright/test';
 import { CONTROL_RADIUS, FLOAT_RADIUS_EXTRA, type DensityRow } from '../density.ts';
 import { MATRIX, type Theme } from '../env.ts';
+import { openOverlay } from '../overlay.ts';
 import { openFixture, openStory } from '../pages.ts';
 import { discover, gated } from '../registry.ts';
 
@@ -54,6 +55,7 @@ for (const component of gated(await discover())) {
       test(`G6 density: ${component.name} ${rendering} ${theme}/${scheme}`, async ({ page }) => {
         if (rendering === 'react') await openStory(page, component.storyId, theme, scheme);
         else await openFixture(page, component.name, theme, scheme);
+        if (component.gates.open) await openOverlay(page, component.gates.open);
         for (const row of component.gates.density) {
           const want = expected(row, theme);
           const got = await measure(page.locator(row.selector).first());

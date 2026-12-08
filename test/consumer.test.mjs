@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { test } from 'node:test';
+import { Script, createContext } from 'node:vm';
 import { URL, fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -35,6 +36,17 @@ test('the ./icons.svg export resolves to a sprite with one symbol per glyph', as
   const svg = await readFile(fileURLToPath(href), 'utf8');
   const ids = [...svg.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
   assert.deepEqual(ids, GLYPH_NAMES);
+});
+
+test('the ./os.js export is a classic script that only adds listeners on document', async () => {
+  const href = import.meta.resolve('@inizio/ui/os.js');
+  assert.match(href, /\/dist\/os\.js$/);
+  const code = await readFile(fileURLToPath(href), 'utf8');
+  assert.doesNotMatch(code, /setAttribute\(\s*['"`]style/);
+  const listened = [];
+  const document = { addEventListener: (type) => listened.push(type) };
+  new Script(code).runInContext(createContext({ document }));
+  assert.deepEqual(listened, ['keydown']);
 });
 
 test('Icon renders the os-icon class, hidden unless it has a label', () => {

@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { Button } from '../Button/Button';
-import { Dialog, DialogClose } from './Dialog';
+import { Dialog, DialogClose, DialogTrigger, type DialogProps } from './Dialog';
 
 const meta = {
   title: 'Base Components/Overlays/Dialog',
@@ -16,6 +16,7 @@ const meta = {
         <DialogClose render={<Button variant="destructive" />}>Delete</DialogClose>
       </>
     ),
+    trigger: <DialogTrigger render={<Button />}>Delete project</DialogTrigger>,
     onOpenChange: () => {},
   },
   argTypes: {
@@ -23,6 +24,7 @@ const meta = {
     title: { control: 'text' },
     text: { control: 'text' },
     actions: { control: false },
+    trigger: { control: false },
     onOpenChange: { control: false },
   },
   parameters: { docs: { story: { inline: false, iframeHeight: 360 } } },
@@ -31,15 +33,17 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Play with every prop via controls. Closing the dialog sets open to false. */
-export const Default: Story = {
-  render: function DialogDefault(args) {
-    const [, updateArgs] = useArgs();
-    return <Dialog {...args} onOpenChange={(open) => updateArgs({ open })} />;
-  },
-};
+function DialogFromArgs(args: DialogProps) {
+  const [, updateArgs] = useArgs();
+  return <Dialog {...args} onOpenChange={(open) => updateArgs({ open })} />;
+}
 
-/** Dialog has no variant or size props yet, so this shows its one open state. */
+/** Play with every prop via controls. Closing the dialog sets open to false. */
+export const Default: Story = { render: DialogFromArgs };
+
+/** The trigger with the dialog closed, as a page shows it. The gates open it from the trigger. */
 export const AllVariants: Story = {
+  args: { open: false },
+  render: DialogFromArgs,
   parameters: { controls: { disable: true } },
 };

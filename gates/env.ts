@@ -30,7 +30,8 @@ export const MATRIX = THEMES.flatMap((theme) => SCHEMES.map((scheme) => ({ theme
 export const VIEWPORT = { width: 1280, height: 900 } as const;
 
 /** The only policy a plain-HTML product page gets in these gates. */
-export const FIXTURE_CSP = "default-src 'self'; style-src 'self'; font-src 'self'";
+export const FIXTURE_CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'";
 
 export const storyUrl = (id: string, theme: Theme, scheme: Scheme) =>
   `/iframe.html?id=${id}&viewMode=story&globals=theme:${theme};scheme:${scheme}`;

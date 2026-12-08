@@ -63,6 +63,7 @@ function hostPage(title: string, theme: string, scheme: string, fragment: string
     '<meta charset="utf-8">',
     `<title>${title}</title>`,
     ...links,
+    '<script src="/dist/os.js" defer></script>',
     '</head>',
     `<body>${fragment}</body>`,
     '</html>',
@@ -127,7 +128,12 @@ function sendFile(res: ServerResponse, pathname: string) {
   createReadStream(file).pipe(res);
 }
 
-for (const required of [join(PATHS.dist, 'os.css'), join(PATHS.storybook, 'index.json')]) {
+const REQUIRED = [
+  join(PATHS.dist, 'os.css'),
+  join(PATHS.dist, 'os.js'),
+  join(PATHS.storybook, 'index.json'),
+];
+for (const required of REQUIRED) {
   if (!existsSync(required)) {
     console.error(`${required} is missing. Run make build and make storybook-build first.`);
     process.exit(1);

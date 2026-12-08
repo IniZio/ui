@@ -18,6 +18,8 @@ Plain HTML products load `os.css` and use the `os-*` class names directly.
 <button class="os-button" data-variant="primary" data-size="md">Save</button>
 ```
 
+Overlays also load os.js. See [docs/plain-html.md](docs/plain-html.md).
+
 The package is private and not published. React 19 is a peer dependency.
 
 ## How the pieces fit
