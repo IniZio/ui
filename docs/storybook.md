@@ -1,6 +1,6 @@
 # Storybook
 
-The the team design system's Storybook follows the [the team Storybook Guideline](https://github.com/team/design-system/tree/main/storybook-standard). This page records how this project applies it.
+The the team design system's Storybook follows the team's internal Storybook guideline. This page records how this project applies it.
 
 | Topic       | Choice                                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------------------------- |
@@ -24,7 +24,7 @@ The the team design system's Storybook follows the [the team Storybook Guideline
 | ---------------------------------- | ---------------------------------------- |
 | `@storybook/addon-docs` (autodocs) | On                                       |
 | `@storybook/addon-a11y`            | On, global `a11y.test: "todo"`           |
-| `@team/storybook-addon-comments` | Off, out of scope for now                |
+| Comments add-on                    | Off, out of scope for now                |
 | `@storybook/addon-designs`         | Off, the project does not use Figma      |
 | `storybook-addon-pseudo-states`    | On, shows hover and focus in AllVariants |
 | `msw-storybook-addon`              | Off                                      |

@@ -9,21 +9,21 @@ Done means all of these hold.
 - A product adopts the system with one dependency and one theme file of at most 15 declarations.
 - Every theme passes 4.5:1 text contrast and 3:1 boundary contrast in light and dark. CI enforces it.
 - React and plain HTML render each component from the same stylesheet. CI fails above 0.1% differing pixels.
-- review-tool, artifact-host, moor and the Authgear portal delete their own tokens and primitives.
+- Three products adopt it and delete their own tokens and primitives. They are a review tool (the pilot), an artifact host and moor.
 
-workflow-app is a reference for which components are needed. It is not an adoption target.
+The Authgear portal and a document-workflow app are references only. They show which components are needed and how far an accent must stretch. They are not adoption targets.
 
 ## Why
 
 Each product built its own system. Surveyed 2026-12-08.
 
-| Product | Rendering | Styling | Primitives | Drift |
-|---|---|---|---|---|
-| artifact-host | Inertia React 19, HTML viewers from strings | Tailwind 4 | shadcn on Radix | 617 token variables, design language redone once |
-| review-tool | React 19 SPA | Tailwind 4 | shadcn on Base UI | Chart and brand tokens defined twice with different values |
-| moor | Go templ, htmx, no node step for CSS | Tailwind 4 standalone binary | none | CSS stack replaced three times in four weeks, no dark mode |
-| Authgear portal | React 18 SPA | Tailwind 3, 240 CSS Modules | Radix Themes | Four colour systems, 23 distinct radii |
-| workflow-app | React 19 SPA | Tailwind 4 | shadcn on Radix | 3,058 arbitrary colour classes, 18 distinct radii, glow tokens |
+| Product | Role | Rendering | Styling | Primitives | Drift |
+|---|---|---|---|---|---|
+| Artifact host | adopts | Inertia React 19, HTML viewers from strings | Tailwind 4 | shadcn on Radix | Generated token set, design language redone once |
+| Review tool | adopts, pilot | React 19 SPA | Tailwind 4 | shadcn on Base UI | Chart and brand tokens defined twice with different values |
+| moor | adopts | Go templ, htmx, no node step for CSS | Tailwind 4 standalone binary | none | CSS stack replaced three times in four weeks, no dark mode |
+| Authgear portal | reference | React 18 SPA | Tailwind 3, 240 CSS Modules | Radix Themes | Four colour systems, 23 distinct radii |
+| Document-workflow app | reference | React 19 SPA | Tailwind 4 | shadcn on Radix | Arbitrary colour classes throughout, many distinct radii, glow tokens |
 
 Three of them converged on the same dense look without coordination. That look is the default here.
 
@@ -59,13 +59,13 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
 | 2 | A theme holds knobs only: accent, neutral tint, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
-| 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor and the Authgear auth UI render HTML from Go. |
+| 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Cascade layers `reset, tokens, components`. Product CSS stays unlayered. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Dense defaults: 13/18 text, 28px controls, 36px rows, radius 6 and 8. | review-tool, moor and artifact-host chose these independently. |
+| 7 | Dense defaults: 13/18 text, 28px controls, 36px rows, radius 6 and 8. | Three products chose these independently. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
-| 10 | Storybook is the registry. Every component ships with stories that follow the design-system Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
+| 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
 | 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
 
 ## Prototype comparison
@@ -107,16 +107,15 @@ The first and last columns are close. The last wins on structure and needs no Ta
 flowchart LR
   A["scaffold, Storybook and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>direction picked from rendered candidates, then written rules"]
   B --> C["tier 1 components"]
-  C --> D["pilot: review-tool"]
+  C --> D["pilot: review tool"]
   D --> E["tier 2 patterns"]
-  E --> F["moor, artifact-host, Authgear portal"]
+  E --> F["moor, artifact host"]
 ```
 
-The look of the chosen prototype is rejected (2026-12-08). It matches the preset defaults that artifact-host lists as tells in its design notes: one radius on every control, unchosen Inter 13, pill badges, hierarchy built from one grey. The prototype settles structure only. Direction candidates are rendered and compared before any component is built.
+The look of the chosen prototype is rejected (2026-12-08). It matches the preset defaults on an internal list of template tells: one radius on every control, unchosen Inter 13, pill badges, hierarchy built from one grey. The prototype settles structure only. Direction candidates are rendered and compared before any component is built.
 
 ## Open questions
 
 - Package registry home. The repository is public `IniZio/design-system` for now.
 - Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
-- Whether the Authgear portal adopts the system or is only a reference.
 - How plain HTML gets menu, dialog and tab behaviour. Either the package ships one small script, or pages rely on native `<dialog>` and popover.
