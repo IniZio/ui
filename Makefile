@@ -30,7 +30,6 @@ storybook-build:
 
 ci: setup check-format lint build test storybook-build
 
-# Public contract gates. Added to ci as extra prerequisites.
 ci: check-public-api check-themes
 
 check-public-api: build
