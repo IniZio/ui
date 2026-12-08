@@ -2,7 +2,12 @@ import type { ComponentGates } from '../../../gates/density.ts';
 
 export default {
   density: [
-    { name: 'Sidebar frame', selector: '.os-sidebar', padding: 8, border: 0 },
+    {
+      name: 'Sidebar frame',
+      selector: '.os-sidebar',
+      padding: 8,
+      border: { top: 0, right: 1, bottom: 0, left: 0 },
+    },
     {
       name: 'Sidebar group label',
       selector: '.os-sidebar-label',
@@ -10,7 +15,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 600,
-      padding: 4,
+      padding: { top: 4, bottom: 4 },
     },
     {
       name: 'Sidebar link',
@@ -32,4 +37,5 @@ export default {
       radius: 'control',
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

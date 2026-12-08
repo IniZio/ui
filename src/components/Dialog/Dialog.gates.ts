@@ -16,7 +16,6 @@ export default {
       radius: 'float',
     },
   ],
-  interactive: false,
   open: { activate: trigger, shows: dialog },
   keyboard: [
     {

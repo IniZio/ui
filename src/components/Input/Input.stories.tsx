@@ -3,7 +3,7 @@ import '../../storybook/specimen.css';
 import { Input } from './Input';
 
 const SIZES = ['sm', 'md'] as const;
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'invalid', 'disabled'] as const;
+const STATES = ['rest', 'hover', 'focus', 'invalid', 'disabled'] as const;
 const ROWS = [
   { label: 'sm', size: 'sm', value: 'Fix flaky login test' },
   { label: 'md', size: 'md', value: 'Fix flaky login test' },
@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Both sizes in rest, hover, pressed, focus, invalid and disabled states, with and without a value. */
+/** Both sizes in rest, hover, focus, invalid and disabled states, with and without a value. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid specimen-fields">
@@ -57,7 +57,6 @@ export const AllVariants: Story = {
     controls: { disable: true },
     pseudo: {
       hover: '[data-state="hover"]',
-      active: '[data-state="pressed"]',
       focusVisible: '[data-state="focus"]',
     },
   },

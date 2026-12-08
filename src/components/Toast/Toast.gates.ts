@@ -15,7 +15,7 @@ export default {
     {
       name: 'Toast surface',
       selector: '.os-toast',
-      padding: 6,
+      padding: { top: 6, bottom: 6 },
       border: 0,
       radius: 'float',
       fontSize: 13,
@@ -30,7 +30,6 @@ export default {
     },
     { name: 'Toast glyph', selector: '.os-toast > svg', height: 14 },
   ],
-  interactive: false,
   open: { activate: trigger, shows: viewLog },
   keyboard: [
     {

@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Textarea } from './Textarea';
 
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'invalid', 'disabled'] as const;
+const STATES = ['rest', 'hover', 'focus', 'invalid', 'disabled'] as const;
 const ROWS = [
   { label: 'value', value: 'Rerun after the cache was cleared.\nOwner is on leave.' },
   { label: 'placeholder', value: '' },
@@ -26,7 +26,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Rest, hover, pressed, focus, invalid and disabled states, with and without a value. */
+/** Rest, hover, focus, invalid and disabled states, with and without a value. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid specimen-fields">
@@ -55,7 +55,6 @@ export const AllVariants: Story = {
     controls: { disable: true },
     pseudo: {
       hover: '[data-state="hover"]',
-      active: '[data-state="pressed"]',
       focusVisible: '[data-state="focus"]',
     },
   },

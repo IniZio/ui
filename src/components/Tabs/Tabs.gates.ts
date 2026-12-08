@@ -8,7 +8,7 @@ export default {
   density: [
     {
       name: 'Tab rest',
-      selector: '[role="tab"][data-state="rest"]',
+      selector: '.os-tabs-tab[data-state="rest"]',
       height: 26,
       fontSize: 13,
       lineHeight: 18,
@@ -18,7 +18,7 @@ export default {
     },
     {
       name: 'Tab selected',
-      selector: '[role="tab"][aria-selected="true"]',
+      selector: '.os-tabs-tab[aria-selected="true"]',
       height: 26,
       fontWeight: 500,
     },
@@ -78,4 +78,5 @@ export default {
       expect: { shown: panel('Hover') },
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

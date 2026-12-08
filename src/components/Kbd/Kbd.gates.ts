@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'Kbd alone',
-      selector: '[data-variant="auto"]',
+      selector: '.os-kbd[data-variant="auto"]:not([role="menu"] *)',
       height: 18,
       fontSize: 12,
       lineHeight: 16,
@@ -13,7 +13,7 @@ export default {
     },
     {
       name: 'Kbd plain',
-      selector: '[data-variant="plain"]',
+      selector: '.os-kbd[data-variant="plain"]',
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,
@@ -22,13 +22,12 @@ export default {
     },
     {
       name: 'Kbd in a menu',
-      selector: '[role="menu"] [data-variant="auto"]',
+      selector: '[role="menu"] .os-kbd[data-variant="auto"]',
       fontSize: 12,
       lineHeight: 16,
       border: 0,
       padding: 0,
     },
   ],
-  interactive: false,
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

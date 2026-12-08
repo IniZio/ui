@@ -3,18 +3,49 @@ import type { BrowserContext, CDPSession, Page } from '@playwright/test';
 /** Forcing lasts as long as the session, so a page that is forced after every load keeps one. */
 const sessions = new WeakMap<Page, CDPSession>();
 
-/** The states the Storybook story forces with the pseudo-states add-on, on the same elements. */
-export const FORCED_STATES = [
-  { selector: '[data-state="hover"]', pseudo: 'hover' },
-  { selector: '[data-state="pressed"]', pseudo: 'active' },
-  { selector: '[data-state="focus"]', pseudo: 'focus-visible' },
-] as const;
+/** The states a grid cell can have forced, each on the cell that carries its data-state. */
+export const FORCED = {
+  hover: { selector: '[data-state="hover"]', pseudo: 'hover' },
+  pressed: { selector: '[data-state="pressed"]', pseudo: 'active' },
+  focus: { selector: '[data-state="focus"]', pseudo: 'focus-visible' },
+} as const;
+
+export type ForcedState = keyof typeof FORCED;
+
+const ALL = Object.keys(FORCED) as ForcedState[];
 
 /**
- * Forces the pseudo-classes through the DevTools protocol, so the fixture's CSS stays untouched.
- * Throws when a selector matches nothing, since that would silently skip a state.
+ * What is wrong between the states a component declares and the data-state cells the page shows.
+ * A declared state needs a cell, and a cell for a forced state needs its declaration.
  */
-export async function forceStates(context: BrowserContext, page: Page): Promise<number> {
+export async function stateProblems(
+  page: Page,
+  declared: readonly ForcedState[],
+): Promise<string[]> {
+  const problems: string[] = [];
+  for (const state of ALL) {
+    const { selector } = FORCED[state];
+    const cells = await page.locator(selector).count();
+    if (declared.includes(state) && cells === 0) {
+      problems.push(`declares ${state} but has no ${selector} cell`);
+    }
+    if (!declared.includes(state) && cells > 0) {
+      const noun = cells === 1 ? 'cell' : 'cells';
+      problems.push(`has ${cells} ${selector} ${noun} but does not declare ${state}`);
+    }
+  }
+  return problems;
+}
+
+/**
+ * Forces the declared states through the DevTools protocol, so the fixture's CSS stays untouched.
+ * Run stateProblems first: it reports a declared state that has no cell to force.
+ */
+export async function forceStates(
+  context: BrowserContext,
+  page: Page,
+  declared: readonly ForcedState[],
+): Promise<number> {
   let cdp = sessions.get(page);
   if (!cdp) {
     cdp = await context.newCDPSession(page);
@@ -24,9 +55,9 @@ export async function forceStates(context: BrowserContext, page: Page): Promise<
   }
   const { root } = await cdp.send('DOM.getDocument', { depth: 0 });
   let forced = 0;
-  for (const { selector, pseudo } of FORCED_STATES) {
+  for (const state of declared) {
+    const { selector, pseudo } = FORCED[state];
     const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
-    if (nodeIds.length === 0) throw new Error(`no element matches ${selector} to force :${pseudo}`);
     for (const nodeId of nodeIds) {
       await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [pseudo] });
       forced += 1;

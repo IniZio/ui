@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'Checkbox row',
-      selector: 'label:has([data-state="rest"])',
+      selector: 'label.os-checkbox:has([data-state="rest"])',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -12,9 +12,10 @@ export default {
     },
     {
       name: 'Checkbox box',
-      selector: 'input[data-state="rest"]',
+      selector: 'input.os-checkbox-input[data-state="rest"]',
       height: 14,
       border: 1,
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

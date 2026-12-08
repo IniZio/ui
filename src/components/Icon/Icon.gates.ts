@@ -1,7 +1,12 @@
 import type { ComponentGates } from '../../../gates/density.ts';
 
 export default {
-  density: [{ name: 'Icon glyph', selector: '[data-glyph="bell"]', height: 14 }],
-  interactive: false,
+  density: [
+    {
+      name: 'Icon glyph',
+      selector: '.os-icon[data-glyph="bell"]:not(.specimen-zoom *)',
+      height: 14,
+    },
+  ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

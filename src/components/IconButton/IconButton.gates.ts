@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'IconButton md',
-      selector: '[data-size="md"][data-state="rest"]',
+      selector: '.os-icon-button[data-size="md"][data-state="rest"]',
       height: 28,
       border: 0,
       padding: 0,
@@ -12,12 +12,17 @@ export default {
     },
     {
       name: 'IconButton sm',
-      selector: '[data-size="sm"][data-state="rest"]',
+      selector: '.os-icon-button[data-size="sm"][data-state="rest"]',
       height: 26,
       border: 0,
       padding: 0,
       radius: 'control',
     },
-    { name: 'IconButton glyph', selector: '[data-size="md"][data-state="rest"] svg', height: 14 },
+    {
+      name: 'IconButton glyph',
+      selector: '.os-icon-button[data-size="md"][data-state="rest"] svg',
+      height: 14,
+    },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

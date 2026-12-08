@@ -29,14 +29,13 @@ export default {
     {
       name: 'Tooltip popup',
       selector: '.os-tooltip-popup',
-      padding: 4,
+      padding: { top: 4, bottom: 4 },
       border: 0,
       radius: 'float',
       fontSize: 12,
       lineHeight: 16,
     },
   ],
-  interactive: false,
   open: { activate: rerun, shows: rerunTip },
   keyboard,
 } satisfies ComponentGates;

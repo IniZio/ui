@@ -19,5 +19,4 @@ export default {
       fontWeight: 400,
     },
   ],
-  interactive: false,
 } satisfies ComponentGates;
