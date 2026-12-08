@@ -6,7 +6,6 @@
     border-collapse: separate;
     border-spacing: 0;
     text-align: left;
-    font-variant-numeric: tabular-nums;
   }
   .root th,
   .root td {
@@ -34,6 +33,10 @@
   }
   .root :is(th, td)[data-align='end'] {
     text-align: right;
+  }
+  .root :is(th, td)[data-align='end'],
+  .root td[data-kind='numeric'] {
+    font-variant-numeric: tabular-nums;
   }
   .root td[data-kind='id'] {
     color: var(--os-muted);

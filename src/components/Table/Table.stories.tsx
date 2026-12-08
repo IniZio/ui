@@ -9,6 +9,7 @@ type Sample = {
   name: string;
   duration: string;
   started: string;
+  steps: string;
   selected?: boolean;
   disabled?: boolean;
   interactive?: boolean;
@@ -23,6 +24,7 @@ const SAMPLES: Sample[] = [
     name: 'Fix flaky login test',
     duration: '4m 12s',
     started: '2 min ago',
+    steps: '12',
   },
   {
     state: 'hover',
@@ -31,6 +33,7 @@ const SAMPLES: Sample[] = [
     name: 'Bump Tailwind to 4.3.5',
     duration: '1m 03s',
     started: '9 min ago',
+    steps: '8',
     interactive: true,
   },
   {
@@ -40,6 +43,7 @@ const SAMPLES: Sample[] = [
     name: 'Add contrast test',
     duration: '0m 48s',
     started: '12 min ago',
+    steps: '6',
     interactive: true,
   },
   {
@@ -49,6 +53,7 @@ const SAMPLES: Sample[] = [
     name: 'Deploy preview',
     duration: '12m 40s',
     started: '20 min ago',
+    steps: '14',
     interactive: true,
     focusable: true,
   },
@@ -59,6 +64,7 @@ const SAMPLES: Sample[] = [
     name: 'Nightly audit',
     duration: '27m 09s',
     started: '31 min ago',
+    steps: '22',
     selected: true,
   },
   {
@@ -68,6 +74,7 @@ const SAMPLES: Sample[] = [
     name: 'Archive logs',
     duration: '-',
     started: '2 h ago',
+    steps: '-',
     disabled: true,
   },
   {
@@ -77,6 +84,7 @@ const SAMPLES: Sample[] = [
     name: 'Rebase stack',
     duration: '0m 09s',
     started: '1 h ago',
+    steps: '3',
     selected: true,
     interactive: true,
   },
@@ -87,6 +95,7 @@ const SAMPLES: Sample[] = [
     name: 'Tag release',
     duration: '2m 31s',
     started: '3 h ago',
+    steps: '9',
     selected: true,
     interactive: true,
   },
@@ -97,6 +106,7 @@ const SAMPLES: Sample[] = [
     name: 'Export report',
     duration: '0m 21s',
     started: '4 h ago',
+    steps: '2',
   },
   {
     state: 'hover',
@@ -105,6 +115,7 @@ const SAMPLES: Sample[] = [
     name: 'Sync labels',
     duration: '0m 05s',
     started: '5 h ago',
+    steps: '1',
     selected: true,
   },
 ];
@@ -133,6 +144,7 @@ function Head() {
           Duration
         </TableCell>
         <TableCell header>Started</TableCell>
+        <TableCell header>Steps</TableCell>
       </tr>
     </thead>
   );
@@ -154,6 +166,7 @@ export const Default: Story = {
                     <TableCell>{row.name}</TableCell>
                     <TableCell align="end">{row.duration}</TableCell>
                     <TableCell kind="muted">{row.started}</TableCell>
+                    <TableCell kind="numeric">{row.steps}</TableCell>
                   </TableRow>,
                 ]
               : [],
@@ -185,6 +198,7 @@ export const AllVariants: Story = {
               <TableCell>{row.name}</TableCell>
               <TableCell align="end">{row.duration}</TableCell>
               <TableCell kind="muted">{row.started}</TableCell>
+              <TableCell kind="numeric">{row.steps}</TableCell>
             </TableRow>
           ))}
         </tbody>

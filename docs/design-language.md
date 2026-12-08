@@ -27,7 +27,7 @@ A working tool should read like a well-made instrument.
 - The package ships them in an optional fonts stylesheet. The main stylesheet ships no font files.
 - A product theme may swap the text and brand faces. The moor fixture uses Figtree and Bricolage Grotesque.
 - Title size is one value for every product. Rank must look the same wherever a person works.
-- Numerals in tables and the pager count are tabular, so columns of figures align. Durations and counts align right. Running text keeps the font's own figures.
+- Numerals are tabular in the pager count and in table cells that align to the end or are marked numeric, so columns of figures align. Durations and counts align right. Text cells and running text keep the font's own figures, so a hyphen in a name keeps its width.
 - Mono marks text a machine produced. Never use it for labels or prose.
 - Names and values stay in text colour. Only ids, times, subtitles and help text are muted.
 
