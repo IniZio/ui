@@ -80,6 +80,23 @@
   :where([data-toolbar]) .root:disabled {
     border-color: transparent;
   }
+  .root[aria-busy='true'] {
+    color: var(--muted);
+    cursor: progress;
+  }
+  .root[aria-busy='true'][data-variant]:is(:hover, :active) {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root[aria-busy='true'] > svg:first-child {
+      animation: turn 1.2s linear infinite;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
   .root:has(> svg:first-child) {
     padding-left: 9px;
   }

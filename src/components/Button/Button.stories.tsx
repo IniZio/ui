@@ -4,15 +4,20 @@ import { Button } from './Button';
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'] as const;
 const SIZES = ['sm', 'md'] as const;
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
+const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled', 'busy'] as const;
 
 const meta = {
   title: 'Base Components/Forms/Button',
   component: Button,
-  args: { children: 'Save', variant: 'default', size: 'md', disabled: false },
+  args: { children: 'Save', variant: 'default', size: 'md', disabled: false, busy: false },
   argTypes: {
     children: { description: 'Button label.' },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the button.' },
+    busy: {
+      control: 'boolean',
+      description:
+        'An action is running. Shows a turning glyph and ignores presses, and the button keeps focus.',
+    },
     variant: { control: 'inline-radio', options: VARIANTS },
     size: { control: 'inline-radio', options: SIZES },
   },
@@ -24,10 +29,10 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every variant and size in rest, hover, pressed, focus and disabled states. Leave review comments here. */
+/** Every variant and size in rest, hover, pressed, focus, disabled and busy states. Leave review comments here. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="specimen-grid">
+    <div className="specimen-grid" data-cols="7">
       <span />
       {STATES.map((state) => (
         <span key={state}>{state}</span>
@@ -42,6 +47,7 @@ export const AllVariants: Story = {
               variant={variant}
               size={size}
               disabled={state === 'disabled'}
+              busy={state === 'busy'}
               data-state={state}
             >
               Save
