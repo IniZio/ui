@@ -22,6 +22,14 @@ import { discover, gated, type Gated } from '../registry.ts';
 // stops the next pair. Chrome slows a page that is not in front, so each page is raised before use.
 const PAIR_BUDGET_MS = 25_000;
 
+/**
+ * Chrome aborts requests in flight when a host network interface appears or goes, loopback
+ * included. Another process on the machine can cause that, so the fixture loads again instead
+ * of reporting it as a product failure. Every other failed request still fails the gate.
+ */
+const HOST_NETWORK_RELOADS = 2;
+const hostNetworkChanged = (problem: string) => problem.includes('net::ERR_NETWORK_CHANGED');
+
 /** Runs the setup the first time a check asks, and hands every later check the same outcome. */
 const once = (setup: () => Promise<void>) => {
   let done: Promise<void> | undefined;
@@ -128,7 +136,9 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
     });
     page.on('console', (m) => m.type() === 'error' && loading?.push(`console: ${m.text()}`));
     page.on('pageerror', (e) => loading?.push(`page error: ${e.message}`));
-    page.on('requestfailed', (r) => loading?.push(`request failed: ${r.url()}`));
+    page.on('requestfailed', (r) =>
+      loading?.push(`request failed: ${r.url()} ${r.failure()?.errorText ?? ''}`.trim()),
+    );
     page.on('response', (r) => r.status() >= 400 && loading?.push(`${r.status()}: ${r.url()}`));
   };
 
@@ -137,11 +147,19 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
     const problems: string[] = [];
     const loaded = once(async () => {
       await page.bringToFront();
-      loading = problems;
-      try {
-        await openFixture(page, c.name, theme, scheme);
-      } finally {
-        loading = null;
+      for (let reloads = 0; ; reloads += 1) {
+        problems.length = 0;
+        loading = problems;
+        try {
+          await openFixture(page, c.name, theme, scheme);
+        } finally {
+          loading = null;
+        }
+        if (reloads === HOST_NETWORK_RELOADS || !problems.some(hostNetworkChanged)) break;
+        info.annotations.push({
+          type: 'host network changed',
+          description: `${c.name} html ${theme}/${scheme}: fixture loaded again`,
+        });
       }
     });
     const plain = once(async () => {
