@@ -117,7 +117,6 @@ The look of the chosen prototype is rejected (2026-12-08). It matches the preset
 ## Open questions
 
 - Package registry home. The repository is public `IniZio/design-system` for now.
-- First pilot product.
 - Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
 - Whether the Authgear portal adopts the system or is only a reference.
 - How plain HTML gets menu, dialog and tab behaviour. Either the package ships one small script, or pages rely on native `<dialog>` and popover.
