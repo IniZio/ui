@@ -16,7 +16,7 @@ The the team design system's Storybook follows the team's internal Storybook gui
 - **Builder.** Vite. The package also builds with Vite, so Storybook reuses [`vite.config.ts`](../vite.config.ts), including the class-name function.
 - **Node.** 24. It is set in [`package.json`](../package.json) engines and in CI. Storybook 10 needs 20.16+, 22.19+ or 24+.
 - **Tokens.** [`tokens.css`](../src/styles/tokens.css). Product knobs come from the files in [`fixtures/themes`](../fixtures/themes).
-- **Fonts.** `@fontsource` packages load the fixture theme fonts in [`preview.tsx`](../.storybook/preview.tsx). The package ships no fonts.
+- **Fonts.** [`preview.tsx`](../.storybook/preview.tsx) loads the package's fonts stylesheet, so `make storybook` builds the package first. `@fontsource` packages load the faces the moor fixture theme names.
 
 ## Add-ons
 
@@ -33,11 +33,11 @@ The the team design system's Storybook follows the team's internal Storybook gui
 
 ## Sidebar
 
-| Group                          | Contains        | How the title is set |
-| ------------------------------ | --------------- | -------------------- |
-| `Introduction/*`               | Overview        | MDX `<Meta title>`   |
-| `Foundations/*`                | Colors          | MDX `<Meta title>`   |
-| `Base Components/<Category>/*` | Every component | explicit `title`     |
+| Group                          | Contains                                               | How the title is set |
+| ------------------------------ | ------------------------------------------------------ | -------------------- |
+| `Introduction/*`               | Overview                                               | MDX `<Meta title>`   |
+| `Foundations/*`                | Colors, Typography, Spacing, Radius, Elevation, Motion | MDX `<Meta title>`   |
+| `Base Components/<Category>/*` | Every component                                        | explicit `title`     |
 
 Base Components are grouped by category. The categories are Forms, Feedback, Overlays, Navigation and Data Display. The system has no product knowledge, so it has no `Components`, `Screens` or `Legacy` groups.
 
@@ -78,7 +78,7 @@ There are no languages and no breakpoints.
 
 ## For AI agents
 
-- **Design source.** the [charter](charter.md). The visual direction is still being chosen.
+- **Design source.** The [design language](design-language.md) for the look, the [charter](charter.md) for structure.
 - **Safe to edit when adding a component or story.** The `src/components` and `src/storybook` folders.
 - **Ask a dev first.** The `.storybook` and `.github` folders, and the Vite config.
 - **Before opening a PR,** run `make ci`.
