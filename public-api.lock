@@ -39,6 +39,8 @@ os-page-head
 os-page-head-actions
 os-page-head-subtitle
 os-page-head-title
+os-pager
+os-pager-label
 os-panel
 os-panel-actions
 os-panel-body
@@ -54,10 +56,12 @@ os-sidebar-label
 os-sidebar-link
 os-sidebar-list
 os-skeleton
+os-status
 os-switch
 os-switch-input
 os-switch-thumb
 os-switch-track
+os-table
 os-textarea
 os-top-bar
 os-top-bar-brand
@@ -65,10 +69,6 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
-os-pager
-os-pager-label
-os-status
-os-table
 
 [tokens]
 --accent
