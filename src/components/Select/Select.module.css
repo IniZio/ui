@@ -1,0 +1,53 @@
+@layer components {
+  /* An input-shaped control. The glyph is drawn over the right padding and never takes a click. */
+  .root {
+    position: relative;
+    display: inline-block;
+  }
+  .control {
+    display: block;
+    width: 100%;
+    height: var(--h-control);
+    padding: 0 29px 0 12px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    appearance: none;
+    background: var(--float);
+    color: var(--text);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    cursor: default;
+  }
+  .control:hover {
+    background: var(--hover);
+  }
+  .control:active {
+    background: var(--pressed);
+  }
+  .control[data-size='sm'] {
+    height: var(--h-control-sm);
+  }
+  .control[aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+  .control:disabled,
+  .control[aria-disabled='true'],
+  .control[data-disabled] {
+    border-color: var(--line);
+    background: transparent;
+    color: var(--disabled);
+  }
+  .glyph {
+    position: absolute;
+    inset: 0 9px 0 auto;
+    display: flex;
+    align-items: center;
+    color: var(--text);
+    pointer-events: none;
+  }
+  .root:has(.control:disabled, .control[aria-disabled='true'], .control[data-disabled]) .glyph {
+    color: var(--disabled);
+  }
+}

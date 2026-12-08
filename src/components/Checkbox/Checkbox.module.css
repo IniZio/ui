@@ -1,0 +1,99 @@
+@layer components {
+  /* The input is the box. Glyphs sit over it in the same grid cell and never take a click.
+     Hover and press read from the input or from its label, so the label text is a target too. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--h-control);
+    color: var(--text);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: 400;
+    cursor: default;
+    user-select: none;
+  }
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) {
+    color: var(--disabled);
+  }
+  .box {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--glyph);
+    height: var(--glyph);
+  }
+  .input,
+  .tick,
+  .dash {
+    grid-area: 1 / 1;
+  }
+  .input {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-mark);
+    appearance: none;
+    background: var(--raised);
+  }
+  .input:where(:hover, .root:hover *):where(:enabled) {
+    background: var(--hover);
+  }
+  .input:where(:active, .root:active *):where(:enabled) {
+    background: var(--pressed);
+  }
+  .input:where(:checked, :indeterminate, [data-indeterminate]) {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+  .input:where(:checked, :indeterminate, [data-indeterminate]):where(:hover, .root:hover *):where(
+      :enabled
+    ) {
+    background: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 12%
+    );
+  }
+  .input:where(:checked, :indeterminate, [data-indeterminate]):where(:active, .root:active *):where(
+      :enabled
+    ) {
+    background: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 24%
+    );
+  }
+  .input[aria-invalid='true'] {
+    border-color: var(--bad);
+  }
+  .input:disabled,
+  .input[aria-disabled='true'],
+  .input[data-disabled] {
+    border-color: var(--line);
+    background: transparent;
+  }
+  .tick,
+  .dash {
+    color: var(--on-selected);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .tick {
+    --glyph: 12px;
+    display: flex;
+  }
+  .dash {
+    width: 8px;
+    height: 2px;
+    border-radius: var(--radius-mark);
+    background: currentColor;
+  }
+  .input:checked:not(:indeterminate, [data-indeterminate]) ~ .tick,
+  .input:where(:indeterminate, [data-indeterminate]) ~ .dash {
+    visibility: visible;
+  }
+  .input:where(:disabled, [aria-disabled='true'], [data-disabled]) ~ :where(.tick, .dash) {
+    color: var(--disabled);
+  }
+}

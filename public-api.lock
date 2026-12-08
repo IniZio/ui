@@ -4,6 +4,11 @@
 
 [classes]
 os-button
+os-checkbox
+os-checkbox-box
+os-checkbox-dash
+os-checkbox-input
+os-checkbox-tick
 os-dialog-actions
 os-dialog-backdrop
 os-dialog-popup
@@ -31,6 +36,13 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
+os-select
+os-select-control
+os-select-glyph
+os-switch
+os-switch-input
+os-switch-thumb
+os-switch-track
 
 [tokens]
 --accent
