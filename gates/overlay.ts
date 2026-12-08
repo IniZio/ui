@@ -10,6 +10,9 @@ export type OpenStep = { activate: ByRole; shows: ByRole };
 export type Action =
   | { focus: ByRole }
   | { press: string }
+  | { hover: ByRole }
+  /** Waits, in ms, for a timer in the page. */
+  | { wait: number }
   /** A click on the page corner, outside any centred popup. */
   | { click: 'outside' };
 
@@ -39,6 +42,8 @@ export async function openOverlay(page: Page, step: OpenStep) {
 async function act(page: Page, action: Action) {
   if ('focus' in action) await find(page, action.focus).focus();
   else if ('press' in action) await page.keyboard.press(action.press);
+  else if ('hover' in action) await find(page, action.hover).hover();
+  else if ('wait' in action) await page.waitForTimeout(action.wait);
   else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
 }
 
