@@ -29,7 +29,6 @@ export function Tooltip({ label, children }: TooltipProps) {
     >
       <BaseTooltip.Trigger
         ref={trigger}
-        // An open tooltip must not draw the control as pressed, so the trigger's own marker is kept and Base UI's is dropped.
         render={cloneElement(children, { 'data-popup-open': children.props['data-popup-open'] })}
         delay={DELAY}
         closeOnClick={false}
