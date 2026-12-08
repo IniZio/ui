@@ -1,0 +1,49 @@
+@layer components {
+  /* Sized like the real thing, so nothing moves when it arrives. One neutral fill and no gradient.
+     The pulse runs only when the person has not asked for less motion. */
+  .root {
+    display: block;
+    flex: none;
+    box-sizing: border-box;
+    background: var(--pressed);
+  }
+  .root[data-variant='text'] {
+    height: var(--lh-body);
+    padding-block: 3px;
+    border-radius: var(--radius-mark);
+    background-clip: content-box;
+  }
+  .root[data-variant='text'][data-length='long'] {
+    width: 75%;
+  }
+  .root[data-variant='text'][data-length='short'] {
+    width: 40%;
+  }
+  .root[data-variant='control'] {
+    height: var(--h-control);
+    border-radius: var(--radius-control);
+  }
+  .root[data-variant='circle'] {
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-full);
+  }
+  .root[data-variant='circle'][data-size='sm'] {
+    width: 24px;
+    height: 24px;
+  }
+  .root[data-variant='circle'][data-size='lg'] {
+    width: 36px;
+    height: 36px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root {
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
