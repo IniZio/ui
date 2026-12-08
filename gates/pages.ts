@@ -15,8 +15,7 @@ export async function openStory(page: Page, id: string, theme: Theme, scheme: Sc
   await page.goto(storyUrl(id, theme, scheme));
   await page.waitForSelector('body.sb-show-main');
   await page.waitForFunction(() => {
-    const phase = (window as unknown as StorybookWindow).__STORYBOOK_PREVIEW__?.currentRender
-      ?.phase;
+    const phase = (window as Window & StorybookWindow).__STORYBOOK_PREVIEW__?.currentRender?.phase;
     if (phase === 'errored') throw new Error('the story errored while rendering');
     return phase === 'finished';
   });

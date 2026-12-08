@@ -13,7 +13,7 @@ const FORBIDDEN = [
 for (const component of duals(discover())) {
   test(`G3 csp: ${component.name} fixture has no style or script`, () => {
     const source = readFileSync(component.fixture, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
-    const found = FORBIDDEN.filter((f) => f.pattern.test(source)).map((f) => f.what);
+    const found = FORBIDDEN.flatMap((f) => (f.pattern.test(source) ? [f.what] : []));
     expect(found, `${component.name}.html contains`).toEqual([]);
   });
 

@@ -14,23 +14,31 @@ type IndexEntry = { id: string; type: string; importPath: string; exportName?: s
 
 export const fixturePath = (name: string) => join(PATHS.components, name, `${name}.html`);
 
-function readJson(path: string, hint: string): unknown {
+type StorybookIndexFile = { entries?: Record<string, IndexEntry> };
+type ReactOnlyFile = Record<string, string>;
+
+function readJson<T>(path: string, hint: string): T {
   if (!existsSync(path)) throw new Error(`${path} is missing. ${hint}`);
-  return JSON.parse(readFileSync(path, 'utf8'));
+  return JSON.parse(readFileSync(path, 'utf8')) as T;
 }
 
 function readIndex(): IndexEntry[] {
-  const raw = readJson(join(PATHS.storybook, 'index.json'), 'Run make storybook-build first.');
-  const entries = (raw as { entries?: Record<string, IndexEntry> }).entries;
+  const { entries } = readJson<StorybookIndexFile>(
+    join(PATHS.storybook, 'index.json'),
+    'Run make storybook-build first.',
+  );
   if (!entries) throw new Error('storybook-static/index.json has no entries');
   return Object.values(entries);
 }
 
 function readReactOnly(): Map<string, string> {
-  const raw = readJson(PATHS.reactOnly, 'It lists the components with no plain-HTML rendering.');
+  const raw = readJson<ReactOnlyFile>(
+    PATHS.reactOnly,
+    'It lists the components with no plain-HTML rendering.',
+  );
   const map = new Map<string, string>();
-  for (const [name, reason] of Object.entries(raw as Record<string, unknown>)) {
-    if (typeof reason !== 'string' || reason.trim() === '') {
+  for (const [name, reason] of Object.entries(raw)) {
+    if (String(reason).trim() === '') {
       throw new Error(`gates/react-only.json: ${name} needs a non-empty reason string`);
     }
     map.set(name, reason);
@@ -73,17 +81,22 @@ export function discover(): Component[] {
   const index = readIndex();
   const reactOnly = readReactOnly();
   const dirs = readdirSync(PATHS.components, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name)
+    .flatMap((d) => (d.isDirectory() ? [d.name] : []))
     .sort();
   const found = dirs.map((name) => classify(name, index, reactOnly));
-  const stale = [...reactOnly.keys()]
-    .filter((name) => !dirs.includes(name))
-    .map<Component>((name) => ({
-      kind: 'broken',
-      name,
-      problems: [`gates/react-only.json lists ${name}, but src/components/${name} does not exist`],
-    }));
+  const stale = [...reactOnly.keys()].flatMap<Component>((name) =>
+    dirs.includes(name)
+      ? []
+      : [
+          {
+            kind: 'broken',
+            name,
+            problems: [
+              `gates/react-only.json lists ${name}, but src/components/${name} does not exist`,
+            ],
+          },
+        ],
+  );
   return [...found, ...stale];
 }
 
