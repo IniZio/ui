@@ -13,12 +13,15 @@ export type DialogProps = {
   text: ReactNode;
   /** Buttons shown at the bottom, right aligned. */
   actions: ReactNode;
+  /** A DialogTrigger that opens the dialog and gets focus back when it closes. */
+  trigger?: ReactNode;
 };
 
 /** Modal dialog with a title, text and an action row. Built on Base UI. */
-export function Dialog({ open, onOpenChange, title, text, actions }: DialogProps) {
+export function Dialog({ open, onOpenChange, title, text, actions, trigger }: DialogProps) {
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
+      {trigger}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={s.backdrop} />
         <BaseDialog.Popup className={s.popup}>
@@ -30,6 +33,9 @@ export function Dialog({ open, onOpenChange, title, text, actions }: DialogProps
     </BaseDialog.Root>
   );
 }
+
+/** Opens the surrounding dialog when pressed. */
+export const DialogTrigger = BaseDialog.Trigger;
 
 /** Closes the surrounding dialog when pressed. */
 export const DialogClose = BaseDialog.Close;
