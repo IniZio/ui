@@ -14,7 +14,7 @@ for (const component of duals(await discover())) {
       const story = await storyRoot(page).screenshot({ animations: 'disabled' });
 
       await openFixture(page, component.name, theme, scheme);
-      await forceStates(context, page);
+      if (component.gates.interactive !== false) await forceStates(context, page);
       const fixture = await fixtureRoot(page).screenshot({ animations: 'disabled' });
 
       const result = compare(story, fixture);

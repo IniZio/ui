@@ -1,0 +1,15 @@
+@layer components {
+  /* Stroke style lives here, not on the glyph, so the inline SVG and the sprite share it. */
+  .root {
+    display: inline-block;
+    flex: none;
+    width: var(--glyph);
+    height: var(--glyph);
+    vertical-align: middle;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}

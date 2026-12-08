@@ -30,4 +30,6 @@ export type DensityRow = {
 export type ComponentGates = {
   density: readonly DensityRow[];
   reactOnly?: string;
+  /** false when AllVariants has no hover, pressed or focus column, so the fixture forces none. */
+  interactive?: false;
 };

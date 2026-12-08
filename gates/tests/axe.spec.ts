@@ -33,7 +33,7 @@ for (const component of duals(await discover())) {
     });
     test(`G2 axe html: ${label}`, async ({ page, context }) => {
       await openFixture(page, component.name, theme, scheme);
-      await forceStates(context, page);
+      if (component.gates.interactive !== false) await forceStates(context, page);
       await fixtureRoot(page).waitFor();
       const { violations } = await scan(page, { include: 'body' });
       expect(nodesOf(violations)).toEqual([]);

@@ -1,0 +1,27 @@
+import type { ComponentProps } from 'react';
+import { glyphMarkup, type GlyphName } from '../../icons/glyphs';
+import s from './Icon.module.css';
+
+export type { GlyphName } from '../../icons/glyphs';
+
+export type IconProps = Omit<ComponentProps<'svg'>, 'children' | 'dangerouslySetInnerHTML'> & {
+  /** Which glyph to draw. */
+  name: GlyphName;
+  /** Accessible name. Without one the icon is decorative and hidden from assistive technology. */
+  label?: string;
+};
+
+/** A glyph from the icon table, sized by --glyph and coloured by the text colour. */
+export function Icon({ name, label, ...rest }: IconProps) {
+  const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
+  return (
+    <svg
+      {...rest}
+      {...a11y}
+      className={s.root}
+      viewBox="0 0 16 16"
+      data-glyph={name}
+      dangerouslySetInnerHTML={{ __html: glyphMarkup(name) }}
+    />
+  );
+}

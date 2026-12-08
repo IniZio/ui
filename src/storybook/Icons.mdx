@@ -1,0 +1,41 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Icon } from '../components/Icon';
+import { GLYPHS, GLYPH_NAMES } from '../icons/glyphs';
+import './specimen.css';
+
+<Meta title="Foundations/Icons" />
+
+# Icons
+
+Every glyph is drawn on a 16 grid and shown at `--glyph`. One table in `src/icons/glyphs.ts` feeds the React `Icon` and the `icons.svg` sprite. Status shapes are filled so they read without colour.
+
+React products use `<Icon name="bell" />`. Pass `label` when the icon is the only name a control has.
+
+Plain HTML products use the sprite.
+
+```html
+<svg class="os-icon" aria-hidden="true"><use href="/assets/icons.svg#bell"></use></svg>
+```
+
+<table className="token-table">
+  <thead>
+    <tr>
+      <th scope="col">Glyph</th>
+      <th scope="col">Name</th>
+      <th scope="col">Paint</th>
+    </tr>
+  </thead>
+  <tbody>
+    {GLYPH_NAMES.map((name) => (
+      <tr key={name}>
+        <td>
+          <Icon name={name} />
+        </td>
+        <td>
+          <code>{name}</code>
+        </td>
+        <td>{GLYPHS[name].filled ? 'fill' : 'stroke'}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>

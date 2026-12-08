@@ -21,10 +21,11 @@
     },
     "./os.css": "./dist/os.css",
     "./fonts.css": "./dist/fonts.css",
+    "./icons.svg": "./dist/icons.svg",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-fonts.mjs",
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-fonts.mjs && node scripts/build-icons.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit && eslint . && stylelint \"src/**/*.css\"",
     "format": "prettier --write .",
@@ -32,7 +33,8 @@
     "test": "node --test \"test/*.test.mjs\"",
     "storybook": "storybook dev -p 6006",
     "storybook-build": "storybook build",
-    "gates": "playwright test -c gates/playwright.config.ts"
+    "gates": "playwright test -c gates/playwright.config.ts",
+    "new-component": "node scripts/new-component.mjs"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0"
