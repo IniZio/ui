@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { cx } from '../../cx';
 import s from './Pager.module.css';
 
 export type PagerProps = Omit<ComponentProps<'nav'>, 'children'> & {
@@ -23,10 +24,11 @@ export function Pager({
   hasNext = true,
   onPrevious,
   onNext,
+  className,
   ...rest
 }: PagerProps) {
   return (
-    <nav aria-label="Pagination" {...rest} className={s.root}>
+    <nav aria-label="Pagination" {...rest} className={cx(s.root, className)}>
       <span className={s.label}>{label}</span>
       <Button size="sm" disabled={!hasPrevious} onClick={onPrevious}>
         <Icon name="chevron-left" />

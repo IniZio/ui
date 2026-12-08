@@ -1,0 +1,80 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const trigger: ByRole = { role: 'button', name: 'Run details' };
+const sheet: ByRole = { role: 'dialog', name: 'Run details' };
+const close: ByRole = { role: 'button', name: 'Close' };
+const closeTip: ByRole = { role: 'tooltip', name: 'Close' };
+const download: ByRole = { role: 'button', name: 'Download log' };
+const rerun: ByRole = { role: 'button', name: 'Rerun' };
+
+export default {
+  density: [
+    { name: 'Sheet popup', selector: '.os-sheet-popup', padding: 0, border: 0 },
+    {
+      name: 'Sheet head',
+      selector: '.os-sheet-head',
+      height: 36,
+      padding: { top: 0, right: 8, bottom: 0, left: 16 },
+    },
+    {
+      name: 'Sheet title',
+      selector: '.os-sheet-title',
+      fontSize: 16,
+      lineHeight: 22,
+      fontWeight: 600,
+    },
+    { name: 'Sheet body', selector: '.os-sheet-body', padding: 16 },
+    {
+      name: 'Sheet foot',
+      selector: '.os-sheet-foot',
+      height: 53,
+      padding: { top: 12, right: 16, bottom: 12, left: 16 },
+    },
+  ],
+  open: { activate: trigger, shows: sheet },
+  keyboard: [
+    {
+      name: 'opens on Enter',
+      do: [{ focus: trigger }, { press: 'Enter' }],
+      expect: { shown: sheet },
+    },
+    { name: 'focus moves in', expect: { focusIn: sheet } },
+    { name: 'opening shows no tooltip', expect: { hidden: closeTip } },
+    {
+      name: 'Close shows its label on focus',
+      do: [{ focus: close }],
+      expect: { shown: closeTip },
+    },
+    {
+      name: 'the label hides when focus leaves',
+      do: [{ press: 'Tab' }],
+      expect: { hidden: closeTip },
+    },
+    { name: 'Tab wraps', do: [{ focus: rerun }, { press: 'Tab' }], expect: { focused: close } },
+    {
+      name: 'Shift+Tab wraps',
+      do: [{ focus: close }, { press: 'Shift+Tab' }],
+      expect: { focused: rerun },
+    },
+    { name: 'a click inside keeps it open', do: [{ click: 'outside' }], expect: { shown: sheet } },
+    { name: 'Escape closes', do: [{ press: 'Escape' }], expect: { hidden: sheet } },
+    { name: 'focus returns to the trigger', expect: { focused: trigger } },
+    { name: 'opens again on Enter', do: [{ press: 'Enter' }], expect: { shown: sheet } },
+    {
+      name: 'Close closes',
+      do: [{ focus: close }, { press: 'Enter' }],
+      expect: { hidden: sheet },
+    },
+    {
+      name: 'opens from the trigger',
+      do: [{ focus: trigger }, { press: 'Enter' }],
+      expect: { shown: sheet },
+    },
+    {
+      name: 'Download log closes',
+      do: [{ focus: download }, { press: 'Enter' }],
+      expect: { hidden: sheet },
+    },
+  ],
+} satisfies ComponentGates;

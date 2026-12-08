@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* Structure is horizontal rules only: a 2px rule under the heads, a hairline between rows.
      The table draws no box. The well it sits in supplies the top rule and the tone step. */
   .root {
@@ -6,26 +6,27 @@
     border-collapse: separate;
     border-spacing: 0;
     text-align: left;
+    font-variant-numeric: tabular-nums;
   }
   .root th,
   .root td {
-    height: var(--h-row);
+    height: var(--os-h-row);
     padding: 0 12px;
     text-align: left;
     vertical-align: middle;
   }
   .root th {
-    height: var(--h-head);
-    border-bottom: var(--rule-heavy) solid var(--rule);
-    color: var(--text);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
-    font-weight: var(--weight-head);
+    height: var(--os-h-head);
+    border-bottom: var(--os-rule-heavy) solid var(--os-rule);
+    color: var(--os-text);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-head);
   }
   .root td {
-    border-top: 1px solid var(--line);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    border-top: 1px solid var(--os-line);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
     white-space: nowrap;
   }
   .root tbody tr:first-child > td {
@@ -35,19 +36,19 @@
     text-align: right;
   }
   .root td[data-kind='id'] {
-    color: var(--muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    color: var(--os-muted);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
   }
   .root td[data-kind='muted'] {
-    color: var(--muted);
+    color: var(--os-muted);
   }
-  .root tbody tr:hover {
-    background: var(--hover);
+  .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
+    background: var(--os-hover);
   }
-  .root tbody tr:active {
-    background: var(--pressed);
+  .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
+    background: var(--os-pressed);
   }
   .root tbody tr:focus-visible {
     outline-offset: -2px;
@@ -55,21 +56,21 @@
   .root tbody tr[aria-disabled='true'],
   .root tbody tr[data-disabled] {
     background: transparent;
-    color: var(--disabled);
+    color: var(--os-disabled);
   }
   .root tbody tr[aria-disabled='true'] > td,
   .root tbody tr[data-disabled] > td {
     color: inherit;
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) {
-    background: var(--selected);
-    color: var(--on-selected);
+    background: var(--os-selected);
+    color: var(--os-on-selected);
   }
-  .root tbody tr:is([aria-selected='true'], [data-selected]):hover {
-    background: var(--selected-hover);
+  .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
+    background: var(--os-selected-hover);
   }
-  .root tbody tr:is([aria-selected='true'], [data-selected]):active {
-    background: var(--selected-pressed);
+  .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
+    background: var(--os-selected-pressed);
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
     border-top-color: transparent;

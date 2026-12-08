@@ -9,8 +9,10 @@
       <a class="os-top-bar-link" href="#" data-state="focus">Focus</a>
     </nav>
     <div class="os-top-bar-end">
-      <button class="os-icon-button" type="button" aria-label="Notifications" title="Notifications" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="bell"><use href="/dist/icons.svg#bell"></use></svg></button>
-      <button class="os-icon-button" type="button" aria-label="More" title="More" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="dots"><use href="/dist/icons.svg#dots"></use></svg></button>
+      <button class="os-icon-button" type="button" aria-label="Notifications" data-size="md" aria-describedby="os-top-bar-tip-notifications"><svg class="os-icon" aria-hidden="true" data-glyph="bell"><use href="/dist/icons.svg#bell"></use></svg></button>
+      <div id="os-top-bar-tip-notifications" class="os-tooltip-popup" popover="manual" role="tooltip">Notifications</div>
+      <button class="os-icon-button" type="button" aria-label="More" data-size="md" aria-describedby="os-top-bar-tip-more"><svg class="os-icon" aria-hidden="true" data-glyph="dots"><use href="/dist/icons.svg#dots"></use></svg></button>
+      <div id="os-top-bar-tip-more" class="os-tooltip-popup" popover="manual" role="tooltip">More</div>
     </div>
   </div>
 </header>

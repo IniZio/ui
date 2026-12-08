@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* The same structure as an empty state. The glyph is the failed shape in the bad colour;
      the detail is text a machine produced, so it is mono and takes the error text colour. */
   .root {
@@ -6,30 +6,30 @@
     justify-items: start;
     gap: 4px;
     padding: 12px 0 4px;
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root > svg {
     margin-bottom: 4px;
-    color: var(--bad);
+    color: var(--os-bad);
   }
   .title {
     margin: 0;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
-    font-weight: var(--weight-strong);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    font-weight: var(--os-weight-strong);
   }
   .text {
-    color: var(--muted);
+    color: var(--os-muted);
   }
   .detail {
     max-width: 100%;
     margin-top: 4px;
-    color: var(--bad);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    color: var(--os-bad);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }

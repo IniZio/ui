@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   .root {
     display: flex;
     align-items: center;
@@ -8,8 +8,9 @@
   }
   .label {
     margin-right: auto;
-    color: var(--text);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    color: var(--os-text);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-variant-numeric: tabular-nums;
   }
 }

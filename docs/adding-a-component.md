@@ -44,11 +44,11 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 
 ## CSS
 
-| Rule            | Example                                                                      |
-| --------------- | ---------------------------------------------------------------------------- |
-| State selectors | `.root:disabled, .root[aria-disabled='true'], .root[data-disabled]` together |
-| Tokens only     | `color: var(--text)`. Stylelint rejects colour literals and `--k-*` reads.   |
-| Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.     |
+| Rule            | Example                                                                       |
+| --------------- | ----------------------------------------------------------------------------- |
+| State selectors | `.root:disabled, .root[aria-disabled='true'], .root[data-disabled]` together  |
+| Tokens only     | `color: var(--os-text)`. Stylelint rejects colour literals and `--k-*` reads. |
+| Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.      |
 
 ## States
 
@@ -72,6 +72,8 @@ Declare only what a user can do. A button, link, tab, checkbox, switch and selec
 ## Density
 
 Overlays declare an `open` step and a `keyboard` table in `<Name>.gates.ts`. See [plain HTML](plain-html.md).
+
+In a `keyboard` table, a key that opens or closes the overlay ends its row. The next row expects the state the next key needs, such as focus on the first item or back on the trigger. A React overlay moves focus a few milliseconds after the key. A second key in the same row can land on the old element. The table then fails only under load.
 
 Add a row to `<Name>.gates.ts` for every fixed size the [design language](design-language.md) names, such as height, padding, radius or type size. The density gate measures each row in every theme and scheme, in both renderings.
 

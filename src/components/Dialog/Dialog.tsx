@@ -1,5 +1,5 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import type { ReactNode } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import s from './Dialog.module.css';
 
 export type DialogProps = {
@@ -35,7 +35,11 @@ export function Dialog({ open, onOpenChange, title, text, actions, trigger }: Di
 }
 
 /** Opens the surrounding dialog when pressed. */
-export const DialogTrigger = BaseDialog.Trigger;
+export function DialogTrigger(props: ComponentProps<typeof BaseDialog.Trigger>) {
+  return <BaseDialog.Trigger {...props} />;
+}
 
 /** Closes the surrounding dialog when pressed. */
-export const DialogClose = BaseDialog.Close;
+export function DialogClose(props: ComponentProps<typeof BaseDialog.Close>) {
+  return <BaseDialog.Close {...props} />;
+}

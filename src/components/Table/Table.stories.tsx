@@ -11,6 +11,7 @@ type Sample = {
   started: string;
   selected?: boolean;
   disabled?: boolean;
+  interactive?: boolean;
   focusable?: boolean;
 };
 
@@ -30,6 +31,7 @@ const SAMPLES: Sample[] = [
     name: 'Bump Tailwind to 4.3.5',
     duration: '1m 03s',
     started: '9 min ago',
+    interactive: true,
   },
   {
     state: 'pressed',
@@ -38,6 +40,7 @@ const SAMPLES: Sample[] = [
     name: 'Add contrast test',
     duration: '0m 48s',
     started: '12 min ago',
+    interactive: true,
   },
   {
     state: 'focus',
@@ -46,6 +49,7 @@ const SAMPLES: Sample[] = [
     name: 'Deploy preview',
     duration: '12m 40s',
     started: '20 min ago',
+    interactive: true,
     focusable: true,
   },
   {
@@ -74,6 +78,7 @@ const SAMPLES: Sample[] = [
     duration: '0m 09s',
     started: '1 h ago',
     selected: true,
+    interactive: true,
   },
   {
     state: 'pressed',
@@ -82,6 +87,24 @@ const SAMPLES: Sample[] = [
     name: 'Tag release',
     duration: '2m 31s',
     started: '3 h ago',
+    selected: true,
+    interactive: true,
+  },
+  {
+    state: 'hover',
+    label: 'static · hover',
+    id: 'run_0f5d31',
+    name: 'Export report',
+    duration: '0m 21s',
+    started: '4 h ago',
+  },
+  {
+    state: 'hover',
+    label: 'selected static · hover',
+    id: 'run_0a62b9',
+    name: 'Sync labels',
+    duration: '0m 05s',
+    started: '5 h ago',
     selected: true,
   },
 ];
@@ -125,7 +148,7 @@ export const Default: Story = {
           {SAMPLES.flatMap((row) =>
             row.state === 'rest' || row.state === 'selected'
               ? [
-                  <TableRow key={row.id} selected={row.selected}>
+                  <TableRow key={row.id} selected={row.selected} interactive>
                     <TableCell>{row.label}</TableCell>
                     <TableCell kind="id">{row.id}</TableCell>
                     <TableCell>{row.name}</TableCell>
@@ -141,7 +164,7 @@ export const Default: Story = {
   ),
 };
 
-/** Heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. */
+/** Heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -153,6 +176,7 @@ export const AllVariants: Story = {
               key={row.id}
               selected={row.selected}
               disabled={row.disabled}
+              interactive={row.interactive}
               tabIndex={row.focusable ? 0 : undefined}
               data-state={row.state}
             >

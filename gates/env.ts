@@ -28,6 +28,7 @@ export const PATHS = {
   preview: resolve(ROOT, '.storybook/preview.tsx'),
   out: resolve(ROOT, 'gates/.out'),
   index: resolve(ROOT, 'src/index.ts'),
+  guest: resolve(ROOT, 'gates/guest'),
 } as const;
 
 export const THEMES = ['default', 'review', 'host', 'moor', 'authgear', 'workflow'] as const;
@@ -48,6 +49,10 @@ export const storyUrl = (id: string, theme: Theme, scheme: Scheme) =>
 
 export const fixtureUrl = (name: string, theme: Theme, scheme: Scheme) =>
   `/fixture/${name}?theme=${theme}&scheme=${scheme}`;
+
+/** A fixture inside the hostile host of gates/guest, in one load order or with the host alone. */
+export const guestUrl = (mode: string, name: string) =>
+  `/guest/${mode}/${name}?theme=default&scheme=light`;
 
 /** A host page with no fixture inside it: only the stylesheets and the theme attributes. */
 export const tokensUrl = (theme: Theme, scheme: Scheme) =>

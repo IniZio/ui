@@ -4,14 +4,21 @@ A plain-HTML product uses the same stylesheet as a React product. It writes the 
 
 ## Load the package
 
-The package exports four files for plain HTML. They are os.css, fonts.css, icons.svg and os.js. Copy them from `dist/` and serve them from the product's own origin.
+The package exports five files for plain HTML. They are os.css, base.css, fonts.css, icons.svg and os.js. Copy them from `dist/` and serve them from the product's own origin.
+
+A product built only from the package loads base.css before os.css. base.css styles the page itself. It sets the reset, body font, colour and background, selection, links and focus ring.
 
 ```html
 <link rel="stylesheet" href="/static/os/fonts.css" />
+<link rel="stylesheet" href="/static/os/base.css" />
 <link rel="stylesheet" href="/static/os/os.css" />
 <script src="/static/os/os.js" defer></script>
 ```
 
+A product that keeps its own page styles leaves base.css out. os.css then changes only elements with an `os-*` class and what sits inside them.
+
+- A product whose CSS uses cascade layers declares the order once, before any stylesheet loads, as in `@layer theme, base, os, components, utilities;`. The package's layers all sit under `os`.
+- Dark mode follows `color-scheme`. Set `data-scheme="dark"` on `<html>`, or keep the product's own rule, such as `:root.dark { color-scheme: dark; }`.
 - fonts.css is optional. It references its woff2 files by relative URL, so keep them beside it.
 - Icons come from the sprite, as in `<svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#bell"></use></svg>`.
 - os.js runs under `script-src 'self'`. It has no inline script and writes no `style` attribute.
@@ -71,6 +78,70 @@ The package exports four files for plain HTML. They are os.css, fonts.css, icons
 - Focus returns to the trigger on close.
 - os.js keeps Tab and Shift+Tab inside the open dialog.
 - The gates run the same keyboard steps on this markup and on the React `Dialog`.
+
+## Sheet
+
+```html
+<button
+  type="button"
+  class="os-button"
+  data-variant="default"
+  data-size="md"
+  commandfor="run-sheet"
+  command="show-modal"
+  aria-haspopup="dialog"
+>
+  Run details
+</button>
+<dialog
+  id="run-sheet"
+  class="os-sheet-popup"
+  data-size="md"
+  closedby="any"
+  aria-labelledby="run-sheet-title"
+>
+  <div class="os-sheet-head">
+    <h2 class="os-sheet-title" id="run-sheet-title">Run details</h2>
+    <button
+      type="button"
+      class="os-icon-button"
+      data-size="md"
+      aria-label="Close"
+      aria-describedby="run-sheet-close-tip"
+      commandfor="run-sheet"
+      command="close"
+    >
+      <svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#close"></use></svg>
+    </button>
+    <div id="run-sheet-close-tip" class="os-tooltip-popup" popover="manual" role="tooltip">
+      Close
+    </div>
+  </div>
+  <div class="os-sheet-body" tabindex="-1" autofocus>
+    <p>Runner linux-x64. Started 2 min ago.</p>
+  </div>
+  <div class="os-sheet-foot">
+    <button
+      type="button"
+      class="os-button"
+      data-variant="primary"
+      data-size="md"
+      commandfor="run-sheet"
+      command="close"
+    >
+      Rerun
+    </button>
+  </div>
+</dialog>
+```
+
+- A sheet is a dialog docked to the end edge. It opens, closes and traps Tab as the dialog does.
+- `data-size` is `sm`, `md` or `lg`, which is 360, 480 or 640 px. A sheet is never wider than the window less 32 px.
+- The head and the foot stay put. The body scrolls. The foot is optional.
+- A click on the dimmed page closes it, because of `closedby="any"`.
+- It slides in from the end edge, and from the left in a right-to-left page. Reduced motion turns the slide off.
+- Keep `tabindex="-1" autofocus` on the body. Focus then starts in the sheet and not on the close button, so its tooltip does not open with the sheet.
+- Put the close tooltip inside the dialog. The rest of the page is inert while the sheet is open.
 
 ## Menu
 
@@ -231,7 +302,7 @@ The package exports four files for plain HTML. They are os.css, fonts.css, icons
 - When a toast with keyboard focus closes, focus moves to the toast written before it, or else the one after. The timer stays paused.
 - The last toast to close hides the stack. If focus was inside it, focus returns to the element that had it when the stack opened.
 
-## Tooltip
+## Icon button
 
 ```html
 <button
@@ -246,10 +317,34 @@ The package exports four files for plain HTML. They are os.css, fonts.css, icons
 <div id="rerun-tip" class="os-tooltip-popup" popover="manual" role="tooltip">Rerun</div>
 ```
 
+- `aria-label` names the button. The tooltip shows the same text, so the glyph always has a visible label.
+- Never set `title`. The browser would show its own slow tooltip beside ours.
+- Give every tooltip its own id and put it next to its button, or inside the dialog that holds the button.
+- A disabled button takes no hover or focus, so it needs no tooltip.
+- The React `IconButton` renders the same tooltip and has no prop to turn it off.
+
+## Tooltip
+
+```html
+<button
+  type="button"
+  class="os-button"
+  data-variant="default"
+  data-size="md"
+  aria-describedby="rerun-text-tip"
+>
+  Rerun
+</button>
+<div id="rerun-text-tip" class="os-tooltip-popup" popover="manual" role="tooltip">
+  Run again with the same inputs
+</div>
+```
+
 - os.js shows the tooltip when the pointer rests on the control for 400 ms, and at once on keyboard focus.
 - It hides when both the pointer and focus have left the control, and on Escape.
 - A tooltip sits above its control and flips below when the space above runs out.
 - Keep the text short and plain. Rich content belongs in a dialog.
+- Use a tooltip on a button with text only to explain it. An icon button already has one.
 
 ## Browser floor
 
@@ -264,4 +359,4 @@ Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker command
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
 - There is no select-like popup. Use the native `<select>`.
 - A menu has no submenus, checkbox or radio items, or typeahead.
-- An IconButton sets `title` to its label. Inside a Tooltip the browser can also show its own tooltip. React rendering has the same problem.
+- An icon button's tooltip repeats its `aria-label` through `aria-describedby`. A screen reader may say the name twice.

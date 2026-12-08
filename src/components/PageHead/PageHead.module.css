@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* Title and subtitle align on their baseline. Actions centre on the line and push to the right. */
   .root {
     display: flex;
@@ -6,15 +6,18 @@
     gap: 12px;
   }
   .title {
-    font-size: var(--text-title);
-    line-height: var(--lh-title);
-    font-weight: var(--weight-head);
-    letter-spacing: var(--tracking-title);
+    font-size: var(--os-text-title);
+    line-height: var(--os-lh-title);
+    font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-title);
+  }
+  .title:focus:not(:focus-visible) {
+    outline: none;
   }
   .subtitle {
-    color: var(--muted);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    color: var(--os-muted);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .actions {
     display: flex;

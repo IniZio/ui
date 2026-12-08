@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { Icon, type GlyphName } from '../Icon/Icon';
+import { cx } from '../../cx';
 import s from './Banner.module.css';
 
 export type BannerTone = 'warn' | 'bad' | 'info' | 'ok';
@@ -21,12 +22,12 @@ export type BannerProps = Omit<ComponentProps<'div'>, 'children'> & {
 };
 
 /** A full-width band that reports one state of the page. A bad banner is announced as an alert. */
-export function Banner({ tone = 'info', action, role, children, ...rest }: BannerProps) {
+export function Banner({ tone = 'info', action, role, children, className, ...rest }: BannerProps) {
   return (
     <div
       {...rest}
       role={role ?? (tone === 'bad' ? 'alert' : 'status')}
-      className={s.root}
+      className={cx(s.root, className)}
       data-tone={tone}
     >
       <Icon name={GLYPH[tone]} />

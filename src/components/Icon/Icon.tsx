@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { glyphMarkup, type GlyphName } from '../../icons/glyphs';
+import { cx } from '../../cx';
 import s from './Icon.module.css';
 
 export type { GlyphName } from '../../icons/glyphs';
@@ -11,14 +12,14 @@ export type IconProps = Omit<ComponentProps<'svg'>, 'children' | 'dangerouslySet
   label?: string;
 };
 
-/** A glyph from the icon table, sized by --glyph and coloured by the text colour. */
-export function Icon({ name, label, ...rest }: IconProps) {
+/** A glyph from the icon table, sized by --os-glyph and coloured by the text colour. */
+export function Icon({ name, label, className, ...rest }: IconProps) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
   return (
     <svg
       {...rest}
       {...a11y}
-      className={s.root}
+      className={cx(s.root, className)}
       viewBox="0 0 16 16"
       data-glyph={name}
       dangerouslySetInnerHTML={{ __html: glyphMarkup(name) }}

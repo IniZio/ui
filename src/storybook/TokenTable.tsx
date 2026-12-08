@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 
 type Props = {
-  /** Custom property names without the leading dashes. */
+  /** Custom property names, such as --os-text. */
   tokens: readonly string[];
   /** Renders a live sample that reads the token through var(). */
   sample?: (token: string) => ReactNode;
@@ -9,7 +9,7 @@ type Props = {
 
 const read = (tokens: readonly string[]) => {
   const root = getComputedStyle(document.documentElement);
-  return Object.fromEntries(tokens.map((t) => [t, root.getPropertyValue(`--${t}`).trim()]));
+  return Object.fromEntries(tokens.map((t) => [t, root.getPropertyValue(t).trim()]));
 };
 
 /** Lists tokens with the value the browser resolves now, so the page never copies a value. */
@@ -33,7 +33,7 @@ export function TokenTable({ tokens, sample }: Props) {
         {tokens.map((t) => (
           <tr key={t}>
             <td>
-              <code>--{t}</code>
+              <code>{t}</code>
             </td>
             <td>
               <code>{values[t] || 'not set'}</code>

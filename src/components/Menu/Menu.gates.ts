@@ -46,9 +46,10 @@ const keyboard: readonly KeyStep[] = [
     do: [{ press: 'ArrowDown' }],
     expect: { focused: first },
   },
+  { name: 'Escape closes again', do: [{ press: 'Escape' }], expect: { focused: trigger } },
   {
     name: 'ArrowUp on the trigger opens at the last item',
-    do: [{ press: 'Escape' }, { press: 'ArrowUp' }],
+    do: [{ press: 'ArrowUp' }],
     expect: { focused: last },
   },
   {
@@ -59,13 +60,11 @@ const keyboard: readonly KeyStep[] = [
   { name: 'focus returns after an item runs', expect: { focused: trigger } },
   { name: 'opens on Space', do: [{ press: ' ' }], expect: { focused: first } },
   { name: 'Space on an item closes', do: [{ press: ' ' }], expect: { hidden: menu } },
-  { name: 'Tab closes', do: [{ press: 'Enter' }, { press: 'Tab' }], expect: { hidden: menu } },
+  { name: 'opens on Enter again', do: [{ press: 'Enter' }], expect: { focused: first } },
+  { name: 'Tab closes', do: [{ press: 'Tab' }], expect: { hidden: menu } },
   { name: 'focus returns after Tab', expect: { focused: trigger } },
-  {
-    name: 'outside click closes',
-    do: [{ press: 'Enter' }, { click: 'outside' }],
-    expect: { hidden: menu },
-  },
+  { name: 'opens before an outside click', do: [{ press: 'Enter' }], expect: { focused: first } },
+  { name: 'outside click closes', do: [{ click: 'outside' }], expect: { hidden: menu } },
 ];
 
 export default {

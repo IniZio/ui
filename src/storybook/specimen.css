@@ -12,7 +12,7 @@
 }
 
 .specimen-zoom {
-  --glyph: 48px;
+  --os-glyph: 48px;
   display: contents;
 }
 
@@ -23,7 +23,7 @@
 .token-table th,
 .token-table td {
   padding: 6px 12px 6px 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--os-line);
   text-align: left;
   vertical-align: middle;
 }
@@ -57,7 +57,7 @@
 }
 
 .specimen-surfaces > span {
-  line-height: var(--h-control);
+  line-height: var(--os-h-control);
 }
 
 .specimen-menu {
@@ -71,17 +71,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  height: var(--h-control);
+  height: var(--os-h-control);
   padding: 0 8px;
-  border-radius: var(--radius-mark);
-  color: var(--text);
+  border-radius: var(--os-radius-mark);
+  color: var(--os-text);
 }
 .specimen-menu-item[data-highlighted] {
-  background: var(--selected);
-  color: var(--on-selected);
+  background: var(--os-selected);
+  color: var(--os-on-selected);
 }
 .specimen-menu-item[data-disabled] {
-  color: var(--disabled);
+  color: var(--os-disabled);
 }
 
 .specimen-frame {
@@ -96,7 +96,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  height: var(--h-control);
+  height: var(--os-h-control);
 }
 
 .specimen-grid[data-columns='2'] {
@@ -112,16 +112,16 @@
 }
 
 .specimen-selected {
-  height: var(--h-row);
+  height: var(--os-h-row);
   padding: 0 12px;
-  background: var(--selected);
-  color: var(--on-selected);
+  background: var(--os-selected);
+  color: var(--os-on-selected);
 }
 
 .specimen-well {
   width: 720px;
-  border-top: 1px solid var(--line-strong);
-  background: var(--raised);
+  border-top: 1px solid var(--os-line-strong);
+  background: var(--os-raised);
 }
 
 .specimen-foot {
@@ -143,4 +143,32 @@
   display: flex;
   gap: 2px;
   padding: 48px;
+}
+
+.specimen-facts {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 10px 12px;
+  margin: 0;
+}
+
+.specimen-facts dt {
+  font-weight: var(--os-weight-strong);
+}
+
+.specimen-facts dd {
+  margin: 0;
+}
+
+.specimen-link {
+  margin: 16px 0 0;
+}
+
+.specimen-log {
+  margin: 12px 0 0;
+  font-family: var(--os-font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
