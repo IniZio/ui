@@ -1,0 +1,37 @@
+@layer components {
+  /* No boundary and no fill at rest. Hover and pressed mix the inherited text colour, so the same
+     button works on a pane, on a selected row and on the title bar. */
+  .root {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--h-control);
+    height: var(--h-control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: inherit;
+    cursor: default;
+  }
+  .root[data-size='sm'] {
+    width: var(--h-control-sm);
+    height: var(--h-control-sm);
+  }
+  .root:hover {
+    background: color-mix(in oklch, currentcolor 9%, transparent);
+  }
+  .root:active,
+  .root[aria-pressed='true'],
+  .root[aria-expanded='true'],
+  .root[data-popup-open],
+  .root[data-pressed] {
+    background: color-mix(in oklch, currentcolor 16%, transparent);
+  }
+  .root:disabled,
+  .root[aria-disabled='true'],
+  .root[data-disabled] {
+    background: transparent;
+    color: var(--disabled);
+  }
+}
