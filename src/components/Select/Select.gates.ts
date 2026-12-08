@@ -1,0 +1,33 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+
+export default {
+  density: [
+    {
+      name: 'Select md',
+      selector: '[data-size="md"][data-state="rest"]',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      border: 1,
+      padding: 0,
+      radius: 'control',
+    },
+    {
+      name: 'Select sm',
+      selector: '[data-size="sm"][data-state="rest"]',
+      height: 26,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      border: 1,
+      padding: 0,
+      radius: 'control',
+    },
+    {
+      name: 'Select glyph',
+      selector: '.os-select-glyph > svg',
+      height: 14,
+    },
+  ],
+} satisfies ComponentGates;

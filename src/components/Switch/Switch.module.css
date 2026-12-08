@@ -1,0 +1,92 @@
+@layer components {
+  /* The track is a control: control height as line height, control radius, one 1px boundary.
+     On is selected, one solid fill. The thumb is a mark: control radius minus 1px. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--h-control);
+    color: var(--text);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: 400;
+    cursor: default;
+    user-select: none;
+  }
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) {
+    color: var(--disabled);
+  }
+  .track {
+    display: inline-grid;
+    flex: none;
+    width: 32px;
+    height: var(--lh-body);
+  }
+  .input,
+  .thumb {
+    grid-area: 1 / 1;
+  }
+  .input {
+    width: 100%;
+    height: 100%;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-control);
+    appearance: none;
+    background: var(--raised);
+  }
+  .input:where(:hover, .root:hover *):where(:enabled) {
+    background: var(--hover);
+  }
+  .input:where(:active, .root:active *):where(:enabled) {
+    background: var(--pressed);
+  }
+  .input:checked {
+    border-color: var(--selected);
+    background: var(--selected);
+  }
+  .input:checked:where(:hover, .root:hover *):where(:enabled) {
+    background: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 12%
+    );
+  }
+  .input:checked:where(:active, .root:active *):where(:enabled) {
+    background: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 24%
+    );
+  }
+  .input:disabled,
+  .input[aria-disabled='true'],
+  .input[data-disabled] {
+    border-color: var(--line);
+    background: transparent;
+  }
+  .thumb {
+    align-self: center;
+    justify-self: start;
+    width: 12px;
+    height: 12px;
+    margin-inline-start: 3px;
+    border-radius: var(--radius-mark);
+    background: var(--line-strong);
+    pointer-events: none;
+    transition: transform var(--dur-fast) var(--ease);
+  }
+  .input:checked ~ .thumb {
+    background: var(--on-selected);
+    transform: translateX(14px);
+  }
+  .input:disabled ~ .thumb,
+  .input[aria-disabled='true'] ~ .thumb,
+  .input[data-disabled] ~ .thumb {
+    background: var(--disabled);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .thumb {
+      transition: none;
+    }
+  }
+}
