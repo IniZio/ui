@@ -14,7 +14,7 @@ const SELF = fileURLToPath(import.meta.url);
 const TARGETS = [
   { dir: 'src', ext: /\.(css|ts|tsx|mdx|html|md)$/ },
   { dir: 'fixtures', ext: /\.(css|html)$/ },
-  { dir: 'gates', ext: /\.(ts|css|html)$/ },
+  { dir: 'gates', ext: /\.ts$/ },
   { dir: 'docs', ext: /\.md$/ },
   { dir: '.storybook', ext: /\.(ts|tsx)$/ },
   { dir: 'scripts', ext: /\.mjs$/ },
