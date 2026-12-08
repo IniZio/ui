@@ -68,6 +68,8 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
 | 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
+| 12 | Plain HTML overlays use the platform first: native `<dialog>` with invoker commands, `popover`, and CSS anchor positioning. One small script fills the gaps: menu arrow keys, dialog Tab wrap, tabs, tooltip timing and toast timeout. | A prototype measured three approaches against Base UI with real keys. This one passed every check at about 1 KB of script. Platform alone failed tabs, the focus wrap and the toast timer. A script alone rebuilt the top layer by hand. |
+| 13 | Plain HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. React rendering has no such floor. | Invoker commands and anchor positioning arrived in those versions. |
 
 ## Prototype comparison
 
@@ -119,4 +121,4 @@ The look is defined in [design-language.md](design-language.md).
 
 - Package registry home. The repository is public `IniZio/design-system` for now.
 - Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
-- How plain HTML gets menu, dialog and tab behaviour. Either the package ships one small script, or pages rely on native `<dialog>` and popover.
+- Plain HTML overlays, still unsolved: a toast pushed by the server, a swap while a popup is open, and shifting a popup back into view near a screen edge.
