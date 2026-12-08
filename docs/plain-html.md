@@ -72,14 +72,195 @@ The package exports four files for plain HTML. They are os.css, fonts.css, icons
 - os.js keeps Tab and Shift+Tab inside the open dialog.
 - The gates run the same keyboard steps on this markup and on the React `Dialog`.
 
+## Menu
+
+```html
+<button
+  type="button"
+  id="run-menu-trigger"
+  class="os-button"
+  data-variant="default"
+  data-size="md"
+  popovertarget="run-menu"
+  aria-haspopup="menu"
+  aria-expanded="false"
+>
+  Run actions
+</button>
+<div
+  id="run-menu"
+  class="os-menu-popup"
+  popover
+  role="menu"
+  tabindex="-1"
+  aria-labelledby="run-menu-trigger"
+>
+  <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="default" aria-keyshortcuts="R">
+    <svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#play"></use></svg>
+    <span class="os-menu-label">Rerun</span>
+    <span class="os-menu-shortcut" aria-hidden="true"
+      ><kbd class="os-kbd" data-variant="auto">R</kbd></span
+    >
+  </div>
+  <div class="os-menu-separator" role="separator" aria-orientation="horizontal"></div>
+  <div role="group" aria-labelledby="run-menu-move">
+    <div class="os-menu-heading" id="run-menu-move" aria-hidden="true">Move to</div>
+    <div
+      class="os-menu-item"
+      role="menuitem"
+      tabindex="-1"
+      data-tone="default"
+      aria-disabled="true"
+    >
+      <span class="os-menu-label">Publish</span>
+    </div>
+  </div>
+  <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="danger">
+    <span class="os-menu-label">Delete run</span>
+  </div>
+</div>
+```
+
+- `popovertarget` opens the menu under its trigger. CSS anchor positioning places it. It flips when the space below runs out.
+- A click outside closes it. Escape closes it and returns focus to the trigger.
+- os.js moves focus to the first item on Enter, Space or ArrowDown, and to the last item on ArrowUp.
+- Arrow keys, Home and End move between items and wrap at the ends. Disabled items take focus but do nothing.
+- Enter, Space or a click runs an item, closes the menu and returns focus to the trigger. Tab does the same without running anything.
+- os.js keeps `aria-expanded` on the trigger in step with the menu.
+- An item can be any element with `role="menuitem"`, such as a `div` with `hx-post` or an `a` with `href`.
+
+## Tabs
+
+```html
+<div class="os-tabs">
+  <div class="os-tabs-list" role="tablist" aria-label="Run details">
+    <button
+      type="button"
+      class="os-tabs-tab"
+      role="tab"
+      id="tab-overview"
+      aria-controls="panel-overview"
+      aria-selected="true"
+    >
+      Overview
+    </button>
+    <button
+      type="button"
+      class="os-tabs-tab"
+      role="tab"
+      id="tab-logs"
+      aria-controls="panel-logs"
+      aria-selected="false"
+      tabindex="-1"
+    >
+      Logs
+    </button>
+  </div>
+  <div
+    class="os-tabs-panel"
+    role="tabpanel"
+    id="panel-overview"
+    aria-labelledby="tab-overview"
+    tabindex="0"
+  >
+    Overview
+  </div>
+  <div
+    class="os-tabs-panel"
+    role="tabpanel"
+    id="panel-logs"
+    aria-labelledby="tab-logs"
+    tabindex="0"
+    hidden
+  >
+    Logs
+  </div>
+</div>
+```
+
+- Write the first tab selected, with `aria-selected="true"`. Give every other tab `tabindex="-1"` and its panel `hidden`.
+- A disabled tab takes `aria-disabled="true"`, not `disabled`. It stays reachable by arrow keys, as in the React tabs, and cannot be selected.
+- A click selects a tab. The script sets `aria-selected`, the roving `tabindex` and the panel's `hidden`.
+- Arrow Left and Right, Home and End move focus and wrap. They do not select.
+- Enter and Space select the focused tab, because a tab is a button.
+- Tabs and panels are separate elements, so the list can sit in a panel head and the panels below it.
+
+## Toast
+
+```html
+<button
+  type="button"
+  class="os-button"
+  data-variant="default"
+  data-size="md"
+  popovertarget="notes"
+  popovertargetaction="show"
+>
+  Save
+</button>
+<section
+  id="notes"
+  class="os-toast-viewport"
+  popover="manual"
+  aria-label="Notifications"
+  data-timeout="5000"
+>
+  <div class="os-toast" role="status" data-tone="ok">
+    <svg class="os-icon" aria-hidden="true" data-glyph="status-ok">
+      <use href="/static/os/icons.svg#status-ok"></use>
+    </svg>
+    <p class="os-toast-text">Run queued</p>
+    <button type="button" class="os-toast-action">Undo</button>
+    <button type="button" class="os-toast-close" aria-label="Dismiss Run queued">
+      <svg class="os-icon" aria-hidden="true" data-glyph="close">
+        <use href="/static/os/icons.svg#close"></use>
+      </svg>
+    </button>
+  </div>
+</section>
+```
+
+- The viewport is a manual popover. It shows in the bottom right corner and stacks its toasts. Write the oldest toast first.
+- `data-tone` is `ok`, `info`, `warn` or `bad`. The glyph shape differs per tone, so the tone reads without colour.
+- Each toast has `role="status"`, so a screen reader announces it politely.
+- Name each close button after its toast, as in `Dismiss Run queued`. The action is optional.
+- Any element with `popovertarget` and `popovertargetaction="show"` shows the stack. Showing it again restores closed toasts.
+- `data-timeout` is the time in milliseconds. One timer runs for the whole stack. Zero or no value means no timer.
+- The timer pauses while the pointer or focus is inside the stack. It resumes with the time that was left.
+- The close button and the action dismiss their toast. Escape dismisses the toast that holds focus.
+- The last toast to close hides the stack. If focus was inside it, focus returns to the element that had it when the stack opened.
+
+## Tooltip
+
+```html
+<button
+  type="button"
+  class="os-icon-button"
+  data-size="md"
+  aria-label="Rerun"
+  aria-describedby="rerun-tip"
+>
+  <svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#play"></use></svg>
+</button>
+<div id="rerun-tip" class="os-tooltip-popup" popover="manual" role="tooltip">Rerun</div>
+```
+
+- os.js shows the tooltip when the pointer rests on the control for 400 ms, and at once on keyboard focus.
+- It hides when both the pointer and focus have left the control, and on Escape.
+- A tooltip sits above its control and flips below when the space above runs out.
+- Keep the text short and plain. Rich content belongs in a dialog.
+
 ## Browser floor
 
 Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker commands and anchor positioning arrived in those versions. Outside-click close needs Safari 27.3. The gates test Chrome only. The Firefox and Safari versions come from documentation, not from tests here. React rendering has no floor.
 
 ## Unsolved
 
-- A toast the server pushes into the page needs show-on-insert. The script does not do that yet.
+- A toast the server pushes into the page needs show-on-insert. The script does not do that yet. After an htmx swap, nothing calls `showPopover()` on the new stack, so it stays hidden.
+- Toasts in one stack share one timer. A toast added to a stack that is already open does not restart it.
+- A toast stack does not queue past a limit. React holds back toasts beyond five. The plain-HTML stack shows every toast it contains.
 - A swap while a popup is open is untested.
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
 - There is no select-like popup. Use the native `<select>`.
-- On the React side, the Base UI tooltip has no `role="tooltip"`. The non-modal Base UI menu fails the axe `aria-hidden-focus` rule.
+- A menu has no submenus, checkbox or radio items, or typeahead.
+- An IconButton sets `title` to its label. Inside a Tooltip the browser can also show its own tooltip. React rendering has the same problem.

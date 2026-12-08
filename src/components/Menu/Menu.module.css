@@ -1,0 +1,87 @@
+@layer components {
+  .positioner {
+    z-index: var(--z-pop);
+  }
+  /* A floating surface: shadow with its own contact ring, no border. */
+  .popup {
+    box-sizing: border-box;
+    min-width: 192px;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--radius-float);
+    background: var(--float);
+    color: var(--text);
+    box-shadow: var(--shadow-float);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    outline: none;
+  }
+  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. */
+  .popup:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 4px 0 0;
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--h-control);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--radius-mark);
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    text-align: start;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  .item[data-tone='danger'] {
+    color: var(--bad);
+  }
+  /* The highlighted item is one solid fill; everything on it takes the on-selected colour. */
+  .item:focus,
+  .item[data-highlighted] {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
+  .item:disabled,
+  .item[aria-disabled='true'],
+  .item[data-disabled] {
+    color: var(--disabled);
+  }
+  .item[aria-disabled='true']:focus,
+  .item[data-disabled][data-highlighted] {
+    background: var(--hover);
+    color: var(--disabled);
+  }
+  .label {
+    flex: 1;
+  }
+  .shortcut {
+    margin-inline-start: 24px;
+  }
+  .item:is(:focus, [data-highlighted]) .shortcut > * {
+    color: inherit;
+  }
+  .separator {
+    height: 1px;
+    margin: 4px -4px;
+    border: 0;
+    background: var(--line);
+  }
+  .heading {
+    padding: 6px 8px 2px;
+    color: var(--muted);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    font-weight: var(--weight-head);
+  }
+}

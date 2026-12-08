@@ -1,0 +1,27 @@
+@layer components {
+  .positioner {
+    z-index: var(--z-pop);
+  }
+  /* A floating surface: shadow with its own contact ring, no border. Small type, one line when it fits. */
+  .popup {
+    box-sizing: border-box;
+    max-width: 240px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: var(--radius-float);
+    background: var(--float);
+    color: var(--text);
+    box-shadow: var(--shadow-float);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    overflow-wrap: break-word;
+  }
+  /* Plain HTML: the popover sits above its control through CSS anchor positioning. */
+  .popup:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 0 0 6px;
+    position-area: top;
+    position-try-fallbacks: flip-block;
+  }
+}

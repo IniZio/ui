@@ -126,3 +126,17 @@
   min-height: 36px;
   padding: 0 8px 0 12px;
 }
+
+.specimen-tabs {
+  width: 560px;
+}
+
+.specimen-overlay {
+  padding: 24px;
+}
+
+.specimen-tooltips {
+  display: flex;
+  gap: 2px;
+  padding: 48px;
+}

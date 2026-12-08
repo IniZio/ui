@@ -1,0 +1,81 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const tab = (name: string): ByRole => ({ role: 'tab', name });
+const panel = (name: string): ByRole => ({ role: 'tabpanel', name });
+
+export default {
+  density: [
+    {
+      name: 'Tab rest',
+      selector: '[role="tab"][data-state="rest"]',
+      height: 26,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      border: 0,
+      radius: 'control',
+    },
+    {
+      name: 'Tab selected',
+      selector: '[role="tab"][aria-selected="true"]',
+      height: 26,
+      fontWeight: 500,
+    },
+  ],
+  keyboard: [
+    {
+      name: 'ArrowRight moves focus to the next tab',
+      do: [{ focus: tab('Selected') }, { press: 'ArrowRight' }],
+      expect: { focused: tab('Rest') },
+    },
+    {
+      name: 'moving focus does not select',
+      expect: { shown: panel('Selected') },
+    },
+    {
+      name: 'Enter selects the focused tab',
+      do: [{ press: 'Enter' }],
+      expect: { shown: panel('Rest') },
+    },
+    {
+      name: 'the old panel is hidden',
+      expect: { hidden: panel('Selected') },
+    },
+    {
+      name: 'ArrowLeft returns to the first tab',
+      do: [{ press: 'ArrowLeft' }],
+      expect: { focused: tab('Selected') },
+    },
+    {
+      name: 'ArrowLeft wraps to the last tab',
+      do: [{ press: 'ArrowLeft' }],
+      expect: { focused: tab('Disabled') },
+    },
+    {
+      name: 'ArrowRight wraps to the first tab',
+      do: [{ press: 'ArrowRight' }],
+      expect: { focused: tab('Selected') },
+    },
+    {
+      name: 'End moves to the last tab',
+      do: [{ press: 'End' }],
+      expect: { focused: tab('Disabled') },
+    },
+    {
+      name: 'Enter on a disabled tab selects nothing',
+      do: [{ press: 'Enter' }],
+      expect: { hidden: panel('Disabled') },
+    },
+    {
+      name: 'Home moves to the first tab',
+      do: [{ press: 'Home' }],
+      expect: { focused: tab('Selected') },
+    },
+    {
+      name: 'Space selects the focused tab',
+      do: [{ press: 'ArrowRight' }, { press: 'ArrowRight' }, { press: 'Space' }],
+      expect: { shown: panel('Hover') },
+    },
+  ],
+} satisfies ComponentGates;
