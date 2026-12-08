@@ -47,4 +47,13 @@
   display: grid;
   gap: 24px;
   width: 1120px;
+.specimen-surfaces {
+  display: inline-grid;
+  grid-template-columns: 160px 560px;
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.specimen-surfaces > span {
+  line-height: var(--h-control);
 }

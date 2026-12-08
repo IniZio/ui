@@ -1,5 +1,6 @@
 import './styles/index.css';
 
+export * from './components/Banner';
 export * from './components/Button';
 export * from './components/Checkbox';
 export * from './components/Dialog';
@@ -13,3 +14,7 @@ export * from './components/Sidebar';
 export * from './components/TopBar';
 export * from './components/Select';
 export * from './components/Switch';
+export * from './components/EmptyState';
+export * from './components/ErrorState';
+export * from './components/Icon';
+export * from './components/Panel';

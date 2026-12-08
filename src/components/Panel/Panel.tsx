@@ -1,0 +1,47 @@
+import { useId, type ComponentProps, type ReactNode } from 'react';
+import s from './Panel.module.css';
+
+export type PanelProps = Omit<ComponentProps<'section'>, 'title'> & {
+  /** Section heading in the head. Names the panel for assistive technology. */
+  title: ReactNode;
+  /** Controls at the right of the head, such as buttons. They sit in a toolbar. */
+  actions?: ReactNode;
+  /** A row under the body, such as a pager. */
+  foot?: ReactNode;
+  /** The panel body. */
+  children: ReactNode;
+  /** A section opens on the window under one rule. A well is also one tone step from the window. */
+  variant?: 'section' | 'well';
+  /** Level of the title heading, so the page outline stays in order. */
+  headingLevel?: 2 | 3 | 4;
+};
+
+/** An open region under one top rule, with a head, a body and an optional foot. It draws no box. */
+export function Panel({
+  title,
+  actions,
+  foot,
+  children,
+  variant = 'section',
+  headingLevel = 2,
+  ...rest
+}: PanelProps) {
+  const titleId = useId();
+  const Heading = `h${headingLevel}` as const;
+  return (
+    <section {...rest} className={s.root} data-variant={variant} aria-labelledby={titleId}>
+      <div className={s.head}>
+        <Heading className={s.title} id={titleId}>
+          {title}
+        </Heading>
+        {actions ? (
+          <div className={s.actions} data-toolbar="">
+            {actions}
+          </div>
+        ) : null}
+      </div>
+      <div className={s.body}>{children}</div>
+      {foot ? <div className={s.foot}>{foot}</div> : null}
+    </section>
+  );
+}

@@ -3,6 +3,9 @@
 # Run "make update-public-api" after an intended change.
 
 [classes]
+os-banner
+os-banner-action
+os-banner-text
 os-button
 os-checkbox
 os-checkbox-box
@@ -43,6 +46,22 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
+os-empty-state
+os-empty-state-action
+os-empty-state-text
+os-empty-state-title
+os-error-state
+os-error-state-action
+os-error-state-detail
+os-error-state-text
+os-error-state-title
+os-icon
+os-panel
+os-panel-actions
+os-panel-body
+os-panel-foot
+os-panel-head
+os-panel-title
 
 [tokens]
 --accent
