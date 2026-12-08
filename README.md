@@ -52,3 +52,40 @@ Stylelint blocks colour literals and `--k-*` reads in component CSS. Components 
 ## Storybook
 
 Storybook is the component registry. See [docs/storybook.md](docs/storybook.md). To add a component, see [docs/adding-a-component.md](docs/adding-a-component.md). The design decisions are in [docs/charter.md](docs/charter.md). The visual rules are in [docs/design-language.md](docs/design-language.md).
+
+## Using in a product
+
+This section covers the React layer. Stylesheet loading is in [Use it](#use-it).
+
+Install the package with its peer dependencies, React 19, React DOM 19 and `@base-ui/react` 1.8 or newer. Base UI is a peer so a product that already ships it does not get a second copy.
+
+Import components by name from the package root.
+
+```tsx
+import { Button, PageHead, Table, TableRow } from '@inizio/ui';
+```
+
+The package declares no side effects beyond its stylesheets and the plain-HTML script. A bundler drops every component the product does not import. An entry that imports only `Button` bundles to about 1.2 kB gzip with no Base UI code.
+
+### className
+
+Every component whose root is one element takes `className` and puts it after its own class. Use it to place the component with margin, width or a grid area. Do not use it to restyle the component. A product that wants another look sets knobs.
+
+- Other props, such as `id`, `data-*` and `ref`, also reach the root.
+- `Select`, `Checkbox` and `Switch` have a wrapper and a native control. `className` goes to the wrapper and every other prop goes to the control.
+- `Dialog`, `Sheet`, `Menu`, `Tooltip` and `ToastProvider` have no root of their own. Their prop types have no `className`, so TypeScript rejects one.
+
+[`test/class-name.test.mjs`](test/class-name.test.mjs) renders every export with a `className` and a `data-probe` attribute. It fails when a component drops either, and when an export has no entry in its table.
+
+### Focus the page heading after navigation
+
+`PageHead` renders its title as an h1 with `tabindex="-1"`. It takes focus from code and not from the Tab key. Pass `titleRef` to reach it.
+
+```tsx
+const title = useRef<HTMLHeadingElement>(null);
+useEffect(() => title.current?.focus(), [pathname]);
+
+<PageHead title="Runs" titleRef={title} />;
+```
+
+A plain HTML page sets `tabindex="-1"` on the h1 and calls `focus()` on it.
