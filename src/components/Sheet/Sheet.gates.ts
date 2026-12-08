@@ -11,7 +11,12 @@ const rerun: ByRole = { role: 'button', name: 'Rerun' };
 export default {
   density: [
     { name: 'Sheet popup', selector: '.os-sheet-popup', padding: 0, border: 0 },
-    { name: 'Sheet head', selector: '.os-sheet-head', height: 36, padding: 0 },
+    {
+      name: 'Sheet head',
+      selector: '.os-sheet-head',
+      height: 36,
+      padding: { top: 0, right: 8, bottom: 0, left: 16 },
+    },
     {
       name: 'Sheet title',
       selector: '.os-sheet-title',
@@ -20,9 +25,13 @@ export default {
       fontWeight: 600,
     },
     { name: 'Sheet body', selector: '.os-sheet-body', padding: 16 },
-    { name: 'Sheet foot', selector: '.os-sheet-foot', height: 53, padding: 12 },
+    {
+      name: 'Sheet foot',
+      selector: '.os-sheet-foot',
+      height: 53,
+      padding: { top: 12, right: 16, bottom: 12, left: 16 },
+    },
   ],
-  interactive: false,
   open: { activate: trigger, shows: sheet },
   keyboard: [
     {
