@@ -1,0 +1,80 @@
+@layer components {
+  /* Structure is horizontal rules only: a 2px rule under the heads, a hairline between rows.
+     The table draws no box. The well it sits in supplies the top rule and the tone step. */
+  .root {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: left;
+  }
+  .root th,
+  .root td {
+    height: var(--h-row);
+    padding: 0 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .root th {
+    height: var(--h-head);
+    border-bottom: var(--rule-heavy) solid var(--rule);
+    color: var(--text);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+    font-weight: var(--weight-head);
+  }
+  .root td {
+    border-top: 1px solid var(--line);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    white-space: nowrap;
+  }
+  .root tbody tr:first-child > td {
+    border-top: 0;
+  }
+  .root :is(th, td)[data-align='end'] {
+    text-align: right;
+  }
+  .root td[data-kind='id'] {
+    color: var(--muted);
+    font-family: var(--font-mono);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+  }
+  .root td[data-kind='muted'] {
+    color: var(--muted);
+  }
+  .root tbody tr:hover {
+    background: var(--hover);
+  }
+  .root tbody tr:active {
+    background: var(--pressed);
+  }
+  .root tbody tr:focus-visible {
+    outline-offset: -2px;
+  }
+  .root tbody tr[aria-disabled='true'],
+  .root tbody tr[data-disabled] {
+    background: transparent;
+    color: var(--disabled);
+  }
+  .root tbody tr[aria-disabled='true'] > td,
+  .root tbody tr[data-disabled] > td {
+    color: inherit;
+  }
+  .root tbody tr[aria-selected='true'],
+  .root tbody tr[aria-selected='true']:hover,
+  .root tbody tr[aria-selected='true']:active,
+  .root tbody tr[data-selected],
+  .root tbody tr[data-selected]:hover,
+  .root tbody tr[data-selected]:active {
+    background: var(--selected);
+    color: var(--on-selected);
+  }
+  .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
+    border-top-color: transparent;
+    color: inherit;
+  }
+  .root tbody tr:is([aria-selected='true'], [data-selected]) + tr > td {
+    border-top-color: transparent;
+  }
+}

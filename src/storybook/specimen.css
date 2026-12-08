@@ -98,3 +98,31 @@
   gap: 8px;
   height: var(--h-control);
 }
+
+.specimen-grid[data-columns='2'] {
+  grid-template-columns: repeat(2, max-content);
+}
+
+.specimen-grid[data-columns='3'] {
+  grid-template-columns: repeat(3, max-content);
+}
+
+.specimen-selected {
+  height: var(--h-row);
+  padding: 0 12px;
+  background: var(--selected);
+  color: var(--on-selected);
+}
+
+.specimen-well {
+  width: 720px;
+  border-top: 1px solid var(--line-strong);
+  background: var(--raised);
+}
+
+.specimen-foot {
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 8px 0 12px;
+}

@@ -1,0 +1,15 @@
+@layer components {
+  .root {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    width: 100%;
+  }
+  .label {
+    margin-right: auto;
+    color: var(--text);
+    font-size: var(--text-small);
+    line-height: var(--lh-small);
+  }
+}
