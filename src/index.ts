@@ -14,6 +14,7 @@ export * from './components/IconButton';
 export * from './components/Input';
 export * from './components/Kbd';
 export * from './components/Menu';
+export * from './components/Meter';
 export * from './components/PageHead';
 export * from './components/Pager';
 export * from './components/Panel';

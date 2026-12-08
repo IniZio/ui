@@ -1,0 +1,115 @@
+@layer os.components {
+  /* The browser's own meter and progress elements draw the bar, so no inline style sets its length.
+     The track is one neutral fill, the pressed step, which keeps every status colour at 3:1 against it.
+     The fill is one solid colour taken from the text colour of the element, so a tone is one rule.
+     Ends are square, like every data surface. */
+  .root {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: var(--os-lh-body);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .bar {
+    display: block;
+    flex: 1 1 auto;
+    box-sizing: border-box;
+    width: 120px;
+    min-width: 48px;
+    height: var(--os-h-meter);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-pane);
+    appearance: none;
+    background-color: var(--os-pressed);
+    color: var(--os-accent);
+  }
+  .bar[data-tone='ok'] {
+    color: var(--os-ok);
+  }
+  .bar[data-tone='warn'] {
+    color: var(--os-warn);
+  }
+  .bar[data-tone='bad'] {
+    color: var(--os-bad);
+  }
+  .value {
+    flex: none;
+    min-width: 4ch;
+    text-align: end;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Chrome and Safari */
+  meter.bar::-webkit-meter-bar {
+    height: var(--os-h-meter);
+    border: 0;
+    border-radius: var(--os-radius-pane);
+    background: transparent;
+    box-shadow: none;
+  }
+  meter.bar::-webkit-meter-optimum-value,
+  meter.bar::-webkit-meter-suboptimum-value,
+  meter.bar::-webkit-meter-even-less-good-value {
+    border-radius: var(--os-radius-pane);
+    background: currentcolor;
+    box-shadow: none;
+  }
+  progress.bar::-webkit-progress-bar {
+    border-radius: var(--os-radius-pane);
+    background: transparent;
+  }
+  progress.bar::-webkit-progress-value {
+    border-radius: var(--os-radius-pane);
+    background: currentcolor;
+  }
+
+  /* Firefox */
+  meter.bar::-moz-meter-bar {
+    border-radius: var(--os-radius-pane);
+    background: currentcolor;
+  }
+  progress.bar::-moz-progress-bar {
+    border-radius: var(--os-radius-pane);
+    background: currentcolor;
+  }
+
+  /* Progress of unknown size shows a short segment on the track. At rest it sits in the middle, so it
+     cannot be read as 0 or as full. It slides only when the person has not asked for less motion. */
+  progress.bar:indeterminate {
+    background-image: linear-gradient(currentcolor, currentcolor);
+    background-repeat: no-repeat;
+    background-size: 40% 100%;
+    background-position: 50% 0;
+  }
+  progress.bar:indeterminate::-moz-progress-bar {
+    background: transparent;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    progress.bar:indeterminate {
+      animation: slide 1.4s ease-in-out infinite alternate;
+    }
+  }
+  @keyframes slide {
+    from {
+      background-position-x: 0;
+    }
+    to {
+      background-position-x: 100%;
+    }
+  }
+
+  /* On a selected row the accent fill would vanish, so the bar takes the on-selected colour. */
+  :is([data-selected], [aria-selected='true']) .bar {
+    background-color: color-mix(in oklch, var(--os-on-selected) 30%, transparent);
+    color: var(--os-on-selected);
+  }
+  :is([data-selected], [aria-selected='true']) .root {
+    color: var(--os-on-selected);
+  }
+}

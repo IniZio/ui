@@ -47,6 +47,7 @@ const CASES = {
   Kbd: { props: { children: 'K' } },
   PageHead: { props: { title: 'Runs' } },
   Pager: { props: { label: '1-6 of 24' } },
+  Meter: { props: { kind: 'measure', value: 50, label: 'Coverage' }, control: 'meter' },
   Panel: { props: { title: 'Section', children: 'Body' } },
   Select: { props: { children: h('option', null, 'One') }, control: 'select' },
   Separator: { props: {} },
