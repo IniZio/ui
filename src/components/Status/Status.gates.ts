@@ -11,6 +11,5 @@ export default {
     },
     { name: 'Status glyph', selector: '.os-status[data-tone="ok"] > svg', height: 14 },
   ],
-  interactive: false,
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

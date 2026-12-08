@@ -79,13 +79,23 @@ function fixtureProblems(name: string, gates: ComponentGates, hasFixture: boolea
   return hasFixture ? [`${name}.html exists, so remove reactOnly from ${name}.gates.ts`] : [];
 }
 
+const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
+
+/** A selector without the component's class would also measure a component nested in its story. */
+function densityProblems(name: string, gates: ComponentGates): string[] {
+  const scope = `.os-${kebab(name)}`;
+  return gates.density
+    .filter((row) => !row.selector.includes(scope))
+    .map((row) => `${name}.gates.ts: density row "${row.name}" selector must contain ${scope}`);
+}
+
 async function classify(name: string, index: IndexEntry[], entry: string): Promise<Component> {
   const loaded = await loadGates(name);
   const hasFixture = existsSync(fixturePath(name));
   const problems = structureProblems(name, index, entry);
   if (!loaded.ok) return { kind: 'broken', name, problems: [loaded.problem, ...problems] };
   const { gates } = loaded;
-  problems.push(...fixtureProblems(name, gates, hasFixture));
+  problems.push(...fixtureProblems(name, gates, hasFixture), ...densityProblems(name, gates));
   const storyId = findStory(index, name, 'AllVariants');
   if (problems.length > 0 || !storyId) return { kind: 'broken', name, problems };
   return gates.reactOnly === undefined

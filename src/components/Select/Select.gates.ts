@@ -4,24 +4,24 @@ export default {
   density: [
     {
       name: 'Select md',
-      selector: '[data-size="md"][data-state="rest"]',
+      selector: '.os-select-control[data-size="md"][data-state="rest"]',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
       border: 1,
-      padding: 0,
+      padding: { top: 0, bottom: 0 },
       radius: 'control',
     },
     {
       name: 'Select sm',
-      selector: '[data-size="sm"][data-state="rest"]',
+      selector: '.os-select-control[data-size="sm"][data-state="rest"]',
       height: 26,
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
       border: 1,
-      padding: 0,
+      padding: { top: 0, bottom: 0 },
       radius: 'control',
     },
     {
@@ -30,4 +30,5 @@ export default {
       height: 14,
     },
   ],
+  states: ['hover', 'focus'],
 } satisfies ComponentGates;

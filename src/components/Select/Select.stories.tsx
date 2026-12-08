@@ -8,7 +8,7 @@ const ROWS = [
   { label: 'sm', size: 'sm', invalid: false },
   { label: 'invalid', size: 'md', invalid: true },
 ] as const;
-const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
+const STATES = ['rest', 'hover', 'focus', 'disabled'] as const;
 
 const options = [
   <option key="all">All statuses</option>,
@@ -35,10 +35,10 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Both heights, the invalid boundary, and rest, hover, pressed, focus and disabled states. */
+/** Both heights, the invalid boundary, and rest, hover, focus and disabled states. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="specimen-grid">
+    <div className="specimen-grid" data-columns="5">
       <span />
       {STATES.map((state) => (
         <span key={state}>{state}</span>
@@ -64,7 +64,6 @@ export const AllVariants: Story = {
     controls: { disable: true },
     pseudo: {
       hover: '[data-state="hover"]',
-      active: '[data-state="pressed"]',
       focusVisible: '[data-state="focus"]',
     },
   },

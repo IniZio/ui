@@ -1,4 +1,5 @@
 import type { KeyStep, OpenStep } from './overlay.ts';
+import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
 export const CONTROL_RADIUS = {
@@ -12,7 +13,12 @@ export const CONTROL_RADIUS = {
 
 export const FLOAT_RADIUS_EXTRA = 2;
 
-/** One fixed size the design language names, measured on the first element the selector finds. */
+export type Side = 'top' | 'right' | 'bottom' | 'left';
+
+/** One width for all four sides, or the widths of the sides that matter. */
+export type Sides = number | { readonly [S in Side]?: number };
+
+/** One fixed size the design language names. Every element the selector finds must have it. */
 export type DensityRow = {
   name: string;
   selector: string;
@@ -20,8 +26,8 @@ export type DensityRow = {
   fontSize?: number;
   lineHeight?: number;
   fontWeight?: number;
-  border?: number;
-  padding?: number;
+  border?: Sides;
+  padding?: Sides;
   radius?: 'control' | 'float';
 };
 
@@ -32,8 +38,11 @@ export type DensityRow = {
 export type ComponentGates = {
   density: readonly DensityRow[];
   reactOnly?: string;
-  /** false when AllVariants has no hover, pressed or focus column, so the fixture forces none. */
-  interactive?: false;
+  /**
+   * The states AllVariants forces, each as a data-state cell. Leave it out for a static component.
+   * A declared state needs a cell, and a cell for hover, pressed or focus needs its declaration.
+   */
+  states?: readonly ForcedState[];
   /** Selector of AllVariants cells the parity gate also compares one by one, for small specimens. */
   parityCells?: string;
   /** An overlay: parity, axe and density run after this step opens it, in both renderings. */

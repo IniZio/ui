@@ -29,7 +29,7 @@
 }
 
 .specimen-fields {
-  grid-template-columns: max-content repeat(6, 152px);
+  grid-template-columns: max-content repeat(5, 152px);
 }
 
 .specimen-form {
@@ -105,6 +105,10 @@
 
 .specimen-grid[data-columns='3'] {
   grid-template-columns: repeat(3, max-content);
+}
+
+.specimen-grid[data-columns='5'] {
+  grid-template-columns: repeat(5, max-content);
 }
 
 .specimen-selected {

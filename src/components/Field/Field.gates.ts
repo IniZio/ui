@@ -1,14 +1,17 @@
 import type { ComponentGates } from '../../../gates/density.ts';
 
 export default {
-  interactive: false,
   density: [
     {
       name: 'Field label',
       selector: '.os-field-label',
-      height: 28,
       fontSize: 13,
       lineHeight: 28,
+    },
+    {
+      name: 'Field label beside a one-line control',
+      selector: '.os-field:not(:has(.os-textarea)) .os-field-label',
+      height: 28,
     },
     {
       name: 'Field help',

@@ -1,5 +1,11 @@
 import type { Locator, Page } from '@playwright/test';
-import { CONTROL_RADIUS, FLOAT_RADIUS_EXTRA, type DensityRow } from './density.ts';
+import {
+  CONTROL_RADIUS,
+  FLOAT_RADIUS_EXTRA,
+  type DensityRow,
+  type Side,
+  type Sides,
+} from './density.ts';
 import type { Theme } from './env.ts';
 
 type Sizes = Record<string, number>;
@@ -7,9 +13,14 @@ type Sizes = Record<string, number>;
 /** A row whose selector matches nothing fails after this, so the pairs after it still run. */
 const MISSING_ROW_MS = 5_000;
 
-async function measure(target: Locator): Promise<Sizes> {
-  return target.evaluate(
-    (el) => {
+const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
+const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** Every element the selector finds, measured one by one. */
+async function measure(target: Locator): Promise<Sizes[]> {
+  await target.first().waitFor({ state: 'attached', timeout: MISSING_ROW_MS });
+  return target.evaluateAll((els) =>
+    els.map((el) => {
       const s = getComputedStyle(el);
       const px = (v: string) => Number.parseFloat(v);
       return {
@@ -17,13 +28,17 @@ async function measure(target: Locator): Promise<Sizes> {
         fontSize: px(s.fontSize),
         lineHeight: px(s.lineHeight),
         fontWeight: Number(s.fontWeight),
-        border: px(s.borderTopWidth),
-        padding: px(s.paddingTop),
+        borderTop: px(s.borderTopWidth),
+        borderRight: px(s.borderRightWidth),
+        borderBottom: px(s.borderBottomWidth),
+        borderLeft: px(s.borderLeftWidth),
+        paddingTop: px(s.paddingTop),
+        paddingRight: px(s.paddingRight),
+        paddingBottom: px(s.paddingBottom),
+        paddingLeft: px(s.paddingLeft),
         radius: px(s.borderTopLeftRadius),
       };
-    },
-    undefined,
-    { timeout: MISSING_ROW_MS },
+    }),
   );
 }
 
@@ -33,29 +48,51 @@ function radiusOf(row: DensityRow, theme: Theme): number | undefined {
   return row.radius === 'control' ? control : control + FLOAT_RADIUS_EXTRA;
 }
 
+/** A bare number is the width of all four sides. An object names only the sides it checks. */
+function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes {
+  if (sides === undefined) return {};
+  const out: Sizes = {};
+  for (const side of SIDES) {
+    const width = typeof sides === 'number' ? sides : sides[side];
+    if (width !== undefined) out[prefix + cap(side)] = width;
+  }
+  return out;
+}
+
 function expected(row: DensityRow, theme: Theme): Sizes {
   const sizes = {
     height: row.height,
     fontSize: row.fontSize,
     lineHeight: row.lineHeight,
     fontWeight: row.fontWeight,
-    border: row.border,
-    padding: row.padding,
     radius: radiusOf(row, theme),
   };
-  return Object.fromEntries(Object.entries(sizes).filter(([, v]) => v !== undefined)) as Sizes;
+  const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [string, number][];
+  return {
+    ...Object.fromEntries(defined),
+    ...sidesOf('border', row.border),
+    ...sidesOf('padding', row.padding),
+  };
 }
 
 const pick = (all: Sizes, keys: Sizes): Sizes =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, all[k] as number]));
 
-/** One row per fixed size a component names: what the page computes against what the design says. */
-export async function measureRows(page: Page, rows: readonly DensityRow[], theme: Theme) {
-  const out: { row: DensityRow; got: Sizes; want: Sizes }[] = [];
+export type Measured = { row: DensityRow; index: number; count: number; got: Sizes; want: Sizes };
+
+/** One entry per fixed size a component names and per element: what the page computes against what the design says. */
+export async function measureRows(
+  page: Page,
+  rows: readonly DensityRow[],
+  theme: Theme,
+): Promise<Measured[]> {
+  const out: Measured[] = [];
   for (const row of rows) {
     const want = expected(row, theme);
-    const got = pick(await measure(page.locator(row.selector).first()), want);
-    out.push({ row, got, want });
+    const found = await measure(page.locator(row.selector));
+    found.forEach((all, index) => {
+      out.push({ row, index, count: found.length, got: pick(all, want), want });
+    });
   }
   return out;
 }

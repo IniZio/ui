@@ -23,9 +23,6 @@
   .root:hover {
     background: var(--hover);
   }
-  .root:active {
-    background: var(--pressed);
-  }
   .root:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 1px;

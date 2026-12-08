@@ -4,23 +4,24 @@ export default {
   density: [
     {
       name: 'Input md',
-      selector: '[data-size="md"][data-state="rest"]',
+      selector: '.os-input[data-size="md"][data-state="rest"]',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
       border: 1,
-      padding: 0,
+      padding: { top: 0, bottom: 0 },
       radius: 'control',
     },
     {
       name: 'Input sm',
-      selector: '[data-size="sm"][data-state="rest"]',
+      selector: '.os-input[data-size="sm"][data-state="rest"]',
       height: 26,
       fontSize: 13,
       lineHeight: 18,
       border: 1,
-      padding: 0,
+      padding: { top: 0, bottom: 0 },
       radius: 'control',
     },
   ],
+  states: ['hover', 'focus'],
 } satisfies ComponentGates;

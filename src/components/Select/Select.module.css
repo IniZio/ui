@@ -23,9 +23,6 @@
   .control:hover {
     background: var(--hover);
   }
-  .control:active {
-    background: var(--pressed);
-  }
   .control[data-size='sm'] {
     height: var(--h-control-sm);
   }

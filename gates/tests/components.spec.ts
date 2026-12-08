@@ -13,7 +13,7 @@ import {
   switchStory,
 } from '../pages.ts';
 import { cellShots, expectSame, shot } from '../parity-check.ts';
-import { forceStates } from '../pseudo.ts';
+import { forceStates, stateProblems } from '../pseudo.ts';
 import { checked } from '../record.ts';
 import { discover, gated, type Gated } from '../registry.ts';
 
@@ -105,16 +105,17 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
 }
 
 async function densityRows(page: Page, c: Gated, tag: string, theme: Theme) {
-  for (const { row, got, want } of await measureRows(page, c.gates.density, theme)) {
-    expect.soft(got, `${tag}: ${row.name}`).toEqual(want);
+  for (const { row, index, count, got, want } of await measureRows(page, c.gates.density, theme)) {
+    const which = count > 1 ? ` (element ${index + 1} of ${count})` : '';
+    expect.soft(got, `${tag}: ${row.name}${which}`).toEqual(want);
   }
 }
 
 /** The fixture page, and the checks that need a fresh load of it for every pair. */
 function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestInfo) {
-  const { open, interactive, density, keyboard } = c.gates;
+  const { open, states = [], density, keyboard } = c.gates;
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
-  const forces = interactive !== false;
+  const forces = states.length > 0;
   let loading: string[] | null = null;
 
   const listen = async () => {
@@ -166,12 +167,12 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
     if (open && forces) {
       // The overlay opens after the states are forced, so a forced fixture is loaded again first.
       await openFixture(page, c.name, theme, scheme);
-      await forceStates(context, page);
+      await forceStates(context, page, states);
       await openOverlay(page, open);
       return;
     }
     await plain();
-    if (forces) await forceStates(context, page);
+    if (forces) await forceStates(context, page, states);
   };
 
   return { listen, checks, forced, trapProven };
@@ -181,7 +182,7 @@ for (const c of gated(await discover()).sort(
   (a, b) => Number(Boolean(b.gates.parityCells)) - Number(Boolean(a.gates.parityCells)),
 )) {
   const dual = c.kind === 'dual';
-  const { open, parityCells: cells, density } = c.gates;
+  const { open, parityCells: cells, density, states = [] } = c.gates;
   if (!dual && density.length === 0) continue;
 
   test(`${c.name}: ${dual ? 'react and html' : 'react'}`, async ({ page, context }, info) => {
@@ -205,9 +206,12 @@ for (const c of gated(await discover()).sort(
         try {
           storyShot = await (open ? page : storyRoot(page)).screenshot(shot);
           storyCells = await cellShots(page, cells);
+          expect.soft(await stateProblems(page, states), `${tag}: story states`).toEqual([]);
         } finally {
           await restore();
         }
+        await plain();
+        expect.soft(await stateProblems(fixturePage, states), `${tag}: fixture states`).toEqual([]);
         await forced();
         const fixtureShot = await (open ? fixturePage : fixtureRoot(fixturePage)).screenshot(shot);
         const fixtureCells = await cellShots(fixturePage, cells);

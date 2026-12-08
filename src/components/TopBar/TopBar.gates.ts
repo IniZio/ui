@@ -30,4 +30,5 @@ export default {
       radius: 'control',
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

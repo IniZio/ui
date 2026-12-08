@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'Button md',
-      selector: '[data-variant="default"][data-size="md"][data-state="rest"]',
+      selector: '.os-button[data-variant="default"][data-size="md"][data-state="rest"]',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -14,7 +14,7 @@ export default {
     },
     {
       name: 'Button sm',
-      selector: '[data-variant="default"][data-size="sm"][data-state="rest"]',
+      selector: '.os-button[data-variant="default"][data-size="sm"][data-state="rest"]',
       height: 26,
       fontSize: 13,
       lineHeight: 18,
@@ -23,4 +23,5 @@ export default {
       radius: 'control',
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

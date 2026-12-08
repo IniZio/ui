@@ -80,7 +80,6 @@ export default {
       fontWeight: 600,
     },
   ],
-  interactive: false,
   open: { activate: trigger, shows: menu },
   keyboard,
 } satisfies ComponentGates;
