@@ -2,5 +2,7 @@ node_modules
 dist
 storybook-static
 .local-shots
+.local
+.worktrees
 *.tsbuildinfo
 .DS_Store

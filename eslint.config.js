@@ -3,7 +3,7 @@ import sonarjs from 'eslint-plugin-sonarjs';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['dist', 'storybook-static', '.local-shots', 'node_modules'] },
+  { ignores: ['dist', 'storybook-static', '.local-shots', '.local', '.worktrees', 'node_modules'] },
   js.configs.recommended,
   tseslint.configs.recommended,
   {
