@@ -9,7 +9,9 @@ Done means all of these hold.
 - A product adopts the system with one dependency and one theme file of at most 15 declarations.
 - Every theme passes 4.5:1 text contrast and 3:1 boundary contrast in light and dark. CI enforces it.
 - React and plain HTML render each component from the same stylesheet. CI fails above 0.1% differing pixels.
-- review-tool, artifact-host, moor, workflow-app and the Authgear portal delete their own tokens and primitives.
+- review-tool, artifact-host, moor and the Authgear portal delete their own tokens and primitives.
+
+workflow-app is a reference for which components are needed. It is not an adoption target.
 
 ## Why
 
@@ -63,7 +65,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 7 | Dense defaults: 13/18 text, 28px controls, 36px rows, radius 6 and 8. | review-tool, moor and artifact-host chose these independently. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
-| 10 | The catalogue is a Storybook with the design-system sidebar order. | Designers already review Storybooks that way. |
+| 10 | Storybook is the registry. Every component ships with stories that follow the design-system Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
 | 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
 
 ## Prototype comparison
@@ -103,15 +105,19 @@ The first and last columns are close. The last wins on structure and needs no Ta
 
 ```mermaid
 flowchart LR
-  A["scaffold and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>written rules, reviewed specimen"]
+  A["scaffold, Storybook and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>direction picked from rendered candidates, then written rules"]
   B --> C["tier 1 components"]
   C --> D["pilot: review-tool"]
   D --> E["tier 2 patterns"]
-  E --> F["workflow-app, moor, artifact-host, Authgear portal"]
+  E --> F["moor, artifact-host, Authgear portal"]
 ```
+
+The look of the chosen prototype is rejected (2026-12-08). It matches the preset defaults that artifact-host lists as tells in its design notes: one radius on every control, unchosen Inter 13, pill badges, hierarchy built from one grey. The prototype settles structure only. Direction candidates are rendered and compared before any component is built.
 
 ## Open questions
 
-- Repository and package registry home.
+- Package registry home. The repository is public `IniZio/design-system` for now.
 - First pilot product.
-- Whether products keep Tailwind for layout utilities, mapped to these tokens.
+- Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
+- Whether the Authgear portal adopts the system or is only a reference.
+- Plain HTML behaviour for menu, dialog and tabs: ship one small script, or rely on native `<dialog>` and popover.
