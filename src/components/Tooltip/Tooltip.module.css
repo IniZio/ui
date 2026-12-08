@@ -1,6 +1,7 @@
 @layer components {
+  /* Above a modal, because a tooltip can sit on a control inside one. */
   .positioner {
-    z-index: var(--z-pop);
+    z-index: var(--z-toast);
   }
   /* A floating surface: shadow with its own contact ring, no border. Small type, one line when it fits. */
   .popup {

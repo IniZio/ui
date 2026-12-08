@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'react';
 import { Icon, type GlyphName } from '../Icon';
+import { Tooltip } from '../Tooltip/Tooltip';
 import s from './IconButton.module.css';
 
 export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
-  /** Accessible name and tooltip. Required, because the button shows no text. */
+  /** Accessible name. Also shown as a tooltip on hover and keyboard focus. Required, because the button shows no text. */
   label: string;
   /** Which glyph to draw. */
   icon: GlyphName;
@@ -11,7 +12,7 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-
   size?: 'sm' | 'md';
 };
 
-/** A flat glyph button that takes the colour of where it sits and names itself for assistive technology. */
+/** A flat glyph button that takes the colour of where it sits, names itself for assistive technology and shows that name as a tooltip. */
 export function IconButton({
   label,
   icon,
@@ -20,15 +21,10 @@ export function IconButton({
   ...rest
 }: IconButtonProps) {
   return (
-    <button
-      {...rest}
-      type={type}
-      className={s.root}
-      aria-label={label}
-      title={label}
-      data-size={size}
-    >
-      <Icon name={icon} />
-    </button>
+    <Tooltip label={label}>
+      <button {...rest} type={type} className={s.root} aria-label={label} data-size={size}>
+        <Icon name={icon} />
+      </button>
+    </Tooltip>
   );
 }

@@ -1,4 +1,9 @@
 import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const notifications: ByRole = { role: 'button', name: 'Notifications' };
+const notificationsTip: ByRole = { role: 'tooltip', name: 'Notifications' };
+const moreTip: ByRole = { role: 'tooltip', name: 'More' };
 
 export default {
   density: [
@@ -31,4 +36,18 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  keyboard: [
+    {
+      name: 'an IconButton shows its label on keyboard focus',
+      do: [{ focus: notifications }],
+      expect: { shown: notificationsTip },
+    },
+    {
+      name: 'the label follows focus to the next button',
+      do: [{ press: 'Tab' }],
+      expect: { shown: moreTip },
+    },
+    { name: 'the previous label hides', expect: { hidden: notificationsTip } },
+    { name: 'Escape hides the label', do: [{ press: 'Escape' }], expect: { hidden: moreTip } },
+  ],
 } satisfies ComponentGates;

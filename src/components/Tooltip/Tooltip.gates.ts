@@ -2,8 +2,8 @@ import type { ComponentGates } from '../../../gates/density.ts';
 import type { ByRole, KeyStep } from '../../../gates/overlay.ts';
 
 const rerun: ByRole = { role: 'button', name: 'Rerun' };
-const rerunTip: ByRole = { role: 'tooltip', name: 'Rerun' };
-const pauseTip: ByRole = { role: 'tooltip', name: 'Pause' };
+const rerunTip: ByRole = { role: 'tooltip', name: 'Run again with the same inputs' };
+const pauseTip: ByRole = { role: 'tooltip', name: 'Pause after the current step' };
 
 const keyboard: readonly KeyStep[] = [
   { name: 'shows on keyboard focus', do: [{ focus: rerun }], expect: { shown: rerunTip } },
