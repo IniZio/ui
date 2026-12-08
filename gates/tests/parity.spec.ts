@@ -32,7 +32,6 @@ function expectSame(label: string, story: Buffer, fixture: Buffer): number | nul
 }
 
 // G1. The story and the fixture paint the same pixels, within 0.1%, as a whole and per cell.
-// An overlay is compared open, as the whole viewport, so its backdrop counts too.
 for (const component of duals(await discover())) {
   const { open, parityCells: cells } = component.gates;
   for (const { theme, scheme } of MATRIX) {

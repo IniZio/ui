@@ -46,7 +46,6 @@ const pick = (all: Sizes, keys: Sizes) =>
   Object.fromEntries(Object.keys(keys).map((k) => [k, all[k]]));
 
 // G6. Every row in a component's <Name>.gates.ts, in the story and, when it exists, the fixture.
-// An overlay is measured open.
 for (const component of gated(await discover())) {
   if (component.gates.density.length === 0) continue;
   const renderings =
