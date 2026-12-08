@@ -32,6 +32,8 @@ export const PAIRS: readonly Pair[] = [
   { group: 'text on title bar', fg: 'on-chrome', on: CHROME, min: TEXT_MIN },
   { group: 'title bar hover step', fg: 'chrome-hover', on: ['chrome'], min: STEP_MIN },
   { group: 'title bar current step', fg: 'chrome-current', on: ['chrome-hover'], min: STEP_MIN },
+  { group: 'breadcrumb ancestor', fg: 'muted', on: SURFACES, min: TEXT_MIN },
+  { group: 'breadcrumb separator', fg: 'line-strong', on: SURFACES, min: BOUNDARY_MIN },
   { group: 'ok glyph', fg: 'ok', on: SURFACES, min: BOUNDARY_MIN },
   { group: 'warn glyph', fg: 'warn', on: [...SURFACES, 'warn-surface'], min: BOUNDARY_MIN },
   { group: 'bad glyph', fg: 'bad', on: ['warn-surface'], min: BOUNDARY_MIN },

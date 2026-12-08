@@ -7,6 +7,11 @@ os-avatar
 os-banner
 os-banner-action
 os-banner-text
+os-breadcrumb
+os-breadcrumb-current
+os-breadcrumb-item
+os-breadcrumb-link
+os-breadcrumb-list
 os-button
 os-checkbox
 os-checkbox-box

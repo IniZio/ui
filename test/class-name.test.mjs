@@ -34,6 +34,7 @@ const rows = (row) => h('table', null, h('tbody', null, row));
 const CASES = {
   Avatar: { props: { name: 'Ada Lovelace' } },
   Banner: { props: { children: 'Saved' } },
+  Breadcrumb: { props: { items: [{ label: 'Acme', href: '/acme' }], current: 'Review 482' } },
   Button: { props: { children: 'Save' } },
   Checkbox: { props: { children: 'Agree' }, control: 'input' },
   DialogTrigger: { props: { children: 'Open' }, wrap: (el) => dialog(el), bare: true },
