@@ -20,11 +20,11 @@ for (const { theme, scheme } of MATRIX) {
       const root = getComputedStyle(document.documentElement);
       const out: Record<string, [number, number, number, number]> = {};
       for (const name of names) {
-        if (root.getPropertyValue(`--${name}`).trim() === '')
-          throw new Error(`--${name} is not defined`);
-        probe.style.setProperty('color', `var(--${name})`);
+        if (root.getPropertyValue(`--os-${name}`).trim() === '')
+          throw new Error(`--os-${name} is not defined`);
+        probe.style.setProperty('color', `var(--os-${name})`);
         const css = getComputedStyle(probe).color;
-        if (!CSS.supports('color', css)) throw new Error(`--${name} computed to ${css}`);
+        if (!CSS.supports('color', css)) throw new Error(`--os-${name} computed to ${css}`);
         ctx.clearRect(0, 0, 1, 1);
         ctx.fillStyle = css;
         ctx.fillRect(0, 0, 1, 1);

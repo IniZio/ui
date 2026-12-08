@@ -2,6 +2,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { FIXTURE_CSP, PATHS, PORT, SCHEMES, THEMES } from './env.ts';
+import { GUEST_ORDERS, HOST_MARKUP, HOST_ONLY } from './guest.ts';
 import { fixturePath } from './registry.ts';
 
 const MIME = {
@@ -25,6 +26,7 @@ const MOUNTS = [
   { prefix: '/themes/', dir: PATHS.themes, only: ['.css'] },
   { prefix: '/specimen/', dir: PATHS.specimen, only: ['.css'] },
   { prefix: '/fonts/', dir: PATHS.fonts, only: ['.css', '.woff2', '.woff'] },
+  { prefix: '/guest-host/', dir: PATHS.guest, only: ['.css'] },
   { prefix: '/', dir: PATHS.storybook, only: null },
 ];
 
@@ -54,8 +56,24 @@ function stylesheets(): string[] {
   ];
 }
 
-function hostPage(title: string, theme: string, scheme: string, fragment: string): string {
-  const links = stylesheets().map((href) => `<link rel="stylesheet" href="${href}">`);
+/** The hostile host of gates/guest with os.css and no base.css, or the host alone. */
+function guestStylesheets(mode: string): string[] {
+  const preview = readFileSync(PATHS.preview, 'utf8');
+  const fonts = [...fontImports(preview), '/dist/fonts.css'];
+  const host = '/guest-host/host.css';
+  const order = { 'host-first': [host, '/dist/os.css'], 'os-first': ['/dist/os.css', host] };
+  const sheets = mode === HOST_ONLY ? [host] : order[mode as keyof typeof order];
+  return [...fonts, '/guest-host/layers.css', ...sheets, ...themeImports(preview)];
+}
+
+function hostPage(
+  title: string,
+  theme: string,
+  scheme: string,
+  fragment: string,
+  sheets = stylesheets(),
+): string {
+  const links = sheets.map((href) => `<link rel="stylesheet" href="${href}">`);
   return [
     '<!doctype html>',
     `<html lang="en" data-theme="${theme}" data-scheme="${scheme}">`,
@@ -81,7 +99,7 @@ function send(
   res.end(body);
 }
 
-function sendHost(res: ServerResponse, url: URL, name: string | null) {
+function sendHost(res: ServerResponse, url: URL, name: string | null, guest?: string) {
   const theme = url.searchParams.get('theme') ?? '';
   const scheme = url.searchParams.get('scheme') ?? '';
   if (
@@ -102,7 +120,9 @@ function sendHost(res: ServerResponse, url: URL, name: string | null) {
     res,
     200,
     { 'content-type': MIME['.html'], 'content-security-policy': FIXTURE_CSP },
-    hostPage(name ?? 'tokens', theme, scheme, fragment),
+    guest === undefined
+      ? hostPage(name ?? 'tokens', theme, scheme, fragment)
+      : hostPage(name ?? 'guest', theme, scheme, fragment + HOST_MARKUP, guestStylesheets(guest)),
   );
 }
 
@@ -166,5 +186,9 @@ createServer((req, res) => {
   if (url.pathname === '/tokens') return sendHost(res, url, null);
   const fixture = /^\/fixture\/([^/]+)$/.exec(url.pathname);
   if (fixture?.[1]) return sendHost(res, url, fixture[1]);
+  const guest = /^\/guest\/([a-z-]+)\/([^/]+)$/.exec(url.pathname);
+  if (guest?.[1] && guest[2] && [HOST_ONLY, ...GUEST_ORDERS].includes(guest[1] as never)) {
+    return sendHost(res, url, guest[2], guest[1]);
+  }
   sendFile(res, url.pathname);
 }).listen(PORT, '127.0.0.1');

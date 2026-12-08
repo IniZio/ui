@@ -9,7 +9,7 @@ import './specimen.css';
 A surface gets a line or a shadow, never both. Only menus, dialogs and toasts float. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
-  tokens={['shadow-float', 'scrim']}
+  tokens={['--os-shadow-float', '--os-scrim']}
   sample={(t) =>
     t === 'scrim' ? (
       <span
@@ -32,4 +32,4 @@ A surface gets a line or a shadow, never both. Only menus, dialogs and toasts fl
 
 ## Layers
 
-<TokenTable tokens={['z-sticky', 'z-pop', 'z-modal', 'z-toast']} />
+<TokenTable tokens={['--os-z-sticky', '--os-z-pop', '--os-z-modal', '--os-z-toast']} />

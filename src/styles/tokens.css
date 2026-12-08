@@ -2,8 +2,6 @@
    One declaration set: light-dark() picks the arm, [data-scheme] only flips color-scheme. */
 @layer os.tokens {
   :root {
-    color-scheme: light dark;
-
     /* ---- knobs (a theme overrides any of these) ---- */
     --k-accent: oklch(
       0.545 0.21 262
@@ -213,33 +211,9 @@
   :root[data-scheme='dark'] {
     color-scheme: dark;
   }
-  body {
-    background: var(--os-bg);
-    color: var(--os-text);
-    font-family: var(--os-font-text);
-    font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
-    font-variant-numeric: tabular-nums;
-  }
-  ::selection {
-    background: var(--os-selected);
-    color: var(--os-on-selected);
-  }
-  a {
-    color: var(--os-accent);
-    text-underline-offset: 2px;
-    text-decoration-thickness: 1px;
-  }
-  /* A link never takes a fill. Hover thickens the underline and press draws it in. */
-  a:hover,
-  a:active {
-    text-decoration-thickness: 2px;
-  }
-  a:active {
-    text-underline-offset: 1px;
-  }
-  :focus-visible {
-    outline: 2px solid var(--os-focus);
-    outline-offset: 1px;
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --os-dur-fast: 0s;
+    }
   }
 }

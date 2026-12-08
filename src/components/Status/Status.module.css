@@ -25,8 +25,10 @@
   .root[data-tone='run'] > svg {
     color: var(--os-info);
   }
-  .root[data-tone='run'] > svg {
-    animation: turn 1.2s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-tone='run'] > svg {
+      animation: turn 1.2s linear infinite;
+    }
   }
   :is([data-selected], [aria-selected='true']) .root {
     color: var(--os-on-selected);

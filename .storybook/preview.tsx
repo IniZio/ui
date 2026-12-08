@@ -4,6 +4,7 @@ import '@fontsource/figtree/400.css';
 import '@fontsource/figtree/500.css';
 import '@fontsource/figtree/600.css';
 import '@inizio/ui/fonts.css';
+import '@inizio/ui/base.css';
 import '../src/styles/index.css';
 import '../fixtures/themes/aa.css';
 import '../fixtures/themes/authgear.css';

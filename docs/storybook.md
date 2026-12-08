@@ -56,7 +56,7 @@ Base Components are grouped by category. The categories are Forms, Feedback, Ove
 
 ## Global setup
 
-[`preview.tsx`](../.storybook/preview.tsx) imports [`index.css`](../src/styles/index.css) and the fixture themes. It adds no providers.
+[`preview.tsx`](../.storybook/preview.tsx) imports [`base.css`](../src/styles/base.css), [`index.css`](../src/styles/index.css) and the fixture themes. A story renders as in a product built only from the package. It adds no providers.
 
 Two toolbar globals set attributes on the document element.
 

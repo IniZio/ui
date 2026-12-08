@@ -11,25 +11,25 @@ Size and weight carry rank. Faces are IBM Plex Sans and IBM Plex Mono unless a t
 ## Faces
 
 <TokenTable
-  tokens={['font-text', 'font-brand', 'font-mono']}
-  sample={(t) => <span style={{ fontFamily: `var(--${t})` }}>Run 8f3a2c passed in 4m 12s</span>}
+  tokens={['--os-font-text', '--os-font-brand', '--os-font-mono']}
+  sample={(t) => <span style={{ fontFamily: `var(${t})` }}>Run 8f3a2c passed in 4m 12s</span>}
 />
 
 ## Roles
 
 <TokenTable
   tokens={[
-    'text-title',
-    'lh-title',
-    'tracking-title',
-    'text-section',
-    'lh-section',
-    'text-body',
-    'lh-body',
-    'text-small',
-    'lh-small',
-    'weight-strong',
-    'weight-head',
+    '--os-text-title',
+    '--os-lh-title',
+    '--os-tracking-title',
+    '--os-text-section',
+    '--os-lh-section',
+    '--os-text-body',
+    '--os-lh-body',
+    '--os-text-small',
+    '--os-lh-small',
+    '--os-weight-strong',
+    '--os-weight-head',
   ]}
 />
 

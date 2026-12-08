@@ -1,5 +1,5 @@
 // Gate for fixtures/themes/*.css: a theme sets at most MAX_DECLARATIONS knobs, every
-// knob is in public-api.lock, and every declaration sits inside "@layer tokens".
+// knob is in public-api.lock, and every declaration sits inside "@layer os.tokens".
 import { readFile, readdir } from 'node:fs/promises';
 import console from 'node:console';
 import process from 'node:process';
@@ -13,7 +13,7 @@ const themesDir = root + 'fixtures/themes/';
 
 const inTokensLayer = (decl) => {
   for (let node = decl.parent; node; node = node.parent) {
-    if (node.type === 'atrule' && node.name === 'layer' && node.params.trim() === 'tokens') {
+    if (node.type === 'atrule' && node.name === 'layer' && node.params.trim() === 'os.tokens') {
       return true;
     }
   }
@@ -46,7 +46,7 @@ for (const name of files) {
       errors.push(`${at(d)}: ${d.prop} is not a knob in public-api.lock`);
     }
     if (!inTokensLayer(d)) {
-      errors.push(`${at(d)}: ${d.prop} is outside @layer tokens`);
+      errors.push(`${at(d)}: ${d.prop} is outside @layer os.tokens`);
     }
   }
 }

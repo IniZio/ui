@@ -30,6 +30,7 @@ storybook-build: build
 
 check-public-api: build
 	node scripts/public-api.mjs check
+	node scripts/check-guest-css.mjs
 
 update-public-api: build
 	node scripts/public-api.mjs update

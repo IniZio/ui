@@ -14,47 +14,47 @@ A working tool should read like a well-made instrument.
 
 ## Type
 
-| Role         | Size / line | Weight                | Tokens                                           | Use                                                    |
-| ------------ | ----------- | --------------------- | ------------------------------------------------ | ------------------------------------------------------ |
+| Role         | Size / line | Weight                | Tokens                                                    | Use                                                    |
+| ------------ | ----------- | --------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
 | Page title   | 28 / 32     | 600, tracking -0.02em | `--os-text-title`, `--os-lh-title`, `--os-tracking-title` | One per page. Shares a baseline with its subtitle.     |
-| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                 | Pane and dialog titles, product name in the title bar. |
-| Body         | 13 / 18     | 400                   | `--os-text-body`, `--os-lh-body`                       | Everything else.                                       |
-| Strong       | 13 / 18     | 500                   | `--os-weight-strong`                                | Buttons, current nav item, current tab.                |
-| Small        | 12 / 16     | 400                   | `--os-text-small`, `--os-lh-small`                     | Help, errors, pager label, column heads at 600.        |
-| Mono         | 12          | 400                   | `--os-font-mono`                                    | Ids, hashes, log lines.                                |
+| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                    | Pane and dialog titles, product name in the title bar. |
+| Body         | 13 / 18     | 400                   | `--os-text-body`, `--os-lh-body`                          | Everything else.                                       |
+| Strong       | 13 / 18     | 500                   | `--os-weight-strong`                                      | Buttons, current nav item, current tab.                |
+| Small        | 12 / 16     | 400                   | `--os-text-small`, `--os-lh-small`                        | Help, errors, pager label, column heads at 600.        |
+| Mono         | 12          | 400                   | `--os-font-mono`                                          | Ids, hashes, log lines.                                |
 
 - Faces are IBM Plex Sans and IBM Plex Mono.
 - The package ships them in an optional fonts stylesheet. The main stylesheet ships no font files.
 - A product theme may swap the text and brand faces. The moor fixture uses Figtree and Bricolage Grotesque.
 - Title size is one value for every product. Rank must look the same wherever a person works.
-- All numerals are tabular. Durations and counts align right.
+- Numerals in tables and the pager count are tabular, so columns of figures align. Durations and counts align right. Running text keeps the font's own figures.
 - Mono marks text a machine produced. Never use it for labels or prose.
 - Names and values stay in text colour. Only ids, times, subtitles and help text are muted.
 
 ## Colour
 
-| Token                                                               | Role                                                                 |
-| ------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `--os-bg`                                                              | Window. Light sits one depth step below panes. Dark sits above them. |
-| `--os-raised`                                                          | Data well.                                                           |
-| `--os-float`                                                           | Menu, dialog, toast and push buttons.                                |
-| `--os-hover`, `--os-pressed`                                              | Neutral steps for interaction. `--os-current` is `--os-pressed`.           |
-| `--os-text`                                                            | Default text, at least 4.5:1 on every surface.                       |
-| `--os-muted`                                                           | Secondary text, at least 4.5:1.                                      |
-| `--os-disabled`                                                        | Disabled labels only.                                                |
-| `--os-line`                                                            | Hairline separators. Also the fill of a disabled control that is on. |
-| `--os-line-strong`                                                     | Region rules and control boundaries, at least 3:1.                   |
-| `--os-rule`                                                            | The heavy rule under column heads, `--os-rule-heavy` thick.             |
-| `--os-accent`, `--os-accent-fill`, `--os-on-accent`                          | Link and focus text form, the raw fill, and text on that fill.       |
-| `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`              | Selected data, and its hover and pressed steps.                      |
-| `--os-on-selected`                                                     | Everything on a selected fill.                                       |
+| Token                                                                           | Role                                                                 |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `--os-bg`                                                                       | Window. Light sits one depth step below panes. Dark sits above them. |
+| `--os-raised`                                                                   | Data well.                                                           |
+| `--os-float`                                                                    | Menu, dialog, toast and push buttons.                                |
+| `--os-hover`, `--os-pressed`                                                    | Neutral steps for interaction. `--os-current` is `--os-pressed`.     |
+| `--os-text`                                                                     | Default text, at least 4.5:1 on every surface.                       |
+| `--os-muted`                                                                    | Secondary text, at least 4.5:1.                                      |
+| `--os-disabled`                                                                 | Disabled labels only.                                                |
+| `--os-line`                                                                     | Hairline separators. Also the fill of a disabled control that is on. |
+| `--os-line-strong`                                                              | Region rules and control boundaries, at least 3:1.                   |
+| `--os-rule`                                                                     | The heavy rule under column heads, `--os-rule-heavy` thick.          |
+| `--os-accent`, `--os-accent-fill`, `--os-on-accent`                             | Link and focus text form, the raw fill, and text on that fill.       |
+| `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`                 | Selected data, and its hover and pressed steps.                      |
+| `--os-on-selected`                                                              | Everything on a selected fill.                                       |
 | `--os-primary`, `--os-primary-hover`, `--os-primary-pressed`, `--os-on-primary` | The one filled action per layer.                                     |
-| `--os-chrome`, `--os-chrome-hover`, `--os-chrome-current`                    | Title bar and sidebar fill, hovered link, current link.              |
-| `--os-on-chrome`, `--os-chrome-line`                                      | Text on the chrome, and the edge where it meets the content.         |
-| `--os-ok`, `--os-warn`, `--os-bad`, `--os-info`                                 | Status glyphs. `--os-bad` is also error text.                           |
-| `--os-warn-surface`                                                    | The warn band.                                                       |
-| `--os-band-line`                                                       | Band hairline. Visible only when a light window is flat (depth 0).   |
-| `--os-bad-fill`, `--os-on-bad`                                            | The filled danger button inside a confirming dialog.                 |
+| `--os-chrome`, `--os-chrome-hover`, `--os-chrome-current`                       | Title bar and sidebar fill, hovered link, current link.              |
+| `--os-on-chrome`, `--os-chrome-line`                                            | Text on the chrome, and the edge where it meets the content.         |
+| `--os-ok`, `--os-warn`, `--os-bad`, `--os-info`                                 | Status glyphs. `--os-bad` is also error text.                        |
+| `--os-warn-surface`                                                             | The warn band.                                                       |
+| `--os-band-line`                                                                | Band hairline. Visible only when a light window is flat (depth 0).   |
+| `--os-bad-fill`, `--os-on-bad`                                                  | The filled danger button inside a confirming dialog.                 |
 
 Accent may appear on selected data, the one primary action, links and focus. It never appears on hover, on current view state, on surfaces, on borders at rest or on text that is not a link.
 
@@ -66,8 +66,8 @@ A neutral step moves toward the text on it. On the chrome each step is a contras
 
 ## Shape
 
-| Role                                            | Radius            | Token              |
-| ----------------------------------------------- | ----------------- | ------------------ |
+| Role                                            | Radius            | Token                 |
+| ----------------------------------------------- | ----------------- | --------------------- |
 | Panes, tables, bands, rows                      | 0                 | `--os-radius-pane`    |
 | Controls (button, input, select, tab, nav link) | the theme corner  | `--os-radius-control` |
 | Marks (checkbox, menu item)                     | control minus 1px | `--os-radius-mark`    |
@@ -76,14 +76,14 @@ A neutral step moves toward the text on it. On the chrome each step is a contras
 
 ## Edges and elevation
 
-| Surface                           | Edge                                                                 |
-| --------------------------------- | -------------------------------------------------------------------- |
+| Surface                           | Edge                                                                    |
+| --------------------------------- | ----------------------------------------------------------------------- |
 | Region (section, well)            | One 1px `--os-line-strong` rule on top. No side or bottom line.         |
-| Well                              | Also one tone step from the window.                                  |
+| Well                              | Also one tone step from the window.                                     |
 | Table column heads                | 2px `--os-rule` under them. The heaviest line on any page.              |
-| Rows, pane heads and feet, fields | 1px hairline between them.                                           |
+| Rows, pane heads and feet, fields | 1px hairline between them.                                              |
 | Controls                          | 1px boundary in `--os-line-strong`.                                     |
-| Bands                             | Tone only. Warn takes `--os-warn-surface`, the others `--os-raised`.       |
+| Bands                             | Tone only. Warn takes `--os-warn-surface`, the others `--os-raised`.    |
 | Bands in a flat theme             | 1px `--os-band-line` above and below, where the tone step vanished.     |
 | Title bar, sidebar                | 1px `--os-chrome-line` on the side that meets the content.              |
 | Menu, dialog, toast               | `--os-shadow-float`, which carries its own 1px contact ring. No border. |
@@ -95,22 +95,22 @@ Lines are horizontal and ranked by weight. The sidebar edge is the one vertical 
 | State                                       | Rule                                                                           |
 | ------------------------------------------- | ------------------------------------------------------------------------------ |
 | Hover                                       | Neutral fill one step toward the text. Never colour.                           |
-| Hover on selected                           | `--os-selected-hover`, one step away from the on-selected text.                   |
-| Pressed                                     | Neutral fill two steps toward the text. On selected, `--os-selected-pressed`.     |
+| Hover on selected                           | `--os-selected-hover`, one step away from the on-selected text.                |
+| Pressed                                     | Neutral fill two steps toward the text. On selected, `--os-selected-pressed`.  |
 | Selected (row, menu highlight, checked box) | One solid accent fill. Everything on it takes the on-selected colour. No ring. |
 | Current (nav, tab)                          | One neutral fill and weight 500.                                               |
-| Focus                                       | 2px ring in `--os-focus`, the accent text colour, 1px offset. No fill change.     |
+| Focus                                       | 2px ring in `--os-focus`, the accent text colour, 1px offset. No fill change.  |
 | Disabled                                    | Disabled text, hairline boundary, no fill.                                     |
-| Disabled and on (checked box, switch)       | Mark in disabled colour on a `--os-line` fill, so on and off still differ.        |
+| Disabled and on (checked box, switch)       | Mark in disabled colour on a `--os-line` fill, so on and off still differ.     |
 | Link                                        | Underline at rest. Hover and press thicken it to 2px. Never a fill.            |
-| Invalid                                     | Boundary in `--os-bad`, error text in small below the control.                    |
+| Invalid                                     | Boundary in `--os-bad`, error text in small below the control.                 |
 
 ## Status glyphs
 
 Each status is a drawn 14px shape that reads without colour.
 
-| Status    | Shape                       | Colour    |
-| --------- | --------------------------- | --------- |
+| Status    | Shape                       | Colour       |
+| --------- | --------------------------- | ------------ |
 | Passed    | Disc                        | `--os-ok`    |
 | Failed    | Diamond                     | `--os-bad`   |
 | Running   | Half-filled ring that turns | `--os-info`  |
@@ -124,8 +124,8 @@ Running and Queued share `--os-info`. Neither is a result yet, and shape and the
 
 ## Density
 
-| Item                | Size                                | Token            |
-| ------------------- | ----------------------------------- | ---------------- |
+| Item                | Size                                | Token               |
+| ------------------- | ----------------------------------- | ------------------- |
 | Control height      | 28                                  | `--os-h-control`    |
 | Small control       | 26                                  | `--os-h-control-sm` |
 | Table row           | 32                                  | `--os-h-row`        |
@@ -133,17 +133,17 @@ Running and Queued share `--os-info`. Neither is a result yet, and shape and the
 | Pane head and foot  | 36                                  | `--os-h-pane-head`  |
 | Title bar           | 40                                  | `--os-h-title-bar`  |
 | Sidebar width       | 224                                 | `--os-w-sidebar`    |
-| Cell padding        | 0 12                                |                  |
-| Button padding      | 0 12, 9 before a glyph, 8 for quiet |                  |
-| Button gap to glyph | 6                                   |                  |
-| Dialog padding      | 16                                  |                  |
-| Toolbar gap         | 2                                   |                  |
-| Filter bar gap      | 8                                   |                  |
-| Page stack gap      | 12                                  |                  |
-| Column gap          | 32                                  |                  |
-| Form label column   | 88, gap 12, rows 10 apart           |                  |
+| Cell padding        | 0 12                                |                     |
+| Button padding      | 0 12, 9 before a glyph, 8 for quiet |                     |
+| Button gap to glyph | 6                                   |                     |
+| Dialog padding      | 16                                  |                     |
+| Toolbar gap         | 2                                   |                     |
+| Filter bar gap      | 8                                   |                     |
+| Page stack gap      | 12                                  |                     |
+| Column gap          | 32                                  |                     |
+| Form label column   | 88, gap 12, rows 10 apart           |                     |
 | Icon and glyph      | 14                                  | `--os-glyph`        |
-| Content width       | 1120 max                            |                  |
+| Content width       | 1120 max                            |                     |
 
 The density gate checks these sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 
