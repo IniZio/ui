@@ -9,7 +9,6 @@ const FORBIDDEN = [
   { what: 'a script element', pattern: /<script[\s>]/i },
 ];
 
-// The story and load halves of G3 run on the pages in components.spec.ts.
 for (const component of duals(await discover())) {
   test(`G3 csp: ${component.name} fixture has no style or script`, () => {
     const info = test.info();
