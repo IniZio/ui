@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
-import { AXE_DIALOG_EXCLUDED, AXE_DISABLED } from '../axe-rules.ts';
+import { AXE_DIALOG_EXCLUDED, AXE_DISABLED, AXE_REVIEWED_INCOMPLETE } from '../axe-rules.ts';
 import { MATRIX } from '../env.ts';
 import { openOverlay } from '../overlay.ts';
 import { fixtureRoot, openFixture, openStory } from '../pages.ts';
@@ -26,11 +26,16 @@ const nodesOf = (results: Results['violations']) =>
     ),
   );
 
+const reviewed = (line: string) =>
+  AXE_REVIEWED_INCOMPLETE.some((r) => line.startsWith(r.rule) && line.includes(r.marker));
+
 /** Violations, plus the focus-behind-aria-hidden check axe leaves incomplete for a modal. */
-const failuresOf = ({ violations, incomplete }: Results, open: boolean) => [
+const failuresOf = ({ violations, incomplete }: Results, open: boolean, trapProven: boolean) => [
   ...nodesOf(violations),
   ...(open
-    ? nodesOf(incomplete.filter((r) => r.id === 'aria-hidden-focus')).map((n) => `incomplete ${n}`)
+    ? nodesOf(incomplete.filter((r) => r.id === 'aria-hidden-focus'))
+        .filter((n) => !(trapProven && reviewed(n)))
+        .map((n) => `incomplete ${n}`)
     : []),
 ];
 
@@ -38,14 +43,15 @@ const failuresOf = ({ violations, incomplete }: Results, open: boolean) => [
 const OPEN_SCOPE: Scope = { exclude: AXE_DIALOG_EXCLUDED.map((e) => e.selector) };
 
 for (const component of duals(await discover())) {
-  const { open, interactive } = component.gates;
+  const { open, interactive, keyboard } = component.gates;
+  const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
   for (const { theme, scheme } of MATRIX) {
     const label = `${component.name}${open ? ' open' : ''} ${theme}/${scheme}`;
     test(`G2 axe react: ${label}`, async ({ page }) => {
       await openStory(page, component.storyId, theme, scheme);
       if (open) await openOverlay(page, open);
       const results = await scan(page, open ? OPEN_SCOPE : { include: '#storybook-root' });
-      expect(failuresOf(results, open !== undefined)).toEqual([]);
+      expect(failuresOf(results, open !== undefined, trapProven)).toEqual([]);
     });
     test(`G2 axe html: ${label}`, async ({ page, context }) => {
       await openFixture(page, component.name, theme, scheme);
@@ -53,7 +59,7 @@ for (const component of duals(await discover())) {
       await fixtureRoot(page).waitFor();
       if (open) await openOverlay(page, open);
       const results = await scan(page, { include: 'body' });
-      expect(failuresOf(results, open !== undefined)).toEqual([]);
+      expect(failuresOf(results, open !== undefined, trapProven)).toEqual([]);
     });
   }
 }

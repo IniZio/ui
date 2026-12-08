@@ -9,6 +9,18 @@ export const AXE_DISABLED: readonly DisabledRule[] = [
   },
 ];
 
+export type ReviewedIncomplete = { rule: string; marker: string; reason: string };
+
+/** Results axe cannot decide, accepted only for a component whose keyboard table proves the focus trap. */
+export const AXE_REVIEWED_INCOMPLETE: readonly ReviewedIncomplete[] = [
+  {
+    rule: 'aria-hidden-focus',
+    marker: 'data-base-ui-inert',
+    reason:
+      'Base UI hides the page behind a modal with aria-hidden. Focus cannot reach it: the keyboard table checks that Tab and Shift+Tab wrap.',
+  },
+];
+
 export const AXE_DIALOG_EXCLUDED: readonly ExcludedElement[] = [
   {
     selector: '[data-base-ui-focus-guard]',

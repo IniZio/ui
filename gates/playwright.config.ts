@@ -6,7 +6,7 @@ export default defineConfig({
   testDir: resolve(import.meta.dirname, 'tests'),
   outputDir: resolve(PATHS.out, 'results'),
   fullyParallel: true,
-  workers: 4,
+  workers: Number(process.env.GATES_WORKERS ?? 4),
   retries: 0,
   timeout: 60_000,
   reporter: [['list'], ['html', { outputFolder: resolve(PATHS.out, 'report'), open: 'never' }]],
