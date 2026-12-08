@@ -1,0 +1,31 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Introduction/Overview" />
+
+# the team Design System
+
+One stylesheet and one React layer for several products. Product teams stop rebuilding buttons, palettes and dark mode.
+
+|                  |                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------- |
+| Repo             | https://github.com/IniZio/design-system                                                           |
+| Package          | `@inizio/ui`                                                                           |
+| Workflow         | Design first. The designer builds the component and its stories, then a developer reviews the PR. |
+| Storybook status | Tracer bullet. Button and Dialog only.                                                            |
+
+## How this Storybook is organised
+
+- **Foundations**: tokens, read from the real CSS.
+- **Base Components**: building blocks with no product knowledge, grouped as Forms, Feedback, Overlays, Navigation and Data Display.
+
+Each component has a **Default** story and an **All Variants** story. Adjust Default with **Controls** in the bottom panel. All Variants shows every variant, size and state.
+
+## Themes and schemes
+
+Use the **Theme** and **Scheme** buttons in the toolbar. They set `data-theme` and `data-scheme` on the document element.
+
+The themes are test fixtures from `fixtures/themes`. A real product ships one theme file of knobs.
+
+## Status
+
+The look is not final. Styles are ported as they were in the prototype and are not polished.

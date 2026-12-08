@@ -1,0 +1,15 @@
+@layer tokens {
+  :root[data-theme='moor'] {
+    --k-accent: #74438b;
+    --k-tint-h: 70;
+    --k-tint-c: 0.008;
+    --k-font-body: 'Figtree', system-ui, sans-serif;
+    --k-font-head: 'Bricolage Grotesque', system-ui, sans-serif;
+    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --k-head-tracking: -0.01em;
+    --k-ok: #557434;
+    --k-warn: #8a6410;
+    --k-bad: #9c3a26;
+    --k-info: #2f5f86;
+  }
+}

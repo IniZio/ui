@@ -1,0 +1,9 @@
+@layer tokens {
+  :root[data-theme='workflow'] {
+    --k-accent: rgb(40 209 179);
+    --k-tint-h: 180;
+    --k-tint-c: 0.008;
+    --k-font-body: 'Inter', system-ui, sans-serif;
+    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
