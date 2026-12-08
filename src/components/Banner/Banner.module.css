@@ -1,0 +1,60 @@
+@layer components {
+  /* A band is tone only: no border, no shadow, square corners. Only warn takes a tinted surface.
+     The glyph shape differs per tone, so the tone reads without colour. */
+  .root {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-height: var(--h-control);
+    padding: calc((var(--h-control) - var(--lh-body)) / 2) 12px;
+    border-radius: var(--radius-pane);
+    background: var(--raised);
+    color: var(--text);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  .root[data-tone='warn'] {
+    background: var(--warn-surface);
+  }
+  .root > svg {
+    margin-top: calc((var(--lh-body) - var(--glyph)) / 2);
+    color: var(--muted);
+  }
+  .root[data-tone='warn'] > svg {
+    color: var(--warn);
+  }
+  .root[data-tone='bad'] > svg {
+    color: var(--bad);
+  }
+  .root[data-tone='info'] > svg {
+    color: var(--info);
+  }
+  .root[data-tone='ok'] > svg {
+    color: var(--ok);
+  }
+  .text {
+    flex: 1;
+    min-width: 0;
+  }
+  .action {
+    flex: none;
+    font-weight: var(--weight-strong);
+  }
+  /* A link in the action slot takes a neutral step on hover and press, never colour. The accent link is
+     close to 4.5:1 on the warn surface, so the fill stays faint and the underline carries the state. */
+  .action a {
+    display: inline-block;
+    margin: -2px -4px;
+    padding: 2px 4px;
+    border-radius: var(--radius-control);
+  }
+  .action a:hover {
+    background: color-mix(in oklch, var(--text) 3%, transparent);
+    text-decoration-thickness: 2px;
+  }
+  .action a:active {
+    background: color-mix(in oklch, var(--text) 5%, transparent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 1px;
+  }
+}

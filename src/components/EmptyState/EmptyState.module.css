@@ -1,0 +1,28 @@
+@layer components {
+  /* Left aligned, like the pane it sits in. The glyph and the sentence are muted; the title is not. */
+  .root {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+    padding: 12px 0 4px;
+    color: var(--text);
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+  }
+  .root > svg {
+    margin-bottom: 4px;
+    color: var(--muted);
+  }
+  .title {
+    margin: 0;
+    font-size: var(--text-body);
+    line-height: var(--lh-body);
+    font-weight: var(--weight-strong);
+  }
+  .text {
+    color: var(--muted);
+  }
+  .action {
+    margin-top: 8px;
+  }
+}
