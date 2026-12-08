@@ -22,10 +22,10 @@ build:
 test: build
 	pnpm test
 
-storybook:
+storybook: build
 	pnpm storybook
 
-storybook-build:
+storybook-build: build
 	pnpm storybook-build
 
 check-public-api: build

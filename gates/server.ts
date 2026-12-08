@@ -37,11 +37,17 @@ const themeImports = (source: string) =>
     (m) => `/themes/${m[1]}`,
   );
 
+const packageImports = (source: string) =>
+  [...source.matchAll(/import '@inizio\/design-system\/([^']+\.css)';/g)].map(
+    (m) => `/dist/${m[1]}`,
+  );
+
 /** Fonts and themes come from the Storybook preview, so both renderings load the same set. */
 function stylesheets(): string[] {
   const preview = readFileSync(PATHS.preview, 'utf8');
   return [
     ...fontImports(preview),
+    ...packageImports(preview),
     '/dist/os.css',
     '/specimen/specimen.css',
     ...themeImports(preview),
