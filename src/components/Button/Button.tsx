@@ -8,13 +8,14 @@ export type ButtonProps = ComponentProps<'button'> & {
   variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive';
   /** Control height. */
   size?: 'sm' | 'md';
-  /** An action is running. Shows a turning glyph, ignores presses, and keeps focus on the button. */
+  /** An action is running. The button keeps its look and size, shows a turning glyph, ignores presses, and keeps focus. */
   busy?: boolean;
 };
 
 /**
  * Triggers an action. Renders a native button with data-variant and data-size.
  * Busy sets aria-busy and aria-disabled, not disabled, so a person who pressed it keeps focus.
+ * The glyph takes a leading icon's place, or sits over the label, which stays in the accessible name.
  */
 export function Button({
   variant = 'default',
@@ -37,8 +38,8 @@ export function Button({
       aria-disabled={busy ? true : rest['aria-disabled']}
       onClick={busy ? (event) => event.preventDefault() : onClick}
     >
-      {busy ? <Icon name="status-run" /> : null}
       {children}
+      {busy ? <Icon className={s.glyph} name="status-run" /> : null}
     </button>
   );
 }
