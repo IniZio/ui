@@ -47,6 +47,8 @@
   display: grid;
   gap: 24px;
   width: 1120px;
+}
+
 .specimen-surfaces {
   display: inline-grid;
   grid-template-columns: 160px 560px;
