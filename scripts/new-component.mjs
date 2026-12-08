@@ -42,13 +42,13 @@ export function ${name}({ variant = 'default', ...rest }: ${name}Props) {
 }
 `;
 
-const css = `@layer components {
+const css = `@layer os.components {
   .root {
     display: inline-flex;
     align-items: center;
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
 }
 `;

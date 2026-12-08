@@ -1,32 +1,32 @@
-@layer components {
+@layer os.components {
   .backdrop,
   .popup::backdrop {
-    background: var(--scrim);
+    background: var(--os-scrim);
   }
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--os-z-modal);
   }
   /* A floating surface: shadow with its own contact ring, no border. */
   .popup {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--os-z-modal);
     margin: auto;
     width: min(380px, calc(100vw - 32px));
     height: fit-content;
     padding: 16px;
     border: 0;
-    border-radius: var(--radius-float);
-    background: var(--float);
-    color: var(--text);
-    box-shadow: var(--shadow-float);
+    border-radius: var(--os-radius-float);
+    background: var(--os-float);
+    color: var(--os-text);
+    box-shadow: var(--os-shadow-float);
   }
   .title {
-    font-size: var(--text-section);
-    line-height: var(--lh-section);
-    font-weight: var(--weight-head);
+    font-size: var(--os-text-section);
+    line-height: var(--os-lh-section);
+    font-weight: var(--os-weight-head);
   }
   .text {
     margin-top: 4px;

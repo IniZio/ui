@@ -1,18 +1,18 @@
-@layer components {
+@layer os.components {
   /* The scrim fades in under the sheet. Base UI sets data-starting-style and data-ending-style on the
      React parts. A native dialog gets the same from @starting-style and its closed state. */
   .backdrop,
   .popup::backdrop {
-    background: var(--scrim);
+    background: var(--os-scrim);
     transition:
-      opacity var(--dur-fast) var(--ease),
-      overlay var(--dur-fast) allow-discrete,
-      display var(--dur-fast) allow-discrete;
+      opacity var(--os-dur-fast) var(--os-ease),
+      overlay var(--os-dur-fast) allow-discrete,
+      display var(--os-dur-fast) allow-discrete;
   }
   .backdrop {
     position: fixed;
     inset: 0;
-    z-index: var(--z-modal);
+    z-index: var(--os-z-modal);
   }
   .backdrop[data-starting-style],
   .backdrop[data-ending-style],
@@ -31,7 +31,7 @@
     position: fixed;
     inset-block: 0;
     inset-inline: auto 0;
-    z-index: var(--z-modal);
+    z-index: var(--os-z-modal);
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
@@ -42,14 +42,14 @@
     margin: 0;
     padding: 0;
     border: 0;
-    border-radius: var(--radius-pane);
-    background: var(--float);
-    color: var(--text);
-    box-shadow: var(--shadow-float);
+    border-radius: var(--os-radius-pane);
+    background: var(--os-float);
+    color: var(--os-text);
+    box-shadow: var(--os-shadow-float);
     transition:
-      transform var(--dur-fast) var(--ease),
-      overlay var(--dur-fast) allow-discrete,
-      display var(--dur-fast) allow-discrete;
+      transform var(--os-dur-fast) var(--os-ease),
+      overlay var(--os-dur-fast) allow-discrete,
+      display var(--os-dur-fast) allow-discrete;
   }
   .popup[data-size='sm'] {
     width: min(360px, calc(100vw - 32px));
@@ -84,17 +84,17 @@
     flex: none;
     align-items: center;
     gap: 12px;
-    min-height: var(--h-pane-head);
+    min-height: var(--os-h-pane-head);
     padding: 0 8px 0 16px;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--os-line);
   }
   .title {
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--text-section);
-    line-height: var(--lh-section);
-    font-weight: var(--weight-head);
+    font-size: var(--os-text-section);
+    line-height: var(--os-lh-section);
+    font-weight: var(--os-weight-head);
   }
   .body {
     flex: 1;
@@ -113,6 +113,6 @@
     justify-content: flex-end;
     gap: 8px;
     padding: 12px 16px;
-    border-top: 1px solid var(--line);
+    border-top: 1px solid var(--os-line);
   }
 }

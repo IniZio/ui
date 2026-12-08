@@ -1,24 +1,24 @@
-@layer components {
+@layer os.components {
   /* The bar ends in one hairline. Hover and current are the bar's own two steps toward its text. */
   .root {
-    border-bottom: 1px solid var(--chrome-line);
-    background: var(--chrome);
-    color: var(--on-chrome);
+    border-bottom: 1px solid var(--os-chrome-line);
+    background: var(--os-chrome);
+    color: var(--os-on-chrome);
   }
   .inner {
     display: flex;
     align-items: center;
     gap: 16px;
     width: min(1120px, 100% - 32px);
-    height: var(--h-title-bar);
+    height: var(--os-h-title-bar);
     margin-inline: auto;
   }
   .brand {
     margin-right: 8px;
-    font-family: var(--font-brand);
-    font-size: var(--text-section);
-    line-height: var(--lh-section);
-    font-weight: var(--weight-head);
+    font-family: var(--os-font-brand);
+    font-size: var(--os-text-section);
+    line-height: var(--os-lh-section);
+    font-weight: var(--os-weight-head);
     white-space: nowrap;
   }
   .nav {
@@ -28,26 +28,26 @@
   .link {
     display: inline-flex;
     align-items: center;
-    height: var(--h-control-sm);
+    height: var(--os-h-control-sm);
     padding: 0 8px;
-    border-radius: var(--radius-control);
+    border-radius: var(--os-radius-control);
     color: inherit;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
     text-decoration: none;
     white-space: nowrap;
   }
   .link:hover,
   .end > button:hover {
-    background: var(--chrome-hover);
+    background: var(--os-chrome-hover);
   }
   .link:active,
   .link[aria-current='page'],
   .end > button:active {
-    background: var(--chrome-current);
+    background: var(--os-chrome-current);
   }
   .link[aria-current='page'] {
-    font-weight: var(--weight-strong);
+    font-weight: var(--os-weight-strong);
   }
   .link:focus-visible,
   .end > button:focus-visible {

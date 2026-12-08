@@ -1,4 +1,4 @@
-@layer tokens {
+@layer os.tokens {
   :root[data-theme='host'] {
     --k-accent: #3857f7;
     --k-hue: 255;
@@ -6,7 +6,7 @@
     --k-paper: oklch(1 0 0);
     --k-radius: 2px;
     --k-depth: 0.04;
-    --k-primary: var(--ink);
-    --k-on-primary: var(--on-ink);
+    --k-primary: var(--os-ink);
+    --k-on-primary: var(--os-on-ink);
   }
 }

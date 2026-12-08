@@ -5,7 +5,7 @@ import s from './Input.module.css';
 export type InputProps = Omit<ComponentProps<'input'>, 'size'> & {
   /** Control height, 28px at md and 26px at sm. */
   size?: 'sm' | 'md';
-  /** Marks the value as wrong: a `--bad` boundary. Field adds the message. */
+  /** Marks the value as wrong: a `--os-bad` boundary. Field adds the message. */
   invalid?: boolean;
 };
 

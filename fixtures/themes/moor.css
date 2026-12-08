@@ -1,4 +1,4 @@
-@layer tokens {
+@layer os.tokens {
   :root[data-theme='moor'] {
     --k-accent: #74438b;
     --k-hue: 70;

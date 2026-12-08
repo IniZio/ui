@@ -13,7 +13,7 @@ A surface gets a line or a shadow, never both. Only menus, dialogs and toasts fl
   sample={(t) =>
     t === 'scrim' ? (
       <span
-        style={{ display: 'inline-block', width: 96, height: 48, background: 'var(--scrim)' }}
+        style={{ display: 'inline-block', width: 96, height: 48, background: 'var(--os-scrim)' }}
       />
     ) : (
       <span
@@ -21,9 +21,9 @@ A surface gets a line or a shadow, never both. Only menus, dialogs and toasts fl
           display: 'inline-block',
           width: 96,
           height: 48,
-          background: 'var(--float)',
-          borderRadius: 'var(--radius-float)',
-          boxShadow: 'var(--shadow-float)',
+          background: 'var(--os-float)',
+          borderRadius: 'var(--os-radius-float)',
+          boxShadow: 'var(--os-shadow-float)',
         }}
       />
     )

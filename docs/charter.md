@@ -41,7 +41,7 @@ flowchart LR
 A product theme sets knobs only. Tokens derive from knobs. Components read tokens only.
 
 ```css
-@layer tokens {
+@layer os.tokens {
   :root[data-theme='authgear'] {
     --k-accent: #176df3;
     --k-hue: 258;
