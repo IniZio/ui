@@ -3,6 +3,7 @@ import type { ByRole } from '../../../gates/overlay.ts';
 
 const button = (name: string): ByRole => ({ role: 'button', name });
 const trigger = button('Show notifications');
+const stack = { role: 'region', name: 'Notifications' } as const satisfies ByRole;
 const undo = button('Undo');
 const review = button('Review');
 const viewLog = button('View log');
@@ -43,6 +44,7 @@ export default {
       do: [{ focus: dismissRun }, { press: 'Escape' }],
       expect: { hidden: undo },
     },
+    { name: 'focus moves to the next toast', expect: { focusIn: stack } },
     { name: 'the other toasts stay', expect: { shown: viewLog } },
     {
       name: 'the close button closes its toast',

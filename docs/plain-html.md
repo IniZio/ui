@@ -228,6 +228,7 @@ The package exports four files for plain HTML. They are os.css, fonts.css, icons
 - `data-timeout` is the time in milliseconds. One timer runs for the whole stack. Zero or no value means no timer.
 - The timer pauses while the pointer or focus is inside the stack. It resumes with the time that was left.
 - The close button and the action dismiss their toast. Escape dismisses the toast that holds focus.
+- When a toast with keyboard focus closes, focus moves to the toast written before it, or else the one after. The timer stays paused.
 - The last toast to close hides the stack. If focus was inside it, focus returns to the element that had it when the stack opened.
 
 ## Tooltip
