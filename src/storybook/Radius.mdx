@@ -1,0 +1,24 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './TokenTable';
+import './specimen.css';
+
+<Meta title="Foundations/Radius" />
+
+# Radius
+
+Radius follows role. Panes stay square. Controls take the theme corner, marks one less, floating surfaces two more. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+
+<TokenTable
+  tokens={['radius-pane', 'radius-control', 'radius-mark', 'radius-float', 'radius-full']}
+  sample={(t) => (
+    <span
+      style={{
+        display: 'inline-block',
+        width: 48,
+        height: 28,
+        border: '1px solid var(--line-strong)',
+        borderRadius: `var(--${t})`,
+      }}
+    />
+  )}
+/>

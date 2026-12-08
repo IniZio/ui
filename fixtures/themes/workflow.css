@@ -1,9 +1,9 @@
 @layer tokens {
   :root[data-theme='workflow'] {
     --k-accent: rgb(40 209 179);
-    --k-tint-h: 180;
-    --k-tint-c: 0.008;
-    --k-font-body: 'Inter', system-ui, sans-serif;
-    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --k-hue: 190;
+    --k-chroma: 0.01;
+    --k-chrome: oklch(0.25 0.03 190);
+    --k-radius: 2px;
   }
 }

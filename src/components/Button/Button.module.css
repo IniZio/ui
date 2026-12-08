@@ -1,60 +1,91 @@
 @layer components {
+  /* One shape with inputs and selects: same height, radius and 1px boundary.
+     In a toolbar the default button drops its boundary at rest. Only primary and destructive fill. */
   .root {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
     height: var(--h-control);
+    min-width: 64px;
     padding: 0 12px;
-    border: 0;
+    border: 1px solid var(--line-strong);
     border-radius: var(--radius-control);
+    background: var(--float);
+    color: var(--text);
     font-size: var(--text-body);
     line-height: var(--lh-body);
     font-weight: var(--weight-strong);
     white-space: nowrap;
-    cursor: pointer;
-    background: var(--hover);
-    color: var(--text);
-    transition: background-color var(--dur-fast) var(--ease);
+    cursor: default;
   }
   .root:hover {
-    background: color-mix(in oklch, var(--hover), var(--text) 7%);
-  }
-  .root[data-variant='quiet'] {
-    background: transparent;
-  }
-  .root[data-variant='quiet']:hover {
     background: var(--hover);
   }
-  .root[data-variant='primary'] {
-    background: var(--primary);
-    color: var(--on-primary);
+  .root:active {
+    background: var(--pressed);
   }
-  .root[data-variant='primary']:hover {
-    background: color-mix(in oklch, var(--primary), var(--on-primary) 12%);
+  .root[data-variant='quiet'],
+  .root[data-variant='danger'],
+  :where([data-toolbar]) .root[data-variant='default'] {
+    min-width: 0;
+    padding-inline: 8px;
+    border-color: transparent;
+    background: transparent;
   }
   .root[data-variant='danger'] {
     color: var(--bad);
   }
+  .root[data-variant='quiet']:hover,
+  .root[data-variant='danger']:hover,
+  :where([data-toolbar]) .root[data-variant='default']:hover {
+    background: var(--hover);
+  }
+  .root[data-variant='quiet']:active,
+  .root[data-variant='danger']:active,
+  :where([data-toolbar]) .root[data-variant='default']:active {
+    background: var(--pressed);
+  }
+  .root[data-variant='primary'] {
+    border-color: var(--primary-edge);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+  .root[data-variant='primary']:hover {
+    background: var(--primary-hover);
+  }
+  .root[data-variant='primary']:active {
+    background: var(--primary-pressed);
+  }
   .root[data-variant='destructive'] {
+    border-color: transparent;
     background: var(--bad-fill);
     color: var(--on-bad);
   }
   .root[data-variant='destructive']:hover {
-    background: color-mix(in oklch, var(--bad-fill), var(--on-bad) 12%);
+    background: var(--bad-fill-hover);
+  }
+  .root[data-variant='destructive']:active {
+    background: var(--bad-fill-pressed);
   }
   .root[data-size='sm'] {
     height: var(--h-control-sm);
-    padding: 0 10px;
   }
   .root:disabled,
-  .root[aria-disabled='true'],
-  .root[data-disabled] {
-    background: var(--sunken);
-    color: var(--disabled);
-    cursor: not-allowed;
-  }
-  .root[data-variant='quiet']:disabled {
+  .root[aria-disabled='true'] {
+    border-color: var(--line);
     background: transparent;
+    color: var(--disabled);
+  }
+  :where([data-toolbar]) .root:disabled {
+    border-color: transparent;
+  }
+  .root:has(> svg:first-child) {
+    padding-left: 9px;
+  }
+  .root > svg {
+    flex: none;
+    width: var(--glyph);
+    height: var(--glyph);
   }
 }

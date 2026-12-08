@@ -1,143 +1,171 @@
-/* Semantic tokens. Every value derives from the --k-* knobs a theme file sets.
+/* Semantic tokens. A theme sets only --k-* knobs, and every token below derives from them.
    One declaration set: light-dark() picks the arm, [data-scheme] only flips color-scheme. */
 @layer tokens {
   :root {
     color-scheme: light dark;
 
-    /* knob defaults (a theme overrides any of these) */
-    --k-accent: oklch(0.545 0.21 262);
-    --k-tint-h: 262;
-    --k-tint-c: 0.012;
-    --k-font-body: system-ui, sans-serif;
-    --k-font-head: var(--k-font-body);
-    --k-font-mono: ui-monospace, monospace;
-    --k-head-tracking: -0.015em;
+    /* ---- knobs (a theme overrides any of these) ---- */
+    --k-accent: oklch(
+      0.545 0.21 262
+    ); /* the one interactive hue: selection, focus, link, primary */
+    --k-hue: 262; /* neutral temperature */
+    --k-chroma: 0.01; /* how much the neutrals lean into that hue */
+    --k-paper: oklch(0.995 calc(var(--k-chroma) * 0.3) var(--k-hue)); /* light pane surface */
+    --k-chrome: var(--k-paper); /* title bar fill, light scheme; dark arm is derived */
+    --k-radius: 3px; /* control corner; floating surfaces add 2px, panes stay square */
+    --k-depth: 0.03; /* how far the window ground sits below the panes (0 = one sheet of paper) */
+    --k-font-text: 'IBM Plex Sans', system-ui, sans-serif;
+    --k-font-brand: var(--k-font-text);
+    --k-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
     --k-primary: var(--accent-fill);
     --k-on-primary: var(--on-accent);
-    --k-ok: oklch(0.5 0.12 145);
-    --k-warn: oklch(0.52 0.11 75);
-    --k-bad: oklch(0.5 0.17 28);
-    --k-info: oklch(0.5 0.11 245);
+    --k-ok: oklch(0.52 0.13 150);
+    --k-warn: oklch(0.6 0.13 70);
+    --k-bad: oklch(0.53 0.19 27);
+    --k-info: oklch(0.52 0.1 240);
 
-    /* neutrals: one lightness ramp, tinted by the product hue */
+    /* ---- surfaces. Light: grey window, white panes raised. Dark: panes are recessed wells below the window. ---- */
     --bg: light-dark(
-      oklch(0.985 calc(var(--k-tint-c) * 0.5) var(--k-tint-h)),
-      oklch(0.165 var(--k-tint-c) var(--k-tint-h))
+      oklch(
+        from var(--k-paper) calc(l - var(--k-depth)) calc(c + var(--k-chroma) * 0.6) var(--k-hue)
+      ),
+      oklch(0.205 calc(var(--k-chroma) * 1.2) var(--k-hue))
     );
-    --raised: light-dark(
-      oklch(0.998 calc(var(--k-tint-c) * 0.2) var(--k-tint-h)),
-      oklch(0.2 var(--k-tint-c) var(--k-tint-h))
-    );
-    --sunken: light-dark(
-      oklch(0.965 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.145 var(--k-tint-c) var(--k-tint-h))
-    );
+    --raised: light-dark(var(--k-paper), oklch(0.17 calc(var(--k-chroma) * 1.2) var(--k-hue)));
+    --float: light-dark(var(--k-paper), oklch(0.245 calc(var(--k-chroma) * 1.2) var(--k-hue)));
     --hover: light-dark(
-      oklch(0.955 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.25 var(--k-tint-c) var(--k-tint-h))
+      oklch(from var(--k-paper) calc(l - 0.045) calc(c + var(--k-chroma)) var(--k-hue)),
+      oklch(0.255 calc(var(--k-chroma) * 1.2) var(--k-hue))
     );
-    --selected: light-dark(
-      oklch(from var(--k-accent) 0.94 calc(c * 0.18) h),
-      oklch(from var(--k-accent) 0.29 calc(c * 0.3) h)
+    --pressed: light-dark(
+      oklch(from var(--k-paper) calc(l - 0.085) calc(c + var(--k-chroma)) var(--k-hue)),
+      oklch(0.3 calc(var(--k-chroma) * 1.2) var(--k-hue))
     );
     --text: light-dark(
-      oklch(0.21 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.95 calc(var(--k-tint-c) * 0.5) var(--k-tint-h))
+      oklch(0.2 calc(var(--k-chroma) * 1.5) var(--k-hue)),
+      oklch(0.93 calc(var(--k-chroma) * 0.5) var(--k-hue))
     );
     --muted: light-dark(
-      oklch(0.45 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.77 var(--k-tint-c) var(--k-tint-h))
-    );
-    --faint: light-dark(
-      oklch(0.5 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.7 var(--k-tint-c) var(--k-tint-h))
+      oklch(0.47 calc(var(--k-chroma) * 2) var(--k-hue)),
+      oklch(0.72 calc(var(--k-chroma) * 1.5) var(--k-hue))
     );
     --disabled: light-dark(
-      oklch(0.66 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.48 var(--k-tint-c) var(--k-tint-h))
+      oklch(0.62 var(--k-chroma) var(--k-hue)),
+      oklch(0.47 var(--k-chroma) var(--k-hue))
     );
     --line: light-dark(
-      oklch(0.91 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.29 var(--k-tint-c) var(--k-tint-h))
+      oklch(from var(--k-paper) calc(l - 0.115) calc(c + var(--k-chroma) * 1.4) var(--k-hue)),
+      oklch(0.3 calc(var(--k-chroma) * 1.4) var(--k-hue))
     );
     --line-strong: light-dark(
-      oklch(0.62 var(--k-tint-c) var(--k-tint-h)),
-      oklch(0.53 var(--k-tint-c) var(--k-tint-h))
+      oklch(0.585 calc(var(--k-chroma) * 2) var(--k-hue)),
+      oklch(0.58 calc(var(--k-chroma) * 1.6) var(--k-hue))
     );
+    --rule: light-dark(
+      var(--text),
+      oklch(0.8 calc(var(--k-chroma) * 1.5) var(--k-hue))
+    ); /* the heavy rule under column heads */
+    --rule-heavy: 2px;
     --ink: var(--text);
-    --on-ink: var(--raised);
+    --on-ink: light-dark(var(--k-paper), oklch(0.17 var(--k-chroma) var(--k-hue)));
 
-    /* accent: fill is the knob verbatim; text is clamped toward readable per scheme */
+    /* ---- accent. Fill is the knob verbatim; text form is clamped readable per scheme. ---- */
     --accent-fill: var(--k-accent);
     --on-accent: oklch(
-      from var(--k-accent) calc(0.17 + 0.82 * clamp(0, (0.68 - l) * 1000, 1)) 0.01 h
+      from var(--k-accent) calc(0.19 + 0.81 * clamp(0, (0.69 - l) * 1000, 1)) 0.01 h
     );
     --accent: light-dark(
-      oklch(from var(--k-accent) min(l, 0.52) c h),
-      oklch(from var(--k-accent) max(l, 0.76) calc(c * 0.75) h)
+      oklch(from var(--k-accent) min(l, 0.47) c h),
+      oklch(from var(--k-accent) max(l, 0.76) calc(c * 0.8) h)
     );
-    --accent-soft: var(--selected);
+    --selected: light-dark(
+      var(--accent-fill),
+      oklch(from var(--k-accent) clamp(0.4, l * 0.72, 0.5) min(c, 0.16) h)
+    ); /* data selection: one solid fill; deeper in dark */
+    --on-selected: light-dark(var(--on-accent), oklch(0.98 0.005 var(--k-hue)));
+    --current: var(--pressed); /* view state (nav, tab): one neutral fill */
     --primary: var(--k-primary);
+    --primary-edge: color-mix(in oklch, var(--primary), var(--text) 32%);
+    /* Interaction steps on a fill move away from the text on it, toward black or white. */
+    --primary-away: oklch(from var(--on-primary) clamp(0, (0.5 - l) * 1000, 1) 0 h);
+    --primary-hover: color-mix(in oklch, var(--primary), var(--primary-away) 12%);
+    --primary-pressed: color-mix(in oklch, var(--primary), var(--primary-away) 24%);
     --on-primary: var(--k-on-primary);
     --focus: var(--accent);
 
-    /* status: knob is the light text colour; dark lifts lightness, keeps hue */
-    --ok: light-dark(var(--k-ok), oklch(from var(--k-ok) 0.78 min(c, 0.14) h));
+    /* ---- title bar ---- */
+    --chrome: light-dark(
+      var(--k-chrome),
+      oklch(from var(--k-chrome) min(l * 0.5, 0.25) min(c, 0.07) h)
+    );
+    --on-chrome: light-dark(
+      oklch(
+        from var(--k-chrome) calc(0.2 + 0.8 * clamp(0, (0.66 - l) * 1000, 1))
+          calc(0.012 * clamp(0, (l - 0.66) * 1000, 1)) h
+      ),
+      oklch(0.95 0.005 var(--k-hue))
+    );
+    --chrome-current: light-dark(
+      oklch(from var(--k-chrome) calc(l - 0.07) c h),
+      oklch(from var(--chrome) calc(l + 0.07) c h)
+    );
+    --chrome-line: color-mix(in oklch, var(--chrome), var(--on-chrome) 13%);
+
+    /* ---- status. Knob is the light glyph colour; dark lifts lightness and keeps hue. ---- */
+    --ok: light-dark(var(--k-ok), oklch(from var(--k-ok) 0.76 min(c, 0.14) h));
     --warn: light-dark(var(--k-warn), oklch(from var(--k-warn) 0.8 min(c, 0.13) h));
-    --bad: light-dark(var(--k-bad), oklch(from var(--k-bad) 0.74 min(c, 0.15) h));
-    --info: light-dark(var(--k-info), oklch(from var(--k-info) 0.78 min(c, 0.12) h));
-    --ok-soft: light-dark(
-      oklch(from var(--k-ok) 0.95 calc(c * 0.25) h),
-      oklch(from var(--k-ok) 0.27 calc(c * 0.4) h)
+    --bad: light-dark(
+      oklch(from var(--k-bad) min(l, 0.51) c h),
+      oklch(from var(--k-bad) 0.73 min(c, 0.15) h)
     );
-    --warn-soft: light-dark(
-      oklch(from var(--k-warn) 0.95 calc(c * 0.3) h),
-      oklch(from var(--k-warn) 0.27 calc(c * 0.4) h)
+    --info: light-dark(var(--k-info), oklch(from var(--k-info) 0.76 min(c, 0.11) h));
+    --warn-surface: light-dark(
+      oklch(from var(--k-warn) 0.95 0.05 h),
+      oklch(from var(--k-warn) 0.26 0.04 h)
     );
-    --bad-soft: light-dark(
-      oklch(from var(--k-bad) 0.95 calc(c * 0.2) h),
-      oklch(from var(--k-bad) 0.27 calc(c * 0.4) h)
+    --warn-line: light-dark(
+      oklch(from var(--k-warn) 0.82 0.08 h),
+      oklch(from var(--k-warn) 0.42 0.07 h)
     );
-    --info-soft: light-dark(
-      oklch(from var(--k-info) 0.95 calc(c * 0.25) h),
-      oklch(from var(--k-info) 0.27 calc(c * 0.4) h)
-    );
-    --ok-text: var(--ok);
-    --warn-text: var(--warn);
-    --bad-text: var(--bad);
-    --info-text: var(--info);
     --bad-fill: oklch(from var(--k-bad) min(l, 0.5) c h);
     --on-bad: oklch(0.99 0 0);
+    --bad-fill-hover: color-mix(in oklch, var(--bad-fill), black 12%);
+    --bad-fill-pressed: color-mix(in oklch, var(--bad-fill), black 24%);
 
-    /* geometry, type, motion, layers */
-    --radius-control: 6px;
-    --radius-panel: 8px;
+    /* ---- geometry: radius follows role ---- */
+    --radius-pane: 0;
+    --radius-control: var(--k-radius);
+    --radius-mark: calc(var(--k-radius) - 1px);
+    --radius-float: calc(var(--k-radius) + 2px);
     --radius-full: 999px;
     --h-control: 28px;
     --h-control-sm: 26px;
-    --h-pill: 20px;
-    --h-row: 36px;
-    --font-body: var(--k-font-body);
-    --font-head: var(--k-font-head);
+    --h-row: 32px;
+    --h-head: 32px;
+    --glyph: 14px;
+
+    /* ---- type ---- */
+    --font-text: var(--k-font-text);
+    --font-brand: var(--k-font-brand);
     --font-mono: var(--k-font-mono);
     --text-body: 13px;
     --lh-body: 18px;
     --text-small: 12px;
     --lh-small: 16px;
-    --text-title: 18px;
-    --lh-title: 24px;
-    --text-section: 14px;
-    --lh-section: 20px;
+    --text-title: 28px;
+    --lh-title: 32px;
+    --tracking-title: -0.02em;
+    --text-section: 16px;
+    --lh-section: 22px;
     --weight-strong: 500;
     --weight-head: 600;
-    --tracking-head: var(--k-head-tracking);
-    --shadow-pop:
-      light-dark(0 1px 2px oklch(0 0 0 / 0.06), 0 1px 2px oklch(0 0 0 / 0.5)),
-      0 8px 24px -4px oklch(0.2 var(--k-tint-c) var(--k-tint-h) / 0.18);
-    --scrim: light-dark(oklch(0.2 var(--k-tint-c) var(--k-tint-h) / 0.32), oklch(0 0 0 / 0.55));
+
+    --shadow-float:
+      0 0 0 1px light-dark(oklch(0.2 0.02 var(--k-hue) / 0.14), oklch(1 0 0 / 0.1)),
+      0 6px 18px -6px light-dark(oklch(0.2 0.02 var(--k-hue) / 0.28), oklch(0 0 0 / 0.7));
+    --scrim: light-dark(oklch(0.2 var(--k-chroma) var(--k-hue) / 0.28), oklch(0 0 0 / 0.55));
     --ease: cubic-bezier(0.2, 0, 0, 1);
-    --dur-fast: 120ms;
-    --dur: 180ms;
+    --dur-fast: 100ms;
     --z-sticky: 10;
     --z-pop: 50;
     --z-modal: 100;
@@ -152,18 +180,19 @@
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: var(--font-body);
+    font-family: var(--font-text);
     font-size: var(--text-body);
     line-height: var(--lh-body);
-    -webkit-font-smoothing: antialiased;
     font-variant-numeric: tabular-nums;
   }
   ::selection {
     background: var(--selected);
+    color: var(--on-selected);
   }
   a {
     color: var(--accent);
     text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
   }
   :focus-visible {
     outline: 2px solid var(--focus);

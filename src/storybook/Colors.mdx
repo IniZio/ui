@@ -4,63 +4,72 @@ import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
 
 # Colors
 
-Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change.
+Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Accent appears only on selected data, the one primary action, links and focus.
 
 <ColorPalette>
   <ColorItem
     title="Surface"
-    subtitle="--bg, --raised, --sunken, --hover, --selected"
+    subtitle="--bg, --raised, --float, --hover, --pressed"
     colors={{
       bg: 'var(--bg)',
       raised: 'var(--raised)',
-      sunken: 'var(--sunken)',
+      float: 'var(--float)',
       hover: 'var(--hover)',
-      selected: 'var(--selected)',
+      pressed: 'var(--pressed)',
     }}
   />
   <ColorItem
     title="Text"
-    subtitle="--text, --muted, --faint, --disabled"
-    colors={{
-      text: 'var(--text)',
-      muted: 'var(--muted)',
-      faint: 'var(--faint)',
-      disabled: 'var(--disabled)',
-    }}
+    subtitle="--text, --muted, --disabled"
+    colors={{ text: 'var(--text)', muted: 'var(--muted)', disabled: 'var(--disabled)' }}
   />
   <ColorItem
     title="Line"
-    subtitle="--line, --line-strong"
-    colors={{ line: 'var(--line)', 'line-strong': 'var(--line-strong)' }}
+    subtitle="--line, --line-strong, --rule"
+    colors={{ line: 'var(--line)', 'line-strong': 'var(--line-strong)', rule: 'var(--rule)' }}
   />
   <ColorItem
     title="Accent"
-    subtitle="--accent, --accent-fill, --accent-soft, --primary"
+    subtitle="--accent, --accent-fill, --selected, --primary"
     colors={{
       accent: 'var(--accent)',
       'accent-fill': 'var(--accent-fill)',
-      'accent-soft': 'var(--accent-soft)',
+      selected: 'var(--selected)',
       primary: 'var(--primary)',
+    }}
+  />
+  <ColorItem
+    title="On fills"
+    subtitle="--on-accent, --on-selected, --on-primary, --on-bad"
+    colors={{
+      'on-accent': 'var(--on-accent)',
+      'on-selected': 'var(--on-selected)',
+      'on-primary': 'var(--on-primary)',
+      'on-bad': 'var(--on-bad)',
+    }}
+  />
+  <ColorItem
+    title="Title bar"
+    subtitle="--chrome, --chrome-current, --on-chrome, --chrome-line"
+    colors={{
+      chrome: 'var(--chrome)',
+      'chrome-current': 'var(--chrome-current)',
+      'on-chrome': 'var(--on-chrome)',
+      'chrome-line': 'var(--chrome-line)',
     }}
   />
   <ColorItem
     title="Status"
     subtitle="--ok, --warn, --bad, --info"
-    colors={{
-      ok: 'var(--ok)',
-      warn: 'var(--warn)',
-      bad: 'var(--bad)',
-      info: 'var(--info)',
-    }}
+    colors={{ ok: 'var(--ok)', warn: 'var(--warn)', bad: 'var(--bad)', info: 'var(--info)' }}
   />
   <ColorItem
-    title="Status soft"
-    subtitle="--ok-soft, --warn-soft, --bad-soft, --info-soft"
+    title="Warn band and danger fill"
+    subtitle="--warn-surface, --warn-line, --bad-fill"
     colors={{
-      'ok-soft': 'var(--ok-soft)',
-      'warn-soft': 'var(--warn-soft)',
-      'bad-soft': 'var(--bad-soft)',
-      'info-soft': 'var(--info-soft)',
+      'warn-surface': 'var(--warn-surface)',
+      'warn-line': 'var(--warn-line)',
+      'bad-fill': 'var(--bad-fill)',
     }}
   />
 </ColorPalette>

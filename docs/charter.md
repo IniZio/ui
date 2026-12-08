@@ -44,10 +44,11 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 @layer tokens {
   :root[data-theme='authgear'] {
     --k-accent: #176df3;
-    --k-tint-h: 255;
-    --k-tint-c: 0.008;
-    --k-font-body: 'Inter', system-ui, sans-serif;
-    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --k-hue: 258;
+    --k-chroma: 0.02;
+    --k-chrome: oklch(0.95 0.035 255);
+    --k-radius: 4px;
+    --k-depth: 0;
   }
 }
 ```
@@ -57,12 +58,12 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
-| 2 | A theme holds knobs only: accent, neutral tint, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
+| 2 | A theme holds knobs only: accent, neutral hue and chroma, paper, chrome, radius, depth, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Cascade layers `reset, tokens, components`. Product CSS stays unlayered. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Dense defaults: 13/18 text, 28px controls, 36px rows, radius 6 and 8. | Three products chose these independently. |
+| 7 | Dense defaults: 13/18 text, 28px controls, 26px small controls, 32px rows, control radius 2 to 4px from the theme, floating surfaces 2px more, panes square. | Three products chose dense sizes independently. The final numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
@@ -112,7 +113,7 @@ flowchart LR
   E --> F["moor, artifact host"]
 ```
 
-The look of the chosen prototype is rejected (2026-12-08). It matches the preset defaults on an internal list of template tells: one radius on every control, unchosen Inter 13, pill badges, hierarchy built from one grey. The prototype settles structure only. Direction candidates are rendered and compared before any component is built.
+The look is defined in [design-language.md](design-language.md).
 
 ## Open questions
 

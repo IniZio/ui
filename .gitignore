@@ -4,5 +4,6 @@ storybook-static
 .local-shots
 .local
 .worktrees
+gates/.out
 *.tsbuildinfo
 .DS_Store
