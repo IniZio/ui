@@ -77,9 +77,11 @@ os-top-bar-nav
 --bad-fill
 --bad-fill-hover
 --bad-fill-pressed
+--band-line
 --bg
 --chrome
 --chrome-current
+--chrome-hover
 --chrome-line
 --current
 --disabled
@@ -94,7 +96,9 @@ os-top-bar-nav
 --h-control
 --h-control-sm
 --h-head
+--h-pane-head
 --h-row
+--h-title-bar
 --hover
 --info
 --ink
@@ -128,6 +132,8 @@ os-top-bar-nav
 --rule-heavy
 --scrim
 --selected
+--selected-hover
+--selected-pressed
 --shadow-float
 --text
 --text-body
@@ -135,6 +141,7 @@ os-top-bar-nav
 --text-small
 --text-title
 --tracking-title
+--w-sidebar
 --warn
 --warn-line
 --warn-surface

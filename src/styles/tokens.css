@@ -83,6 +83,17 @@
       oklch(from var(--k-accent) clamp(0.4, l * 0.72, 0.5) min(c, 0.16) h)
     ); /* data selection: one solid fill; deeper in dark */
     --on-selected: light-dark(var(--on-accent), oklch(0.98 0.005 var(--k-hue)));
+    /* Steps on the selected fill move away from the text on it, like the primary steps. */
+    --selected-hover: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 12%
+    );
+    --selected-pressed: color-mix(
+      in oklch,
+      var(--selected),
+      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 24%
+    );
     --current: var(--pressed); /* view state (nav, tab): one neutral fill */
     --primary: var(--k-primary);
     --primary-edge: color-mix(in oklch, var(--primary), var(--text) 32%);
@@ -105,9 +116,26 @@
       ),
       oklch(0.95 0.005 var(--k-hue))
     );
-    --chrome-current: light-dark(
-      oklch(from var(--k-chrome) calc(l - 0.07) c h),
-      oklch(from var(--chrome) calc(l + 0.07) c h)
+    /* Nav steps on the bar move toward the text on it, like every neutral step. Each step is a fixed
+       contrast ratio from the bar (1.15 for hover, 1.15 squared for current), so the steps read the same
+       on a pale bar, a dark bar and a dark-scheme bar. Y is taken as l cubed. */
+    --chrome-hover: oklch(
+      from var(--chrome)
+        calc(
+          clamp(0, (0.66 - l) * 1000, 1) * pow(max(0, 1.15 * (l * l * l + 0.05) - 0.05), 1 / 3) +
+            (1 - clamp(0, (0.66 - l) * 1000, 1)) *
+            pow(max(0, (l * l * l + 0.05) / 1.15 - 0.05), 1 / 3)
+        )
+        c h
+    );
+    --chrome-current: oklch(
+      from var(--chrome)
+        calc(
+          clamp(0, (0.66 - l) * 1000, 1) * pow(max(0, 1.3225 * (l * l * l + 0.05) - 0.05), 1 / 3) +
+            (1 - clamp(0, (0.66 - l) * 1000, 1)) *
+            pow(max(0, (l * l * l + 0.05) / 1.3225 - 0.05), 1 / 3)
+        )
+        c h
     );
     --chrome-line: color-mix(in oklch, var(--chrome), var(--on-chrome) 13%);
 
@@ -122,6 +150,11 @@
     --warn-surface: light-dark(
       oklch(from var(--k-warn) 0.95 0.05 h),
       oklch(from var(--k-warn) 0.26 0.04 h)
+    );
+    /* A band's tone step vanishes when the light window is flat (depth 0). Then it takes hairlines instead. */
+    --band-line: light-dark(
+      oklch(from var(--line) l c h / clamp(0, 1 - var(--k-depth) * 100, 1)),
+      transparent
     );
     --warn-line: light-dark(
       oklch(from var(--k-warn) 0.82 0.08 h),
@@ -142,6 +175,9 @@
     --h-control-sm: 26px;
     --h-row: 32px;
     --h-head: 32px;
+    --h-pane-head: 36px;
+    --h-title-bar: 40px;
+    --w-sidebar: 224px;
     --glyph: 14px;
 
     /* ---- type ---- */
@@ -193,6 +229,14 @@
     color: var(--accent);
     text-underline-offset: 2px;
     text-decoration-thickness: 1px;
+  }
+  /* A link never takes a fill. Hover thickens the underline and press draws it in. */
+  a:hover,
+  a:active {
+    text-decoration-thickness: 2px;
+  }
+  a:active {
+    text-underline-offset: 1px;
   }
   :focus-visible {
     outline: 2px solid var(--focus);
