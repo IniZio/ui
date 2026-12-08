@@ -23,7 +23,7 @@ const nodesOf = (results: Awaited<ReturnType<typeof scan>>['violations']) =>
     ),
   );
 
-for (const component of duals(discover())) {
+for (const component of duals(await discover())) {
   for (const { theme, scheme } of MATRIX) {
     const label = `${component.name} ${theme}/${scheme}`;
     test(`G2 axe react: ${label}`, async ({ page }) => {
@@ -33,7 +33,7 @@ for (const component of duals(discover())) {
     });
     test(`G2 axe html: ${label}`, async ({ page, context }) => {
       await openFixture(page, component.name, theme, scheme);
-      await forceStates(context, page);
+      if (component.gates.interactive !== false) await forceStates(context, page);
       await fixtureRoot(page).waitFor();
       const { violations } = await scan(page, { include: 'body' });
       expect(nodesOf(violations)).toEqual([]);

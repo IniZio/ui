@@ -1,0 +1,47 @@
+/**
+ * Every glyph, drawn on a 16 grid. body is the SVG markup inside the 0 0 16 16 viewBox.
+ * A filled glyph is painted with fill and no stroke; any other glyph is a 1.5 round stroke.
+ * The React Icon and the dist/icons.svg sprite both render glyphMarkup, so they draw the same.
+ */
+export type Glyph = { body: string; filled: boolean };
+
+export const GLYPHS = {
+  alert: { body: '<path d="M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01"/>', filled: false },
+  bell: { body: '<path d="M4 7a4 4 0 0 1 8 0v3l1.5 2h-11L4 10zM6.5 14h3"/>', filled: false },
+  box: { body: '<path d="M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6"/>', filled: false },
+  'chevron-down': { body: '<path d="M4 6l4 4 4-4"/>', filled: false },
+  'chevron-left': { body: '<path d="M9.5 4 5.5 8l4 4"/>', filled: false },
+  'chevron-right': { body: '<path d="M6.5 4l4 4-4 4"/>', filled: false },
+  'chevron-up-down': { body: '<path d="M5 6l3-3 3 3M5 10l3 3 3-3"/>', filled: false },
+  close: { body: '<path d="M4 4l8 8M12 4l-8 8"/>', filled: false },
+  dots: { body: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2.2"/>', filled: false },
+  export: { body: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4"/>', filled: false },
+  funnel: { body: '<path d="M2.5 3.5h11l-4.25 5v4l-2.5 1.25V8.5z"/>', filled: false },
+  pause: { body: '<path d="M6 4v8M10 4v8"/>', filled: false },
+  play: { body: '<path d="M5 3.25v9.5L12.5 8z"/>', filled: false },
+  stop: {
+    body: '<circle cx="8" cy="8" r="6"/><path d="M6.25 6.25h3.5v3.5h-3.5z"/>',
+    filled: false,
+  },
+  tick: { body: '<path d="M3.5 8.5l3 3 6-7" stroke-width="2"/>', filled: false },
+  upload: { body: '<path d="M8 10.5V2.75M5 5.75l3-3 3 3M2.75 10v3.25h10.5V10"/>', filled: false },
+  'status-ok': { body: '<circle cx="8" cy="8" r="5.5"/>', filled: true },
+  'status-bad': { body: '<path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/>', filled: true },
+  'status-run': {
+    body: '<circle cx="8" cy="8" r="5.25"/><path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor" stroke="none"/>',
+    filled: false,
+  },
+  'status-warn': { body: '<path d="M2.75 2h10.5L8.9 8l4.35 6H2.75L7.1 8z"/>', filled: true },
+  'status-info': { body: '<circle cx="8" cy="8" r="4.75"/>', filled: false },
+  'status-neutral': { body: '<path d="M2.5 6.75h11v2.5h-11z"/>', filled: true },
+} as const satisfies Record<string, Glyph>;
+
+export type GlyphName = keyof typeof GLYPHS;
+
+export const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[];
+
+/** The markup both renderings draw: a filled glyph sits in a group that fills and drops the stroke. */
+export function glyphMarkup(name: GlyphName): string {
+  const { body, filled } = GLYPHS[name];
+  return filled ? `<g fill="currentColor" stroke="none">${body}</g>` : body;
+}

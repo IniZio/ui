@@ -9,6 +9,7 @@ os-dialog-backdrop
 os-dialog-popup
 os-dialog-text
 os-dialog-title
+os-icon
 
 [tokens]
 --accent

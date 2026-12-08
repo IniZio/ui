@@ -1,0 +1,2 @@
+src/index.ts merge=union
+public-api.lock merge=union

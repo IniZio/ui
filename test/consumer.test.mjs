@@ -4,7 +4,8 @@ import { test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button } from '@inizio/ui';
+import { Button, Icon } from '@inizio/ui';
+import { GLYPH_NAMES } from '../src/icons/glyphs.ts';
 
 test('Button renders the os-button class and its variant through the exports map', () => {
   const html = renderToStaticMarkup(createElement(Button, { variant: 'primary' }, 'Save'));
@@ -26,4 +27,22 @@ test('the ./fonts.css export resolves to a file that references a woff2 that exi
   const fonts = [...css.matchAll(/url\('?([^')]+\.woff2)'?\)/g)].map((m) => m[1]);
   assert.ok(fonts.length > 0, 'fonts.css references no woff2 file');
   for (const font of fonts) await access(fileURLToPath(new URL(font, href)));
+});
+
+test('the ./icons.svg export resolves to a sprite with one symbol per glyph', async () => {
+  const href = import.meta.resolve('@inizio/ui/icons.svg');
+  assert.match(href, /\/dist\/icons\.svg$/);
+  const svg = await readFile(fileURLToPath(href), 'utf8');
+  const ids = [...svg.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids, GLYPH_NAMES);
+});
+
+test('Icon renders the os-icon class, hidden unless it has a label', () => {
+  const hidden = renderToStaticMarkup(createElement(Icon, { name: 'bell' }));
+  assert.match(hidden, /class="os-icon"/);
+  assert.match(hidden, /aria-hidden="true"/);
+  const named = renderToStaticMarkup(createElement(Icon, { name: 'bell', label: 'Alerts' }));
+  assert.match(named, /role="img"/);
+  assert.match(named, /aria-label="Alerts"/);
+  assert.doesNotMatch(named, /aria-hidden/);
 });

@@ -1,4 +1,5 @@
 import './styles/index.css';
 
-export { Button, type ButtonProps } from './components/Button/Button';
-export { Dialog, DialogClose, type DialogProps } from './components/Dialog/Dialog';
+export * from './components/Button';
+export * from './components/Dialog';
+export * from './components/Icon';
