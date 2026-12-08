@@ -10,23 +10,23 @@ Sizes are fixed per role. A component keeps one height in every product. Every v
 
 <TokenTable
   tokens={[
-    'h-control',
-    'h-control-sm',
-    'h-row',
-    'h-head',
-    'h-pane-head',
-    'h-title-bar',
-    'w-sidebar',
-    'glyph',
-    'rule-heavy',
+    '--os-h-control',
+    '--os-h-control-sm',
+    '--os-h-row',
+    '--os-h-head',
+    '--os-h-pane-head',
+    '--os-h-title-bar',
+    '--os-w-sidebar',
+    '--os-glyph',
+    '--os-rule-heavy',
   ]}
   sample={(t) => (
     <span
       style={{
         display: 'inline-block',
-        width: `var(--${t})`,
-        height: `var(--${t})`,
-        background: 'var(--line-strong)',
+        width: `var(${t})`,
+        height: `var(${t})`,
+        background: 'var(--os-line-strong)',
       }}
     />
   )}

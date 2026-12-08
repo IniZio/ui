@@ -1,0 +1,3 @@
+/* The one line a product with its own cascade layers writes first: the package sits above the
+   product's base, so a base rule such as "button { border: 0 }" cannot reach a package button. */
+@layer theme, base, os, components, utilities;

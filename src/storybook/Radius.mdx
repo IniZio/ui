@@ -9,15 +9,21 @@ import './specimen.css';
 Radius follows role. Panes stay square. Controls take the theme corner, marks one less, floating surfaces two more. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
-  tokens={['radius-pane', 'radius-control', 'radius-mark', 'radius-float', 'radius-full']}
+  tokens={[
+    '--os-radius-pane',
+    '--os-radius-control',
+    '--os-radius-mark',
+    '--os-radius-float',
+    '--os-radius-full',
+  ]}
   sample={(t) => (
     <span
       style={{
         display: 'inline-block',
         width: 48,
         height: 28,
-        border: '1px solid var(--line-strong)',
-        borderRadius: `var(--${t})`,
+        border: '1px solid var(--os-line-strong)',
+        borderRadius: `var(${t})`,
       }}
     />
   )}

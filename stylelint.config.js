@@ -1,8 +1,18 @@
 const COLOR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*(?!from\b)/i;
 const KNOB_READ = /var\(\s*--k-/;
+const BARE_READ = /var\(\s*--(?!os-|k-)/;
+const BARE_MESSAGE =
+  'Custom properties in the package are --os-* tokens or --k-* knobs. Run node scripts/prefix-tokens.mjs.';
 
 export default {
   extends: ['stylelint-config-recommended'],
+  rules: {
+    'custom-property-pattern': ['(?:os|k)-.+', { message: BARE_MESSAGE }],
+    'declaration-property-value-disallowed-list': [
+      { '/.*/': [BARE_READ] },
+      { message: BARE_MESSAGE },
+    ],
+  },
   overrides: [
     {
       files: ['src/components/**/*.module.css'],
@@ -10,7 +20,7 @@ export default {
         'color-no-hex': true,
         'color-named': 'never',
         'declaration-property-value-disallowed-list': {
-          '/.*/': [COLOR_FN, KNOB_READ],
+          '/.*/': [COLOR_FN, KNOB_READ, BARE_READ],
         },
       },
     },

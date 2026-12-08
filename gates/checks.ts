@@ -1,4 +1,5 @@
 import { MATRIX, type Scheme, type Theme } from './env.ts';
+import { GUEST, GUEST_ORDERS } from './guest.ts';
 import type { Component } from './registry.ts';
 
 export const GATES = [
@@ -11,10 +12,19 @@ export const GATES = [
   'G5 coverage',
   'G6 density',
   'G7 keyboard',
+  'G8 guest',
 ] as const;
 export type Gate = (typeof GATES)[number];
 
-export const RENDERINGS = ['react', 'html', 'react+html', 'html inserted', '-'] as const;
+export const RENDERINGS = [
+  'react',
+  'html',
+  'react+html',
+  'html inserted',
+  'guest host-first',
+  'guest os-first',
+  '-',
+] as const;
 export type Rendering = (typeof RENDERINGS)[number];
 
 /** One thing the suite verifies. A pair of '-' means the check does not depend on theme or scheme. */
@@ -89,4 +99,11 @@ const forComponent = (c: Component): Check[] =>
 export const plan = (all: readonly Component[]): Check[] => [
   ...MATRIX.map((at) => make('G4 contrast', '-', '-', at)),
   ...all.flatMap(forComponent),
+  ...GUEST_ORDERS.flatMap((order) => guestChecks(order)),
 ];
+
+/** One check per component in the guest list, one for the host page, one for os.css's layers. */
+export const guestChecks = (order: (typeof GUEST_ORDERS)[number]): Check[] =>
+  [...GUEST.map((g) => g.component), 'host', 'layers'].map((component) =>
+    make('G8 guest', component, `guest ${order}`, FIRST),
+  );

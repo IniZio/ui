@@ -1,9 +1,9 @@
-@layer components {
+@layer os.components {
   .root {
     min-width: 0;
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .list {
     display: flex;
@@ -11,31 +11,31 @@
   }
   .tab {
     flex: none;
-    height: var(--h-control-sm);
+    height: var(--os-h-control-sm);
     padding: 0 10px;
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--os-radius-control);
     background: transparent;
-    color: var(--text);
+    color: var(--os-text);
     font: inherit;
     white-space: nowrap;
     cursor: default;
   }
   .tab:hover {
-    background: var(--hover);
+    background: var(--os-hover);
   }
   .tab:active {
-    background: var(--pressed);
+    background: var(--os-pressed);
   }
   .tab[aria-selected='true'] {
-    background: var(--current);
-    font-weight: var(--weight-strong);
+    background: var(--os-current);
+    font-weight: var(--os-weight-strong);
   }
   .tab:disabled,
   .tab[aria-disabled='true'],
   .tab[data-disabled] {
     background: transparent;
-    color: var(--disabled);
+    color: var(--os-disabled);
   }
   .panel {
     padding-top: 12px;

@@ -2,7 +2,7 @@ import type { ComponentProps } from 'react';
 import s from './Textarea.module.css';
 
 export type TextareaProps = ComponentProps<'textarea'> & {
-  /** Marks the value as wrong: a `--bad` boundary. Field adds the message. */
+  /** Marks the value as wrong: a `--os-bad` boundary. Field adds the message. */
   invalid?: boolean;
 };
 

@@ -1,0 +1,44 @@
+/* A hostile host: Tailwind-style layers, shadcn-style token names with garish values, and a base
+   that restyles every button and the body font. The package must look the same inside it. */
+:root {
+  --hover: #ff00ff;
+  --muted: #00ff00;
+  --accent: #ff0000;
+  --selected: #ffff00;
+  --primary: #00ffff;
+  --text: #ff8800;
+  --line: #0000ff;
+}
+@layer theme {
+  :root {
+    --font-text: Georgia, serif;
+  }
+}
+@layer base {
+  body {
+    font-family: Georgia, serif;
+    font-size: 17px;
+    line-height: 1.7;
+    color: #331100;
+  }
+  button {
+    font: inherit;
+    border: 0;
+  }
+  h1,
+  h2,
+  p {
+    margin: 1em 0;
+  }
+}
+@layer components {
+  .host-button {
+    padding: 4px 10px;
+    background: var(--primary);
+  }
+}
+@layer utilities {
+  .host-wide {
+    letter-spacing: 0.05em;
+  }
+}

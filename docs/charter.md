@@ -41,7 +41,7 @@ flowchart LR
 A product theme sets knobs only. Tokens derive from knobs. Components read tokens only.
 
 ```css
-@layer tokens {
+@layer os.tokens {
   :root[data-theme='authgear'] {
     --k-accent: #176df3;
     --k-hue: 258;
@@ -61,7 +61,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 2 | A theme holds knobs only: accent, neutral hue and chroma, paper, chrome, radius, depth, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
-| 5 | Cascade layers `reset, tokens, components`. Product CSS stays unlayered. | A product override wins without `!important`. |
+| 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
 | 7 | Dense defaults: 13/18 text, 28px controls, 26px small controls, 32px rows, control radius 2 to 4px from the theme, floating surfaces 2px more, panes square. | Three products chose dense sizes independently. The final numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |

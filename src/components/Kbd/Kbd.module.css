@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* Standing alone, a key gets a hairline box. In a menu it is plain mono text that follows the item. */
   .root {
     display: inline-flex;
@@ -8,12 +8,12 @@
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius-mark);
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-mark);
+    color: var(--os-text);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
     font-weight: 400;
     white-space: nowrap;
   }
@@ -24,7 +24,7 @@
     padding: 0;
     border: 0;
     border-radius: 0;
-    color: var(--muted);
+    color: var(--os-muted);
   }
   .root + .root {
     margin-inline-start: 2px;
@@ -35,6 +35,6 @@
   }
   :where([aria-disabled='true'], [data-disabled]) .root[data-variant='plain'],
   :where([aria-disabled='true'], [data-disabled]) .root[data-variant='auto'] {
-    color: var(--disabled);
+    color: var(--os-disabled);
   }
 }

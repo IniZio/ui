@@ -1,33 +1,33 @@
-@layer components {
+@layer os.components {
   /* Settings layout: an 88px label column, 12px gap, the control and its messages in the second column. */
   .root {
     display: grid;
     grid-template-columns: 88px minmax(0, 1fr);
     column-gap: 12px;
     row-gap: 4px;
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root > :not(.label) {
     grid-column: 2;
   }
   .label {
     grid-row: 1;
-    line-height: var(--h-control);
+    line-height: var(--os-h-control);
   }
   .help,
   .error {
-    font-size: var(--text-small);
-    line-height: var(--lh-small);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
   }
   .help {
-    color: var(--muted);
+    color: var(--os-muted);
   }
   .error {
-    color: var(--bad);
+    color: var(--os-bad);
   }
   .root[data-disabled] .label {
-    color: var(--disabled);
+    color: var(--os-disabled);
   }
 }

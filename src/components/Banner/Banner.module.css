@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* A band is tone only: no shadow, square corners. Only warn takes a tinted surface. The others sit one
      tone step from the window, and take hairlines above and below when a flat theme removes that step.
      The glyph shape differs per tone, so the tone reads without colour. */
@@ -6,36 +6,36 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    min-height: var(--h-control);
-    padding: calc((var(--h-control) - var(--lh-body)) / 2) 12px;
-    border-radius: var(--radius-pane);
-    background: var(--raised);
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    min-height: var(--os-h-control);
+    padding: calc((var(--os-h-control) - var(--os-lh-body)) / 2) 12px;
+    border-radius: var(--os-radius-pane);
+    background: var(--os-raised);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root:not([data-tone='warn']) {
-    padding-block: calc((var(--h-control) - var(--lh-body)) / 2 - 1px);
-    border-block: 1px solid var(--band-line);
+    padding-block: calc((var(--os-h-control) - var(--os-lh-body)) / 2 - 1px);
+    border-block: 1px solid var(--os-band-line);
   }
   .root[data-tone='warn'] {
-    background: var(--warn-surface);
+    background: var(--os-warn-surface);
   }
   .root > svg {
-    margin-top: calc((var(--lh-body) - var(--glyph)) / 2);
-    color: var(--muted);
+    margin-top: calc((var(--os-lh-body) - var(--os-glyph)) / 2);
+    color: var(--os-muted);
   }
   .root[data-tone='warn'] > svg {
-    color: var(--warn);
+    color: var(--os-warn);
   }
   .root[data-tone='bad'] > svg {
-    color: var(--bad);
+    color: var(--os-bad);
   }
   .root[data-tone='info'] > svg {
-    color: var(--info);
+    color: var(--os-info);
   }
   .root[data-tone='ok'] > svg {
-    color: var(--ok);
+    color: var(--os-ok);
   }
   .text {
     flex: 1;
@@ -43,7 +43,7 @@
   }
   .action {
     flex: none;
-    font-weight: var(--weight-strong);
+    font-weight: var(--os-weight-strong);
   }
   /* The action is a link like any other: no fill, the underline carries hover and press. The padding gives
      the focus ring room. */
@@ -51,6 +51,6 @@
     display: inline-block;
     margin: -2px -4px;
     padding: 2px 4px;
-    border-radius: var(--radius-control);
+    border-radius: var(--os-radius-control);
   }
 }

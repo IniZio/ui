@@ -1,48 +1,48 @@
-@layer components {
+@layer os.components {
   /* Input's shape and states over several lines. One line is 28px tall, like a control. */
   .root {
     display: block;
     width: 100%;
     min-width: 0;
-    min-height: var(--h-control);
+    min-height: var(--os-h-control);
     padding: 4px 8px;
-    border: 1px solid var(--line-strong);
-    border-radius: var(--radius-control);
-    background: var(--raised);
-    color: var(--text);
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    border: 1px solid var(--os-line-strong);
+    border-radius: var(--os-radius-control);
+    background: var(--os-raised);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
     resize: vertical;
   }
   .root::placeholder {
-    color: var(--muted);
+    color: var(--os-muted);
     opacity: 1;
   }
   .root:hover {
-    background: var(--hover);
+    background: var(--os-hover);
   }
   .root:focus-visible {
-    outline: 2px solid var(--focus);
+    outline: 2px solid var(--os-focus);
     outline-offset: 1px;
-    background: var(--raised);
+    background: var(--os-raised);
   }
   .root[aria-invalid='true'],
   .root[data-invalid] {
-    border-color: var(--bad);
+    border-color: var(--os-bad);
   }
   .root:disabled,
   .root[aria-disabled='true'],
   .root[data-disabled] {
-    border-color: var(--line);
+    border-color: var(--os-line);
     background: transparent;
-    color: var(--disabled);
-    -webkit-text-fill-color: var(--disabled);
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
     resize: none;
   }
   .root:disabled::placeholder,
   .root[aria-disabled='true']::placeholder,
   .root[data-disabled]::placeholder {
-    color: var(--disabled);
-    -webkit-text-fill-color: var(--disabled);
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
   }
 }

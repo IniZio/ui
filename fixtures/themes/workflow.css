@@ -1,4 +1,4 @@
-@layer tokens {
+@layer os.tokens {
   :root[data-theme='workflow'] {
     --k-accent: rgb(40 209 179);
     --k-hue: 190;

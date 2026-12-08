@@ -20,13 +20,14 @@
       "import": "./dist/index.js"
     },
     "./os.css": "./dist/os.css",
+    "./base.css": "./dist/base.css",
     "./fonts.css": "./dist/fonts.css",
     "./icons.svg": "./dist/icons.svg",
     "./os.js": "./dist/os.js",
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "vite build && tsc -p tsconfig.build.json && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && node scripts/build-behaviour.mjs",
+    "build": "vite build && cp src/styles/base.css dist/base.css && tsc -p tsconfig.build.json && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && node scripts/build-behaviour.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit && eslint . && stylelint \"src/**/*.css\"",
     "format": "prettier --write .",

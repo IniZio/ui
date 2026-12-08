@@ -19,7 +19,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every glyph at --glyph and at 48px, so the parity gate sees a changed stroke. No interactive states. */
+/** Every glyph at --os-glyph and at 48px, so the parity gate sees a changed stroke. No interactive states. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid">

@@ -1,4 +1,4 @@
-@layer components {
+@layer os.components {
   /* The glyph carries the hue and the shape. The label stays in the text colour.
      On a selected row both take the on-selected colour. */
   .root {
@@ -6,33 +6,35 @@
     align-items: center;
     gap: 6px;
     white-space: nowrap;
-    font-size: var(--text-body);
-    line-height: var(--lh-body);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root > svg {
-    color: var(--muted);
+    color: var(--os-muted);
   }
   .root[data-tone='ok'] > svg {
-    color: var(--ok);
+    color: var(--os-ok);
   }
   .root[data-tone='bad'] > svg {
-    color: var(--bad);
+    color: var(--os-bad);
   }
   .root[data-tone='warn'] > svg {
-    color: var(--warn);
+    color: var(--os-warn);
   }
   .root[data-tone='info'] > svg,
   .root[data-tone='run'] > svg {
-    color: var(--info);
+    color: var(--os-info);
   }
-  .root[data-tone='run'] > svg {
-    animation: turn 1.2s linear infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-tone='run'] > svg {
+      animation: turn 1.2s linear infinite;
+    }
   }
   :is([data-selected], [aria-selected='true']) .root {
-    color: var(--on-selected);
+    color: var(--os-on-selected);
   }
   :is([data-selected], [aria-selected='true']) .root[data-tone] > svg {
-    color: var(--on-selected);
+    color: var(--os-on-selected);
   }
   @keyframes turn {
     to {
