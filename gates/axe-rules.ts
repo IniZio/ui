@@ -7,6 +7,14 @@ export const AXE_DISABLED: readonly DisabledRule[] = [
     reason:
       'A component fragment has no landmark around it; the host page or product supplies them.',
   },
+  {
+    rule: 'landmark-one-main',
+    reason: 'A page rule. A story or a fixture is a fragment; the product page supplies main.',
+  },
+  {
+    rule: 'page-has-heading-one',
+    reason: 'A page rule. A story or a fixture is a fragment; the product page supplies the h1.',
+  },
 ];
 
 export type ReviewedIncomplete = { rule: string; marker: string; reason: string };
