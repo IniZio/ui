@@ -25,10 +25,17 @@ os-page-head
 os-page-head-actions
 os-page-head-subtitle
 os-page-head-title
+os-select
+os-select-control
+os-select-glyph
 os-sidebar
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-switch
+os-switch-input
+os-switch-thumb
+os-switch-track
 os-textarea
 os-top-bar
 os-top-bar-brand
@@ -36,13 +43,6 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
-os-select
-os-select-control
-os-select-glyph
-os-switch
-os-switch-input
-os-switch-thumb
-os-switch-track
 
 [tokens]
 --accent
