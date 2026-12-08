@@ -1,3 +1,4 @@
+import { availableParallelism } from 'node:os';
 import { resolve } from 'node:path';
 
 /** GATES_PORT lets several worktrees run the gates at once. */
@@ -5,6 +6,15 @@ export const PORT = Number(process.env.GATES_PORT ?? 4830);
 if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) {
   throw new Error(`GATES_PORT must be a port number, got ${process.env.GATES_PORT}`);
 }
+
+/** Chrome is the heavy process here, so one worker per two cores. GATES_WORKERS overrides. */
+export const WORKERS = Number(
+  process.env.GATES_WORKERS ?? Math.max(1, availableParallelism() >> 1),
+);
+if (!Number.isInteger(WORKERS) || WORKERS < 1) {
+  throw new Error(`GATES_WORKERS must be a positive integer, got ${process.env.GATES_WORKERS}`);
+}
+
 export const ORIGIN = `http://127.0.0.1:${PORT}`;
 
 export const ROOT = resolve(import.meta.dirname, '..');
