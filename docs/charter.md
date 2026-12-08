@@ -1,0 +1,117 @@
+# Charter
+
+## Objective
+
+One design system for several products. Product teams write screens. They do not rebuild buttons, palettes or dark mode.
+
+Done means all of these hold.
+
+- A product adopts the system with one dependency and one theme file of at most 15 declarations.
+- Every theme passes 4.5:1 text contrast and 3:1 boundary contrast in light and dark. CI enforces it.
+- React and plain HTML render each component from the same stylesheet. CI fails above 0.1% differing pixels.
+- review-tool, artifact-host, moor, workflow-app and the Authgear portal delete their own tokens and primitives.
+
+## Why
+
+Each product built its own system. Surveyed 2026-12-08.
+
+| Product | Rendering | Styling | Primitives | Drift |
+|---|---|---|---|---|
+| artifact-host | Inertia React 19, HTML viewers from strings | Tailwind 4 | shadcn on Radix | 617 token variables, design language redone once |
+| review-tool | React 19 SPA | Tailwind 4 | shadcn on Base UI | Chart and brand tokens defined twice with different values |
+| moor | Go templ, htmx, no node step for CSS | Tailwind 4 standalone binary | none | CSS stack replaced three times in four weeks, no dark mode |
+| Authgear portal | React 18 SPA | Tailwind 3, 240 CSS Modules | Radix Themes | Four colour systems, 23 distinct radii |
+| workflow-app | React 19 SPA | Tailwind 4 | shadcn on Radix | 3,058 arbitrary colour classes, 18 distinct radii, glow tokens |
+
+Three of them converged on the same dense look without coordination. That look is the default here.
+
+## Shape
+
+```mermaid
+flowchart LR
+  K["theme knobs<br/>themes/product.css"] --> T["semantic tokens<br/>tokens.css"]
+  T --> M["one CSS Module per component"]
+  M --> S["os.css<br/>stable os-* class names"]
+  S --> R["React components on Base UI"]
+  S --> H["plain HTML, Go templ"]
+```
+
+A product theme sets knobs only. Tokens derive from knobs. Components read tokens only.
+
+```css
+@layer tokens {
+  :root[data-theme='authgear'] {
+    --k-accent: #176df3;
+    --k-tint-h: 255;
+    --k-tint-c: 0.008;
+    --k-font-body: 'Inter', system-ui, sans-serif;
+    --k-font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+```
+
+## Decisions
+
+| # | Decision | Reason |
+|---|---|---|
+| 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
+| 2 | A theme holds knobs only: accent, neutral tint, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
+| 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
+| 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor and the Authgear auth UI render HTML from Go. |
+| 5 | Cascade layers `reset, tokens, components`. Product CSS stays unlayered. | A product override wins without `!important`. |
+| 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
+| 7 | Dense defaults: 13/18 text, 28px controls, 36px rows, radius 6 and 8. | review-tool, moor and artifact-host chose these independently. |
+| 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
+| 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
+| 10 | The catalogue is a Storybook with the design-system sidebar order. | Designers already review Storybooks that way. |
+| 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
+
+## Prototype comparison
+
+Four throwaway prototypes rendered one specimen page as React and as plain HTML. One harness measured all four.
+
+| Measure | Own classes on Tailwind | shadcn + Basecoat | daisyUI 5 | Base UI + CSS Modules |
+|---|---|---|---|---|
+| React vs HTML cells that differ, of 30 | 0 | 30 | 0 | 12 |
+| Worst cell, differing pixels | 0% | 7.6% | 0% | 0.07% |
+| Density checks failed, of 84 | 0 | 0 | 0 | 0 |
+| axe contrast failures, HTML / React | 0 / 0 | 11 / 14 | 16 / 16 | 0 / 0 |
+| Other axe failures, HTML / React | 1 / 1 | 7 / 1 | 7 / 7 | 1 / 7 |
+| Declarations per theme | 9 to 13 | 56 to 58 | 43 | 7 to 11 |
+| CSS, gzip | 5.1 KB | 35.7 KB HTML, 12.3 KB React | 12.9 KB | 4.2 KB |
+| Same CSS file in both renderings | yes | no | yes | yes |
+
+The first and last columns are close. The last wins on structure and needs no Tailwind. Its costs are listed under known defects.
+
+## Known defects to close in the real build
+
+- React rendering has 6 `aria-hidden-focus` failures with a menu or dialog open.
+- Renaming a class in a module renames a public `os-*` class. A committed class list must gate it.
+- CSS Modules give no typed class maps without an extra tool.
+- A pale status knob can fail contrast. Nothing clamps it yet.
+- Each stateful component carries two state selectors, one for Base UI and one for native HTML.
+
+## Component scope
+
+| Tier | Components |
+|---|---|
+| 1, in two or more products | button, icon button, pill, input, textarea, select, checkbox, switch, field, banner, panel, table, pager, tabs, menu, dialog, sheet, tooltip, toast, skeleton, empty state, error state, kbd, separator, avatar, page head, top bar, sidebar |
+| 2, patterns | data table with sort and filter, filter bar, command palette, log block, code block, diff view, markdown prose, file tree, form section, stat, timeline |
+| 3, stays in the product | explorer, annotations, citation, terminal, YAML editor |
+
+## Sequence
+
+```mermaid
+flowchart LR
+  A["scaffold and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>written rules, reviewed specimen"]
+  B --> C["tier 1 components"]
+  C --> D["pilot: review-tool"]
+  D --> E["tier 2 patterns"]
+  E --> F["workflow-app, moor, artifact-host, Authgear portal"]
+```
+
+## Open questions
+
+- Repository and package registry home.
+- First pilot product.
+- Whether products keep Tailwind for layout utilities, mapped to these tokens.
