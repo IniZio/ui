@@ -121,4 +121,4 @@ The look is defined in [design-language.md](design-language.md).
 
 - Package registry home. The repository is public `IniZio/design-system` for now.
 - Whether products keep Tailwind for layout utilities, mapped to these tokens. Decide at the pilot.
-- Plain HTML overlays, still unsolved: a toast pushed by the server, a swap while a popup is open, and shifting a popup back into view near a screen edge.
+- Three plain HTML overlay cases are unsolved. A toast pushed by the server has nothing to show it. A swap while a popup is open is untested. A popup near a screen edge is not shifted back into view.
