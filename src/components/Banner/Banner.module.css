@@ -1,5 +1,6 @@
 @layer components {
-  /* A band is tone only: no border, no shadow, square corners. Only warn takes a tinted surface.
+  /* A band is tone only: no shadow, square corners. Only warn takes a tinted surface. The others sit one
+     tone step from the window, and take hairlines above and below when a flat theme removes that step.
      The glyph shape differs per tone, so the tone reads without colour. */
   .root {
     display: flex;
@@ -12,6 +13,10 @@
     color: var(--text);
     font-size: var(--text-body);
     line-height: var(--lh-body);
+  }
+  .root:not([data-tone='warn']) {
+    padding-block: calc((var(--h-control) - var(--lh-body)) / 2 - 1px);
+    border-block: 1px solid var(--band-line);
   }
   .root[data-tone='warn'] {
     background: var(--warn-surface);
@@ -40,21 +45,12 @@
     flex: none;
     font-weight: var(--weight-strong);
   }
-  /* A link in the action slot takes a neutral step on hover and press, never colour. The accent link is
-     close to 4.5:1 on the warn surface, so the fill stays faint and the underline carries the state. */
+  /* The action is a link like any other: no fill, the underline carries hover and press. The padding gives
+     the focus ring room. */
   .action a {
     display: inline-block;
     margin: -2px -4px;
     padding: 2px 4px;
     border-radius: var(--radius-control);
-  }
-  .action a:hover {
-    background: color-mix(in oklch, var(--text) 3%, transparent);
-    text-decoration-thickness: 2px;
-  }
-  .action a:active {
-    background: color-mix(in oklch, var(--text) 5%, transparent);
-    text-decoration-thickness: 2px;
-    text-underline-offset: 1px;
   }
 }

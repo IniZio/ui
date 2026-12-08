@@ -1,11 +1,13 @@
 @layer components {
-  /* Same fill, text and current step as the TopBar links. Tone separates it from the window, so it draws no line. */
+  /* Same fill, text and steps as the TopBar links. Like the bar, it ends in one hairline where it meets the
+     content, because a chrome fill can equal the window. */
   .root {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    width: 224px;
+    width: var(--w-sidebar);
     padding: 8px;
+    border-inline-end: 1px solid var(--chrome-line);
     background: var(--chrome);
     color: var(--on-chrome);
   }
@@ -31,7 +33,7 @@
     text-decoration: none;
   }
   .link:hover {
-    background: color-mix(in oklch, var(--chrome-current) 50%, var(--chrome));
+    background: var(--chrome-hover);
   }
   .link:active,
   .link[aria-current='page'] {

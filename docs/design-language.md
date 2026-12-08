@@ -42,22 +42,27 @@ A working tool should read like a well-made instrument.
 | `--text`                                                            | Default text, at least 4.5:1 on every surface.                       |
 | `--muted`                                                           | Secondary text, at least 4.5:1.                                      |
 | `--disabled`                                                        | Disabled labels only.                                                |
-| `--line`                                                            | Hairline separators.                                                 |
+| `--line`                                                            | Hairline separators. Also the fill of a disabled control that is on. |
 | `--line-strong`                                                     | Region rules and control boundaries, at least 3:1.                   |
 | `--rule`                                                            | The heavy rule under column heads, `--rule-heavy` thick.             |
 | `--accent`, `--accent-fill`, `--on-accent`                          | Link and focus text form, the raw fill, and text on that fill.       |
-| `--selected`, `--on-selected`                                       | Selected data and everything on it.                                  |
+| `--selected`, `--selected-hover`, `--selected-pressed`              | Selected data, and its hover and pressed steps.                      |
+| `--on-selected`                                                     | Everything on a selected fill.                                       |
 | `--primary`, `--primary-hover`, `--primary-pressed`, `--on-primary` | The one filled action per layer.                                     |
-| `--chrome`, `--chrome-current`, `--on-chrome`, `--chrome-line`      | Title bar fill, current link, text and bottom edge.                  |
+| `--chrome`, `--chrome-hover`, `--chrome-current`                    | Title bar and sidebar fill, hovered link, current link.              |
+| `--on-chrome`, `--chrome-line`                                      | Text on the chrome, and the edge where it meets the content.         |
 | `--ok`, `--warn`, `--bad`, `--info`                                 | Status glyphs. `--bad` is also error text.                           |
 | `--warn-surface`                                                    | The warn band.                                                       |
+| `--band-line`                                                       | Band hairline. Visible only when a light window is flat (depth 0).   |
 | `--bad-fill`, `--on-bad`                                            | The filled danger button inside a confirming dialog.                 |
 
 Accent may appear on selected data, the one primary action, links and focus. It never appears on hover, on current view state, on surfaces, on borders at rest or on text that is not a link.
 
 Status colours appear only on status glyphs, error text and the warn band. Each reaches 3:1 as a glyph. Dark lifts their lightness and keeps their hue.
 
-A step on a fill moves away from the text on it. `--primary-hover` and `--primary-pressed` mix the fill toward black under light text and toward white under dark text.
+A step on a fill moves away from the text on it. `--primary-hover` and `--primary-pressed` mix the fill toward black under light text and toward white under dark text. `--selected-hover` and `--selected-pressed` follow the same rule at the same 12% and 24%.
+
+A neutral step moves toward the text on it. On the chrome each step is a contrast ratio of 1.15 from the one before it. Hover and current then read the same on every bar. Hover is one step, current is two. The contrast gate holds each neighbouring pair at 1.12 or more.
 
 ## Shape
 
@@ -78,37 +83,44 @@ A step on a fill moves away from the text on it. `--primary-hover` and `--primar
 | Table column heads                | 2px `--rule` under them. The heaviest line on any page.              |
 | Rows, pane heads and feet, fields | 1px hairline between them.                                           |
 | Controls                          | 1px boundary in `--line-strong`.                                     |
-| Bands (warn)                      | Tone only.                                                           |
+| Bands                             | Tone only. Warn takes `--warn-surface`, the others `--raised`.       |
+| Bands in a flat theme             | 1px `--band-line` above and below, where the tone step vanished.     |
+| Title bar, sidebar                | 1px `--chrome-line` on the side that meets the content.              |
 | Menu, dialog, toast               | `--shadow-float`, which carries its own 1px contact ring. No border. |
 
-Lines are horizontal and ranked by weight. Panes never draw a box. A surface gets a line or a shadow, never both.
+Lines are horizontal and ranked by weight. The sidebar edge is the one vertical line. Panes never draw a box. A surface gets a line or a shadow, never both.
 
 ## States
 
 | State                                       | Rule                                                                           |
 | ------------------------------------------- | ------------------------------------------------------------------------------ |
-| Hover                                       | Neutral fill one step down. Never colour.                                      |
-| Pressed                                     | Neutral fill two steps down.                                                   |
+| Hover                                       | Neutral fill one step toward the text. Never colour.                           |
+| Hover on selected                           | `--selected-hover`, one step away from the on-selected text.                   |
+| Pressed                                     | Neutral fill two steps toward the text. On selected, `--selected-pressed`.     |
 | Selected (row, menu highlight, checked box) | One solid accent fill. Everything on it takes the on-selected colour. No ring. |
 | Current (nav, tab)                          | One neutral fill and weight 500.                                               |
 | Focus                                       | 2px ring in `--focus`, the accent text colour, 1px offset. No fill change.     |
 | Disabled                                    | Disabled text, hairline boundary, no fill.                                     |
+| Disabled and on (checked box, switch)       | Mark in disabled colour on a `--line` fill, so on and off still differ.        |
+| Link                                        | Underline at rest. Hover and press thicken it to 2px. Never a fill.            |
 | Invalid                                     | Boundary in `--bad`, error text in small below the control.                    |
 
 ## Status glyphs
 
 Each status is a drawn 14px shape that reads without colour.
 
-| Status    | Shape                       |
-| --------- | --------------------------- |
-| Passed    | Disc                        |
-| Failed    | Diamond                     |
-| Running   | Half-filled ring that turns |
-| Waiting   | Hourglass                   |
-| Queued    | Empty ring                  |
-| Cancelled | Bar                         |
+| Status    | Shape                       | Colour    |
+| --------- | --------------------------- | --------- |
+| Passed    | Disc                        | `--ok`    |
+| Failed    | Diamond                     | `--bad`   |
+| Running   | Half-filled ring that turns | `--info`  |
+| Waiting   | Hourglass                   | `--warn`  |
+| Queued    | Empty ring                  | `--info`  |
+| Cancelled | Bar                         | `--muted` |
 
 Glyphs are filled shapes, not icons from a set. The label beside them stays in text colour.
+
+Running and Queued share `--info`. Neither is a result yet, and shape and the turn tell them apart.
 
 ## Density
 
@@ -118,8 +130,9 @@ Glyphs are filled shapes, not icons from a set. The label beside them stays in t
 | Small control       | 26                                  | `--h-control-sm` |
 | Table row           | 32                                  | `--h-row`        |
 | Column head row     | 32                                  | `--h-head`       |
-| Pane head and foot  | 36                                  |                  |
-| Title bar           | 40                                  |                  |
+| Pane head and foot  | 36                                  | `--h-pane-head`  |
+| Title bar           | 40                                  | `--h-title-bar`  |
+| Sidebar width       | 224                                 | `--w-sidebar`    |
 | Cell padding        | 0 12                                |                  |
 | Button padding      | 0 12, 9 before a glyph, 8 for quiet |                  |
 | Button gap to glyph | 6                                   |                  |

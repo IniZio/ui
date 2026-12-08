@@ -25,16 +25,23 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
   />
   <ColorItem
     title="Line"
-    subtitle="--line, --line-strong, --rule"
-    colors={{ line: 'var(--line)', 'line-strong': 'var(--line-strong)', rule: 'var(--rule)' }}
+    subtitle="--line, --line-strong, --rule, --band-line"
+    colors={{
+      line: 'var(--line)',
+      'line-strong': 'var(--line-strong)',
+      rule: 'var(--rule)',
+      'band-line': 'var(--band-line)',
+    }}
   />
   <ColorItem
     title="Accent"
-    subtitle="--accent, --accent-fill, --selected, --primary"
+    subtitle="--accent, --accent-fill, --selected, --selected-hover, --selected-pressed, --primary"
     colors={{
       accent: 'var(--accent)',
       'accent-fill': 'var(--accent-fill)',
       selected: 'var(--selected)',
+      'selected-hover': 'var(--selected-hover)',
+      'selected-pressed': 'var(--selected-pressed)',
       primary: 'var(--primary)',
     }}
   />
@@ -50,9 +57,10 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
   />
   <ColorItem
     title="Title bar"
-    subtitle="--chrome, --chrome-current, --on-chrome, --chrome-line"
+    subtitle="--chrome, --chrome-hover, --chrome-current, --on-chrome, --chrome-line"
     colors={{
       chrome: 'var(--chrome)',
+      'chrome-hover': 'var(--chrome-hover)',
       'chrome-current': 'var(--chrome-current)',
       'on-chrome': 'var(--on-chrome)',
       'chrome-line': 'var(--chrome-line)',

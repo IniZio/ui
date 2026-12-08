@@ -49,20 +49,12 @@
   .input:where(:checked, :indeterminate, [data-indeterminate]):where(:hover, .root:hover *):where(
       :enabled
     ) {
-    background: color-mix(
-      in oklch,
-      var(--selected),
-      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 12%
-    );
+    background: var(--selected-hover);
   }
   .input:where(:checked, :indeterminate, [data-indeterminate]):where(:active, .root:active *):where(
       :enabled
     ) {
-    background: color-mix(
-      in oklch,
-      var(--selected),
-      oklch(from var(--on-selected) clamp(0, (0.5 - l) * 1000, 1) 0 h) 24%
-    );
+    background: var(--selected-pressed);
   }
   .input[aria-invalid='true'] {
     border-color: var(--bad);
@@ -73,21 +65,20 @@
     border-color: var(--line);
     background: transparent;
   }
+  .input:is(:checked, :indeterminate, [data-indeterminate]):is(
+      :disabled,
+      [aria-disabled='true'],
+      [data-disabled]
+    ) {
+    background: var(--line);
+  }
   .tick,
   .dash {
+    --glyph: 12px;
+    display: flex;
     color: var(--on-selected);
     visibility: hidden;
     pointer-events: none;
-  }
-  .tick {
-    --glyph: 12px;
-    display: flex;
-  }
-  .dash {
-    width: 8px;
-    height: 2px;
-    border-radius: var(--radius-mark);
-    background: currentColor;
   }
   .input:checked:not(:indeterminate, [data-indeterminate]) ~ .tick,
   .input:where(:indeterminate, [data-indeterminate]) ~ .dash {

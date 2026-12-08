@@ -75,6 +75,15 @@ const SAMPLES: Sample[] = [
     started: '1 h ago',
     selected: true,
   },
+  {
+    state: 'pressed',
+    label: 'selected · pressed',
+    id: 'run_19c4e2',
+    name: 'Tag release',
+    duration: '2m 31s',
+    started: '3 h ago',
+    selected: true,
+  },
 ];
 
 const meta = {
