@@ -1,0 +1,138 @@
+import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createServer, type ServerResponse } from 'node:http';
+import { extname, join, resolve, sep } from 'node:path';
+import { FIXTURE_CSP, PATHS, PORT, SCHEMES, THEMES } from './env.ts';
+import { fixturePath } from './registry.ts';
+
+const MIME = {
+  '.html': 'text/html; charset=utf-8',
+  '.css': 'text/css; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.woff2': 'font/woff2',
+  '.woff': 'font/woff',
+  '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
+  '.map': 'application/json',
+  '.txt': 'text/plain; charset=utf-8',
+} as const satisfies Record<string, string>;
+
+/** URL prefix to directory. Longest prefix wins; storybook-static answers everything else. */
+const MOUNTS = [
+  { prefix: '/dist/', dir: PATHS.dist, only: null },
+  { prefix: '/themes/', dir: PATHS.themes, only: ['.css'] },
+  { prefix: '/specimen/', dir: PATHS.specimen, only: ['.css'] },
+  { prefix: '/fonts/', dir: PATHS.fonts, only: ['.css', '.woff2', '.woff'] },
+  { prefix: '/', dir: PATHS.storybook, only: null },
+];
+
+const fontImports = (source: string) =>
+  [...source.matchAll(/import '@fontsource\/([^']+)\/(\d+)\.css';/g)].map(
+    (m) => `/fonts/${m[1]}/${m[2]}.css`,
+  );
+const themeImports = (source: string) =>
+  [...source.matchAll(/import '\.\.\/fixtures\/themes\/([^']+\.css)';/g)].map(
+    (m) => `/themes/${m[1]}`,
+  );
+
+/** Fonts and themes come from the Storybook preview, so both renderings load the same set. */
+function stylesheets(): string[] {
+  const preview = readFileSync(PATHS.preview, 'utf8');
+  return [
+    ...fontImports(preview),
+    '/dist/os.css',
+    '/specimen/specimen.css',
+    ...themeImports(preview),
+  ];
+}
+
+function hostPage(title: string, theme: string, scheme: string, fragment: string): string {
+  const links = stylesheets().map((href) => `<link rel="stylesheet" href="${href}">`);
+  return [
+    '<!doctype html>',
+    `<html lang="en" data-theme="${theme}" data-scheme="${scheme}">`,
+    '<head>',
+    '<meta charset="utf-8">',
+    `<title>${title}</title>`,
+    ...links,
+    '</head>',
+    `<body>${fragment}</body>`,
+    '</html>',
+    '',
+  ].join('\n');
+}
+
+function send(
+  res: ServerResponse,
+  status: number,
+  headers: Record<string, string> = {},
+  body = '',
+) {
+  res.writeHead(status, { 'cache-control': 'no-store', ...headers });
+  res.end(body);
+}
+
+function sendHost(res: ServerResponse, url: URL, name: string | null) {
+  const theme = url.searchParams.get('theme') ?? '';
+  const scheme = url.searchParams.get('scheme') ?? '';
+  if (
+    !(THEMES as readonly string[]).includes(theme) ||
+    !(SCHEMES as readonly string[]).includes(scheme)
+  ) {
+    return send(res, 400, {}, 'theme or scheme not in the matrix');
+  }
+  let fragment = '';
+  if (name !== null) {
+    const file = fixturePath(name);
+    if (!/^[A-Za-z][A-Za-z0-9]*$/.test(name) || !existsSync(file)) {
+      return send(res, 404, {}, `no fixture for ${name}`);
+    }
+    fragment = readFileSync(file, 'utf8');
+  }
+  send(
+    res,
+    200,
+    { 'content-type': MIME['.html'], 'content-security-policy': FIXTURE_CSP },
+    hostPage(name ?? 'tokens', theme, scheme, fragment),
+  );
+}
+
+function sendFile(res: ServerResponse, pathname: string) {
+  const mount = MOUNTS.find((m) => pathname.startsWith(m.prefix));
+  if (!mount) return send(res, 404);
+  const target = pathname === '/' ? 'index.html' : pathname.slice(mount.prefix.length);
+  const file = resolve(mount.dir, decodeURIComponent(target));
+  const ext = extname(file);
+  const allowed = mount.only === null || mount.only.includes(ext);
+  if (
+    !file.startsWith(mount.dir + sep) ||
+    !allowed ||
+    !existsSync(file) ||
+    !statSync(file).isFile()
+  ) {
+    return send(res, 404, {}, 'not found');
+  }
+  res.writeHead(200, {
+    'cache-control': 'no-store',
+    'content-type': MIME[ext as keyof typeof MIME] ?? 'application/octet-stream',
+  });
+  createReadStream(file).pipe(res);
+}
+
+for (const required of [join(PATHS.dist, 'os.css'), join(PATHS.storybook, 'index.json')]) {
+  if (!existsSync(required)) {
+    console.error(`${required} is missing. Run make build and make storybook-build first.`);
+    process.exit(1);
+  }
+}
+
+createServer((req, res) => {
+  const url = new URL(req.url ?? '/', `http://127.0.0.1:${PORT}`);
+  if (url.pathname === '/favicon.ico') return send(res, 204);
+  if (url.pathname === '/tokens') return sendHost(res, url, null);
+  const fixture = /^\/fixture\/([^/]+)$/.exec(url.pathname);
+  if (fixture?.[1]) return sendHost(res, url, fixture[1]);
+  sendFile(res, url.pathname);
+}).listen(PORT, '127.0.0.1');
