@@ -47,7 +47,7 @@
       oklch(0.73 calc(var(--k-chroma) * 1.4) var(--k-hue))
     );
     --os-faint: light-dark(
-      color-mix(in oklab, var(--k-ink) 61%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 63%, var(--k-paper)),
       oklch(0.69 calc(var(--k-chroma) * 1.4) var(--k-hue))
     );
     --os-disabled: light-dark(
