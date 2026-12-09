@@ -1,0 +1,50 @@
+@layer os.components {
+  /* A centred column. The body carries the padding and a 20px gap between its children. The foot bar
+     sticks to the bottom of the scrolling region, so the last row of a form is never cut off. */
+  .root {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    margin-inline: auto;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .root[data-width='narrow'] {
+    max-width: 640px;
+  }
+  .root[data-width='default'] {
+    max-width: 960px;
+  }
+  .body {
+    display: grid;
+    flex: 1 1 auto;
+    align-content: start;
+    gap: var(--os-space-5);
+    min-width: 0;
+    padding: var(--os-space-6);
+  }
+  .foot {
+    position: sticky;
+    bottom: 0;
+    z-index: var(--os-z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--os-space-3);
+    min-height: 56px;
+    padding: calc(var(--os-space-3) - 1px) var(--os-space-6) var(--os-space-3);
+    border-top: 1px solid var(--os-line);
+    background: var(--os-bg);
+  }
+  .footStart,
+  .footEnd {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+  }
+  .footEnd {
+    margin-left: auto;
+  }
+}
