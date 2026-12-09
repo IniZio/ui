@@ -1,11 +1,13 @@
 import { Button } from '../../components/Button';
-import { Icon } from '../../components/Icon';
+import { Composer } from '../../components/Composer';
+import { List, ListItem } from '../../components/List';
+import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
 import { Select } from '../../components/Select';
-import { Status } from '../../components/Status';
-import { Table, TableCell, TableRow } from '../../components/Table';
-import { Textarea } from '../../components/Textarea';
-import { PlainShell } from './Shell';
+import { Status, type StatusTone } from '../../components/Status';
+import { Text } from '../../components/Text';
+import { VisuallyHidden } from '../../components/VisuallyHidden';
+import { Screen } from './Shell';
 
 type Item = { title: string; summary: string; time: string };
 
@@ -50,72 +52,59 @@ const CAME_BACK: Item[] = [
   },
 ];
 
-function ItemList({
-  items,
-  glyph,
-  label,
-}: {
-  items: Item[];
-  glyph: 'status-warn' | 'status-ok';
-  label: string;
-}) {
+function Items({ items, tone, label }: { items: Item[]; tone: StatusTone; label: string }) {
   return (
-    <Table className="scr-fixed">
-      <colgroup>
-        <col className="scr-col-mark" />
-        <col className="scr-col-title" />
-        <col />
-        <col className="scr-col-short" />
-      </colgroup>
-      <tbody>
-        {items.map((item) => (
-          <TableRow key={item.title} interactive>
-            <TableCell>
-              <Icon name={glyph} label={label} />
-            </TableCell>
-            <TableCell>
-              <strong>{item.title}</strong>
-            </TableCell>
-            <TableCell kind="muted">{item.summary}</TableCell>
-            <TableCell kind="muted" align="end">
-              {item.time}
-            </TableCell>
-          </TableRow>
-        ))}
-      </tbody>
-    </Table>
+    <List aria-label={label}>
+      {items.map((item) => (
+        <ListItem
+          key={item.title}
+          href="#result"
+          leading={
+            <Status tone={tone}>
+              <VisuallyHidden>{label}</VisuallyHidden>
+            </Status>
+          }
+          title={item.title}
+          summary={item.summary}
+          meta={item.time}
+        />
+      ))}
+    </List>
   );
 }
 
 /** The home page: ask for something, then see what is waiting and what came back. */
 export function AskHome() {
   return (
-    <PlainShell>
-      <div className="scr-prompt">
-        <Textarea
-          rows={3}
-          aria-label="Ask or describe a change"
-          placeholder="Ask your workspace, or describe a change…"
-        />
-        <div className="scr-between">
+    <Screen width="narrow">
+      <PageHead title="Hi Priya, what should we work on?" />
+      <Composer
+        label="Ask or describe a change"
+        placeholder="Ask your workspace, or describe a change…"
+        hint
+        start={
           <Select aria-label="Repository" defaultValue="harbor-shop">
             <option value="harbor-shop">example-org/harbor-shop</option>
             <option value="ferry-tickets">example-org/ferry-tickets</option>
             <option value="docs-site">example-org/docs-site</option>
           </Select>
-          <Button variant="primary">Start</Button>
-        </div>
-      </div>
-      <Panel title="Needs you">
-        <ItemList items={NEEDS_YOU} glyph="status-warn" label="Needs you" />
+        }
+        end={
+          <Button type="submit" variant="primary">
+            Start
+          </Button>
+        }
+      />
+      <Panel title="Needs you" headingLevel={2}>
+        <Items items={NEEDS_YOU} tone="warn" label="Needs you" />
       </Panel>
-      <Panel title="Came back">
-        <ItemList items={CAME_BACK} glyph="status-ok" label="Done" />
+      <Panel title="Came back" headingLevel={2}>
+        <Items items={CAME_BACK} tone="ok" label="Done" />
       </Panel>
-      <p className="scr-cluster scr-muted">
-        <Status tone="run">Working on 2</Status>
-        <span>Proof for pull request #491 · Why is the product feed slow on Mondays?</span>
-      </p>
-    </PlainShell>
+      <Text as="p" tone="muted" size="small">
+        <Status tone="run">Working on 2</Status> Proof for pull request #491 · Why is the product
+        feed slow on Mondays?
+      </Text>
+    </Screen>
   );
 }

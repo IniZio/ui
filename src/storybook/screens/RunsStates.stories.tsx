@@ -4,7 +4,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
 import { Skeleton } from '../../components/Skeleton';
 import { Table, TableCell, TableRow } from '../../components/Table';
-import { RunsColgroup, RunsHead, RunsPage } from './RunsPage';
+import { RunsHead, RunsPage } from './RunsPage';
 
 const meta = {
   title: 'Screens/Runs states',
@@ -19,8 +19,7 @@ const PLACEHOLDER_ROWS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 
 function LoadingRows() {
   return (
-    <Table className="scr-fixed" aria-busy="true">
-      <RunsColgroup />
+    <Table aria-busy="true">
       <RunsHead />
       <tbody>
         {PLACEHOLDER_ROWS.map((row) => (

@@ -7,11 +7,10 @@ import { Input } from '../../components/Input';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
 import { Select } from '../../components/Select';
-import { Separator } from '../../components/Separator';
 import { Switch } from '../../components/Switch';
 import { Textarea } from '../../components/Textarea';
 import { ToastProvider, useToast } from '../../components/Toast';
-import { AppShell } from './Shell';
+import { Screen } from './Shell';
 
 const NOTIFY = [
   ['A run fails', true],
@@ -26,8 +25,8 @@ const DELIVERY = [
 
 function General() {
   return (
-    <Panel title="General">
-      <div className="scr-stack-3">
+    <Panel variant="well" title="General">
+      <div className="scr-stack-5">
         <Field label="Name" help="Shown in the title bar and in every email about this project.">
           <Input defaultValue="Harbor shop" />
         </Field>
@@ -54,28 +53,21 @@ function General() {
 
 function Notifications() {
   return (
-    <Panel title="Alerts">
-      <div className="scr-stack-3">
-        <Field label="Notify when">
-          <div role="group" aria-label="Notify when" className="scr-field-group">
-            {NOTIFY.map(([label, on]) => (
-              <Checkbox key={label} defaultChecked={on}>
-                {label}
-              </Checkbox>
-            ))}
-          </div>
+    <Panel variant="well" title="Alerts">
+      <div className="scr-stack-5">
+        <Field group label="Notify when">
+          {NOTIFY.map(([label, on]) => (
+            <Checkbox key={label} defaultChecked={on}>
+              {label}
+            </Checkbox>
+          ))}
         </Field>
-        <Field label="Delivery">
-          <div role="group" aria-label="Delivery" className="scr-stack-2">
-            {DELIVERY.map(([title, text, on]) => (
-              <Switch key={title} defaultChecked={on}>
-                <span className="scr-stack-1">
-                  <strong>{title}</strong>
-                  <span className="scr-muted">{text}</span>
-                </span>
-              </Switch>
-            ))}
-          </div>
+        <Field group label="Delivery">
+          {DELIVERY.map(([title, text, on]) => (
+            <Switch key={title} defaultChecked={on} description={text}>
+              {title}
+            </Switch>
+          ))}
         </Field>
       </div>
     </Panel>
@@ -132,23 +124,20 @@ type SettingsPageProps = {
 export function SettingsPage({ confirm = false, saved = false }: SettingsPageProps) {
   const [open, setOpen] = useState(confirm);
   const page = (
-    <AppShell current="Settings">
-      <div className="scr-page scr-form">
-        <PageHead title="Project settings" subtitle="Harbor shop · example-org" />
-        <General />
-        <Notifications />
-        <div className="scr-footer">
-          <Separator />
-          <div className="scr-between">
-            <DeleteProject open={open} onOpenChange={setOpen} />
-            <div className="scr-end">
-              <Button>Cancel</Button>
-              <Button variant="primary">Save changes</Button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </AppShell>
+    <Screen
+      current="Settings"
+      footStart={<DeleteProject open={open} onOpenChange={setOpen} />}
+      foot={
+        <>
+          <Button>Cancel</Button>
+          <Button variant="primary">Save changes</Button>
+        </>
+      }
+    >
+      <PageHead title="Project settings" subtitle="Harbor shop · example-org" />
+      <General />
+      <Notifications />
+    </Screen>
   );
   return saved ? (
     <ToastProvider>

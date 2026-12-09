@@ -15,6 +15,23 @@ Soft sheets on a tinted canvas.
 
 A look is judged on full product screens, not on grids of variants.
 
+## Building a screen
+
+Product code composes components and writes no colour, font size, border or pixel gap of its own. It reads `--os-space-*` for a gap, and `Text` for secondary text.
+
+| Component        | Rules                                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AppShell         | Top bar, optional sidebar and main. The top bar and sidebar sit on the canvas with no edge. Main scrolls on its own, and the brand lines up with the sidebar items at 22px.                                                                                                                                                                 |
+| Page             | One column inside main. Narrow is 640, default 960 and wide fills. Padding is 24 and children are 20 apart. The foot bar is 56 high, has a hairline above it and sticks to the bottom, so the last row is never cut.                                                                                                                        |
+| Stat             | Label 13 at 500 in muted, then the figure at 28 with tabular numerals, then a muted unit. The delta puts its tone on the arrow only. The caller decides whether a rise is good. It draws no box unless `sheet` is set.                                                                                                                      |
+| List             | One sheet. Rows are 40 high at least and split by hairlines. A row has a leading mark, a title at 550, a muted summary that takes the free width, and a meta slot at the end. A link or button row fills on hover and shows the focus ring inset. Comments use the stacked layout. A list placed straight in a well gives up its own sheet. |
+| Composer         | One sheet at the dialog radius. The text area has no border and grows to ten lines. The sheet shows the focus ring while the text area has focus. The foot has a start slot and an end slot with the primary button. Ctrl or Cmd with Enter submits.                                                                                        |
+| Text             | Tone is default, muted or faint. Size is body or small. Weight is normal or strong, which is 550. Faint is one step under muted and holds 4.5:1 on the canvas and on sheets.                                                                                                                                                                |
+| Table            | A column takes a width name on its head cell: hug, xs, sm, md, lg or fill. These are 64, 96, 144 and 224px. A cell that must not wrap takes `truncate`.                                                                                                                                                                                     |
+| Switch, Checkbox | A description sits under the label in small muted text. The control lines up with the first line.                                                                                                                                                                                                                                           |
+| Field            | One control, or a group of controls under one legend. Both use the 96px label column.                                                                                                                                                                                                                                                       |
+| Panel            | A title bar is optional. Without one the panel takes an `aria-label`.                                                                                                                                                                                                                                                                       |
+
 ## Type
 
 | Role         | Size / line | Weight                | Tokens                                                    | Use                                    |
@@ -43,7 +60,7 @@ A look is judged on full product screens, not on grids of variants.
 | `--os-float`                                                                    | Menu, tooltip, toast, dialog. Paper in light, two steps up in dark.      |
 | `--os-sunken`                                                                   | Faint band inside a sheet: column heads, disabled fields, neutral badge. |
 | `--os-hover`, `--os-pressed`                                                    | Neutral steps for interaction. `--os-current` is `--os-hover`.           |
-| `--os-text`, `--os-muted`, `--os-disabled`                                      | Ink, mid neutral, inactive.                                              |
+| `--os-text`, `--os-muted`, `--os-faint`, `--os-disabled`                        | Ink, mid neutral, a step under it, inactive.                             |
 | `--os-line`                                                                     | Hairline: a sheet's edge and the line inside one.                        |
 | `--os-line-field`                                                               | Field edge, one step firmer than a sheet's.                              |
 | `--os-line-strong`                                                              | A 3:1 boundary that alone marks a control: checkbox, switch track.       |
@@ -120,25 +137,30 @@ A badge is a chip with the mark corner, a hairline and the soft tint of its tone
 
 ## Density
 
-Compact, not cramped. Gaps sit on a 4px scale.
+Compact, not cramped. Gaps sit on a 4px scale. `--os-space-1` to `--os-space-8` are 4, 8, 12, 16, 20, 24, 32 and 40.
 
-| Item               | Size                         | Token               |
-| ------------------ | ---------------------------- | ------------------- |
-| Control height     | 32                           | `--os-h-control`    |
-| Small control      | 28                           | `--os-h-control-sm` |
-| Table and list row | 40, cell padding 0 12        | `--os-h-row`        |
-| Column head row    | 36                           | `--os-h-head`       |
-| Card head and foot | 48                           | `--os-h-pane-head`  |
-| Top bar            | 52                           | `--os-h-title-bar`  |
-| Sidebar width      | 232, padding 12              | `--os-w-sidebar`    |
-| Button padding     | 0 12, sm 0 10, quiet 0 10    |                     |
-| Sheet padding      | 16; dialog and side sheet 20 |                     |
-| Menu padding, item | 6; item 32 high, 0 10        |                     |
-| Underline tab      | 36 high, 16 apart            |                     |
-| Form label column  | 96, gap 12                   |                     |
-| Icon               | 16; status mark 14; badge 12 | `--os-glyph`        |
-| Meter track        | 6, full radius               | `--os-h-meter`      |
-| Content width      | 1120 max                     |                     |
+| Item               | Size                                                        | Token                          |
+| ------------------ | ----------------------------------------------------------- | ------------------------------ |
+| Control height     | 32                                                          | `--os-h-control`               |
+| Small control      | 28                                                          | `--os-h-control-sm`            |
+| Table and list row | 40, cell padding 0 12                                       | `--os-h-row`                   |
+| Column head row    | 36                                                          | `--os-h-head`                  |
+| Card head and foot | 48                                                          | `--os-h-pane-head`             |
+| Top bar            | 52                                                          | `--os-h-title-bar`             |
+| Sidebar width      | 232, padding 12                                             | `--os-w-sidebar`               |
+| Button padding     | 0 12, sm 0 10, quiet 0 10                                   |                                |
+| Sheet padding      | 16; dialog and side sheet 20                                |                                |
+| Menu padding, item | 6; item 32 high, 0 10                                       |                                |
+| Underline tab      | 36 high, 16 apart                                           |                                |
+| Form label column  | 96, gap 12                                                  |                                |
+| Icon               | 16; status mark 14; badge 12                                | `--os-glyph`                   |
+| Meter track        | 6, full radius                                              | `--os-h-meter`                 |
+| Page width         | narrow 640, default 960, wide fills                         | `Page`                         |
+| Page padding       | 24, children 20 apart                                       | `--os-space-6`, `--os-space-5` |
+| Page foot bar      | 56 high                                                     |                                |
+| Stat number        | 28 / 32, label 13 / 18                                      | `--os-text-number`             |
+| List row           | 40 min, padding 0 12                                        | `--os-h-row`                   |
+| Composer           | Sheet radius 16, text 16 / 16 / 8 padding, foot 8 / 12 / 12 | `--os-radius-modal`            |
 
 The density gate checks these sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 

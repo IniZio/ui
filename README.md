@@ -2,7 +2,7 @@
 
 One package for React products and plain HTML products. It ships one stylesheet and a typed React layer on Base UI.
 
-This repo is a tracer bullet. It builds the package and the Storybook. Two components, Button and Dialog, prove the pipeline. They follow the [design language](docs/design-language.md).
+The package holds tokens, layers, Base UI components, the same stylesheet for React and plain HTML, and browser gates. Every component follows the [design language](docs/design-language.md). A product screen is composed from the components below, so product code writes business logic and layout, and no colour, font size or border.
 
 ## Use it
 
@@ -43,6 +43,18 @@ Plain HTML products load the same files and use the `os-*` class names directly.
 Overlays also load os.js. See [docs/plain-html.md](docs/plain-html.md).
 
 The package is private and not published. React 19 is a peer dependency.
+
+## Components
+
+| Group        | Components                                                                                                      |
+| ------------ | --------------------------------------------------------------------------------------------------------------- |
+| Navigation   | AppShell, Page, PageHead, Breadcrumb, Sidebar, TopBar, Tabs, Pager                                              |
+| Forms        | Composer, Field, Input, Textarea, Select, Checkbox, Switch, Button, IconButton                                  |
+| Data Display | Panel, Table, List and ListItem, Stat, Text, VisuallyHidden, Status, Badge, Avatar, Meter, Kbd, Icon, Separator |
+| Feedback     | Banner, EmptyState, ErrorState, Skeleton, Toast                                                                 |
+| Overlays     | Dialog, Sheet, Menu, Tooltip                                                                                    |
+
+Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8, 12, 16, 20, 24, 32 and 40px).
 
 ## How the pieces fit
 
@@ -116,6 +128,7 @@ Every component whose root is one element takes `className` and puts it after it
 
 - Other props, such as `id`, `data-*` and `ref`, also reach the root.
 - `Select`, `Checkbox` and `Switch` have a wrapper and a native control. `className` goes to the wrapper and every other prop goes to the control.
+- `ListItem` has a wrapper and a row. `className` goes to the `li` and every other prop goes to the row, which is a link, a button or a `div`.
 - `Dialog`, `Sheet`, `Menu`, `Tooltip` and `ToastProvider` have no root of their own. Their prop types have no `className`, so TypeScript rejects one.
 
 [`test/class-name.test.mjs`](test/class-name.test.mjs) renders every export with a `className` and a `data-probe` attribute. It fails when a component drops either, and when an export has no entry in its table.

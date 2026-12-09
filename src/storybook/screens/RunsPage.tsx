@@ -12,8 +12,9 @@ import { Select } from '../../components/Select';
 import { Status } from '../../components/Status';
 import { Table, TableCell, TableRow } from '../../components/Table';
 import { Tabs, TabsList, TabsTab } from '../../components/Tabs';
+import { VisuallyHidden } from '../../components/VisuallyHidden';
 import { RUNS, type Run } from './data';
-import { AppShell } from './Shell';
+import { Screen } from './Shell';
 
 const coverageTone = (value: number): MeterTone =>
   value < 60 ? 'bad' : value < 80 ? 'warn' : 'default';
@@ -35,7 +36,7 @@ function RunRow({ run, selected }: { run: Run; selected: boolean }) {
   return (
     <TableRow interactive selected={selected}>
       <TableCell kind="id">{run.id}</TableCell>
-      <TableCell>{run.name}</TableCell>
+      <TableCell truncate>{run.name}</TableCell>
       <TableCell>
         <Status tone={run.status}>{run.statusText}</Status>
       </TableCell>
@@ -62,36 +63,31 @@ function RunRow({ run, selected }: { run: Run; selected: boolean }) {
   );
 }
 
-/** Column widths: fixed where the content has a known size, the name takes the rest. */
-export function RunsColgroup() {
-  return (
-    <colgroup>
-      <col className="scr-col-id" />
-      <col />
-      <col className="scr-col-status" />
-      <col className="scr-col-meter" />
-      <col className="scr-col-number" />
-      <col className="scr-col-time" />
-      <col className="scr-col-menu" />
-    </colgroup>
-  );
-}
-
 /** The column heads. The runs table and its loading state share them. */
 export function RunsHead() {
   return (
     <thead>
       <TableRow>
-        <TableCell header>Run</TableCell>
-        <TableCell header>Name</TableCell>
-        <TableCell header>Status</TableCell>
-        <TableCell header>Coverage</TableCell>
-        <TableCell header align="end">
+        <TableCell header width="sm">
+          Run
+        </TableCell>
+        <TableCell header width="fill">
+          Name
+        </TableCell>
+        <TableCell header width="md">
+          Status
+        </TableCell>
+        <TableCell header width="lg">
+          Coverage
+        </TableCell>
+        <TableCell header align="end" width="sm">
           Duration
         </TableCell>
-        <TableCell header>Started</TableCell>
-        <TableCell header align="end">
-          <span className="scr-sr">Actions</span>
+        <TableCell header width="sm">
+          Started
+        </TableCell>
+        <TableCell header align="end" width="xs">
+          <VisuallyHidden>Actions</VisuallyHidden>
         </TableCell>
       </TableRow>
     </thead>
@@ -101,8 +97,7 @@ export function RunsHead() {
 /** Fourteen runs, one of them selected. */
 export function RunsTable() {
   return (
-    <Table className="scr-fixed">
-      <RunsColgroup />
+    <Table>
       <RunsHead />
       <tbody>
         {RUNS.map((run, i) => (
@@ -123,52 +118,49 @@ type RunsPageProps = {
 /** The runs page frame: head, filters and one panel. Layout only. */
 export function RunsPage({ children, foot }: RunsPageProps) {
   return (
-    <AppShell current="Runs">
-      <div className="scr-page">
-        <PageHead
-          title="Runs"
-          subtitle="126 runs in the last 30 days across 9 projects"
-          actions={
-            <>
-              <Button>
-                <Icon name="upload" />
-                Export
-              </Button>
-              <Button variant="primary">
-                <Icon name="play" />
-                New run
-              </Button>
-            </>
-          }
+    <Screen current="Runs" width="wide">
+      <PageHead
+        title="Runs"
+        description="126 runs in the last 30 days across 9 projects. Open one to see what it did and what it needs from you."
+        actions={
+          <>
+            <Button>
+              <Icon name="upload" />
+              Export
+            </Button>
+            <Button variant="primary">
+              <Icon name="play" />
+              New run
+            </Button>
+          </>
+        }
+      />
+      <div className="scr-filters">
+        <Input
+          type="search"
+          className="scr-search"
+          placeholder="Search by name or run id"
+          aria-label="Search runs"
         />
-        <div className="scr-filters">
-          <Input
-            type="search"
-            className="scr-search"
-            placeholder="Search by name or run id"
-            aria-label="Search runs"
-          />
-          <Select className="scr-select" aria-label="Project" defaultValue="all">
-            <option value="all">All projects</option>
-            <option value="shop-web">shop-web</option>
-            <option value="shop-api">shop-api</option>
-            <option value="ferry-web">ferry-web</option>
-          </Select>
-          <div className="scr-grow" />
-          <Tabs defaultValue="all">
-            <TabsList label="Filter by status">
-              <TabsTab value="all">All 126</TabsTab>
-              <TabsTab value="running">Running 3</TabsTab>
-              <TabsTab value="failed">Failed 11</TabsTab>
-              <TabsTab value="passed">Passed 108</TabsTab>
-            </TabsList>
-          </Tabs>
-        </div>
-        <Panel variant="well" title="All runs" foot={foot}>
-          {children}
-        </Panel>
+        <Select className="scr-select" aria-label="Project" defaultValue="all">
+          <option value="all">All projects</option>
+          <option value="shop-web">shop-web</option>
+          <option value="shop-api">shop-api</option>
+          <option value="ferry-web">ferry-web</option>
+        </Select>
+        <Tabs defaultValue="all" className="scr-push">
+          <TabsList label="Filter by status">
+            <TabsTab value="all">All 126</TabsTab>
+            <TabsTab value="running">Running 3</TabsTab>
+            <TabsTab value="failed">Failed 11</TabsTab>
+            <TabsTab value="passed">Passed 108</TabsTab>
+          </TabsList>
+        </Tabs>
       </div>
-    </AppShell>
+      <Panel variant="well" title="All runs" foot={foot}>
+        {children}
+      </Panel>
+    </Screen>
   );
 }
 
