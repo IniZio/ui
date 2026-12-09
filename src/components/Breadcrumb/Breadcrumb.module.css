@@ -1,5 +1,6 @@
 @layer os.components {
-  /* Ancestors are muted links, the current page is text in the strong weight. A chevron drawn by CSS
+  /* Ancestors are muted links with no underline that darken on hover; the current page is ink in the
+     strong weight. A chevron drawn by CSS
      sits between items, so it is neither markup nor read aloud. An item never wraps: a long label
      is cut with an ellipsis, and its full text stays in the DOM as the accessible name. The current page
      gives up width first, so the ancestors stay readable. */
@@ -34,9 +35,9 @@
     content: '';
     flex: none;
     box-sizing: border-box;
-    width: 5px;
-    height: 5px;
-    margin-inline: 6px 10px;
+    width: 6px;
+    height: 6px;
+    margin-inline: 8px 11px;
     border-top: 1px solid var(--os-line-strong);
     border-right: 1px solid var(--os-line-strong);
     transform: rotate(45deg);
@@ -55,17 +56,14 @@
     white-space: nowrap;
   }
   .link {
+    border-radius: var(--os-radius-check);
     color: var(--os-muted);
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-    text-underline-offset: 2px;
+    text-decoration: none;
+    transition: color var(--os-dur-fast) var(--os-ease);
   }
   .link:hover,
   .link:active {
-    text-decoration-thickness: 2px;
-  }
-  .link:active {
-    text-underline-offset: 1px;
+    color: var(--os-text);
   }
   .link:focus-visible {
     outline: 2px solid var(--os-focus);

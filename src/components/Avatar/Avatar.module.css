@@ -1,5 +1,5 @@
 @layer os.components {
-  /* Round is the one shape the design language gives an avatar. Neutral fill: accent never sits on a surface. */
+  /* Round, on a soft accent tint with accent-coloured initials, like a selected item. */
   .root {
     display: inline-grid;
     flex: none;
@@ -8,8 +8,8 @@
     width: 28px;
     height: 28px;
     border-radius: var(--os-radius-full);
-    background: var(--os-pressed);
-    color: var(--os-text);
+    background: var(--os-selected-hover);
+    color: var(--os-on-selected);
     font-size: var(--os-text-small);
     line-height: 1;
     font-weight: var(--os-weight-head);

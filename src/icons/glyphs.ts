@@ -39,15 +39,27 @@ export const GLYPHS = {
     filled: false,
   },
   upload: { body: '<path d="M8 10.5V2.75M5 5.75l3-3 3 3M2.75 10v3.25h10.5V10"/>', filled: false },
-  'status-ok': { body: '<circle cx="8" cy="8" r="5.5"/>', filled: true },
-  'status-bad': { body: '<path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/>', filled: true },
+  'status-ok': {
+    body: '<path fill-rule="evenodd" d="M8 1.25a6.75 6.75 0 1 1 0 13.5a6.75 6.75 0 1 1 0-13.5ZM4.19 8.83L7.03 11.61L11.84 6.5L10.46 5.2L6.97 8.89L5.51 7.47Z"/>',
+    filled: true,
+  },
+  'status-bad': {
+    body: '<path fill-rule="evenodd" d="M8 1.25a6.75 6.75 0 1 1 0 13.5a6.75 6.75 0 1 1 0-13.5ZM5.38 9.27L6.73 10.62L8 9.34L9.27 10.62L10.62 9.27L9.34 8L10.62 6.73L9.27 5.38L8 6.66L6.73 5.38L5.38 6.73L6.66 8Z"/>',
+    filled: true,
+  },
   'status-run': {
-    body: '<circle cx="8" cy="8" r="5.25"/><path d="M8 2.75a5.25 5.25 0 0 1 0 10.5z" fill="currentColor" stroke="none"/>',
+    body: '<circle cx="8" cy="8" r="5.5" opacity="0.3"/><path d="M8 2.5a5.5 5.5 0 0 1 5.5 5.5"/>',
     filled: false,
   },
-  'status-warn': { body: '<path d="M2.75 2h10.5L8.9 8l4.35 6H2.75L7.1 8z"/>', filled: true },
-  'status-info': { body: '<circle cx="8" cy="8" r="4.75"/>', filled: false },
-  'status-neutral': { body: '<path d="M2.5 6.75h11v2.5h-11z"/>', filled: true },
+  'status-warn': {
+    body: '<path fill-rule="evenodd" d="M8 1.5c.45 0 .86.24 1.08.63l5.75 10.2c.44.78-.12 1.75-1.02 1.75H2.19c-.9 0-1.46-.97-1.02-1.75l5.75-10.2c.22-.39.63-.63 1.08-.63ZM7.1 5.4H8.9V9.6H7.1ZM7.1 10.7H8.9V12.4H7.1Z"/>',
+    filled: true,
+  },
+  'status-info': {
+    body: '<path fill-rule="evenodd" d="M8 1.25a6.75 6.75 0 1 1 0 13.5a6.75 6.75 0 1 1 0-13.5ZM7.1 7.1H8.9V11.6H7.1ZM7.1 4.3H8.9V6H7.1Z"/>',
+    filled: true,
+  },
+  'status-neutral': { body: '<circle cx="8" cy="8" r="3.5"/>', filled: true },
 } as const satisfies Record<string, Glyph>;
 
 export type GlyphName = keyof typeof GLYPHS;

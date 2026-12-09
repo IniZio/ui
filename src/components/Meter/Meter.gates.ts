@@ -5,9 +5,9 @@ export default {
     {
       name: 'Meter row',
       selector: '.os-meter',
-      height: 18,
-      fontSize: 13,
-      lineHeight: 18,
+      height: 20,
+      fontSize: 14,
+      lineHeight: 20,
     },
     {
       name: 'Meter track',
@@ -19,9 +19,9 @@ export default {
     {
       name: 'Meter value text',
       selector: '.os-meter-value',
-      height: 18,
-      fontSize: 13,
-      lineHeight: 18,
+      height: 20,
+      fontSize: 14,
+      lineHeight: 20,
       fontWeight: 400,
     },
   ],

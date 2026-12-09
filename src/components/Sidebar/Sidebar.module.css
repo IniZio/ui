@@ -1,21 +1,21 @@
 @layer os.components {
-  /* Same fill, text and steps as the TopBar links. Like the bar, it ends in one hairline where it meets the
-     content, because a chrome fill can equal the window. */
+  /* The sidebar sits on the canvas with no edge: the content sheets beside it make the split. Links are
+     ink on the canvas; hover and current are the canvas's own two steps, and current adds weight. */
   .root {
     display: flex;
     flex-direction: column;
     gap: 16px;
     width: var(--os-w-sidebar);
-    padding: 8px;
-    border-inline-end: 1px solid var(--os-chrome-line);
+    padding: 12px;
     background: var(--os-chrome);
     color: var(--os-on-chrome);
   }
   .label {
-    padding: 4px 8px;
+    padding: 4px 10px;
+    color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-strong);
   }
   .list {
     display: grid;
@@ -25,12 +25,13 @@
     display: flex;
     align-items: center;
     height: var(--os-h-control);
-    padding: 0 8px;
+    padding: 0 10px;
     border-radius: var(--os-radius-control);
     color: inherit;
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     text-decoration: none;
+    transition: background-color var(--os-dur-fast) var(--os-ease);
   }
   .link:hover {
     background: var(--os-chrome-hover);
@@ -40,9 +41,6 @@
     background: var(--os-chrome-current);
   }
   .link[aria-current='page'] {
-    font-weight: var(--os-weight-strong);
-  }
-  .link:focus-visible {
-    outline-color: currentcolor;
+    font-weight: var(--os-weight-current);
   }
 }

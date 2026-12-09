@@ -3,25 +3,43 @@
   .positioner {
     z-index: var(--os-z-toast);
   }
-  /* A floating surface: shadow with its own contact ring, no border. Small type, one line when it fits. */
+  /* A small float sheet: paper, a hairline edge, the float shadow, and the control corner, since a 12px
+     corner on one line of small type reads as a pill. Small type, one line when it fits. */
   .popup {
     box-sizing: border-box;
     max-width: 240px;
-    padding: 4px 8px;
-    border: 0;
-    border-radius: var(--os-radius-float);
+    padding: 6px 10px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-control);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     overflow-wrap: break-word;
+    transform-origin: bottom;
+    transition:
+      opacity var(--os-dur-overlay) var(--os-ease),
+      transform var(--os-dur-overlay) var(--os-ease),
+      overlay var(--os-dur-overlay) allow-discrete,
+      display var(--os-dur-overlay) allow-discrete;
+  }
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  @starting-style {
+    .popup:popover-open {
+      opacity: 0;
+      transform: scale(0.98);
+    }
   }
   /* Plain HTML: the popover sits above its control through CSS anchor positioning. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
-    margin: 0 0 6px;
+    margin: 0 0 8px;
     position-area: top;
     position-try-fallbacks: flip-block;
   }

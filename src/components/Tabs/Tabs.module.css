@@ -1,4 +1,6 @@
 @layer os.components {
+  /* Underline tabs by default: text on the page, the current one in ink with a 2px ink underline, the rest
+     muted. The segmented variant is a soft sunken track whose current segment is a small raised sheet. */
   .root {
     min-width: 0;
     color: var(--os-text);
@@ -7,37 +9,78 @@
   }
   .list {
     display: flex;
-    gap: 2px;
+    gap: 16px;
+    box-shadow: inset 0 -1px 0 var(--os-line);
   }
   .tab {
     flex: none;
-    height: var(--os-h-control-sm);
-    padding: 0 10px;
+    height: 36px;
+    padding: 0 2px;
     border: 0;
-    border-radius: var(--os-radius-control);
+    border-radius: var(--os-radius-mark);
     background: transparent;
-    color: var(--os-text);
+    color: var(--os-muted);
     font: inherit;
+    font-weight: var(--os-weight-strong);
     white-space: nowrap;
     cursor: default;
+    transition:
+      color var(--os-dur-fast) var(--os-ease),
+      background-color var(--os-dur-fast) var(--os-ease),
+      box-shadow var(--os-dur-fast) var(--os-ease);
   }
   .tab:hover {
-    background: var(--os-hover);
+    color: var(--os-text);
   }
   .tab:active {
-    background: var(--os-pressed);
+    box-shadow: inset 0 -2px 0 var(--os-line-field);
+    color: var(--os-text);
   }
   .tab[aria-selected='true'] {
-    background: var(--os-current);
-    font-weight: var(--os-weight-strong);
+    box-shadow: inset 0 -2px 0 var(--os-text);
+    color: var(--os-text);
+    font-weight: var(--os-weight-current);
+  }
+  .tab:focus-visible {
+    outline-offset: -2px;
   }
   .tab:disabled,
   .tab[aria-disabled='true'],
   .tab[data-disabled] {
-    background: transparent;
+    box-shadow: none;
     color: var(--os-disabled);
   }
   .panel {
     padding-top: 12px;
+  }
+
+  .root[data-variant='segmented'] .list {
+    display: inline-flex;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--os-radius-control);
+    background: color-mix(in oklch, var(--os-text) 6%, transparent);
+    box-shadow: none;
+  }
+  .root[data-variant='segmented'] .tab {
+    height: calc(var(--os-h-control) - 4px);
+    padding: 0 12px;
+    border-radius: var(--os-radius-mark);
+    font-size: var(--os-text-label);
+    line-height: var(--os-lh-label);
+  }
+  .root[data-variant='segmented'] .tab:active {
+    box-shadow: none;
+    background: color-mix(in oklch, var(--os-text) 6%, transparent);
+  }
+  .root[data-variant='segmented'] .tab[aria-selected='true'] {
+    background: var(--os-float);
+    box-shadow:
+      0 0 0 1px var(--os-line),
+      var(--os-shadow-sheet);
+    color: var(--os-text);
+  }
+  .root[data-variant='segmented'] .tab:focus-visible {
+    outline-offset: 0;
   }
 }

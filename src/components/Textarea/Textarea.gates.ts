@@ -5,10 +5,10 @@ export default {
     {
       name: 'Textarea',
       selector: '.os-textarea[data-state="rest"]',
-      fontSize: 13,
-      lineHeight: 18,
+      fontSize: 14,
+      lineHeight: 20,
       border: 1,
-      padding: { top: 4, bottom: 4 },
+      padding: { top: 5, bottom: 5 },
       radius: 'control',
     },
   ],

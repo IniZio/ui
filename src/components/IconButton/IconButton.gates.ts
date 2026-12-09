@@ -5,7 +5,7 @@ export default {
     {
       name: 'IconButton md',
       selector: '.os-icon-button[data-size="md"][data-state="rest"]',
-      height: 28,
+      height: 32,
       border: 0,
       padding: 0,
       radius: 'control',
@@ -13,7 +13,7 @@ export default {
     {
       name: 'IconButton sm',
       selector: '.os-icon-button[data-size="sm"][data-state="rest"]',
-      height: 26,
+      height: 28,
       border: 0,
       padding: 0,
       radius: 'control',
@@ -21,7 +21,7 @@ export default {
     {
       name: 'IconButton glyph',
       selector: '.os-icon-button[data-size="md"][data-state="rest"] svg',
-      height: 14,
+      height: 16,
     },
   ],
   states: ['hover', 'pressed', 'focus'],

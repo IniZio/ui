@@ -1,25 +1,31 @@
 @layer os.components {
-  /* A band is tone only: no shadow, square corners. Only warn takes a tinted surface. The others sit one
-     tone step from the window, and take hairlines above and below when a flat theme removes that step.
-     The glyph shape differs per tone, so the tone reads without colour. */
+  /* A banner is a sheet tinted with its tone: the tone's soft tint, its hairline and the sheet corner,
+     with no shadow, so it sits in the page rather than over it. The glyph shape differs per tone, so the
+     tone reads without colour. */
   .root {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    min-height: var(--os-h-control);
-    padding: calc((var(--os-h-control) - var(--os-lh-body)) / 2) 12px;
-    border-radius: var(--os-radius-pane);
-    background: var(--os-raised);
+    gap: 10px;
+    min-height: var(--os-h-row);
+    padding: 9px 12px;
+    border: 1px solid var(--os-info-line);
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-info-surface);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
-  .root:not([data-tone='warn']) {
-    padding-block: calc((var(--os-h-control) - var(--os-lh-body)) / 2 - 1px);
-    border-block: 1px solid var(--os-band-line);
-  }
   .root[data-tone='warn'] {
+    border-color: var(--os-warn-line);
     background: var(--os-warn-surface);
+  }
+  .root[data-tone='bad'] {
+    border-color: var(--os-bad-line);
+    background: var(--os-bad-surface);
+  }
+  .root[data-tone='ok'] {
+    border-color: var(--os-ok-line);
+    background: var(--os-ok-surface);
   }
   .root > svg {
     margin-top: calc((var(--os-lh-body) - var(--os-glyph)) / 2);

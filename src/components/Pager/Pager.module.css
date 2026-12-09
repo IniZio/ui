@@ -8,7 +8,7 @@
   }
   .label {
     margin-right: auto;
-    color: var(--os-text);
+    color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     font-variant-numeric: tabular-nums;

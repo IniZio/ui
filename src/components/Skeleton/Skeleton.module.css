@@ -1,16 +1,25 @@
 @layer os.components {
-  /* Sized like the real thing, so nothing moves when it arrives. One neutral fill and no gradient.
-     The pulse runs only when the person has not asked for less motion. */
+  /* Sized like the real thing, so nothing moves when it arrives. Soft neutral blocks with the mark
+     corner. A slow shimmer crosses them only when the person has not asked for less motion. */
   .root {
     display: block;
     flex: none;
     box-sizing: border-box;
-    background: var(--os-pressed);
+    border-radius: var(--os-radius-mark);
+    background-color: var(--os-hover);
+    background-image: linear-gradient(
+      90deg,
+      transparent 30%,
+      color-mix(in oklch, var(--os-raised) 55%, transparent) 50%,
+      transparent 70%
+    );
+    background-repeat: no-repeat;
+    background-size: 300% 100%;
+    background-position: 100% 0;
   }
   .root[data-variant='text'] {
     height: var(--os-lh-body);
-    padding-block: 3px;
-    border-radius: var(--os-radius-mark);
+    padding-block: 4px;
     background-clip: content-box;
   }
   .root[data-variant='text'][data-length='long'] {
@@ -38,12 +47,12 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .root {
-      animation: pulse 1.6s ease-in-out infinite;
+      animation: shimmer 2.4s ease-in-out infinite;
     }
   }
-  @keyframes pulse {
-    50% {
-      opacity: 0.55;
+  @keyframes shimmer {
+    to {
+      background-position: 0 0;
     }
   }
 }

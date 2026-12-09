@@ -2,19 +2,37 @@
   .positioner {
     z-index: var(--os-z-pop);
   }
-  /* A floating surface: shadow with its own contact ring, no border. */
+  /* A float sheet: paper, a hairline edge, the float shadow and the sheet corner. Items take the mark
+     corner, so 6px of padding keeps the two corners concentric. It fades and grows from 0.98. */
   .popup {
     box-sizing: border-box;
-    min-width: 192px;
-    padding: 4px;
-    border: 0;
-    border-radius: var(--os-radius-float);
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-sheet);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     outline: none;
+    transform-origin: top;
+    transition:
+      opacity var(--os-dur-overlay) var(--os-ease),
+      transform var(--os-dur-overlay) var(--os-ease),
+      overlay var(--os-dur-overlay) allow-discrete,
+      display var(--os-dur-overlay) allow-discrete;
+  }
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  @starting-style {
+    .popup:popover-open {
+      opacity: 0;
+      transform: scale(0.98);
+    }
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. */
   .popup:popover-open {
@@ -31,7 +49,7 @@
     box-sizing: border-box;
     width: 100%;
     height: var(--os-h-control);
-    padding: 0 8px;
+    padding: 0 10px;
     border: 0;
     border-radius: var(--os-radius-mark);
     background: transparent;
@@ -43,14 +61,21 @@
     outline: none;
     user-select: none;
   }
+  .item > svg {
+    color: var(--os-muted);
+  }
   .item[data-tone='danger'] {
     color: var(--os-bad);
   }
-  /* The highlighted item is one solid fill; everything on it takes the on-selected colour. */
+  /* The highlighted item is the current one: a soft accent tint, and everything on it takes the
+     accent-coloured on-selected text. */
   .item:focus,
   .item[data-highlighted] {
     background: var(--os-selected);
     color: var(--os-on-selected);
+  }
+  .item:is(:focus, [data-highlighted]) > svg {
+    color: inherit;
   }
   .item:disabled,
   .item[aria-disabled='true'],
@@ -73,15 +98,15 @@
   }
   .separator {
     height: 1px;
-    margin: 4px -4px;
+    margin: 6px -6px;
     border: 0;
     background: var(--os-line);
   }
   .heading {
-    padding: 6px 8px 2px;
+    padding: 8px 10px 4px;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-strong);
   }
 }

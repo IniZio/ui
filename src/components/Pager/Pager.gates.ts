@@ -11,7 +11,7 @@ export default {
     {
       name: 'Pager button',
       selector: '.os-pager > button',
-      height: 26,
+      height: 28,
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 500,

@@ -35,7 +35,7 @@ export function Tooltip({ label, children }: TooltipProps) {
         aria-describedby={open ? id : undefined}
       />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner className={s.positioner} side="top" align="center" sideOffset={6}>
+        <BaseTooltip.Positioner className={s.positioner} side="top" align="center" sideOffset={8}>
           <BaseTooltip.Popup className={s.popup} id={id} role="tooltip">
             {label}
           </BaseTooltip.Popup>

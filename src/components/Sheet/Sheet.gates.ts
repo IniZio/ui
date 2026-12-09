@@ -14,8 +14,8 @@ export default {
     {
       name: 'Sheet head',
       selector: '.os-sheet-head',
-      height: 36,
-      padding: { top: 0, right: 8, bottom: 0, left: 16 },
+      height: 56,
+      padding: { top: 0, right: 12, bottom: 0, left: 20 },
     },
     {
       name: 'Sheet title',
@@ -24,12 +24,12 @@ export default {
       lineHeight: 22,
       fontWeight: 600,
     },
-    { name: 'Sheet body', selector: '.os-sheet-body', padding: 16 },
+    { name: 'Sheet body', selector: '.os-sheet-body', padding: 20 },
     {
       name: 'Sheet foot',
       selector: '.os-sheet-foot',
-      height: 53,
-      padding: { top: 12, right: 16, bottom: 12, left: 16 },
+      height: 57,
+      padding: { top: 12, right: 20, bottom: 12, left: 20 },
     },
   ],
   open: { activate: trigger, shows: sheet },

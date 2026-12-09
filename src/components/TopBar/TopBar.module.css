@@ -1,7 +1,7 @@
 @layer os.components {
-  /* The bar ends in one hairline. Hover and current are the bar's own two steps toward its text. */
+  /* The bar sits on the canvas with no edge. Links are muted at rest; hover and current take the canvas's
+     own two steps in ink, and current adds weight. */
   .root {
-    border-bottom: 1px solid var(--os-chrome-line);
     background: var(--os-chrome);
     color: var(--os-on-chrome);
   }
@@ -15,10 +15,9 @@
   }
   .brand {
     margin-right: 8px;
-    font-family: var(--os-font-brand);
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-title);
     white-space: nowrap;
   }
   .nav {
@@ -28,35 +27,36 @@
   .link {
     display: inline-flex;
     align-items: center;
-    height: var(--os-h-control-sm);
-    padding: 0 8px;
+    height: var(--os-h-control);
+    padding: 0 10px;
     border-radius: var(--os-radius-control);
-    color: inherit;
+    color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     text-decoration: none;
     white-space: nowrap;
+    transition:
+      background-color var(--os-dur-fast) var(--os-ease),
+      color var(--os-dur-fast) var(--os-ease);
   }
   .link:hover,
   .end > button:where([class^='os-'], [class*=' os-']):hover {
     background: var(--os-chrome-hover);
+    color: var(--os-on-chrome);
   }
   .link:active,
   .link[aria-current='page'],
   .end > button:where([class^='os-'], [class*=' os-']):active {
     background: var(--os-chrome-current);
+    color: var(--os-on-chrome);
   }
   .link[aria-current='page'] {
-    font-weight: var(--os-weight-strong);
-  }
-  .link:focus-visible,
-  .end > button:where([class^='os-'], [class*=' os-']):focus-visible {
-    outline-color: currentcolor;
+    font-weight: var(--os-weight-current);
   }
   .end {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     margin-left: auto;
   }
 }

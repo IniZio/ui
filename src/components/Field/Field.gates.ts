@@ -6,12 +6,13 @@ export default {
       name: 'Field label',
       selector: '.os-field-label',
       fontSize: 13,
-      lineHeight: 28,
+      lineHeight: 32,
+      fontWeight: 500,
     },
     {
       name: 'Field label beside a one-line control',
       selector: '.os-field:not(:has(.os-textarea)) .os-field-label',
-      height: 28,
+      height: 32,
     },
     {
       name: 'Field help',
