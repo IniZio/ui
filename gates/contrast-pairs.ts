@@ -32,7 +32,12 @@ export const PAIRS: readonly Pair[] = [
   { group: 'text on tone tint', fg: 'text', on: TONE_SURFACES, min: TEXT_MIN },
   { group: 'link text on tone tint', fg: 'accent', on: TONE_SURFACES, min: TEXT_MIN },
   { group: 'focus ring on tone tint', fg: 'focus', on: TONE_SURFACES, min: BOUNDARY_MIN },
-  { group: 'muted text on selected tint', fg: 'muted', on: ['selected'], min: TEXT_MIN },
+  {
+    group: 'muted text on selected tint',
+    fg: 'muted',
+    on: ['selected', 'selected-hover', 'selected-pressed'],
+    min: TEXT_MIN,
+  },
   { group: 'text on title bar', fg: 'on-chrome', on: CHROME, min: TEXT_MIN },
   { group: 'title bar hover step', fg: 'chrome-hover', on: ['chrome'], min: STEP_MIN },
   { group: 'title bar current step', fg: 'chrome-current', on: ['chrome-hover'], min: STEP_MIN },
@@ -42,12 +47,28 @@ export const PAIRS: readonly Pair[] = [
   { group: 'meter ok fill', fg: 'ok', on: SURFACES, min: BOUNDARY_MIN },
   { group: 'meter warn fill', fg: 'warn', on: SURFACES, min: BOUNDARY_MIN },
   { group: 'meter bad fill', fg: 'bad', on: SURFACES, min: BOUNDARY_MIN },
-  { group: 'ok glyph', fg: 'ok', on: [...SURFACES, 'ok-surface'], min: BOUNDARY_MIN },
-  { group: 'warn glyph', fg: 'warn', on: [...SURFACES, 'warn-surface'], min: BOUNDARY_MIN },
-  { group: 'bad glyph', fg: 'bad', on: ['warn-surface', 'bad-surface'], min: BOUNDARY_MIN },
-  { group: 'info glyph', fg: 'info', on: [...SURFACES, 'info-surface'], min: BOUNDARY_MIN },
+  { group: 'ok glyph', fg: 'ok', on: [...SURFACES, 'ok-surface', 'selected'], min: BOUNDARY_MIN },
+  {
+    group: 'warn glyph',
+    fg: 'warn',
+    on: [...SURFACES, 'warn-surface', 'selected'],
+    min: BOUNDARY_MIN,
+  },
+  {
+    group: 'bad glyph',
+    fg: 'bad',
+    on: ['warn-surface', 'bad-surface', 'selected'],
+    min: BOUNDARY_MIN,
+  },
+  {
+    group: 'info glyph',
+    fg: 'info',
+    on: [...SURFACES, 'info-surface', 'selected'],
+    min: BOUNDARY_MIN,
+  },
   { group: 'selected tile edge', fg: 'selected-line', on: ['raised', 'float'], min: BOUNDARY_MIN },
   { group: 'control boundary', fg: 'line-strong', on: SURFACES, min: BOUNDARY_MIN },
+  { group: 'field edge', fg: 'line-field', on: ['bg', 'raised', 'float'], min: BOUNDARY_MIN },
   { group: 'focus ring', fg: 'focus', on: SURFACES, min: BOUNDARY_MIN },
 ];
 
@@ -55,13 +76,9 @@ export const PAIRS: readonly Pair[] = [
 export const LEFT_OUT: readonly { token: string; reason: string }[] = [
   { token: 'line', reason: 'Hairline at a sheet edge and between rows. It is decoration.' },
   {
-    token: 'line-field',
-    reason:
-      'Field edge, below 3:1 by design. The field is a white sheet with a shadow and a label; the 3:1 boundary is line-strong, on checkbox and switch.',
-  },
-  {
     token: 'rule',
-    reason: 'Alias of line-field for the rule rank of Separator. It is decoration.',
+    reason:
+      'One step firmer than line: the rule rank of Separator, a button edge, a key cap, disabled marks. The label or the content identifies each. Decoration.',
   },
   { token: 'chrome-line', reason: 'Alias of line. Nothing draws it between chrome and content.' },
   { token: 'ok-line, warn-line, bad-line, info-line', reason: 'Edge of a tone tint. Decoration.' },

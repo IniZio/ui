@@ -1,10 +1,9 @@
 @layer os.components {
-  /* The scrim dims and lightly blurs the page. Base UI sets data-starting-style and data-ending-style on
+  /* The scrim dims the page and keeps it readable. Base UI sets data-starting-style and data-ending-style on
      the React parts; a native dialog gets the same from @starting-style and its closed state. */
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    backdrop-filter: blur(var(--os-scrim-blur));
     transition:
       opacity var(--os-dur-overlay) var(--os-ease),
       overlay var(--os-dur-overlay) allow-discrete,

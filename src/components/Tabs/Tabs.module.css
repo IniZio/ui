@@ -33,7 +33,7 @@
     color: var(--os-text);
   }
   .tab:active {
-    box-shadow: inset 0 -2px 0 var(--os-line-field);
+    box-shadow: inset 0 -2px 0 var(--os-rule);
     color: var(--os-text);
   }
   .tab[aria-selected='true'] {

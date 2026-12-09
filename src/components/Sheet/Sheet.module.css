@@ -4,7 +4,6 @@
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    backdrop-filter: blur(var(--os-scrim-blur));
     transition:
       opacity var(--os-dur-overlay) var(--os-ease),
       overlay var(--os-dur-overlay) allow-discrete,

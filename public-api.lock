@@ -181,7 +181,6 @@ os-top-bar-nav
 --os-rule
 --os-rule-heavy
 --os-scrim
---os-scrim-blur
 --os-selected
 --os-selected-hover
 --os-selected-line
