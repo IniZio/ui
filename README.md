@@ -56,7 +56,7 @@ The package is private and not published. React 19 is a peer dependency.
 - The main stylesheet ships no font files. An optional fonts stylesheet ships IBM Plex Sans 400, 500 and 600 and IBM Plex Mono 400, latin subset. The font knobs name Plex first and fall back to system stacks.
 - `fixtures/themes` holds five test themes. They are not part of the package.
 
-Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.
+`make lint` also runs [`check-token-refs.mjs`](scripts/check-token-refs.mjs), which fails on any `--os-*` name that no stylesheet declares. Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.
 
 [`prefix-tokens.mjs`](scripts/prefix-tokens.mjs) renames bare token names to `--os-*` and old layer names to `os.*`. Run `node scripts/prefix-tokens.mjs` after merging CSS written against the old names. It is safe to rerun.
 
@@ -93,6 +93,22 @@ import { Button, PageHead, Table, TableRow } from '@inizio/ui';
 ```
 
 The package declares no side effects beyond its stylesheets and the plain-HTML script. A bundler drops every component the product does not import. An entry that imports only `Button` bundles to about 1.2 kB gzip with no Base UI code.
+
+### Theme knobs
+
+A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. The block below changes the accent, the neutral hue and the text face.
+
+```css
+@layer os.tokens {
+  :root {
+    --k-accent: oklch(0.55 0.15 160);
+    --k-hue: 160;
+    --k-font-text: 'Inter', system-ui, sans-serif;
+  }
+}
+```
+
+Dark mode follows the product's own `color-scheme`, so the block needs no dark arm.
 
 ### className
 
