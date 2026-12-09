@@ -37,7 +37,7 @@
   }
   :where([class^='os-'], [class*=' os-']):focus-visible {
     outline: 2px solid var(--os-focus);
-    outline-offset: 1px;
+    outline-offset: 2px;
   }
   /* The outermost package element takes the page type from tokens, so it never inherits a host font. */
   :where([class^='os-'], [class*=' os-']):not(:where([class^='os-'], [class*=' os-']) *) {
