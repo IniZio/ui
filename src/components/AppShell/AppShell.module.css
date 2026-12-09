@@ -1,0 +1,34 @@
+@layer os.components {
+  /* The frame fills the window. The top bar and the sidebar sit on the canvas with no edge, and the main
+     region scrolls on its own, so the bars stay where they are. A host that wants a shorter frame sets a height. */
+  .root {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--os-bg);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .top {
+    min-width: 0;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .root[data-sidebar] .body {
+    grid-template-columns: var(--os-w-sidebar) minmax(0, 1fr);
+  }
+  .side {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .main {
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+}

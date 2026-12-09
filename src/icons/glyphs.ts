@@ -7,6 +7,8 @@ export type Glyph = { body: string; filled: boolean };
 
 export const GLYPHS = {
   alert: { body: '<path d="M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01"/>', filled: false },
+  'arrow-down': { body: '<path d="M8 3v10M4 9l4 4 4-4"/>', filled: false },
+  'arrow-up': { body: '<path d="M8 13V3M4 7l4-4 4 4"/>', filled: false },
   bell: { body: '<path d="M4 7a4 4 0 0 1 8 0v3l1.5 2h-11L4 10zM6.5 14h3"/>', filled: false },
   box: { body: '<path d="M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6"/>', filled: false },
   'chevron-down': { body: '<path d="M4 6l4 4 4-4"/>', filled: false },

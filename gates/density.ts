@@ -30,6 +30,8 @@ export type DensityRow = {
   name: string;
   selector: string;
   height?: number;
+  /** Width of the border box, for an element whose width the design language fixes. */
+  width?: number;
   fontSize?: number;
   lineHeight?: number;
   fontWeight?: number;

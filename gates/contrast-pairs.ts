@@ -18,6 +18,12 @@ export type Pair = { group: string; fg: string; on: readonly string[]; min: numb
 export const PAIRS: readonly Pair[] = [
   { group: 'body text', fg: 'text', on: SURFACES, min: TEXT_MIN },
   { group: 'muted text', fg: 'muted', on: SURFACES, min: TEXT_MIN },
+  {
+    group: 'faint text',
+    fg: 'faint',
+    on: ['bg', 'raised', 'float', 'sunken', 'hover'],
+    min: TEXT_MIN,
+  },
   { group: 'link text', fg: 'accent', on: SURFACES, min: TEXT_MIN },
   { group: 'text on accent fill', fg: 'on-accent', on: ['accent-fill'], min: TEXT_MIN },
   {

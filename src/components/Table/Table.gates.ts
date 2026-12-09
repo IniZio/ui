@@ -25,6 +25,15 @@ export default {
       border: { top: 1, right: 0, bottom: 0, left: 0 },
       padding: CELL_PADDING,
     },
+    { name: 'Table xs column', selector: '.os-table th[data-width="xs"]', width: 64 },
+    { name: 'Table sm column', selector: '.os-table th[data-width="sm"]', width: 96 },
+    { name: 'Table md column', selector: '.os-table th[data-width="md"]', width: 144 },
+    { name: 'Table lg column', selector: '.os-table th[data-width="lg"]', width: 224 },
+    {
+      name: 'Table truncated cell stays one row',
+      selector: '.os-table td[data-truncate]',
+      height: 40,
+    },
     {
       name: 'Table id cell',
       selector: '.os-table tbody td[data-kind="id"]',

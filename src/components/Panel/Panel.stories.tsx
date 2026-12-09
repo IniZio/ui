@@ -67,6 +67,10 @@ export const AllVariants: Story = {
       <Panel title="Runs" variant="well">
         {body}
       </Panel>
+      <span>well · no title bar</span>
+      <Panel aria-label="Summary" variant="well">
+        {body}
+      </Panel>
       <span>well · actions · foot</span>
       <Panel title="Jobs" variant="well" actions={actions} foot={foot}>
         {body}

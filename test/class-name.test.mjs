@@ -32,11 +32,13 @@ const rows = (row) => h('table', null, h('tbody', null, row));
  * wrapper (className) and a native control (everything else). bare: the root has no class of its own.
  */
 const CASES = {
+  AppShell: { props: { topBar: 'Top', children: 'Main' } },
   Avatar: { props: { name: 'Ada Lovelace' } },
   Banner: { props: { children: 'Saved' } },
   Breadcrumb: { props: { items: [{ label: 'Acme', href: '/acme' }], current: 'Review 482' } },
   Button: { props: { children: 'Save' } },
   Checkbox: { props: { children: 'Agree' }, control: 'input' },
+  Composer: { props: { label: 'Message' } },
   DialogTrigger: { props: { children: 'Open' }, wrap: (el) => dialog(el), bare: true },
   EmptyState: { props: { title: 'Nothing here' } },
   ErrorState: { props: { title: 'Failed' } },
@@ -45,6 +47,13 @@ const CASES = {
   IconButton: { props: { label: 'Search', icon: 'search' } },
   Input: { props: {} },
   Kbd: { props: { children: 'K' } },
+  List: { props: {} },
+  ListItem: {
+    props: { title: 'Run', href: '#run' },
+    wrap: (el) => h(design.List, null, el),
+    control: 'a',
+  },
+  Page: { props: { children: 'Body' } },
   PageHead: { props: { title: 'Runs' } },
   Pager: { props: { label: '1-6 of 24' } },
   Meter: { props: { kind: 'measure', value: 50, label: 'Coverage' }, control: 'meter' },
@@ -54,6 +63,7 @@ const CASES = {
   SheetTrigger: { props: { children: 'Open' }, wrap: (el) => sheet(el), bare: true },
   Sidebar: { props: { groups: [] } },
   Skeleton: { props: {} },
+  Stat: { props: { label: 'Runs', value: '12' } },
   Status: { props: { children: 'Passed' } },
   Switch: { props: { children: 'On' }, control: 'input' },
   Table: { props: {} },

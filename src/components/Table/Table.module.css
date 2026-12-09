@@ -58,6 +58,39 @@
   .root td[data-kind='muted'] {
     color: var(--os-muted);
   }
+  .root :is(th, td)[data-width='hug'] {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .root :is(th, td)[data-width='xs'] {
+    box-sizing: border-box;
+    width: 64px;
+    min-width: 64px;
+  }
+  .root :is(th, td)[data-width='sm'] {
+    box-sizing: border-box;
+    width: 96px;
+    min-width: 96px;
+  }
+  .root :is(th, td)[data-width='md'] {
+    box-sizing: border-box;
+    width: 144px;
+    min-width: 144px;
+  }
+  .root :is(th, td)[data-width='lg'] {
+    box-sizing: border-box;
+    width: 224px;
+    min-width: 224px;
+  }
+  .root :is(th, td)[data-width='fill'] {
+    width: 100%;
+  }
+  .root :is(th, td)[data-truncate] {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
     background: var(--os-sunken);
   }

@@ -1,0 +1,81 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { Avatar } from '../Avatar';
+import { Sidebar } from '../Sidebar';
+import { TopBar } from '../TopBar';
+import { AppShell } from './AppShell';
+
+const topBar = (
+  <TopBar
+    brand="example-org"
+    links={[
+      { label: 'Docs', href: '#docs' },
+      { label: 'Status', href: '#status' },
+    ]}
+    end={<Avatar name="Priya Nair" size="sm" />}
+  />
+);
+
+const sidebar = (
+  <Sidebar
+    groups={[
+      {
+        links: [
+          { label: 'Runs', href: '#runs', current: true },
+          { label: 'Dashboard', href: '#dashboard' },
+        ],
+      },
+      {
+        label: 'Workspace',
+        links: [
+          { label: 'Members', href: '#members' },
+          { label: 'Settings', href: '#settings' },
+        ],
+      },
+    ]}
+  />
+);
+
+const lines = Array.from(
+  { length: 24 },
+  (_, i) => `Line ${i + 1} of a page that is taller than the frame.`,
+);
+
+const page = (
+  <div className="specimen-text-block">
+    <p>
+      <a href="#top">Back to top</a>
+    </p>
+    {lines.map((line) => (
+      <p key={line}>{line}</p>
+    ))}
+  </div>
+);
+
+const meta = {
+  title: 'Base Components/Navigation/AppShell',
+  component: AppShell,
+  parameters: { layout: 'fullscreen' },
+  args: { topBar, sidebar, children: page, className: 'specimen-app' },
+  argTypes: {
+    topBar: { control: false },
+    sidebar: { control: false },
+    children: { control: false },
+  },
+} satisfies Meta<typeof AppShell>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** The frame at a fixed height, so its main region scrolls. */
+export const Default: Story = {};
+
+/** The frame with a top bar, a sidebar and a main region that scrolls. The top bar and sidebar stay put. Leave the sidebar out for a page with none. */
+export const AllVariants: Story = {
+  render: (args) => (
+    <div className="specimen-apps">
+      <AppShell {...args} />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};

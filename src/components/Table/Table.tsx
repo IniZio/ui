@@ -20,6 +20,10 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   kind?: 'text' | 'id' | 'muted' | 'numeric';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
+  /** The width of the column, set on its head cell. hug fits the content, xs, sm, md and lg are 64, 96, 144 and 224px, and fill takes what is left. Leave it out for a column that shares the rest. */
+  width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'fill';
+  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. */
+  truncate?: boolean;
 };
 
 /** A data table with a heavy rule under the column heads and a hairline between rows. */
@@ -47,7 +51,19 @@ export function TableRow({
 }
 
 /** A cell of a row. Pass header for a column head, which gets scope col unless you set one. */
-export function TableCell({ align, kind, header = false, ...rest }: TableCellProps) {
-  const data = { 'data-align': align, 'data-kind': kind };
+export function TableCell({
+  align,
+  kind,
+  header = false,
+  width,
+  truncate = false,
+  ...rest
+}: TableCellProps) {
+  const data = {
+    'data-align': align,
+    'data-kind': kind,
+    'data-width': width,
+    'data-truncate': truncate ? '' : undefined,
+  };
   return header ? <th scope="col" {...rest} {...data} /> : <td {...rest} {...data} />;
 }

@@ -19,6 +19,7 @@ async function measure(target: Locator): Promise<Sizes[]> {
       const px = (v: string) => Number.parseFloat(v);
       return {
         height: el.getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
         fontSize: px(s.fontSize),
         lineHeight: px(s.lineHeight),
         fontWeight: Number(s.fontWeight),
@@ -55,6 +56,7 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
 function expected(row: DensityRow, theme: Theme): Sizes {
   const sizes = {
     height: row.height,
+    width: row.width,
     fontSize: row.fontSize,
     lineHeight: row.lineHeight,
     fontWeight: row.fontWeight,

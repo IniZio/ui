@@ -46,6 +46,10 @@
       color-mix(in oklab, var(--k-ink) 66%, var(--k-paper)),
       oklch(0.73 calc(var(--k-chroma) * 1.4) var(--k-hue))
     );
+    --os-faint: light-dark(
+      color-mix(in oklab, var(--k-ink) 63%, var(--k-paper)),
+      oklch(0.69 calc(var(--k-chroma) * 1.4) var(--k-hue))
+    );
     --os-disabled: light-dark(
       color-mix(in oklab, var(--k-ink) 38%, var(--k-paper)),
       oklch(0.5 var(--k-chroma) var(--k-hue))
@@ -194,6 +198,14 @@
     --os-radius-sheet: calc(var(--k-radius) + 4px);
     --os-radius-modal: calc(var(--k-radius) + 8px);
     --os-radius-full: 999px;
+    --os-space-1: 4px;
+    --os-space-2: 8px;
+    --os-space-3: 12px;
+    --os-space-4: 16px;
+    --os-space-5: 20px;
+    --os-space-6: 24px;
+    --os-space-7: 32px;
+    --os-space-8: 40px;
     --os-h-control: 32px;
     --os-h-control-sm: 28px;
     --os-h-row: 40px;
