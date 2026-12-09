@@ -86,12 +86,17 @@ const owned = (page: Page, gates: ComponentGates, props: readonly string[]) =>
       const skipped = (el: Element, name: string) =>
         (name === 'height' && [...el.querySelectorAll('*')].some((x) => !isOwned(x))) ||
         exceptions.some((e) => e.props.includes(name) && el.matches(e.selector));
-      return [...document.body.querySelectorAll('*')].filter(isOwned).map((el, i) => ({
-        at: label(el, i),
-        values: Object.fromEntries(
-          props.flatMap((name) => (skipped(el, name) ? [] : [[name, read(el, name)]])),
-        ),
-      }));
+      const measured: { at: string; values: Record<string, string> }[] = [];
+      for (const el of document.body.querySelectorAll('*')) {
+        if (!isOwned(el)) continue;
+        measured.push({
+          at: label(el, measured.length),
+          values: Object.fromEntries(
+            props.flatMap((name) => (skipped(el, name) ? [] : [[name, read(el, name)]])),
+          ),
+        });
+      }
+      return measured;
     },
     { slots: gates.slots ?? [], exceptions: gates.guestExceptions ?? [], props },
   );
