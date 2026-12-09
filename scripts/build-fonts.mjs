@@ -7,7 +7,6 @@ import { URL, fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
-// One variable text face covers every weight the language uses (400 to 650). The mono face needs one weight.
 const FACES = [
   {
     family: 'Figtree',
