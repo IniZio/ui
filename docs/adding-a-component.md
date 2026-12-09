@@ -14,15 +14,15 @@ The category is one of Forms, Feedback, Overlays, Navigation or Data Display.
 
 Every fact about a component lives in its folder. Only [`src/index.ts`](../src/index.ts) and [`public-api.lock`](../public-api.lock) are shared. Both merge by union, so parallel branches do not conflict there.
 
-| File                 | Purpose                                                                                |
-| -------------------- | -------------------------------------------------------------------------------------- |
-| `<Name>.tsx`         | React component. Variants are typed props.                                             |
-| `<Name>.module.css`  | Styles. Class `root` becomes `os-<name>`, class `x` becomes `os-<name>-x`.             |
-| `<Name>.stories.tsx` | `Default` and `AllVariants` stories.                                                   |
-| `<Name>.html`        | Plain-HTML fixture. The parity gate compares it with `AllVariants`.                    |
-| `<Name>.gates.ts`    | Density rows, forced `states`, and `reactOnly` with a reason when there is no fixture. |
-| `index.ts`           | Public exports of the component.                                                       |
-| `src/index.ts` line  | `export * from './components/<Name>';`, kept sorted.                                   |
+| File                 | Purpose                                                                                         |
+| -------------------- | ----------------------------------------------------------------------------------------------- |
+| `<Name>.tsx`         | React component. Variants are typed props.                                                      |
+| `<Name>.module.css`  | Styles. Class `root` becomes `os-<name>`, class `x` becomes `os-<name>-x`.                      |
+| `<Name>.stories.tsx` | `Default` and `AllVariants` stories.                                                            |
+| `<Name>.html`        | Plain-HTML fixture. The parity gate compares it with `AllVariants`.                             |
+| `<Name>.gates.ts`    | Density rows, forced `states`, `slots`, and `reactOnly` with a reason when there is no fixture. |
+| `index.ts`           | Public exports of the component.                                                                |
+| `src/index.ts` line  | `export * from './components/<Name>';`, kept sorted.                                            |
 
 The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the export line, either story, or both a fixture and a `reactOnly` reason. It also fails a density selector that does not name the component's class.
 
@@ -49,6 +49,16 @@ The coverage gate fails a folder that lacks `<Name>.gates.ts`, `index.ts`, the e
 | State selectors | `.root:disabled, .root[aria-disabled='true'], .root[data-disabled]` together  |
 | Tokens only     | `color: var(--os-text)`. Stylelint rejects colour literals and `--k-*` reads. |
 | Variants        | Prop `variant="quiet"` renders `data-variant="quiet"`. CSS keys on that.      |
+
+## Ownership
+
+An element is the package's when the package renders it. Such an element carries an `os-*` class, or the component always renders it as part of itself. The `th` and `td` of an `os-table` and the `use` of an `os-icon` are examples. An element the product passes in, as `children` or another `ReactNode` prop, is the product's.
+
+- A module rule matches only package elements. Write `.root th`, never `.body > p` or `.end > button`. To style a package component placed in a slot, match its class, as in `.end > button:where([class^='os-'], [class*=' os-'])`.
+- The package sets no non-inherited property on a product element. That rules out margin, padding, list style, box sizing, border, outline, text decoration and colour. Font and colour that flow down from a package element are fine.
+- What a package element needs comes from its own class. [`scope.css`](../src/styles/scope.css) gives every element with an `os-*` class the element defaults (no heading margin, no list marker, `border-box`, link colour, focus ring) at zero specificity. A part with no class, such as a table cell, gets what it needs from the component's module.
+- Global element defaults live in [`base.css`](../src/styles/base.css), which only a product built entirely from the package loads.
+- Declare every element whose children the product passes in under `slots` in `<Name>.gates.ts`, as in `slots: ['.os-panel-body', '.os-panel-foot']`.
 
 ## States
 
@@ -95,6 +105,8 @@ Add a row to `<Name>.gates.ts` for every fixed size the [design language](design
 | After a merge                   | `make update-public-api`                                           |
 
 The gates run one test per component. It walks all twelve theme and scheme pairs on one story page and one fixture page. Every gate on a pair is a named step. A red line names the gate, component, rendering and pair, for example `G2 axe | IconButton | html | review/dark`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme and scheme the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
+
+The guest gate, G8, loads every fixture in a hostile host page without base.css, in both load orders. It reads the registry, so a new component with a fixture is covered when it lands. It compares the computed values of every package element with the plain fixture page. For a component with `slots`, it also puts a paragraph, heading, list, link, button and text input in each slot. It puts the same content in a plain host element outside the package, which inherits what the slot hands down. Every non-inherited property of the two copies must match, focus ring included. A difference the design intends goes under `guestExceptions` in `<Name>.gates.ts`, with the selector, the properties and the reason.
 
 `make check-public-api` fails when the built stylesheet adds or removes a class or a custom property without a matching lock.
 

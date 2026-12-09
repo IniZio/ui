@@ -25,4 +25,12 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  guestExceptions: [
+    {
+      selector: '.os-icon-button, .os-icon-button *',
+      props: ['color', 'background-color'],
+      reason:
+        'The button takes the text colour of whatever it sits on (a pane, a selected row, the title bar), so on a bare host page it takes the host colour by design.',
+    },
+  ],
 } satisfies ComponentGates;

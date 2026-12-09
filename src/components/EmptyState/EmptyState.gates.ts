@@ -12,4 +12,5 @@ export default {
     { name: 'EmptyState text', selector: '.os-empty-state-text', fontSize: 13, lineHeight: 18 },
     { name: 'EmptyState glyph', selector: '.os-empty-state > svg', height: 14 },
   ],
+  slots: ['.os-empty-state-text', '.os-empty-state-action'],
 } satisfies ComponentGates;

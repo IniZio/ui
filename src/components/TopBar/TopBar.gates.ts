@@ -50,4 +50,5 @@ export default {
     { name: 'the previous label hides', expect: { hidden: notificationsTip } },
     { name: 'Escape hides the label', do: [{ press: 'Escape' }], expect: { hidden: moreTip } },
   ],
+  slots: ['.os-top-bar-brand', '.os-top-bar-end'],
 } satisfies ComponentGates;

@@ -2,7 +2,7 @@ import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
 import { createServer, type ServerResponse } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
 import { FIXTURE_CSP, PATHS, PORT, SCHEMES, THEMES } from './env.ts';
-import { GUEST_ORDERS, HOST_MARKUP, HOST_ONLY } from './guest.ts';
+import { GUEST_ORDERS, HOST_CONTENT, HOST_MARKUP, HOST_ONLY } from './guest.ts';
 import { fixturePath } from './registry.ts';
 
 const MIME = {
@@ -56,14 +56,23 @@ function stylesheets(): string[] {
   ];
 }
 
-/** The hostile host of gates/guest with os.css and no base.css, or the host alone. */
+/**
+ * The hostile host of gates/guest with os.css and no base.css, or the host alone. specimen.css
+ * matches only the fixtures' layout classes, so the fixture lays out as it does on its own page.
+ */
 function guestStylesheets(mode: string): string[] {
   const preview = readFileSync(PATHS.preview, 'utf8');
   const fonts = [...fontImports(preview), '/dist/fonts.css'];
   const host = '/guest-host/host.css';
   const order = { 'host-first': [host, '/dist/os.css'], 'os-first': ['/dist/os.css', host] };
   const sheets = mode === HOST_ONLY ? [host] : order[mode as keyof typeof order];
-  return [...fonts, '/guest-host/layers.css', ...sheets, ...themeImports(preview)];
+  return [
+    ...fonts,
+    '/guest-host/layers.css',
+    ...sheets,
+    '/specimen/specimen.css',
+    ...themeImports(preview),
+  ];
 }
 
 function hostPage(
@@ -122,7 +131,13 @@ function sendHost(res: ServerResponse, url: URL, name: string | null, guest?: st
     { 'content-type': MIME['.html'], 'content-security-policy': FIXTURE_CSP },
     guest === undefined
       ? hostPage(name ?? 'tokens', theme, scheme, fragment)
-      : hostPage(name ?? 'guest', theme, scheme, fragment + HOST_MARKUP, guestStylesheets(guest)),
+      : hostPage(
+          name ?? 'guest',
+          theme,
+          scheme,
+          fragment + HOST_MARKUP + HOST_CONTENT,
+          guestStylesheets(guest),
+        ),
   );
 }
 

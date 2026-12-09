@@ -1,6 +1,6 @@
 import { MATRIX, type Scheme, type Theme } from './env.ts';
-import { GUEST, GUEST_ORDERS } from './guest.ts';
-import type { Component } from './registry.ts';
+import { GUEST_ORDERS, type GuestOrder } from './guest.ts';
+import type { Component, Dual } from './registry.ts';
 
 export const GATES = [
   'G1 parity',
@@ -23,6 +23,8 @@ export const RENDERINGS = [
   'html inserted',
   'guest host-first',
   'guest os-first',
+  'guest slot host-first',
+  'guest slot os-first',
   '-',
 ] as const;
 export type Rendering = (typeof RENDERINGS)[number];
@@ -99,11 +101,22 @@ const forComponent = (c: Component): Check[] =>
 export const plan = (all: readonly Component[]): Check[] => [
   ...MATRIX.map((at) => make('G4 contrast', '-', '-', at)),
   ...all.flatMap(forComponent),
-  ...GUEST_ORDERS.flatMap((order) => guestChecks(order)),
+  ...GUEST_ORDERS.flatMap((order) => guestChecks(order, all)),
 ];
 
-/** One check per component in the guest list, one for the host page, one for os.css's layers. */
-export const guestChecks = (order: (typeof GUEST_ORDERS)[number]): Check[] =>
-  [...GUEST.map((g) => g.component), 'host', 'layers'].map((component) =>
-    make('G8 guest', component, `guest ${order}`, FIRST),
-  );
+const withFixture = (all: readonly Component[]) => all.filter((c): c is Dual => c.kind === 'dual');
+
+/**
+ * One check per component with a fixture, one more for each that declares slots, one for the
+ * host page and one for os.css's layers.
+ */
+export const guestChecks = (order: GuestOrder, all: readonly Component[]): Check[] => {
+  const fixtures = withFixture(all);
+  return [
+    ...fixtures.map((c) => make('G8 guest', c.name, `guest ${order}`, FIRST)),
+    ...fixtures
+      .filter((c) => (c.gates.slots ?? []).length > 0)
+      .map((c) => make('G8 guest', c.name, `guest slot ${order}`, FIRST)),
+    ...['host', 'layers'].map((name) => make('G8 guest', name, `guest ${order}`, FIRST)),
+  ];
+};

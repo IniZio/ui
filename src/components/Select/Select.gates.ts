@@ -31,4 +31,12 @@ export default {
     },
   ],
   states: ['hover', 'focus'],
+  guestExceptions: [
+    {
+      selector: '.os-select-control option',
+      props: ['box-sizing'],
+      reason:
+        "Options are the product's children and the package sets nothing on them. Only base.css on the fixture page makes them border-box; Chrome draws the open list natively either way.",
+    },
+  ],
 } satisfies ComponentGates;
