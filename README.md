@@ -94,6 +94,22 @@ import { Button, PageHead, Table, TableRow } from '@inizio/ui';
 
 The package declares no side effects beyond its stylesheets and the plain-HTML script. A bundler drops every component the product does not import. An entry that imports only `Button` bundles to about 1.2 kB gzip with no Base UI code.
 
+### Theme knobs
+
+A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. The block below changes the accent, the neutral hue and the text face.
+
+```css
+@layer os.tokens {
+  :root {
+    --k-accent: oklch(0.55 0.15 160);
+    --k-hue: 160;
+    --k-font-text: 'Inter', system-ui, sans-serif;
+  }
+}
+```
+
+Dark mode follows the product's own `color-scheme`, so the block needs no dark arm.
+
 ### className
 
 Every component whose root is one element takes `className` and puts it after its own class. Use it to place the component with margin, width or a grid area. Do not use it to restyle the component. A product that wants another look sets knobs.
