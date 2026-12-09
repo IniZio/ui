@@ -18,11 +18,12 @@
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
     cursor: default;
+    position: relative;
   }
-  .root:hover {
+  .root:where(:not([aria-busy='true'])):hover {
     background: var(--os-hover);
   }
-  .root:active {
+  .root:where(:not([aria-busy='true'])):active {
     background: var(--os-pressed);
   }
   .root[data-variant='quiet'],
@@ -36,14 +37,14 @@
   .root[data-variant='danger'] {
     color: var(--os-bad);
   }
-  .root[data-variant='quiet']:hover,
-  .root[data-variant='danger']:hover,
-  :where([data-toolbar]) .root[data-variant='default']:hover {
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):hover,
+  .root[data-variant='danger']:where(:not([aria-busy='true'])):hover,
+  :where([data-toolbar]) .root[data-variant='default']:where(:not([aria-busy='true'])):hover {
     background: var(--os-hover);
   }
-  .root[data-variant='quiet']:active,
-  .root[data-variant='danger']:active,
-  :where([data-toolbar]) .root[data-variant='default']:active {
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):active,
+  .root[data-variant='danger']:where(:not([aria-busy='true'])):active,
+  :where([data-toolbar]) .root[data-variant='default']:where(:not([aria-busy='true'])):active {
     background: var(--os-pressed);
   }
   .root[data-variant='primary'] {
@@ -51,10 +52,10 @@
     background: var(--os-primary);
     color: var(--os-on-primary);
   }
-  .root[data-variant='primary']:hover {
+  .root[data-variant='primary']:where(:not([aria-busy='true'])):hover {
     background: var(--os-primary-hover);
   }
-  .root[data-variant='primary']:active {
+  .root[data-variant='primary']:where(:not([aria-busy='true'])):active {
     background: var(--os-primary-pressed);
   }
   .root[data-variant='destructive'] {
@@ -62,17 +63,17 @@
     background: var(--os-bad-fill);
     color: var(--os-on-bad);
   }
-  .root[data-variant='destructive']:hover {
+  .root[data-variant='destructive']:where(:not([aria-busy='true'])):hover {
     background: var(--os-bad-fill-hover);
   }
-  .root[data-variant='destructive']:active {
+  .root[data-variant='destructive']:where(:not([aria-busy='true'])):active {
     background: var(--os-bad-fill-pressed);
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
   }
   .root:disabled,
-  .root[aria-disabled='true'] {
+  .root[aria-disabled='true']:where(:not([aria-busy='true'])) {
     border-color: var(--os-line);
     background: transparent;
     color: var(--os-disabled);
@@ -80,15 +81,40 @@
   :where([data-toolbar]) .root:disabled {
     border-color: transparent;
   }
+  .root > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
   .root[aria-busy='true'] {
-    color: var(--os-muted);
     cursor: progress;
   }
-  .root[aria-busy='true'][data-variant]:is(:hover, :active) {
-    background: transparent;
+  .root[aria-busy='true']:not(:has(> svg:first-child:not(.glyph))) {
+    color: transparent;
+  }
+  .root[aria-busy='true'] > svg:first-child:not(.glyph) {
+    visibility: hidden;
+  }
+  .glyph {
+    position: absolute;
+    top: calc(50% - var(--os-glyph) / 2);
+    left: calc(50% - var(--os-glyph) / 2);
+    color: var(--os-text);
+  }
+  .root[data-variant='danger'] > .glyph {
+    color: var(--os-bad);
+  }
+  .root[data-variant='primary'] > .glyph {
+    color: var(--os-on-primary);
+  }
+  .root[data-variant='destructive'] > .glyph {
+    color: var(--os-on-bad);
+  }
+  .root:has(> svg:first-child:not(.glyph)) > .glyph {
+    left: 9px;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .root[aria-busy='true'] > svg:first-child {
+    .glyph {
       animation: turn 1.2s linear infinite;
     }
   }
@@ -97,12 +123,7 @@
       transform: rotate(1turn);
     }
   }
-  .root:has(> svg:first-child) {
+  .root:has(> svg:first-child:not(.glyph)) {
     padding-left: 9px;
-  }
-  .root > svg {
-    flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
   }
 }
