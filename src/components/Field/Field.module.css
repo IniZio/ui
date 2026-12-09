@@ -1,8 +1,8 @@
 @layer os.components {
-  /* Settings layout: an 88px label column, 12px gap, the control and its messages in the second column. */
+  /* Settings layout: a 96px label column, 12px gap, the control and its messages in the second column. */
   .root {
     display: grid;
-    grid-template-columns: 88px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     column-gap: 12px;
     row-gap: 4px;
     color: var(--os-text);
@@ -14,7 +14,9 @@
   }
   .label {
     grid-row: 1;
+    font-size: var(--os-text-label);
     line-height: var(--os-h-control);
+    font-weight: var(--os-weight-strong);
   }
   .help,
   .error {

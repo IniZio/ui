@@ -3,15 +3,22 @@ import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
 export const CONTROL_RADIUS = {
-  default: 3,
-  review: 2,
-  host: 2,
-  moor: 4,
-  authgear: 4,
-  workflow: 2,
+  default: 8,
+  review: 6,
+  host: 6,
+  moor: 8,
+  authgear: 8,
+  workflow: 6,
 } as const;
 
-export const FLOAT_RADIUS_EXTRA = 2;
+/** Radius by role, from the control radius: a checkbox halves it, marks take 2px off, sheets add 4, dialogs 8. */
+export const RADIUS_ROLE = {
+  check: (control: number) => control / 2,
+  mark: (control: number) => control - 2,
+  control: (control: number) => control,
+  sheet: (control: number) => control + 4,
+  modal: (control: number) => control + 8,
+} as const;
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
@@ -28,7 +35,7 @@ export type DensityRow = {
   fontWeight?: number;
   border?: Sides;
   padding?: Sides;
-  radius?: 'control' | 'float';
+  radius?: keyof typeof RADIUS_ROLE;
 };
 
 /** A reviewed difference between the fixture page and the hostile host page. */

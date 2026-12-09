@@ -1,5 +1,5 @@
 <div class="specimen-tabs">
-<div class="os-tabs">
+<div class="os-tabs" data-variant="underline">
   <div class="os-tabs-list" role="tablist" aria-label="Tab states">
     <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-demo-selected" aria-controls="os-tabs-demo-selected-panel" aria-selected="true" data-state="selected">Selected</button>
     <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-demo-rest" aria-controls="os-tabs-demo-rest-panel" aria-selected="false" tabindex="-1" data-state="rest">Rest</button>
@@ -14,5 +14,21 @@
   <div class="os-tabs-panel" role="tabpanel" id="os-tabs-demo-pressed-panel" aria-labelledby="os-tabs-demo-pressed" tabindex="0" hidden>Pressed panel</div>
   <div class="os-tabs-panel" role="tabpanel" id="os-tabs-demo-focus-panel" aria-labelledby="os-tabs-demo-focus" tabindex="0" hidden>Focus panel</div>
   <div class="os-tabs-panel" role="tabpanel" id="os-tabs-demo-disabled-panel" aria-labelledby="os-tabs-demo-disabled" tabindex="0" hidden>Disabled panel</div>
+</div>
+<div class="os-tabs" data-variant="segmented">
+  <div class="os-tabs-list" role="tablist" aria-label="Period">
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-day" aria-controls="os-tabs-period-day-panel" aria-selected="true" data-state="selected">Day</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-week" aria-controls="os-tabs-period-week-panel" aria-selected="false" tabindex="-1" data-state="rest">Week</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-month" aria-controls="os-tabs-period-month-panel" aria-selected="false" tabindex="-1" data-state="hover">Month</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-quarter" aria-controls="os-tabs-period-quarter-panel" aria-selected="false" tabindex="-1" data-state="pressed">Quarter</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-year" aria-controls="os-tabs-period-year-panel" aria-selected="false" tabindex="-1" data-state="focus">Year</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-period-all" aria-controls="os-tabs-period-all-panel" aria-selected="false" tabindex="-1" aria-disabled="true" data-state="disabled">All time</button>
+  </div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-day-panel" aria-labelledby="os-tabs-period-day" tabindex="0">Day panel</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-week-panel" aria-labelledby="os-tabs-period-week" tabindex="0" hidden>Week panel</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-month-panel" aria-labelledby="os-tabs-period-month" tabindex="0" hidden>Month panel</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-quarter-panel" aria-labelledby="os-tabs-period-quarter" tabindex="0" hidden>Quarter panel</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-year-panel" aria-labelledby="os-tabs-period-year" tabindex="0" hidden>Year panel</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-period-all-panel" aria-labelledby="os-tabs-period-all" tabindex="0" hidden>All time panel</div>
 </div>
 </div>

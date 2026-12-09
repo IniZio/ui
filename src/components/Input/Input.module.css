@@ -1,17 +1,22 @@
 @layer os.components {
-  /* One shape with buttons and selects: same height, radius and 1px boundary, on the data well tone. */
+  /* A field is a small sheet: paper, a hairline one step firmer than a card's, the sheet shadow, and the
+     control corner. Focus keeps the 2px ring and adds a soft accent halo. */
   .root {
     display: block;
     width: 100%;
     min-width: 0;
-    height: var(--os-h-control);
-    padding: 0 8px;
-    border: 1px solid var(--os-line-strong);
+    border: 1px solid var(--os-line-field);
     border-radius: var(--os-radius-control);
     background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    transition:
+      border-color var(--os-dur-fast) var(--os-ease),
+      box-shadow var(--os-dur-fast) var(--os-ease);
+    height: var(--os-h-control);
+    padding: 0 10px;
   }
   .root::placeholder {
     color: var(--os-muted);
@@ -21,12 +26,12 @@
     height: var(--os-h-control-sm);
   }
   .root:hover {
-    background: var(--os-hover);
+    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
   }
   .root:focus-visible {
     outline: 2px solid var(--os-focus);
-    outline-offset: 1px;
-    background: var(--os-raised);
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px var(--os-halo);
   }
   .root[aria-invalid='true'],
   .root[data-invalid] {
@@ -36,7 +41,8 @@
   .root[aria-disabled='true'],
   .root[data-disabled] {
     border-color: var(--os-line);
-    background: transparent;
+    background: var(--os-sunken);
+    box-shadow: none;
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
   }

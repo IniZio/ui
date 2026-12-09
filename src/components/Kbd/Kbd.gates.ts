@@ -5,7 +5,7 @@ export default {
     {
       name: 'Kbd alone',
       selector: '.os-kbd[data-variant="auto"]:not([role="menu"] *)',
-      height: 18,
+      height: 20,
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,

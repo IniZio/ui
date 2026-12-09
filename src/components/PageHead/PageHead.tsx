@@ -7,17 +7,20 @@ export type PageHeadProps = Omit<ComponentProps<'div'>, 'title' | 'children'> & 
   title: ReactNode;
   /** Reaches the h1, so a router can move focus to it after navigation. The h1 takes focus from code, not from the Tab key. */
   titleRef?: Ref<HTMLHeadingElement>;
-  /** Muted line. It shares the title's baseline when it fits, and wraps on its own line under the title when it does not. */
+  /** A short muted note on the title's baseline, such as a count or a scope. One line; a long one is cut with an ellipsis. */
   subtitle?: ReactNode;
+  /** A muted paragraph under the title that says what the page is for. It breaks at 72ch. */
+  description?: ReactNode;
   /** Buttons for the page, set as a toolbar at the right edge. */
   actions?: ReactNode;
 };
 
-/** The 28px page title with its subtitle on one baseline, or under it when it is long, and the page actions on the right. */
+/** The 24px page title with a one-line subtitle on its baseline, an optional description under it, and the page actions on the right. */
 export function PageHead({
   title,
   titleRef,
   subtitle,
+  description,
   actions,
   className,
   ...rest
@@ -29,6 +32,7 @@ export function PageHead({
           {title}
         </h1>
         {subtitle && <p className={s.subtitle}>{subtitle}</p>}
+        {description && <p className={s.description}>{description}</p>}
       </div>
       {actions && (
         <div className={s.actions} data-toolbar="">

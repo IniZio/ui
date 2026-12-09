@@ -6,14 +6,15 @@ import './specimen.css';
 
 # Radius
 
-Radius follows role. Panes stay square. Controls take the theme corner, marks one less, floating surfaces two more. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Radius follows role and grows with size. Controls take the theme corner. A checkbox takes half of it, marks inside a control or list 2px less, sheets 4px more, dialogs 8px more. Only round things are full. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
   tokens={[
-    '--os-radius-pane',
-    '--os-radius-control',
+    '--os-radius-check',
     '--os-radius-mark',
-    '--os-radius-float',
+    '--os-radius-control',
+    '--os-radius-sheet',
+    '--os-radius-modal',
     '--os-radius-full',
   ]}
   sample={(t) => (

@@ -22,7 +22,7 @@ export type TopBarProps = Omit<ComponentProps<'header'>, 'children'> & {
   end?: ReactNode;
 };
 
-/** The 40px title bar on the chrome tokens: brand, main navigation with a current link, and a right-hand slot. */
+/** The 52px title bar on the canvas: brand, main navigation with a current link, and a right-hand slot. */
 export function TopBar({
   brand,
   links = [],

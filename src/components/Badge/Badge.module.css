@@ -1,0 +1,66 @@
+@layer os.components {
+  /* A chip: the mark corner, a hairline, a soft tint of its tone, and 12px medium text in the text
+     colour. A status tone colours only the glyph, as Status does. Accent takes the selection tint and
+     its accent-coloured text. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 20px;
+    padding: 0 7px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-mark);
+    background: var(--os-sunken);
+    color: var(--os-text);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .root:has(> svg:first-child) {
+    padding-inline-start: 5px;
+  }
+  .root > svg {
+    width: 12px;
+    height: 12px;
+    color: var(--os-muted);
+  }
+  .root[data-tone='accent'] {
+    border-color: color-mix(in oklch, var(--os-selected-line) 30%, var(--os-selected));
+    background: var(--os-selected);
+    color: var(--os-on-selected);
+  }
+  .root[data-tone='accent'] > svg {
+    color: inherit;
+  }
+  .root[data-tone='ok'] {
+    border-color: var(--os-ok-line);
+    background: var(--os-ok-surface);
+  }
+  .root[data-tone='ok'] > svg {
+    color: var(--os-ok);
+  }
+  .root[data-tone='warn'] {
+    border-color: var(--os-warn-line);
+    background: var(--os-warn-surface);
+  }
+  .root[data-tone='warn'] > svg {
+    color: var(--os-warn);
+  }
+  .root[data-tone='bad'] {
+    border-color: var(--os-bad-line);
+    background: var(--os-bad-surface);
+  }
+  .root[data-tone='bad'] > svg {
+    color: var(--os-bad);
+  }
+  .root[data-tone='info'] {
+    border-color: var(--os-info-line);
+    background: var(--os-info-surface);
+  }
+  .root[data-tone='info'] > svg {
+    color: var(--os-info);
+  }
+}

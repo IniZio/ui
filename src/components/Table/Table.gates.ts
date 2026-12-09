@@ -4,22 +4,23 @@ const CELL_PADDING = { top: 0, right: 12, bottom: 0, left: 12 } as const;
 
 export default {
   density: [
+    { name: 'Table sheet', selector: '.os-table', border: 1, radius: 'sheet' },
     {
       name: 'Table head cell',
       selector: '.os-table th',
-      height: 32,
+      height: 36,
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 600,
+      fontWeight: 500,
       padding: CELL_PADDING,
     },
-    { name: 'Table head rule', selector: '.os-table th', border: { bottom: 2 } },
+    { name: 'Table head rule', selector: '.os-table th', border: { bottom: 1 } },
     {
       name: 'Table cell',
       selector: '.os-table tbody tr:nth-child(2) td:nth-child(3)',
-      height: 32,
-      fontSize: 13,
-      lineHeight: 18,
+      height: 40,
+      fontSize: 14,
+      lineHeight: 20,
       fontWeight: 400,
       border: { top: 1, right: 0, bottom: 0, left: 0 },
       padding: CELL_PADDING,
@@ -27,7 +28,7 @@ export default {
     {
       name: 'Table id cell',
       selector: '.os-table tbody td[data-kind="id"]',
-      height: 32,
+      height: 40,
       fontSize: 12,
       lineHeight: 16,
       padding: CELL_PADDING,

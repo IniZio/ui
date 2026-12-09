@@ -1,6 +1,6 @@
 @layer os.components {
-  /* The track is a control: control height as line height, control radius, one 1px boundary.
-     On is selected, one solid fill. The thumb is a mark: control radius minus 1px. */
+  /* A pill track and a round thumb. Off, the track is the 3:1 boundary colour, so it reads as a control on
+     any surface; on, it takes the accent fill. The thumb is paper with the sheet shadow in both states. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -20,7 +20,7 @@
     display: inline-grid;
     flex: none;
     width: 32px;
-    height: var(--os-lh-body);
+    height: 18px;
   }
   .input,
   .thumb {
@@ -29,55 +29,61 @@
   .input {
     width: 100%;
     height: 100%;
-    border: 1px solid var(--os-line-strong);
-    border-radius: var(--os-radius-control);
+    border: 0;
+    border-radius: var(--os-radius-full);
     appearance: none;
-    background: var(--os-raised);
+    background: var(--os-line-strong);
+    transition: background-color var(--os-dur-fast) var(--os-ease);
   }
   .input:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--os-hover);
+    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 15%);
   }
   .input:where(:active, .root:active *):where(:enabled) {
-    background: var(--os-pressed);
+    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 28%);
   }
   .input:checked {
-    border-color: var(--os-selected);
-    background: var(--os-selected);
+    background: var(--os-accent-fill);
   }
   .input:checked:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--os-selected-hover);
+    background: var(--os-accent-fill-hover);
   }
   .input:checked:where(:active, .root:active *):where(:enabled) {
-    background: var(--os-selected-pressed);
+    background: var(--os-accent-fill-pressed);
+  }
+  .input:focus-visible {
+    outline-offset: 2px;
   }
   .input:disabled,
   .input[aria-disabled='true'],
   .input[data-disabled] {
-    border-color: var(--os-line);
-    background: transparent;
+    background: var(--os-line);
   }
   .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
-    background: var(--os-line);
+    background: var(--os-line-field);
   }
   .thumb {
     align-self: center;
     justify-self: start;
-    width: 12px;
-    height: 12px;
-    margin-inline-start: 3px;
-    border-radius: var(--os-radius-mark);
-    background: var(--os-line-strong);
+    width: 14px;
+    height: 14px;
+    margin-inline-start: 2px;
+    border-radius: var(--os-radius-full);
+    background: var(--os-thumb);
+    box-shadow: var(--os-shadow-sheet);
     pointer-events: none;
     transition: transform var(--os-dur-fast) var(--os-ease);
   }
   .input:checked ~ .thumb {
-    background: var(--os-on-selected);
     transform: translateX(14px);
   }
   .input:disabled ~ .thumb,
   .input[aria-disabled='true'] ~ .thumb,
   .input[data-disabled] ~ .thumb {
-    background: var(--os-disabled);
+    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-line-field));
+    box-shadow: none;
+  }
+  .input:checked ~ .thumb:dir(rtl) {
+    transform: translateX(-14px);
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {

@@ -1,15 +1,19 @@
 @layer os.components {
-  /* The glyph carries the hue and the shape. The label stays in the text colour.
+  /* A small tone mark (dot, check, warning, cross, turning ring) and the label in the text colour.
      On a selected row both take the on-selected colour. */
   .root {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
+    color: var(--os-text);
     white-space: nowrap;
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
   .root > svg {
+    align-self: center;
+    width: calc(var(--os-glyph) - 2px);
+    height: calc(var(--os-glyph) - 2px);
     color: var(--os-muted);
   }
   .root[data-tone='ok'] > svg {

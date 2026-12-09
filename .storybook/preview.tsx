@@ -1,8 +1,4 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
-import '@fontsource/bricolage-grotesque/600.css';
-import '@fontsource/figtree/400.css';
-import '@fontsource/figtree/500.css';
-import '@fontsource/figtree/600.css';
 import '@inizio/ui/fonts.css';
 import '@inizio/ui/base.css';
 import '../src/styles/index.css';
@@ -53,6 +49,7 @@ const preview: Preview = {
           ['Colors', 'Typography', 'Spacing', 'Radius', 'Elevation', 'Motion', '*'],
           'Base Components',
           ['Forms', 'Feedback', 'Overlays', 'Navigation', 'Data Display'],
+          'Screens',
         ],
       },
     },

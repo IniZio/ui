@@ -69,14 +69,21 @@ const keyboard: readonly KeyStep[] = [
 
 export default {
   density: [
-    { name: 'Menu popup', selector: '.os-menu-popup', padding: 4, border: 0, radius: 'float' },
-    { name: 'Menu item', selector: '.os-menu-item', height: 28, fontSize: 13, lineHeight: 18 },
+    { name: 'Menu popup', selector: '.os-menu-popup', padding: 6, border: 1, radius: 'sheet' },
+    {
+      name: 'Menu item',
+      selector: '.os-menu-item',
+      height: 32,
+      fontSize: 14,
+      lineHeight: 20,
+      radius: 'mark',
+    },
     {
       name: 'Menu group label',
       selector: '.os-menu-heading',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 600,
+      fontWeight: 500,
     },
   ],
   open: { activate: trigger, shows: menu },

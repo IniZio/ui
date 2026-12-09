@@ -1,15 +1,18 @@
 @layer os.components {
-  /* Standing alone, a key gets a hairline box. In a menu it is plain mono text that follows the item. */
+  /* Standing alone, a key is a small chip: paper, a field hairline with a firmer lower edge, and the
+     checkbox corner. In a menu it is plain mono text that follows the item. */
   .root {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 18px;
-    height: 18px;
+    min-width: 20px;
+    height: 20px;
     padding: 0 5px;
-    border: 1px solid var(--os-line);
-    border-radius: var(--os-radius-mark);
+    border: 1px solid var(--os-line-field);
+    border-radius: var(--os-radius-check);
+    background: var(--os-raised);
+    box-shadow: inset 0 -1px 0 var(--os-line-field);
     color: var(--os-text);
     font-family: var(--os-font-mono);
     font-size: var(--os-text-small);
@@ -24,6 +27,8 @@
     padding: 0;
     border: 0;
     border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     color: var(--os-muted);
   }
   .root + .root {

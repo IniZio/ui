@@ -11,9 +11,9 @@ export default {
     {
       name: 'Dialog popup',
       selector: '.os-dialog-popup',
-      padding: 16,
-      border: 0,
-      radius: 'float',
+      padding: 20,
+      border: 1,
+      radius: 'modal',
     },
   ],
   open: { activate: trigger, shows: dialog },

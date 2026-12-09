@@ -25,7 +25,7 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   label?: string;
 };
 
-/** A vertical navigation list on the chrome tokens, with a current link and optional group headings. */
+/** A vertical navigation list on the canvas, with a current link and optional group headings. */
 export function Sidebar({ groups, label = 'Sections', className, ...rest }: SidebarProps) {
   return (
     <nav {...rest} className={cx(s.root, className)} aria-label={label}>

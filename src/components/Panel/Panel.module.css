@@ -1,26 +1,31 @@
 @layer os.components {
-  /* Every region opens with one 1px strong rule and draws no side or bottom line.
-     A well is also one tone step from the window and separates its head and foot with hairlines. */
+  /* A section is a heading block on the canvas: no line, space separates it from the next.
+     A well is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Its head carries the
+     title with no line under it; a foot is split off by a hairline. A table placed straight in a well's body
+     gives up its own sheet, so a sheet never sits in a sheet. */
   .root {
     min-width: 0;
-    border-top: 1px solid var(--os-line-strong);
-    border-radius: var(--os-radius-pane);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
   .root[data-variant='well'] {
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
   }
   .head {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: var(--os-h-pane-head);
+    min-height: var(--os-h-control);
+    margin-bottom: 8px;
   }
   .root[data-variant='well'] .head {
-    padding: 0 8px 0 12px;
-    border-bottom: 1px solid var(--os-line);
+    min-height: var(--os-h-pane-head);
+    margin: 0;
+    padding: 0 12px 0 16px;
   }
   .title {
     min-width: 0;
@@ -36,7 +41,22 @@
     margin-left: auto;
   }
   .root[data-variant='well'] .body {
-    padding: 12px;
+    padding: 16px;
+  }
+  .root[data-variant='well'] .head + .body {
+    padding-top: 0;
+  }
+  .root[data-variant='well'] .body:has(> table[class~='os-table']:only-child) {
+    padding: 0;
+  }
+  .root[data-variant='well'] .head + .body:has(> table[class~='os-table']:only-child) {
+    border-top: 1px solid var(--os-line);
+  }
+  .root[data-variant='well'] .body > table[class~='os-table'] {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
   .foot {
     display: flex;
@@ -52,7 +72,7 @@
   }
   .root[data-variant='well'] .foot {
     min-height: var(--os-h-pane-head);
-    padding: 0 8px 0 12px;
+    padding: 0 12px 0 16px;
     border-top: 1px solid var(--os-line);
   }
 }

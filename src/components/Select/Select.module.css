@@ -1,5 +1,5 @@
 @layer os.components {
-  /* An input-shaped control. The glyph is drawn over the right padding and never takes a click. */
+  /* An input-shaped control. The glyph is drawn over the end padding and never takes a click. */
   .root {
     position: relative;
     display: inline-block;
@@ -7,33 +7,45 @@
   .control {
     display: block;
     width: 100%;
-    height: var(--os-h-control);
-    padding: 0 29px 0 12px;
-    border: 1px solid var(--os-line-strong);
+    min-width: 0;
+    border: 1px solid var(--os-line-field);
     border-radius: var(--os-radius-control);
-    appearance: none;
-    background: var(--os-float);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    transition:
+      border-color var(--os-dur-fast) var(--os-ease),
+      box-shadow var(--os-dur-fast) var(--os-ease);
+    height: var(--os-h-control);
+    padding: 0 32px 0 10px;
+    appearance: none;
     font-weight: 400;
     text-overflow: ellipsis;
     cursor: default;
   }
-  .control:hover {
-    background: var(--os-hover);
-  }
   .control[data-size='sm'] {
     height: var(--os-h-control-sm);
   }
-  .control[aria-invalid='true'] {
+  .control:hover {
+    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
+  }
+  .control:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px var(--os-halo);
+  }
+  .control[aria-invalid='true'],
+  .control[data-invalid] {
     border-color: var(--os-bad);
   }
   .control:disabled,
   .control[aria-disabled='true'],
   .control[data-disabled] {
     border-color: var(--os-line);
-    background: transparent;
+    background: var(--os-sunken);
+    box-shadow: none;
     color: var(--os-disabled);
   }
   .glyph {
@@ -41,7 +53,7 @@
     inset: 0 9px 0 auto;
     display: flex;
     align-items: center;
-    color: var(--os-text);
+    color: var(--os-muted);
     pointer-events: none;
   }
   .root:has(.control:disabled, .control[aria-disabled='true'], .control[data-disabled]) .glyph {

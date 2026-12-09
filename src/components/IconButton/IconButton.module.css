@@ -1,6 +1,6 @@
 @layer os.components {
   /* No boundary and no fill at rest. Hover and pressed mix the inherited text colour, so the same
-     button works on a pane, on a selected row and on the title bar. */
+     button works on a sheet, on a selected row and on the canvas. */
   .root {
     display: inline-grid;
     place-items: center;
@@ -13,20 +13,21 @@
     background: transparent;
     color: inherit;
     cursor: default;
+    transition: background-color var(--os-dur-fast) var(--os-ease);
   }
   .root[data-size='sm'] {
     width: var(--os-h-control-sm);
     height: var(--os-h-control-sm);
   }
   .root:hover {
-    background: color-mix(in oklch, currentcolor 9%, transparent);
+    background: color-mix(in oklch, currentcolor 7%, transparent);
   }
   .root:active,
   .root[aria-pressed='true'],
   .root[aria-expanded='true'],
   .root[data-popup-open],
   .root[data-pressed] {
-    background: color-mix(in oklch, currentcolor 16%, transparent);
+    background: color-mix(in oklch, currentcolor 12%, transparent);
   }
   .root:disabled,
   .root[aria-disabled='true'],

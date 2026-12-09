@@ -11,7 +11,7 @@ The package loads in one of two ways.
 **As a guest**, beside a product's own styles. Load os.css only. It styles package elements and sets `--os-*` tokens on `:root`. It touches no other element, so the product's body font, buttons and links stay as they are. That holds inside a package element too. Take a paragraph, list, link or button that the product passes into a panel, table cell, dialog or sheet. It inherits the package font and colour. It keeps the product's margins, markers, link colour and focus ring.
 
 ```ts
-import '@inizio/ui/fonts.css'; // optional: IBM Plex Sans and Mono
+import '@inizio/ui/fonts.css'; // optional: Figtree and JetBrains Mono
 import '@inizio/ui/os.css';
 import { Button } from '@inizio/ui';
 ```
@@ -51,9 +51,9 @@ The package is private and not published. React 19 is a peer dependency.
 - Variants are props that render data attributes, such as `data-variant`.
 - Every rule sits in one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Only base.css fills `os.base`. Unlayered product CSS wins without `!important`.
 - Each component root takes its font, size, line height and colour from tokens. A host changes the font through `--k-font-text`, never by inheritance.
-- Reduced motion zeroes `--os-dur-fast` and stops the status spinner and skeleton pulse. No rule outside the package's own elements changes motion.
-- Tabular numerals apply in tables and the pager count. Other text keeps the font's own figures.
-- The main stylesheet ships no font files. An optional fonts stylesheet ships IBM Plex Sans 400, 500 and 600 and IBM Plex Mono 400, latin subset. The font knobs name Plex first and fall back to system stacks.
+- Reduced motion zeroes `--os-dur-fast` and `--os-dur-overlay` and stops the status spinner and skeleton shimmer. No rule outside the package's own elements changes motion.
+- Tabular numerals apply in tables, meters and the pager count. Other text keeps the font's own figures.
+- The main stylesheet ships no font files. An optional fonts stylesheet ships Figtree as one variable file (weights 300 to 900) and JetBrains Mono 400, latin subset. The font knobs name them first and fall back to system stacks.
 - `fixtures/themes` holds five test themes. They are not part of the package.
 
 `make lint` also runs [`check-token-refs.mjs`](scripts/check-token-refs.mjs), which fails on any `--os-*` name that no stylesheet declares. Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.

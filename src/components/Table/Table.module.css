@@ -1,10 +1,16 @@
 @layer os.components {
-  /* Structure is horizontal rules only: a 2px rule under the heads, a hairline between rows.
-     The table draws no box. The well it sits in supplies the top rule and the tone step. */
+  /* A table is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Column heads are
+     small muted labels on a faint band. Rows are split by hairlines; the last row has none. Selection is a
+     soft accent tint with accent-coloured text. The sheet clips its rows to its corner. */
   .root {
     width: 100%;
+    border: 1px solid var(--os-line);
     border-collapse: separate;
     border-spacing: 0;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
+    overflow: hidden;
     text-align: left;
   }
   .root th,
@@ -15,13 +21,17 @@
     text-align: left;
     vertical-align: middle;
   }
+  .root tr {
+    transition: background-color var(--os-dur-fast) var(--os-ease);
+  }
   .root th {
     height: var(--os-h-head);
-    border-bottom: var(--os-rule-heavy) solid var(--os-rule);
-    color: var(--os-text);
+    border-bottom: 1px solid var(--os-line);
+    background: var(--os-sunken);
+    color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-strong);
   }
   .root td {
     border-top: 1px solid var(--os-line);
@@ -49,10 +59,10 @@
     color: var(--os-muted);
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
-    background: var(--os-hover);
+    background: var(--os-sunken);
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
-    background: var(--os-pressed);
+    background: var(--os-hover);
   }
   .root tbody tr:focus-visible {
     outline: 2px solid var(--os-focus);
@@ -60,7 +70,6 @@
   }
   .root tbody tr[aria-disabled='true'],
   .root tbody tr[data-disabled] {
-    background: transparent;
     color: var(--os-disabled);
   }
   .root tbody tr[aria-disabled='true'] > td,
@@ -71,17 +80,13 @@
     background: var(--os-selected);
     color: var(--os-on-selected);
   }
+  .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
+    color: inherit;
+  }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
     background: var(--os-selected-hover);
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background: var(--os-selected-pressed);
-  }
-  .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
-    border-top-color: transparent;
-    color: inherit;
-  }
-  .root tbody tr:is([aria-selected='true'], [data-selected]) + tr > td {
-    border-top-color: transparent;
   }
 }

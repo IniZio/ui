@@ -25,7 +25,7 @@ Each product built its own system. Surveyed 2026-12-08.
 | Authgear portal | reference | React 18 SPA | Tailwind 3, 240 CSS Modules | Radix Themes | Four colour systems, 23 distinct radii |
 | Document-workflow app | reference | React 19 SPA | Tailwind 4 | shadcn on Radix | Arbitrary colour classes throughout, many distinct radii, glow tokens |
 
-Three of them converged on the same dense look without coordination. That look is the default here.
+Three of them converged on compact layouts without coordination. The default stays compact, drawn as soft sheets on a tinted canvas, the look the owner chose from a reference product.
 
 ## Shape
 
@@ -46,9 +46,8 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
     --k-accent: #176df3;
     --k-hue: 258;
     --k-chroma: 0.02;
-    --k-chrome: oklch(0.95 0.035 255);
-    --k-radius: 4px;
-    --k-depth: 0;
+    --k-canvas: oklch(0.965 0.014 255);
+    --k-radius: 8px;
   }
 }
 ```
@@ -58,12 +57,12 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
-| 2 | A theme holds knobs only: accent, neutral hue and chroma, paper, chrome, radius, depth, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
+| 2 | A theme holds knobs only: accent, neutral hue and chroma, canvas, paper, ink, radius, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Dense defaults: 13/18 text, 28px controls, 26px small controls, 32px rows, control radius 2 to 4px from the theme, floating surfaces 2px more, panes square. | Three products chose dense sizes independently. The final numbers come from the design language. |
+| 7 | Compact defaults: 14/20 text in Figtree, 32px controls, 28px small controls, 40px rows, control radius 6 to 10px from the theme, sheets 4px more, dialogs 8px more. Content sits on white sheets with a hairline and a soft shadow. | Three products chose compact sizes independently. The owner rejected two square, rule-drawn looks and chose a soft-sheet reference. The numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
@@ -140,7 +139,7 @@ Decisions the pilot settled:
 - A product keeps its utility CSS for layout. The package does not map its tokens into it.
 - A product keeps its font through `--k-font-text` while it migrates, so old and new pages read as one product.
 - A product replaces its toast provider in one step. Two toast stacks on one page overlap, so the package offers no second placement.
-- The package has no pill. A private repository shows as muted text after its name. That costs some scanning speed and stays the rule.
+- The package had no pill then, so a private repository showed as muted text after its name. The second look adds a Badge, a 6px-cornered tinted chip, which can carry that mark.
 
 A guest-mode gate now loads the package beside a hostile host stylesheet in both load orders. It fails when a package rule leaks out or a host rule leaks in.
 
