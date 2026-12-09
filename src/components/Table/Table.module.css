@@ -1,7 +1,8 @@
 @layer os.components {
   /* A table is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Column heads are
      small muted labels on a faint band. Rows are split by hairlines; the last row has none. Selection is a
-     soft accent tint with accent-coloured text. The sheet clips its rows to its corner. */
+     soft accent tint behind the row; text, marks and meters keep their own colour. The sheet clips its rows
+     to its corner. */
   .root {
     width: 100%;
     border: 1px solid var(--os-line);
@@ -78,10 +79,6 @@
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) {
     background: var(--os-selected);
-    color: var(--os-on-selected);
-  }
-  .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
-    color: inherit;
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
     background: var(--os-selected-hover);

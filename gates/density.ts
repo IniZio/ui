@@ -36,6 +36,8 @@ export type DensityRow = {
   border?: Sides;
   padding?: Sides;
   radius?: keyof typeof RADIUS_ROLE;
+  /** The --os-* token, without its prefix, whose colour the element's text colour must be. */
+  color?: string;
 };
 
 /** A reviewed difference between the fixture page and the hostile host page. */

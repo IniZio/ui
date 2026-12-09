@@ -27,7 +27,7 @@ export function Table({ className, ...rest }: TableProps) {
   return <table {...rest} className={cx(s.root, className)} />;
 }
 
-/** A table row. The selected row takes one solid fill and the on-selected text colour. */
+/** A table row. The selected row takes a soft accent tint; its cells keep their colours. */
 export function TableRow({
   selected = false,
   disabled = false,
