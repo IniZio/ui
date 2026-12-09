@@ -1,5 +1,6 @@
 <button type="button" class="os-button" data-variant="default" data-size="md" popovertarget="os-toast-demo" popovertargetaction="show">Show notifications</button>
-<section id="os-toast-demo" class="os-toast-viewport" popover="manual" aria-label="Notifications" data-timeout="5000">
+<button type="button" class="os-button" data-variant="default" data-size="md" popovertarget="os-toast-timed" popovertargetaction="show">Show timed notification</button>
+<section id="os-toast-demo" class="os-toast-viewport" popover="manual" aria-label="Notifications" data-timeout="0">
   <div class="os-toast" role="status" data-tone="ok">
     <svg class="os-icon" aria-hidden="true" data-glyph="status-ok"><use href="/dist/icons.svg#status-ok"></use></svg>
     <p class="os-toast-text">Run queued</p>
@@ -22,5 +23,12 @@
     <p class="os-toast-text">The deploy to production failed.</p>
     <button type="button" class="os-toast-action">View log</button>
     <button type="button" class="os-toast-close" aria-label="Dismiss The deploy to production failed."><svg class="os-icon" aria-hidden="true" data-glyph="close"><use href="/dist/icons.svg#close"></use></svg></button>
+  </div>
+</section>
+<section id="os-toast-timed" class="os-toast-viewport" popover="manual" aria-label="Notifications" data-timeout="5000">
+  <div class="os-toast" role="status" data-tone="ok">
+    <svg class="os-icon" aria-hidden="true" data-glyph="status-ok"><use href="/dist/icons.svg#status-ok"></use></svg>
+    <p class="os-toast-text">Settings saved.</p>
+    <button type="button" class="os-toast-close" aria-label="Dismiss Settings saved."><svg class="os-icon" aria-hidden="true" data-glyph="close"><use href="/dist/icons.svg#close"></use></svg></button>
   </div>
 </section>
