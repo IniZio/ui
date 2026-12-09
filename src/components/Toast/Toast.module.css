@@ -1,6 +1,6 @@
 @layer os.components {
-  /* A floating surface in the corner: shadow with its own contact ring, no border. The glyph carries
-     the tone. The viewport is a popover in plain HTML and a portalled div in React, so it places
+  /* A float sheet in the corner: paper, a hairline edge, the float shadow and the sheet corner. The
+     glyph carries the tone. The viewport is a popover in plain HTML and a portalled div in React, so it places
      itself and shows only while open. */
   .viewport {
     position: fixed;
@@ -24,8 +24,9 @@
     display: flex;
     align-items: flex-start;
     gap: 8px;
-    padding: 6px 6px 6px 12px;
-    border-radius: var(--os-radius-float);
+    padding: 8px 8px 8px 12px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-sheet);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
@@ -69,6 +70,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
+    transition: background-color var(--os-dur-fast) var(--os-ease);
     cursor: default;
   }
   .action {
@@ -80,13 +82,15 @@
     place-items: center;
     width: var(--os-h-control-sm);
     padding: 0;
+    color: var(--os-muted);
   }
   .action:hover,
   .close:hover {
-    background: color-mix(in oklch, currentcolor 9%, transparent);
+    background: var(--os-hover);
+    color: var(--os-text);
   }
   .action:active,
   .close:active {
-    background: color-mix(in oklch, currentcolor 16%, transparent);
+    background: var(--os-pressed);
   }
 }

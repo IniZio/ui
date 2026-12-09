@@ -6,10 +6,10 @@ import './specimen.css';
 
 # Elevation
 
-A surface gets a line or a shadow, never both. Only menus, dialogs and toasts float. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Three steps. A sheet has a hairline and a 1px shadow. Menus, tooltips and toasts float. Dialogs and side sheets are modal over a dimmed, lightly blurred page. In dark, a higher step is first a lighter surface. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
-  tokens={['--os-shadow-float', '--os-scrim']}
+  tokens={['--os-shadow-sheet', '--os-shadow-float', '--os-shadow-modal', '--os-scrim']}
   sample={(t) =>
     t === 'scrim' ? (
       <span
@@ -22,8 +22,9 @@ A surface gets a line or a shadow, never both. Only menus, dialogs and toasts fl
           width: 96,
           height: 48,
           background: 'var(--os-float)',
-          borderRadius: 'var(--os-radius-float)',
-          boxShadow: 'var(--os-shadow-float)',
+          border: '1px solid var(--os-line)',
+          borderRadius: 'var(--os-radius-sheet)',
+          boxShadow: `var(${t})`,
         }}
       />
     )

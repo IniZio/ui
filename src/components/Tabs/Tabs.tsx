@@ -10,13 +10,23 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
   defaultValue?: string;
   /** Called with the value of the tab the user selected. */
   onValueChange?: (value: string) => void;
+  /** Underline tabs, or a segmented control of a few short choices. */
+  variant?: 'underline' | 'segmented';
 };
 
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
-export function Tabs({ value, defaultValue, onValueChange, className, ...rest }: TabsProps) {
+export function Tabs({
+  value,
+  defaultValue,
+  onValueChange,
+  variant = 'underline',
+  className,
+  ...rest
+}: TabsProps) {
   return (
     <BaseTabs.Root
       {...rest}
+      data-variant={variant}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
@@ -44,7 +54,7 @@ export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {
   disabled?: boolean;
 };
 
-/** One tab. The selected tab is marked by weight and a rule under it. */
+/** One tab. The selected tab reads in ink, with an underline or as a raised segment. */
 export function TabsTab({ value, children, disabled, className, ...rest }: TabsTabProps) {
   return (
     <BaseTabs.Tab {...rest} value={value} disabled={disabled} className={cx(s.tab, className)}>

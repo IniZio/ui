@@ -9,6 +9,7 @@ const meta = {
   args: { value: 'overview' },
   argTypes: {
     value: { control: 'inline-radio', options: ['overview', 'logs', 'settings'] },
+    variant: { control: 'inline-radio', options: ['underline', 'segmented'] },
     defaultValue: { control: false },
     onValueChange: { control: false },
   },
@@ -45,7 +46,16 @@ const STATES = [
   { value: 'disabled', label: 'Disabled' },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled. The gates drive its keys. */
+const SEGMENTS = [
+  { value: 'day', label: 'Day', state: 'selected' },
+  { value: 'week', label: 'Week', state: 'rest' },
+  { value: 'month', label: 'Month', state: 'hover' },
+  { value: 'quarter', label: 'Quarter', state: 'pressed' },
+  { value: 'year', label: 'Year', state: 'focus' },
+  { value: 'all', label: 'All time', state: 'disabled' },
+] as const;
+
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -59,6 +69,20 @@ export const AllVariants: Story = {
           ))}
         </TabsList>
         {STATES.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} panel
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <Tabs defaultValue="day" variant="segmented">
+        <TabsList label="Period">
+          {SEGMENTS.map(({ value, label, state }) => (
+            <TabsTab key={value} value={value} disabled={state === 'disabled'} data-state={state}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {SEGMENTS.map(({ value, label }) => (
           <TabsPanel key={value} value={value}>
             {label} panel
           </TabsPanel>

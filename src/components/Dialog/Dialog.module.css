@@ -1,27 +1,62 @@
 @layer os.components {
+  /* The scrim dims and lightly blurs the page. Base UI sets data-starting-style and data-ending-style on
+     the React parts; a native dialog gets the same from @starting-style and its closed state. */
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
+    backdrop-filter: blur(var(--os-scrim-blur));
+    transition:
+      opacity var(--os-dur-overlay) var(--os-ease),
+      overlay var(--os-dur-overlay) allow-discrete,
+      display var(--os-dur-overlay) allow-discrete;
   }
   .backdrop {
     position: fixed;
     inset: 0;
     z-index: var(--os-z-modal);
   }
-  /* A floating surface: shadow with its own contact ring, no border. */
+  .backdrop[data-starting-style],
+  .backdrop[data-ending-style] {
+    opacity: 0;
+  }
+  @starting-style {
+    dialog.popup[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  /* A modal sheet: paper, a hairline edge, the modal shadow and the largest corner. The actions sit in a
+     footer row across the full width, split off by a hairline. */
   .popup {
     position: fixed;
     inset: 0;
     z-index: var(--os-z-modal);
     margin: auto;
-    width: min(380px, calc(100vw - 32px));
+    width: min(420px, calc(100vw - 32px));
     height: fit-content;
-    padding: 16px;
-    border: 0;
-    border-radius: var(--os-radius-float);
+    padding: 20px;
+    border: 1px solid var(--os-line);
+    border-radius: var(--os-radius-modal);
     background: var(--os-float);
     color: var(--os-text);
-    box-shadow: var(--os-shadow-float);
+    box-shadow: var(--os-shadow-modal);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    transition:
+      opacity var(--os-dur-overlay) var(--os-ease),
+      transform var(--os-dur-overlay) var(--os-ease),
+      overlay var(--os-dur-overlay) allow-discrete,
+      display var(--os-dur-overlay) allow-discrete;
+  }
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+  @starting-style {
+    dialog.popup[open] {
+      opacity: 0;
+      transform: scale(0.98);
+    }
   }
   .title {
     font-size: var(--os-text-section);
@@ -29,12 +64,15 @@
     font-weight: var(--os-weight-head);
   }
   .text {
-    margin-top: 4px;
+    margin-top: 6px;
+    color: var(--os-muted);
   }
   .actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 16px;
+    margin: 20px -20px -20px;
+    padding: 12px 20px;
+    border-top: 1px solid var(--os-line);
   }
 }

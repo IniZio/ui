@@ -5,13 +5,14 @@ export default {
     {
       name: 'Skeleton text',
       selector: '.os-skeleton[data-variant="text"]',
-      height: 18,
-      padding: { top: 3, bottom: 3 },
+      height: 20,
+      padding: { top: 4, bottom: 4 },
+      radius: 'mark',
     },
     {
       name: 'Skeleton control',
       selector: '.os-skeleton[data-variant="control"]',
-      height: 28,
+      height: 32,
       radius: 'control',
     },
     {

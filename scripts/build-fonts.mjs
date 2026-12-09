@@ -8,15 +8,22 @@ const require = createRequire(import.meta.url);
 const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 const FACES = [
-  { family: 'IBM Plex Sans', pkg: '@fontsource/ibm-plex-sans', weight: 400 },
-  { family: 'IBM Plex Sans', pkg: '@fontsource/ibm-plex-sans', weight: 500 },
-  { family: 'IBM Plex Sans', pkg: '@fontsource/ibm-plex-sans', weight: 600 },
-  { family: 'IBM Plex Mono', pkg: '@fontsource/ibm-plex-mono', weight: 400 },
+  {
+    family: 'Figtree',
+    pkg: '@fontsource-variable/figtree',
+    file: 'figtree-latin-wght-normal.woff2',
+    weight: '300 900',
+  },
+  {
+    family: 'JetBrains Mono',
+    pkg: '@fontsource/jetbrains-mono',
+    file: 'jetbrains-mono-latin-400-normal.woff2',
+    weight: '400',
+  },
 ];
 
 const blocks = [];
-for (const { family, pkg, weight } of FACES) {
-  const file = `${pkg.split('/')[1]}-latin-${weight}-normal.woff2`;
+for (const { family, pkg, file, weight } of FACES) {
   const source = join(dirname(require.resolve(`${pkg}/package.json`)), 'files', file);
   await copyFile(source, join(dist, file));
   blocks.push(

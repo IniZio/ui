@@ -3,7 +3,6 @@
     --k-accent: rgb(40 209 179);
     --k-hue: 190;
     --k-chroma: 0.01;
-    --k-chrome: oklch(0.25 0.03 190);
-    --k-radius: 2px;
+    --k-radius: 6px;
   }
 }

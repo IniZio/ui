@@ -4,14 +4,15 @@ import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
 
 # Colors
 
-Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Accent appears only on selected data, the one primary action, links and focus.
+Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Neutrals are ink mixed into paper and lean toward the neutral hue. Accent is the primary fill, the selection tint, links and focus.
 
 <ColorPalette>
   <ColorItem
     title="Surface"
-    subtitle="--os-bg, --os-raised, --os-float, --os-hover, --os-pressed"
+    subtitle="--os-bg, --os-raised, --os-float, --os-sunken, --os-hover, --os-pressed"
     colors={{
       bg: 'var(--os-bg)',
+      sunken: 'var(--os-sunken)',
       raised: 'var(--os-raised)',
       float: 'var(--os-float)',
       hover: 'var(--os-hover)',
@@ -25,23 +26,23 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
   />
   <ColorItem
     title="Line"
-    subtitle="--os-line, --os-line-strong, --os-rule, --os-band-line"
+    subtitle="--os-line, --os-line-field, --os-line-strong"
     colors={{
       line: 'var(--os-line)',
+      'line-field': 'var(--os-line-field)',
       'line-strong': 'var(--os-line-strong)',
-      rule: 'var(--os-rule)',
-      'band-line': 'var(--os-band-line)',
     }}
   />
   <ColorItem
     title="Accent"
-    subtitle="--os-accent, --os-accent-fill, --os-selected, --os-selected-hover, --os-selected-pressed, --os-primary"
+    subtitle="--os-accent, --os-accent-fill, --os-selected, --os-selected-hover, --os-selected-pressed, --os-selected-line, --os-primary"
     colors={{
       accent: 'var(--os-accent)',
       'accent-fill': 'var(--os-accent-fill)',
       selected: 'var(--os-selected)',
       'selected-hover': 'var(--os-selected-hover)',
       'selected-pressed': 'var(--os-selected-pressed)',
+      'selected-line': 'var(--os-selected-line)',
       primary: 'var(--os-primary)',
     }}
   />
@@ -56,14 +57,13 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
     }}
   />
   <ColorItem
-    title="Title bar"
-    subtitle="--os-chrome, --os-chrome-hover, --os-chrome-current, --os-on-chrome, --os-chrome-line"
+    title="Navigation on the canvas"
+    subtitle="--os-chrome, --os-chrome-hover, --os-chrome-current, --os-on-chrome"
     colors={{
       chrome: 'var(--os-chrome)',
       'chrome-hover': 'var(--os-chrome-hover)',
       'chrome-current': 'var(--os-chrome-current)',
       'on-chrome': 'var(--os-on-chrome)',
-      'chrome-line': 'var(--os-chrome-line)',
     }}
   />
   <ColorItem
@@ -77,11 +77,13 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
     }}
   />
   <ColorItem
-    title="Warn band and danger fill"
-    subtitle="--os-warn-surface, --os-warn-line, --os-bad-fill"
+    title="Tone tints and danger fill"
+    subtitle="--os-ok-surface, --os-warn-surface, --os-bad-surface, --os-info-surface, --os-bad-fill"
     colors={{
+      'ok-surface': 'var(--os-ok-surface)',
       'warn-surface': 'var(--os-warn-surface)',
-      'warn-line': 'var(--os-warn-line)',
+      'bad-surface': 'var(--os-bad-surface)',
+      'info-surface': 'var(--os-info-surface)',
       'bad-fill': 'var(--os-bad-fill)',
     }}
   />

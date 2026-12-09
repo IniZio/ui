@@ -3,14 +3,20 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
-      name: 'Panel top rule',
+      name: 'Panel well sheet',
+      selector: '.os-panel[data-variant="well"]',
+      border: 1,
+      radius: 'sheet',
+    },
+    {
+      name: 'Panel section has no rule',
       selector: '.os-panel[data-variant="section"]',
-      border: { top: 1, right: 0, bottom: 0, left: 0 },
+      border: 0,
     },
     {
       name: 'Panel head',
       selector: '.os-panel[data-variant="section"] .os-panel-head',
-      height: 36,
+      height: 32,
     },
     {
       name: 'Panel title',
@@ -22,17 +28,17 @@ export default {
     {
       name: 'Panel well head',
       selector: '.os-panel[data-variant="well"] .os-panel-head',
-      height: 36,
+      height: 48,
     },
     {
       name: 'Panel well body',
       selector: '.os-panel[data-variant="well"] .os-panel-body',
-      padding: 12,
+      padding: { right: 16, bottom: 16, left: 16 },
     },
     {
       name: 'Panel well foot',
       selector: '.os-panel[data-variant="well"] .os-panel-foot',
-      height: 36,
+      height: 48,
     },
     { name: 'Panel foot label', selector: '.os-panel-foot > span', fontSize: 12, lineHeight: 16 },
   ],

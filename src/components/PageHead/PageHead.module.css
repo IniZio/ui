@@ -1,35 +1,44 @@
 @layer os.components {
-  /* The text block (title, then subtitle) takes the room beside the actions. The subtitle shares
-     the title's baseline when it fits. Otherwise it wraps to its own line under the title and
-     breaks at 72ch: the end margin reserves the rest of the line, so a subtitle only stays beside
-     the title when both fit in 72ch. Actions stay at the right of the title line either way. */
+  /* The text block is a grid. Row one holds the title and a short subtitle on the title's baseline; the
+     subtitle stays on one line and truncates. Row two holds the description, a muted paragraph under the
+     title that breaks at 72ch. Actions stay at the right of the title line. */
   .root {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: 16px;
   }
   .root > :first-child {
-    display: flex;
+    display: grid;
     flex: 1 1 auto;
-    flex-wrap: wrap;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
     align-items: baseline;
     column-gap: 12px;
-    row-gap: 2px;
     min-width: 0;
   }
   .title {
+    grid-column: 1;
     font-size: var(--os-text-title);
     line-height: var(--os-lh-title);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-title);
     letter-spacing: var(--os-tracking-title);
   }
   .title:focus:not(:focus-visible) {
     outline: none;
   }
   .subtitle {
-    flex: 0 1 auto;
+    grid-column: 2;
     min-width: 0;
-    margin-inline-end: max(0px, calc(100% - 72ch));
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .description {
+    grid-column: 1 / -1;
+    max-width: 72ch;
+    margin-top: 6px;
     color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -38,7 +47,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 2px;
+    gap: 4px;
     margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
   }

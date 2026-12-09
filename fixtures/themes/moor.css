@@ -1,16 +1,14 @@
 @layer os.tokens {
   :root[data-theme='moor'] {
-    --k-accent: #74438b;
-    --k-hue: 70;
-    --k-chroma: 0.008;
-    --k-paper: #fdfbf8;
-    --k-radius: 4px;
-    --k-depth: 0;
-    --k-font-text: 'Figtree', system-ui, sans-serif;
-    --k-font-brand: 'Bricolage Grotesque', system-ui, sans-serif;
-    --k-ok: #557434;
-    --k-warn: #8a6410;
-    --k-bad: #9c3a26;
+    --k-accent: #6b4aa8;
+    --k-hue: 75;
+    --k-chroma: 0.006;
+    --k-canvas: #fbfaf7;
+    --k-ink: #1d2433;
+    --k-radius: 8px;
+    --k-ok: #3f7a3a;
+    --k-warn: #9a6a0c;
+    --k-bad: #a63a26;
     --k-info: #2f5f86;
   }
 }
