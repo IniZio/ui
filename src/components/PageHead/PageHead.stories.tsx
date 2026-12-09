@@ -25,7 +25,7 @@ const LONG_SUBTITLE =
 const actions = (
   <>
     <Button variant="quiet">
-      <Icon name="export" />
+      <Icon name="upload" />
       Export
     </Button>
     <Button>
