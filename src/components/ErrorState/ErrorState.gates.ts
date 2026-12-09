@@ -14,4 +14,5 @@ export default {
     { name: 'ErrorState detail', selector: '.os-error-state-detail', fontSize: 12, lineHeight: 16 },
     { name: 'ErrorState retry', selector: '.os-error-state-action > button', height: 28 },
   ],
+  slots: ['.os-error-state-text', '.os-error-state-action'],
 } satisfies ComponentGates;

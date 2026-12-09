@@ -20,4 +20,5 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  slots: ['.os-banner-text', '.os-banner-action'],
 } satisfies ComponentGates;

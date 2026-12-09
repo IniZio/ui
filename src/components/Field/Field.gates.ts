@@ -26,4 +26,5 @@ export default {
       lineHeight: 16,
     },
   ],
+  slots: ['.os-field'],
 } satisfies ComponentGates;

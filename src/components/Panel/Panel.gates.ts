@@ -36,4 +36,5 @@ export default {
     },
     { name: 'Panel foot label', selector: '.os-panel-foot > span', fontSize: 12, lineHeight: 16 },
   ],
+  slots: ['.os-panel-body', '.os-panel-actions', '.os-panel-foot'],
 } satisfies ComponentGates;

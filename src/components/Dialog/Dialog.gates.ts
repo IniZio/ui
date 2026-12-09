@@ -45,4 +45,5 @@ export default {
       expect: { hidden: dialog },
     },
   ],
+  slots: ['.os-dialog-text', '.os-dialog-actions'],
 } satisfies ComponentGates;

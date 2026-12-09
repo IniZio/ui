@@ -31,4 +31,5 @@ export default {
       expect: { focused: { role: 'heading', name: 'Runs' } },
     },
   ],
+  slots: ['.os-page-head-subtitle', '.os-page-head-actions'],
 } satisfies ComponentGates;
