@@ -93,6 +93,7 @@
 .scr-bullets {
   margin: 0;
   padding-left: var(--os-space-5);
+  list-style: disc;
 }
 
 .scr-state-body {

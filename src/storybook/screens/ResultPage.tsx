@@ -87,13 +87,18 @@ function Evidence() {
           <Status tone="ok">44px tap target on a phone</Status>
           <Status tone="warn">2 visual changes, both expected</Status>
         </div>
-        <Panel variant="section" title="Not done yet" headingLevel={3}>
+        <div className="scr-stack-1">
+          <Text as="p" weight="strong">
+            Not done yet
+          </Text>
           <ul className="scr-bullets">
             {NOT_DONE.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <Text>{line}</Text>
+              </li>
             ))}
           </ul>
-        </Panel>
+        </div>
       </div>
     </Panel>
   );
