@@ -102,8 +102,10 @@ export function AskHome() {
         <Items items={CAME_BACK} tone="ok" label="Done" />
       </Panel>
       <Text as="p" tone="muted" size="small">
-        <Status tone="run">Working on 2</Status> Proof for pull request #491 · Why is the product
-        feed slow on Mondays?
+        <Status tone="run">
+          <VisuallyHidden>Running</VisuallyHidden>
+        </Status>{' '}
+        Working on 2 · Proof for pull request #491 · Why is the product feed slow on Mondays?
       </Text>
     </Screen>
   );
