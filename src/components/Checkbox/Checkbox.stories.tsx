@@ -7,6 +7,7 @@ const ROWS = [
   { label: 'checked', checked: true, indeterminate: false, invalid: false },
   { label: 'indeterminate', checked: false, indeterminate: true, invalid: false },
   { label: 'invalid', checked: false, indeterminate: false, invalid: true },
+  { label: 'description', checked: false, indeterminate: false, invalid: false, note: true },
 ] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
@@ -37,7 +38,7 @@ export const Default: Story = {
   render: (args) => <Checkbox key={String(args.defaultChecked)} {...args} />,
 };
 
-/** Unchecked, checked, indeterminate and invalid in rest, hover, pressed, focus and disabled states. */
+/** Unchecked, checked, indeterminate and invalid, and one with a description under the label, in rest, hover, pressed, focus and disabled states. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid">
@@ -45,7 +46,7 @@ export const AllVariants: Story = {
       {STATES.map((state) => (
         <span key={state}>{state}</span>
       ))}
-      {ROWS.flatMap(({ label, checked, indeterminate, invalid }) => [
+      {ROWS.flatMap(({ label, checked, indeterminate, invalid, ...more }) => [
         <span key={label}>{label}</span>,
         ...STATES.map((state) => (
           <Checkbox
@@ -55,6 +56,7 @@ export const AllVariants: Story = {
             indeterminate={indeterminate}
             invalid={invalid}
             disabled={state === 'disabled'}
+            description={'note' in more ? 'Shown under the label.' : undefined}
             data-state={state}
           >
             Label

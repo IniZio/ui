@@ -177,10 +177,49 @@ export const Default: Story = {
   ),
 };
 
-/** Heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
+      <Table aria-label="Column widths">
+        <thead>
+          <tr>
+            <TableCell header width="hug">
+              Hug
+            </TableCell>
+            <TableCell header width="xs">
+              xs
+            </TableCell>
+            <TableCell header width="sm">
+              sm
+            </TableCell>
+            <TableCell header width="md">
+              md
+            </TableCell>
+            <TableCell header width="lg">
+              lg
+            </TableCell>
+            <TableCell header width="fill">
+              fill
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          <TableRow>
+            <TableCell>run_8f3a2c</TableCell>
+            <TableCell>12</TableCell>
+            <TableCell>Passed</TableCell>
+            <TableCell truncate>Nightly regression across all supported browsers</TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers and locales
+            </TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers, locales and screen sizes, then a
+              long second sentence that no column can fit
+            </TableCell>
+          </TableRow>
+        </tbody>
+      </Table>
       <Table {...args}>
         <Head />
         <tbody>

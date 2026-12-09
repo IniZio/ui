@@ -22,6 +22,25 @@
     width: 32px;
     height: 18px;
   }
+  .root[data-description] {
+    align-items: flex-start;
+    min-height: 0;
+    padding-block: calc((var(--os-h-control) - var(--os-lh-body)) / 2);
+  }
+  .root[data-description] .track {
+    margin-top: calc((var(--os-lh-body) - 18px) / 2);
+  }
+  .text {
+    display: grid;
+  }
+  .description {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
+    color: var(--os-disabled);
+  }
   .input,
   .thumb {
     grid-area: 1 / 1;

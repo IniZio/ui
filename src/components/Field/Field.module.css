@@ -18,6 +18,20 @@
     line-height: var(--os-h-control);
     font-weight: var(--os-weight-strong);
   }
+  .root[data-group] {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .root[data-group] > .label {
+    float: left;
+    padding: 0;
+  }
+  .group {
+    display: grid;
+    align-content: start;
+  }
   .help,
   .error {
     font-size: var(--os-text-small);

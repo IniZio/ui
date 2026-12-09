@@ -46,13 +46,16 @@
   .root[data-variant='well'] .head + .body {
     padding-top: 0;
   }
-  .root[data-variant='well'] .body:has(> table[class~='os-table']:only-child) {
+  .root[data-variant='well']
+    .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
     padding: 0;
   }
-  .root[data-variant='well'] .head + .body:has(> table[class~='os-table']:only-child) {
+  .root[data-variant='well']
+    .head
+    + .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
     border-top: 1px solid var(--os-line);
   }
-  .root[data-variant='well'] .body > table[class~='os-table'] {
+  .root[data-variant='well'] .body > :is(table[class~='os-table'], div[class~='os-list']) {
     border: 0;
     border-radius: 0;
     background: transparent;
