@@ -38,8 +38,9 @@ The the team design system's Storybook follows the team's internal Storybook gui
 | `Introduction/*`               | Overview                                                      | MDX `<Meta title>`   |
 | `Foundations/*`                | Colors, Typography, Spacing, Radius, Elevation, Motion, Icons | MDX `<Meta title>`   |
 | `Base Components/<Category>/*` | Every component                                               | explicit `title`     |
+| `Screens/*`                    | Full product screens composed from the components             | explicit `title`     |
 
-Base Components are grouped by category. The categories are Forms, Feedback, Overlays, Navigation and Data Display. The system has no product knowledge, so it has no `Components`, `Screens` or `Legacy` groups.
+Base Components are grouped by category. The categories are Forms, Feedback, Overlays, Navigation and Data Display. The system has no product knowledge, so it has no `Components` or `Legacy` group. `Screens` holds synthetic product screens that judge the look as a whole. `make screens` writes a PNG of each in every theme and scheme to `.local-shots/screens`.
 
 ### Folder to sidebar group
 
