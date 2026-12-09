@@ -63,16 +63,24 @@
     white-space: nowrap;
   }
   .root :is(th, td)[data-width='xs'] {
+    box-sizing: border-box;
     width: 64px;
+    min-width: 64px;
   }
   .root :is(th, td)[data-width='sm'] {
+    box-sizing: border-box;
     width: 96px;
+    min-width: 96px;
   }
   .root :is(th, td)[data-width='md'] {
+    box-sizing: border-box;
     width: 144px;
+    min-width: 144px;
   }
   .root :is(th, td)[data-width='lg'] {
+    box-sizing: border-box;
     width: 224px;
+    min-width: 224px;
   }
   .root :is(th, td)[data-width='fill'] {
     width: 100%;

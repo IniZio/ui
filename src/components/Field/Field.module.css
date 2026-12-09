@@ -19,6 +19,7 @@
     font-weight: var(--os-weight-strong);
   }
   .root[data-group] {
+    display: block;
     min-width: 0;
     margin: 0;
     padding: 0;
@@ -26,11 +27,18 @@
   }
   .root[data-group] > .label {
     float: left;
+    width: 96px;
+    margin-right: 12px;
     padding: 0;
   }
   .group {
     display: grid;
     align-content: start;
+    overflow: hidden;
+  }
+  .root[data-group] > :is(.help, .error) {
+    margin-top: 4px;
+    margin-left: 108px;
   }
   .help,
   .error {
