@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { Icon, type GlyphName } from '../Icon/Icon';
 import { cx } from '../../cx';
 import s from './Banner.module.css';
@@ -17,9 +17,15 @@ export type BannerProps = Omit<ComponentProps<'div'>, 'children'> & {
   tone?: BannerTone;
   /** The message, in one or two lines. */
   children: ReactNode;
-  /** A link or button after the message, such as a Review link. */
+  /** A link or button after the message, such as a Review link. An element gets the action's class. */
   action?: ReactNode;
 };
+
+/** The package renders the action, so it carries the package class and the package look. */
+const actionOf = (action: ReactNode) =>
+  isValidElement<{ className?: string }>(action)
+    ? cloneElement(action, { className: cx(s.link, action.props.className) })
+    : action;
 
 /** A full-width band that reports one state of the page. A bad banner is announced as an alert. */
 export function Banner({ tone = 'info', action, role, children, className, ...rest }: BannerProps) {
@@ -32,7 +38,7 @@ export function Banner({ tone = 'info', action, role, children, className, ...re
     >
       <Icon name={GLYPH[tone]} />
       <span className={s.text}>{children}</span>
-      {action ? <span className={s.action}>{action}</span> : null}
+      {action ? <span className={s.action}>{actionOf(action)}</span> : null}
     </div>
   );
 }

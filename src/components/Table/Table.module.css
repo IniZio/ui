@@ -10,6 +10,7 @@
   }
   .root th,
   .root td {
+    box-sizing: border-box;
     height: var(--os-h-row);
     padding: 0 12px;
     text-align: left;
@@ -51,6 +52,7 @@
     background: var(--os-pressed);
   }
   .root tbody tr:focus-visible {
+    outline: 2px solid var(--os-focus);
     outline-offset: -2px;
   }
   .root tbody tr[aria-disabled='true'],

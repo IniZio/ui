@@ -1,75 +1,41 @@
-/* Defaults for package elements only. A host page outside them is never matched. */
+/* Defaults for package elements only: an element that carries an os- class. Content a product
+   passes into a package element is the product's, so no rule here reaches past the element itself. */
 @layer os.tokens {
   :where([class^='os-'], [class*=' os-']),
-  :where([class^='os-'], [class*=' os-']) *,
   :where([class^='os-'], [class*=' os-'])::before,
-  :where([class^='os-'], [class*=' os-'])::after,
-  :where([class^='os-'], [class*=' os-']) *::before,
-  :where([class^='os-'], [class*=' os-']) *::after {
+  :where([class^='os-'], [class*=' os-'])::after {
     box-sizing: border-box;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    h1,
-    h2,
-    h3,
-    p,
-    ul,
-    ol,
-    pre,
-    figure
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(h1, h2, h3, p, ul, ol, pre, figure) {
     margin: 0;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    h1,
-    h2,
-    h3
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(h1, h2, h3) {
     font: inherit;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    ul,
-    ol
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(ul, ol) {
     padding: 0;
     list-style: none;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    button,
-    input,
-    select,
-    textarea
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(button, input, select, textarea) {
     margin: 0;
     color: inherit;
     font: inherit;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    table
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(table) {
     border-collapse: collapse;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-    a
-  ) {
+  :where([class^='os-'], [class*=' os-']):where(a) {
     color: var(--os-accent);
     text-underline-offset: 2px;
     text-decoration-thickness: 1px;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-      a
-    ):is(:hover, :active) {
+  :where([class^='os-'], [class*=' os-']):where(a):is(:hover, :active) {
     text-decoration-thickness: 2px;
   }
-  :where(:where([class^='os-'], [class*=' os-']), :where([class^='os-'], [class*=' os-']) *):where(
-      a
-    ):active {
+  :where([class^='os-'], [class*=' os-']):where(a):active {
     text-underline-offset: 1px;
   }
-  :where(
-    :where([class^='os-'], [class*=' os-']),
-    :where([class^='os-'], [class*=' os-']) *
-  ):focus-visible {
+  :where([class^='os-'], [class*=' os-']):focus-visible {
     outline: 2px solid var(--os-focus);
     outline-offset: 1px;
   }

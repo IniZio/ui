@@ -47,7 +47,7 @@
   }
   /* The action is a link like any other: no fill, the underline carries hover and press. The padding gives
      the focus ring room. */
-  .action a {
+  .link {
     display: inline-block;
     margin: -2px -4px;
     padding: 2px 4px;
