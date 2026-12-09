@@ -1,9 +1,21 @@
 @layer os.components {
-  /* Title and subtitle align on their baseline. Actions centre on the line and push to the right. */
+  /* The text block (title, then subtitle) takes the room beside the actions. The subtitle shares
+     the title's baseline when it fits. Otherwise it wraps to its own line under the title and
+     breaks at 72ch: the end margin reserves the rest of the line, so a subtitle only stays beside
+     the title when both fit in 72ch. Actions stay at the right of the title line either way. */
   .root {
     display: flex;
-    align-items: baseline;
+    align-items: flex-start;
     gap: 12px;
+  }
+  .root > :first-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 12px;
+    row-gap: 2px;
+    min-width: 0;
   }
   .title {
     font-size: var(--os-text-title);
@@ -15,15 +27,19 @@
     outline: none;
   }
   .subtitle {
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-inline-end: max(0px, calc(100% - 72ch));
     color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
   .actions {
     display: flex;
+    flex: none;
     align-items: center;
-    align-self: center;
     gap: 2px;
+    margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
   }
 }
