@@ -3,7 +3,7 @@
      On a selected row both take the on-selected colour. */
   .root {
     display: inline-flex;
-    align-items: center;
+    align-items: baseline;
     gap: 6px;
     color: var(--os-text);
     white-space: nowrap;
@@ -11,6 +11,7 @@
     line-height: var(--os-lh-body);
   }
   .root > svg {
+    align-self: center;
     width: calc(var(--os-glyph) - 2px);
     height: calc(var(--os-glyph) - 2px);
     color: var(--os-muted);

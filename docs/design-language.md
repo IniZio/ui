@@ -84,7 +84,7 @@ All derive from `--k-radius` as half, minus 2, itself, plus 4 and plus 8. An inn
 | Float | Menu, tooltip, toast            | 1px `--os-line` and `--os-shadow-float`, 0 8px 24px -6px at 16% ink.                     |
 | Modal | Dialog, side sheet              | `--os-shadow-modal` over `--os-scrim`, a dim with a 3px blur.                            |
 
-- Sidebar and top bar sit on the canvas with no line between them and the content. The current item reads by fill.
+- Sidebar and top bar sit on the canvas with no line between them and the content. The current item reads by fill. The top bar spans the full width, and its brand starts at 22px, in line with the sidebar labels.
 - Inside a sheet, a head carries the title with no line under it. A foot is split off by a hairline.
 - A table placed straight in a card gives up its own sheet, so a sheet never sits in a sheet.
 - In dark, a higher step is first a lighter surface. Shadows only deepen.
