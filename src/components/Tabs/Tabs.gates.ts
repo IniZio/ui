@@ -79,4 +79,5 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  slots: ['.os-tabs-panel'],
 } satisfies ComponentGates;

@@ -9,7 +9,7 @@ const items = (
       Rerun
     </MenuItem>
     <MenuItem icon="pause">Pause</MenuItem>
-    <MenuItem icon="export" shortcut={['E']}>
+    <MenuItem icon="upload" shortcut={['E']}>
       Export logs
     </MenuItem>
     <MenuSeparator />

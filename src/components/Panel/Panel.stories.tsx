@@ -13,7 +13,7 @@ const actions = (
       Filter
     </Button>
     <Button>
-      <Icon name="export" />
+      <Icon name="upload" />
       Export
     </Button>
   </>

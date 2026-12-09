@@ -77,4 +77,5 @@ export default {
       expect: { hidden: sheet },
     },
   ],
+  slots: ['.os-sheet-body', '.os-sheet-foot'],
 } satisfies ComponentGates;

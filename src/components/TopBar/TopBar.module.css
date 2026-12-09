@@ -38,19 +38,19 @@
     white-space: nowrap;
   }
   .link:hover,
-  .end > button:hover {
+  .end > button:where([class^='os-'], [class*=' os-']):hover {
     background: var(--os-chrome-hover);
   }
   .link:active,
   .link[aria-current='page'],
-  .end > button:active {
+  .end > button:where([class^='os-'], [class*=' os-']):active {
     background: var(--os-chrome-current);
   }
   .link[aria-current='page'] {
     font-weight: var(--os-weight-strong);
   }
   .link:focus-visible,
-  .end > button:focus-visible {
+  .end > button:where([class^='os-'], [class*=' os-']):focus-visible {
     outline-color: currentcolor;
   }
   .end {

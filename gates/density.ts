@@ -31,6 +31,9 @@ export type DensityRow = {
   radius?: 'control' | 'float';
 };
 
+/** A reviewed difference between the fixture page and the hostile host page. */
+export type GuestException = { selector: string; props: readonly string[]; reason: string };
+
 /**
  * What the gates know about one component. Lives in src/components/<Name>/<Name>.gates.ts as the
  * default export. reactOnly gives the reason a component has no plain-HTML fixture yet.
@@ -49,4 +52,12 @@ export type ComponentGates = {
   open?: OpenStep;
   /** Steps the keyboard gate runs on the story, the fixture, and the fixture inserted after load. */
   keyboard?: readonly KeyStep[];
+  /**
+   * Selectors of the elements whose children the product passes in. Those children are the host's:
+   * the guest gate skips them, and its slot check places host content in each slot and expects
+   * nothing of the package's on it.
+   */
+  slots?: readonly string[];
+  /** Properties the guest gate does not compare on elements matching selector, each with its reason. */
+  guestExceptions?: readonly GuestException[];
 };

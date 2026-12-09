@@ -14,10 +14,10 @@ export type TableRowProps = ComponentProps<'tr'> & {
 };
 
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
-  /** Horizontal alignment. Numeric columns use end. */
+  /** Horizontal alignment. Numeric columns use end, and an end cell sets its figures tabular. */
   align?: 'start' | 'end';
-  /** An id is set in mono. Muted marks times and subtitles. */
-  kind?: 'text' | 'id' | 'muted';
+  /** An id is set in mono. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start. */
+  kind?: 'text' | 'id' | 'muted' | 'numeric';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
 };

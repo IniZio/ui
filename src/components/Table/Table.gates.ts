@@ -34,4 +34,5 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  slots: ['.os-table th', '.os-table td'],
 } satisfies ComponentGates;

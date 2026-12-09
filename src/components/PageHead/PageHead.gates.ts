@@ -12,8 +12,15 @@ export default {
     },
     {
       name: 'PageHead subtitle',
-      selector: '.os-page-head-subtitle',
+      selector: '.os-page-head:not([data-example="long"]) .os-page-head-subtitle',
       height: 18,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+    },
+    {
+      name: 'PageHead long subtitle',
+      selector: '.os-page-head[data-example="long"] .os-page-head-subtitle',
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
@@ -31,4 +38,5 @@ export default {
       expect: { focused: { role: 'heading', name: 'Runs' } },
     },
   ],
+  slots: ['.os-page-head-subtitle', '.os-page-head-actions'],
 } satisfies ComponentGates;
