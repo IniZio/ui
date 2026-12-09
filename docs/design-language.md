@@ -4,189 +4,184 @@ These rules hold for every component in the package. Tokens live in [`tokens.css
 
 ## Point of view
 
-A working tool should read like a well-made instrument.
+Soft sheets on a tinted canvas.
 
-- Horizontal rules and alignment carry the structure.
-- Size and weight carry rank.
-- Colour appears only where it means something.
-- The data table is the centre of every list page. The one selected row is the loudest thing on screen.
+- The page is a quiet canvas. Content sits on white sheets with a hairline and a whisper of shadow.
+- Separation inside a sheet is a hairline. Separation between sheets is space. No heavy rules.
+- Shape grows with size. Small things are a little round, sheets rounder, dialogs roundest.
+- Size and weight carry rank. One friendly sans does all of it.
+- Colour appears only where it means something. That is the primary action, selection, links, focus and status.
 - Each product changes a few knobs, never a component.
+
+A look is judged on full product screens, not on grids of variants.
 
 ## Type
 
-| Role         | Size / line | Weight                | Tokens                                                    | Use                                                               |
-| ------------ | ----------- | --------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
-| Page title   | 28 / 32     | 600, tracking -0.02em | `--os-text-title`, `--os-lh-title`, `--os-tracking-title` | One per page. Shares a baseline with its subtitle when that fits. |
-| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                    | Pane and dialog titles, product name in the title bar.            |
-| Body         | 13 / 18     | 400                   | `--os-text-body`, `--os-lh-body`                          | Everything else.                                                  |
-| Strong       | 13 / 18     | 500                   | `--os-weight-strong`                                      | Buttons, current nav item, current tab.                           |
-| Small        | 12 / 16     | 400                   | `--os-text-small`, `--os-lh-small`                        | Help, errors, pager label, column heads at 600.                   |
-| Mono         | 12          | 400                   | `--os-font-mono`                                          | Ids, hashes, log lines.                                           |
+| Role         | Size / line | Weight                | Tokens                                                    | Use                                    |
+| ------------ | ----------- | --------------------- | --------------------------------------------------------- | -------------------------------------- |
+| Page title   | 24 / 30     | 650, tracking -0.02em | `--os-text-title`, `--os-lh-title`, `--os-tracking-title` | One per page.                          |
+| Big number   | 28 / 32     | 650, tabular          | `--os-text-number`, `--os-lh-number`                      | The figure on a stat card.             |
+| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                    | Card, sheet and dialog titles, brand.  |
+| Body         | 14 / 20     | 400                   | `--os-text-body`, `--os-lh-body`                          | Everything else, fields and cells too. |
+| Label        | 13 / 18     | 500                   | `--os-text-label`, `--os-lh-label`                        | Buttons, field labels, segments.       |
+| Small        | 12 / 16     | 400, 500 on heads     | `--os-text-small`, `--os-lh-small`                        | Help, errors, column heads, badges.    |
+| Current      | body        | 550                   | `--os-weight-current`                                     | Current nav item and current tab.      |
 
-- Faces are IBM Plex Sans and IBM Plex Mono.
-- The package ships them in an optional fonts stylesheet. The main stylesheet ships no font files.
-- A product theme may swap the text and brand faces. The moor fixture uses Figtree and Bricolage Grotesque.
-- Title size is one value for every product. Rank must look the same wherever a person works.
-- Numerals are tabular in the pager count and in table cells that align to the end or are marked numeric, so columns of figures align. Durations and counts align right. Text cells and running text keep the font's own figures, so a hyphen in a name keeps its width.
-- Mono marks text a machine produced. Never use it for labels or prose.
-- Names and values stay in text colour. Only ids, times, subtitles and help text are muted.
+- Faces are Figtree, a variable geometric sans, and JetBrains Mono. The package ships both, latin subset, in an optional fonts stylesheet. The main stylesheet ships no font files. One warm face reads friendly without a second display face.
+- A product theme may swap the faces through `--k-font-text` and `--k-font-mono`.
+- Title size is one value for every product, so rank looks the same wherever a person works.
+- Numerals are tabular in numeric cells, end-aligned cells and big numbers, so figures align.
+- Mono marks text a machine produced, such as ids, hashes and log lines. Never labels or prose.
+- Muted text is a mid neutral at 4.5:1 or more on canvas, sheet and hover. Names and values stay in text colour.
 
 ## Colour
 
-| Token                                                                           | Role                                                                 |
-| ------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| `--os-bg`                                                                       | Window. Light sits one depth step below panes. Dark sits above them. |
-| `--os-raised`                                                                   | Data well.                                                           |
-| `--os-float`                                                                    | Menu, dialog, toast and push buttons.                                |
-| `--os-hover`, `--os-pressed`                                                    | Neutral steps for interaction. `--os-current` is `--os-pressed`.     |
-| `--os-text`                                                                     | Default text, at least 4.5:1 on every surface.                       |
-| `--os-muted`                                                                    | Secondary text, at least 4.5:1.                                      |
-| `--os-disabled`                                                                 | Disabled labels only.                                                |
-| `--os-line`                                                                     | Hairline separators. Also the fill of a disabled control that is on. |
-| `--os-line-strong`                                                              | Region rules and control boundaries, at least 3:1.                   |
-| `--os-rule`                                                                     | The heavy rule under column heads, `--os-rule-heavy` thick.          |
-| `--os-accent`, `--os-accent-fill`, `--os-on-accent`                             | Link and focus text form, the raw fill, and text on that fill.       |
-| `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`                 | Selected data, and its hover and pressed steps.                      |
-| `--os-on-selected`                                                              | Everything on a selected fill.                                       |
-| `--os-primary`, `--os-primary-hover`, `--os-primary-pressed`, `--os-on-primary` | The one filled action per layer.                                     |
-| `--os-chrome`, `--os-chrome-hover`, `--os-chrome-current`                       | Title bar and sidebar fill, hovered link, current link.              |
-| `--os-on-chrome`, `--os-chrome-line`                                            | Text on the chrome, and the edge where it meets the content.         |
-| `--os-ok`, `--os-warn`, `--os-bad`, `--os-info`                                 | Status glyphs. `--os-bad` is also error text.                        |
-| `--os-warn-surface`                                                             | The warn band.                                                       |
-| `--os-band-line`                                                                | Band hairline. Visible only when a light window is flat (depth 0).   |
-| `--os-bad-fill`, `--os-on-bad`                                                  | The filled danger button inside a confirming dialog.                 |
+| Token                                                                           | Role                                                                     |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| `--os-bg`                                                                       | Canvas. A very light neutral leaning to the neutral hue. Dark: L 0.17.   |
+| `--os-raised`                                                                   | Sheet. Paper in light, one step lighter than canvas in dark.             |
+| `--os-float`                                                                    | Menu, tooltip, toast, dialog. Paper in light, two steps up in dark.      |
+| `--os-sunken`                                                                   | Faint band inside a sheet: column heads, disabled fields, neutral badge. |
+| `--os-hover`, `--os-pressed`                                                    | Neutral steps for interaction. `--os-current` is `--os-hover`.           |
+| `--os-text`, `--os-muted`, `--os-disabled`                                      | Ink, mid neutral, inactive.                                              |
+| `--os-line`                                                                     | Hairline: a sheet's edge and the line inside one.                        |
+| `--os-line-field`                                                               | Field edge, one step firmer than a sheet's.                              |
+| `--os-line-strong`                                                              | A 3:1 boundary that alone marks a control: checkbox, switch track.       |
+| `--os-accent`, `--os-accent-fill`, `--os-on-accent`                             | Link and focus text form, the raw fill, and text on that fill.           |
+| `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`                 | Selection tint and its steps.                                            |
+| `--os-on-selected`, `--os-selected-line`                                        | Accent-coloured text on the tint, and a 3:1 accent edge for a tile.      |
+| `--os-primary`, `--os-primary-hover`, `--os-primary-pressed`                    | The one filled action per layer.                                         |
+| `--os-chrome`, `--os-chrome-hover`, `--os-chrome-current`                       | Navigation on the canvas: rest, hovered and current item.                |
+| `--os-ok`, `--os-warn`, `--os-bad`, `--os-info`                                 | Tone marks. `--os-bad` is also error text.                               |
+| `--os-ok-surface`, `--os-warn-surface`, `--os-bad-surface`, `--os-info-surface` | Soft tone tints for badges and banners, each with a `-line` edge.        |
+| `--os-bad-fill`, `--os-on-bad`                                                  | The solid destructive button.                                            |
 
-Accent may appear on selected data, the one primary action, links and focus. It never appears on hover, on current view state, on surfaces, on borders at rest or on text that is not a link.
-
-Status colours appear only on status glyphs, error text and the warn band. Each reaches 3:1 as a glyph. Dark lifts their lightness and keeps their hue.
-
-A step on a fill moves away from the text on it. `--os-primary-hover` and `--os-primary-pressed` mix the fill toward black under light text and toward white under dark text. `--os-selected-hover` and `--os-selected-pressed` follow the same rule at the same 12% and 24%.
-
-A neutral step moves toward the text on it. On the chrome each step is a contrast ratio of 1.15 from the one before it. Hover and current then read the same on every bar. Hover is one step, current is two. The contrast gate holds each neighbouring pair at 1.12 or more.
+- Neutrals are ink mixed into paper. A theme that changes ink, paper and canvas then keeps every step in proportion.
+- Accent defaults to an indigo-violet, strong enough for white text at 4.5:1. The primary button is solid accent with white text at 600.
+- Selection (selected row, tile, current menu item) is a soft accent tint with accent-coloured text, or an accent hairline. Never a solid fill across a row. A solid band shouts louder than the data in it.
+- Status colour sits on the mark only. The label stays in text colour. Dark lifts the lightness of each tone and keeps its hue.
+- A step on a fill moves away from the text on it, by 10% and 20%.
+- Navigation steps on the canvas are fixed contrast ratios, 1.13 for hover and 1.13 squared for current. They then read the same on a warm, a cool and a dark canvas. The contrast gate holds each step at 1.12 or more.
 
 ## Shape
 
-| Role                                            | Radius            | Token                 |
-| ----------------------------------------------- | ----------------- | --------------------- |
-| Panes, tables, bands, rows                      | 0                 | `--os-radius-pane`    |
-| Controls (button, input, select, tab, nav link) | the theme corner  | `--os-radius-control` |
-| Marks (checkbox, menu item)                     | control minus 1px | `--os-radius-mark`    |
-| Floating surfaces                               | control plus 2px  | `--os-radius-float`   |
-| Avatar                                          | round             | `--os-radius-full`    |
+| Role                                                             | Radius (default) | Token                 |
+| ---------------------------------------------------------------- | ---------------- | --------------------- |
+| Checkbox, key cap                                                | 4                | `--os-radius-check`   |
+| Small things in a control or list: menu item, tab, chip, segment | 6                | `--os-radius-mark`    |
+| Controls: button, input, select, segmented track, nav item       | 8                | `--os-radius-control` |
+| Sheets: card, table, menu, toast, banner                         | 12               | `--os-radius-sheet`   |
+| Largest: dialog, side sheet's inner corners                      | 16               | `--os-radius-modal`   |
+| Switch track and thumb, avatar, meter, dots                      | full             | `--os-radius-full`    |
 
-## Edges and elevation
+All derive from `--k-radius` as half, minus 2, itself, plus 4 and plus 8. An inner corner plus its padding then meets the outer corner.
 
-| Surface                           | Edge                                                                    |
-| --------------------------------- | ----------------------------------------------------------------------- |
-| Region (section, well)            | One 1px `--os-line-strong` rule on top. No side or bottom line.         |
-| Well                              | Also one tone step from the window.                                     |
-| Table column heads                | 2px `--os-rule` under them. The heaviest line on any page.              |
-| Rows, pane heads and feet, fields | 1px hairline between them.                                              |
-| Controls                          | 1px boundary in `--os-line-strong`.                                     |
-| Bands                             | Tone only. Warn takes `--os-warn-surface`, the others `--os-raised`.    |
-| Bands in a flat theme             | 1px `--os-band-line` above and below, where the tone step vanished.     |
-| Title bar, sidebar                | 1px `--os-chrome-line` on the side that meets the content.              |
-| Menu, dialog, toast               | `--os-shadow-float`, which carries its own 1px contact ring. No border. |
+## Surfaces and elevation
 
-Lines are horizontal and ranked by weight. The sidebar edge is the one vertical line. Panes never draw a box. A surface gets a line or a shadow, never both.
+| Step  | Surfaces                        | Edge and shadow                                                                          |
+| ----- | ------------------------------- | ---------------------------------------------------------------------------------------- |
+| Sheet | Card, table, field, button, kbd | 1px `--os-line` (fields `--os-line-field`) and `--os-shadow-sheet`, 0 1px 2px at 6% ink. |
+| Float | Menu, tooltip, toast            | 1px `--os-line` and `--os-shadow-float`, 0 8px 24px -6px at 16% ink.                     |
+| Modal | Dialog, side sheet              | `--os-shadow-modal` over `--os-scrim`, a dim with a 3px blur.                            |
+
+- Sidebar and top bar sit on the canvas with no line between them and the content. The current item reads by fill.
+- Inside a sheet, a head carries the title with no line under it. A foot is split off by a hairline.
+- A table placed straight in a card gives up its own sheet, so a sheet never sits in a sheet.
+- In dark, a higher step is first a lighter surface. Shadows only deepen.
 
 ## States
 
-| State                                       | Rule                                                                           |
-| ------------------------------------------- | ------------------------------------------------------------------------------ |
-| Hover                                       | Neutral fill one step toward the text. Never colour.                           |
-| Hover on selected                           | `--os-selected-hover`, one step away from the on-selected text.                |
-| Pressed                                     | Neutral fill two steps toward the text. On selected, `--os-selected-pressed`.  |
-| Selected (row, menu highlight, checked box) | One solid accent fill. Everything on it takes the on-selected colour. No ring. |
-| Current (nav, tab)                          | One neutral fill and weight 500.                                               |
-| Focus                                       | 2px ring in `--os-focus`, the accent text colour, 1px offset. No fill change.  |
-| Disabled                                    | Disabled text, hairline boundary, no fill.                                     |
-| Disabled and on (checked box, switch)       | Mark in disabled colour on a `--os-line` fill, so on and off still differ.     |
-| Link                                        | Underline at rest. Hover and press thicken it to 2px. Never a fill.            |
-| Invalid                                     | Boundary in `--os-bad`, error text in small below the control.                 |
+| State    | Rule                                                                                     |
+| -------- | ---------------------------------------------------------------------------------------- |
+| Hover    | Neutral fill one step toward the text. A field firms its edge. Never colour.             |
+| Pressed  | Neutral fill two steps. A raised button drops its shadow.                                |
+| Selected | Soft accent tint, accent-coloured text. A tile may add `--os-selected-line`.             |
+| Current  | Nav: `--os-chrome-current` and weight 550. Tab: ink and a 2px ink underline.             |
+| Focus    | 2px ring in `--os-focus`. A field adds a soft accent halo outside the ring.              |
+| Checked  | Checkbox and switch take the solid accent fill.                                          |
+| Disabled | Disabled text, a sunken fill and no shadow.                                              |
+| Link     | Accent text, underlined. Breadcrumb ancestors are muted with no underline, ink on hover. |
+| Invalid  | Edge in `--os-bad`, error text in small below the control.                               |
 
-## Status glyphs
+## Status marks
 
-Each status is a drawn 14px shape that reads without colour.
+A small tone mark, then the label in text colour. Each mark reads without colour.
 
-| Status    | Shape                       | Colour       |
-| --------- | --------------------------- | ------------ |
-| Passed    | Disc                        | `--os-ok`    |
-| Failed    | Diamond                     | `--os-bad`   |
-| Running   | Half-filled ring that turns | `--os-info`  |
-| Waiting   | Hourglass                   | `--os-warn`  |
-| Queued    | Empty ring                  | `--os-info`  |
-| Cancelled | Bar                         | `--os-muted` |
+| Glyph            | Shape                     | Colour       |
+| ---------------- | ------------------------- | ------------ |
+| `status-ok`      | Check in a disc           | `--os-ok`    |
+| `status-bad`     | Cross in a disc           | `--os-bad`   |
+| `status-warn`    | Exclamation in a triangle | `--os-warn`  |
+| `status-info`    | i in a disc               | `--os-info`  |
+| `status-run`     | Turning ring              | `--os-info`  |
+| `status-neutral` | Dot                       | `--os-muted` |
 
-Glyphs are filled shapes, not icons from a set. The label beside them stays in text colour.
-
-Running and Queued share `--os-info`. Neither is a result yet, and shape and the turn tell them apart.
+A badge is a chip with the mark corner, a hairline and the soft tint of its tone. The tones are neutral, accent, ok, warn, bad and info. Its text is 12px at 500 in text colour. An optional glyph carries the tone. A banner is a sheet in the same tint with its tone glyph.
 
 ## Density
 
-| Item                | Size                                | Token               |
-| ------------------- | ----------------------------------- | ------------------- |
-| Control height      | 28                                  | `--os-h-control`    |
-| Small control       | 26                                  | `--os-h-control-sm` |
-| Table row           | 32                                  | `--os-h-row`        |
-| Column head row     | 32                                  | `--os-h-head`       |
-| Pane head and foot  | 36                                  | `--os-h-pane-head`  |
-| Title bar           | 40                                  | `--os-h-title-bar`  |
-| Sidebar width       | 224                                 | `--os-w-sidebar`    |
-| Cell padding        | 0 12                                |                     |
-| Button padding      | 0 12, 9 before a glyph, 8 for quiet |                     |
-| Button gap to glyph | 6                                   |                     |
-| Dialog padding      | 16                                  |                     |
-| Toolbar gap         | 2                                   |                     |
-| Filter bar gap      | 8                                   |                     |
-| Page stack gap      | 12                                  |                     |
-| Column gap          | 32                                  |                     |
-| Form label column   | 88, gap 12, rows 10 apart           |                     |
-| Icon and glyph      | 14                                  | `--os-glyph`        |
-| Meter track         | 6                                   | `--os-h-meter`      |
-| Content width       | 1120 max                            |                     |
+Compact, not cramped. Gaps sit on a 4px scale.
+
+| Item               | Size                         | Token               |
+| ------------------ | ---------------------------- | ------------------- |
+| Control height     | 32                           | `--os-h-control`    |
+| Small control      | 28                           | `--os-h-control-sm` |
+| Table and list row | 40, cell padding 0 12        | `--os-h-row`        |
+| Column head row    | 36                           | `--os-h-head`       |
+| Card head and foot | 48                           | `--os-h-pane-head`  |
+| Top bar            | 52                           | `--os-h-title-bar`  |
+| Sidebar width      | 232, padding 12              | `--os-w-sidebar`    |
+| Button padding     | 0 12, sm 0 10, quiet 0 10    |                     |
+| Sheet padding      | 16; dialog and side sheet 20 |                     |
+| Menu padding, item | 6; item 32 high, 0 10        |                     |
+| Underline tab      | 36 high, 16 apart            |                     |
+| Form label column  | 96, gap 12                   |                     |
+| Icon               | 16; status mark 14; badge 12 | `--os-glyph`        |
+| Meter track        | 6, full radius               | `--os-h-meter`      |
+| Content width      | 1120 max                     |                     |
 
 The density gate checks these sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
+
+## Motion
+
+Hover, press and selection ease out in 140ms (`--os-dur-fast`). Overlays fade and grow from 0.98 in 160ms (`--os-dur-overlay`). Skeletons shimmer slowly. Reduced motion turns all of it off. Motion confirms a change and never delays one.
 
 ## Knobs
 
 A product theme sets only these. No theme sets a semantic token. A theme holds 15 declarations at most.
 
-| Knob                                               | Changes                             | Default                  | Range                                        |
-| -------------------------------------------------- | ----------------------------------- | ------------------------ | -------------------------------------------- |
-| `--k-accent`                                       | Selection, primary, link, focus     | blue, L 0.545            | Any hue. Text forms are clamped to contrast. |
-| `--k-hue`                                          | Temperature of all neutrals         | 262                      | 0-360                                        |
-| `--k-chroma`                                       | How far neutrals lean into that hue | 0.01                     | 0-0.02                                       |
-| `--k-paper`                                        | Light pane surface                  | near white               | L 0.97-1                                     |
-| `--k-chrome`                                       | Title bar fill                      | paper                    | Any. Text on it is derived.                  |
-| `--k-radius`                                       | Control corner                      | 3px                      | 2-4px                                        |
-| `--k-depth`                                        | Window below panes, light           | 0.03                     | 0-0.05                                       |
-| `--k-font-text`, `--k-font-brand`, `--k-font-mono` | Faces                               | Plex, then system stacks | One sans, one display, one mono              |
-| `--k-primary`, `--k-on-primary`                    | Primary fill                        | accent                   | Accent or ink                                |
-| `--k-ok`, `--k-warn`, `--k-bad`, `--k-info`        | Status hues                         | green, amber, red, blue  | 3:1 on paper                                 |
+| Knob                                        | Changes                              | Default                 | Range                        |
+| ------------------------------------------- | ------------------------------------ | ----------------------- | ---------------------------- |
+| `--k-accent`                                | Primary, selection, link, focus      | indigo-violet, hue 280  | Any. Text forms are clamped. |
+| `--k-hue`                                   | Neutral lean and dark surfaces       | 280                     | 0-360                        |
+| `--k-chroma`                                | How far neutrals lean into that hue  | 0.008                   | 0-0.02                       |
+| `--k-canvas`                                | Light page under the sheets          | L 0.975, tinted by hue  | L 0.95-0.99                  |
+| `--k-paper`                                 | Light sheet surface                  | white                   | L 0.98-1                     |
+| `--k-ink`                                   | Light text, and every neutral step   | L 0.22, tinted by hue   | L 0.15-0.3                   |
+| `--k-radius`                                | Control corner; every corner follows | 8px                     | 6-10px                       |
+| `--k-font-text`, `--k-font-mono`            | Faces                                | Figtree, JetBrains Mono | One sans, one mono           |
+| `--k-primary`, `--k-on-primary`             | Primary fill                         | accent                  | Accent or ink                |
+| `--k-ok`, `--k-warn`, `--k-bad`, `--k-info` | Status hues                          | green, amber, red, blue | 3:1 on paper                 |
 
-Two products whose accents are near each other must differ in at least two of chrome, depth and radius. The authgear and review fixtures share a blue. authgear therefore takes a pale chrome, a flat sheet (depth 0) and 4px corners.
+Two products whose accents are near each other must differ in canvas, radius or ink. The authgear and review fixtures share a blue. authgear takes a cool tinted canvas and 8px corners, and review takes 6px corners.
 
 ## Composition
 
-| Rule                         | Detail                                                                                                                                            |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| One filled primary per layer | A page and each dialog get one filled button. It goes to the action the layer exists for.                                                         |
-| Embedded forms               | A form inside a page about something else submits with a default push button. When the form is the page, its submit is the primary.               |
-| Destructive                  | Danger text in toolbars. A filled danger button appears only inside a confirming dialog, as that layer's primary.                                 |
-| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the right edge.                                                              |
-| Toolbar buttons              | Flat glyph and label, no box at rest. Outside toolbars a default button is a push button shaped like an input.                                    |
-| Page head                    | Title and subtitle on one baseline when the subtitle fits, else the subtitle wraps under the title at 72ch. Actions stay right of the title line. |
-| Form layout                  | Label column of 88px, control and messages in the second column. Actions start under the controls.                                                |
-| List page hero               | The table well, full width, directly under the filters and any band. Detail panes sit below in a 2:1 split.                                       |
+| Rule                         | Detail                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                           |
+| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                       |
+| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                           |
+| Page head                    | Title, a short subtitle on its baseline that truncates, an optional description under it at 72ch, actions on the title line. |
+| Dialog                       | Title, muted text, then a footer row across the full width with the actions at the end.                                      |
+| Form layout                  | Label column of 96px, control and messages in the second column.                                                             |
+| List page                    | The table sheet under the page head and filters. Detail cards sit below.                                                     |
 
 ## Never
 
-- A box around a pane or a table.
-- A border and a shadow on one surface.
-- Accent on hover, on current state or on a surface.
-- Tint plus ring, or a left rail, for selection.
-- Muted text for names and values.
+- A heavy rule, or a line between the sidebar or top bar and the content.
+- A solid accent fill across a selected row.
+- A sheet inside a sheet.
+- Colour on hover, or a status colour on a label.
 - A second filled button in one layer.
-- A display serif, a gradient or a pill-shaped status badge.
 - A per-product title size.
