@@ -1,0 +1,86 @@
+@layer os.components {
+  /* One sheet at the dialog radius. The text area has no edge of its own and grows with its text up to
+     ten lines, then scrolls. The sheet shows the focus ring while the text area has focus, with the soft
+     halo a field gets. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
+  .root {
+    display: grid;
+    border: 1px solid var(--os-line-field);
+    border-radius: var(--os-radius-modal);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    transition:
+      border-color var(--os-dur-fast) var(--os-ease),
+      box-shadow var(--os-dur-fast) var(--os-ease);
+  }
+  .root:hover {
+    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
+  }
+  .root:is(:focus-visible, :has(.input:focus-visible)) {
+    outline: 2px solid var(--os-focus);
+    outline-offset: 0;
+    box-shadow: 0 0 0 5px var(--os-halo);
+  }
+  .root[data-disabled] {
+    border-color: var(--os-line);
+    background: var(--os-sunken);
+    box-shadow: none;
+    color: var(--os-disabled);
+  }
+  .input {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: calc(var(--os-lh-body) * 2 + var(--os-space-4) + var(--os-space-2));
+    max-height: calc(var(--os-lh-body) * 10 + var(--os-space-4) + var(--os-space-2));
+    margin: 0;
+    padding: var(--os-space-4) var(--os-space-4) var(--os-space-2);
+    border: 0;
+    border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    field-sizing: content;
+    outline: none;
+    resize: none;
+  }
+  .input::placeholder {
+    color: var(--os-muted);
+    opacity: 1;
+  }
+  .input:disabled {
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
+  }
+  .input:disabled::placeholder {
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    padding: var(--os-space-2) var(--os-space-3) var(--os-space-3);
+  }
+  .start,
+  .end {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+  }
+  .start {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .end {
+    flex: none;
+  }
+  .hint {
+    display: inline-flex;
+    gap: 2px;
+    color: var(--os-muted);
+  }
+}
