@@ -66,19 +66,24 @@ const ALL = [
 function AllToasts() {
   const toast = useToast();
   return (
-    <Button
-      onClick={() => {
-        for (const { tone, text, action } of ALL) {
-          toast.add({ text, tone, action: action ? { label: action } : undefined, timeout: 5000 });
-        }
-      }}
-    >
-      Show notifications
-    </Button>
+    <>
+      <Button
+        onClick={() => {
+          for (const { tone, text, action } of ALL) {
+            toast.add({ text, tone, action: action ? { label: action } : undefined, timeout: 0 });
+          }
+        }}
+      >
+        Show notifications
+      </Button>{' '}
+      <Button onClick={() => toast.add({ text: 'Settings saved.', tone: 'ok', timeout: 5000 })}>
+        Show timed notification
+      </Button>
+    </>
   );
 }
 
-/** The button opens one toast of every tone, as a stack. The gates open it, then measure and drive it. */
+/** The first button opens one toast of every tone, with no timer, as a stack. The gates open it, then measure and drive it. The second opens one toast that dismisses itself after 5 s, for the timer rows of the keyboard table. */
 export const AllVariants: Story = {
   render: () => <AllToasts />,
   parameters: { controls: { disable: true } },

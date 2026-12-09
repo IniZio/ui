@@ -10,6 +10,8 @@ const viewLog = button('View log');
 const dismissRun = button('Dismiss Run queued');
 const dismissInfo = button('Dismiss Maintenance starts at 22:00 UTC.');
 const dismissDeploy = button('Dismiss The deploy to production failed.');
+const timedTrigger = button('Show timed notification');
+const dismissSaved = { role: 'button', name: 'Dismiss Settings saved.' } as const;
 
 export default {
   density: [
@@ -29,13 +31,17 @@ export default {
       fontWeight: 500,
       radius: 'control',
     },
-    { name: 'Toast glyph', selector: '.os-toast > svg', height: 14 },
+    {
+      name: 'Toast glyph',
+      selector: '.os-toast > svg:not([popover]:not(:popover-open) *)',
+      height: 14,
+    },
   ],
   open: { activate: trigger, shows: viewLog },
   keyboard: [
     {
-      name: 'opens on Enter under a resting pointer',
-      do: [{ hover: 'corner' }, { focus: trigger }, { press: 'Enter' }],
+      name: 'opens on Enter',
+      do: [{ focus: trigger }, { press: 'Enter' }],
       expect: { shown: viewLog },
     },
     { name: 'the trigger keeps focus', expect: { focused: trigger } },
@@ -45,11 +51,7 @@ export default {
       expect: { hidden: undo },
     },
     { name: 'focus moves to the next toast', expect: { focusIn: stack } },
-    {
-      name: 'focus holds the timer',
-      do: [{ hover: 'outside' }, { wait: 5600 }],
-      expect: { shown: viewLog },
-    },
+    { name: 'the other toasts stay', expect: { shown: viewLog } },
     {
       name: 'the close button closes its toast',
       do: [{ focus: dismissInfo }, { press: 'Enter' }],
@@ -67,19 +69,38 @@ export default {
       expect: { hidden: viewLog },
     },
     {
-      name: 'opens again on Enter',
-      do: [{ hover: 'corner' }, { focus: trigger }, { press: 'Enter' }],
-      expect: { shown: viewLog },
+      name: 'the timer hides the stack after its time',
+      do: [{ focus: timedTrigger }, { press: 'Enter' }, { wait: 5600 }],
+      expect: { timedOut: dismissSaved, after: 5000 },
     },
     {
       name: 'hover holds the timer',
-      do: [{ wait: 5600 }],
-      expect: { shown: viewLog },
+      do: [
+        { focus: timedTrigger },
+        { press: 'Enter' },
+        { hover: 'corner' },
+        { wait: 2000 },
+        { hover: timedTrigger },
+        { wait: 5600 },
+      ],
+      expect: { timedOut: dismissSaved, after: 5000 },
     },
     {
-      name: 'the timer runs out after the pointer leaves',
-      do: [{ hover: trigger }, { wait: 5600 }],
-      expect: { hidden: viewLog },
+      name: 'focus holds the timer',
+      do: [
+        { focus: timedTrigger },
+        { press: 'Enter' },
+        { press: 'Tab' },
+        { wait: 2000 },
+        { focus: timedTrigger },
+        { wait: 5600 },
+      ],
+      expect: { timedOut: dismissSaved, after: 5000 },
+    },
+    {
+      name: 'opens again on Enter',
+      do: [{ focus: trigger }, { press: 'Enter' }],
+      expect: { shown: viewLog },
     },
   ],
 } satisfies ComponentGates;
