@@ -302,6 +302,29 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - When a toast with keyboard focus closes, focus moves to the toast written before it, or else the one after. The timer stays paused.
 - The last toast to close hides the stack. If focus was inside it, focus returns to the element that had it when the stack opened.
 
+## Busy button
+
+```html
+<button
+  type="button"
+  class="os-button"
+  data-variant="primary"
+  data-size="md"
+  aria-busy="true"
+  aria-disabled="true"
+>
+  Save<svg class="os-icon os-button-glyph" aria-hidden="true" data-glyph="status-run">
+    <use href="/static/os/icons.svg#status-run"></use>
+  </svg>
+</button>
+```
+
+- A busy button keeps its variant's fill, border, text colour and size. Hover and press change nothing, and the cursor is `progress`.
+- Write `aria-busy="true" aria-disabled="true"` and no `disabled`, so a person who pressed it keeps focus. The page must ignore presses itself.
+- Write the glyph as the last child, after the label.
+- With a leading icon the glyph takes that icon's place and the label stays. Without one the glyph sits over the label, whose ink turns transparent and whose accessible name stays.
+- The glyph turns. Reduced motion shows it still.
+
 ## Icon button
 
 ```html

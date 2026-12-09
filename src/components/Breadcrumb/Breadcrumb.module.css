@@ -1,0 +1,78 @@
+@layer os.components {
+  /* Ancestors are muted links, the current page is text in the strong weight. A chevron drawn by CSS
+     sits between items, so it is neither markup nor read aloud. An item never wraps: a long label
+     is cut with an ellipsis, and its full text stays in the DOM as the accessible name. The current page
+     gives up width first, so the ancestors stay readable. */
+  .root {
+    display: block;
+    min-width: 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .list {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .item:last-child {
+    flex: 1 1 0;
+    min-width: 12ch;
+  }
+  .item + .item::before {
+    content: '';
+    flex: none;
+    box-sizing: border-box;
+    width: 5px;
+    height: 5px;
+    margin-inline: 6px 10px;
+    border-top: 1px solid var(--os-line-strong);
+    border-right: 1px solid var(--os-line-strong);
+    transform: rotate(45deg);
+  }
+  .item + .item:dir(rtl)::before {
+    transform: rotate(-135deg);
+  }
+  .link,
+  .current {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .link {
+    color: var(--os-muted);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .link:hover,
+  .link:active {
+    text-decoration-thickness: 2px;
+  }
+  .link:active {
+    text-underline-offset: 1px;
+  }
+  .link:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: 1px;
+  }
+  .current {
+    color: var(--os-text);
+    font-weight: var(--os-weight-strong);
+  }
+}
