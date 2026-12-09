@@ -62,11 +62,12 @@ Product code composes components and writes no colour, font size, border or pixe
 | `--os-hover`, `--os-pressed`                                                    | Neutral steps for interaction. `--os-current` is `--os-hover`.           |
 | `--os-text`, `--os-muted`, `--os-faint`, `--os-disabled`                        | Ink, mid neutral, a step under it, inactive.                             |
 | `--os-line`                                                                     | Hairline: a sheet's edge and the line inside one.                        |
-| `--os-line-field`                                                               | Field edge, one step firmer than a sheet's.                              |
+| `--os-line-field`                                                               | Field edge: input, textarea, select. 3:1 on canvas and sheet.            |
+| `--os-rule`                                                                     | One step firmer than a hairline: separator rule, button and key edges.   |
 | `--os-line-strong`                                                              | A 3:1 boundary that alone marks a control: checkbox, switch track.       |
 | `--os-accent`, `--os-accent-fill`, `--os-on-accent`                             | Link and focus text form, the raw fill, and text on that fill.           |
 | `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`                 | Selection tint and its steps.                                            |
-| `--os-on-selected`, `--os-selected-line`                                        | Accent-coloured text on the tint, and a 3:1 accent edge for a tile.      |
+| `--os-on-selected`, `--os-selected-line`                                        | Accent text on the tint (menu, toggle), and a 3:1 accent edge and ring.  |
 | `--os-primary`, `--os-primary-hover`, `--os-primary-pressed`                    | The one filled action per layer.                                         |
 | `--os-chrome`, `--os-chrome-hover`, `--os-chrome-current`                       | Navigation on the canvas: rest, hovered and current item.                |
 | `--os-ok`, `--os-warn`, `--os-bad`, `--os-info`                                 | Tone marks. `--os-bad` is also error text.                               |
@@ -75,7 +76,7 @@ Product code composes components and writes no colour, font size, border or pixe
 
 - Neutrals are ink mixed into paper. A theme that changes ink, paper and canvas then keeps every step in proportion.
 - Accent defaults to an indigo-violet, strong enough for white text at 4.5:1. The primary button is solid accent with white text at 600.
-- Selection (selected row, tile, current menu item) is a soft accent tint with accent-coloured text, or an accent hairline. Never a solid fill across a row. A solid band shouts louder than the data in it.
+- A selected row is a soft accent tint behind the row and nothing else. Text stays ink, muted stays muted, status marks and meter fills keep their tone, at rest, on hover and when pressed. A highlighted menu item and a toggle that is on may take accent text. Never a solid fill across a row. A solid band shouts louder than the data in it.
 - Status colour sits on the mark only. The label stays in text colour. Dark lifts the lightness of each tone and keeps its hue.
 - A step on a fill moves away from the text on it, by 10% and 20%.
 - Navigation steps on the canvas are fixed contrast ratios, 1.13 for hover and 1.13 squared for current. They then read the same on a warm, a cool and a dark canvas. The contrast gate holds each step at 1.12 or more.
@@ -95,11 +96,12 @@ All derive from `--k-radius` as half, minus 2, itself, plus 4 and plus 8. An inn
 
 ## Surfaces and elevation
 
-| Step  | Surfaces                        | Edge and shadow                                                                          |
-| ----- | ------------------------------- | ---------------------------------------------------------------------------------------- |
-| Sheet | Card, table, field, button, kbd | 1px `--os-line` (fields `--os-line-field`) and `--os-shadow-sheet`, 0 1px 2px at 6% ink. |
-| Float | Menu, tooltip, toast            | 1px `--os-line` and `--os-shadow-float`, 0 8px 24px -6px at 16% ink.                     |
-| Modal | Dialog, side sheet              | `--os-shadow-modal` over `--os-scrim`, a dim with a 3px blur.                            |
+| Step  | Surfaces                 | Edge and shadow                                                                            |
+| ----- | ------------------------ | ------------------------------------------------------------------------------------------ |
+| Sheet | Card, table, button, kbd | 1px `--os-line` (button, kbd `--os-rule`) and `--os-shadow-sheet`, 0 1px 2px at 6% ink.    |
+| Field | Input, textarea, select  | 1px `--os-line-field`, 3:1 on canvas and sheet. No shadow, so the edge alone marks it.     |
+| Float | Menu, tooltip, toast     | 1px `--os-line` and `--os-shadow-float`, 0 8px 24px -6px at 16% ink.                       |
+| Modal | Dialog, side sheet       | `--os-shadow-modal` over `--os-scrim`, a neutral dim with no blur. The page stays legible. |
 
 - Sidebar and top bar sit on the canvas with no line between them and the content. The current item reads by fill. The top bar spans the full width, and its brand starts at 22px, in line with the sidebar labels.
 - Inside a sheet, a head carries the title with no line under it. A foot is split off by a hairline.
@@ -110,11 +112,11 @@ All derive from `--k-radius` as half, minus 2, itself, plus 4 and plus 8. An inn
 
 | State    | Rule                                                                                     |
 | -------- | ---------------------------------------------------------------------------------------- |
-| Hover    | Neutral fill one step toward the text. A field firms its edge. Never colour.             |
+| Hover    | Neutral fill one step toward the text. A field or button firms its edge. Never colour.   |
 | Pressed  | Neutral fill two steps. A raised button drops its shadow.                                |
-| Selected | Soft accent tint, accent-coloured text. A tile may add `--os-selected-line`.             |
+| Selected | Soft accent tint behind the item. A row keeps its text colours; a toggle takes accent.   |
 | Current  | Nav: `--os-chrome-current` and weight 550. Tab: ink and a 2px ink underline.             |
-| Focus    | 2px ring in `--os-focus`. A field adds a soft accent halo outside the ring.              |
+| Focus    | 2px `--os-focus` ring, 3:1 on every surface, 2px gap. A field: no gap, a soft halo.      |
 | Checked  | Checkbox and switch take the solid accent fill.                                          |
 | Disabled | Disabled text, a sunken fill and no shadow.                                              |
 | Link     | Accent text, underlined. Breadcrumb ancestors are muted with no underline, ink on hover. |
@@ -189,15 +191,15 @@ Two products whose accents are near each other must differ in canvas, radius or 
 
 ## Composition
 
-| Rule                         | Detail                                                                                                                       |
-| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                           |
-| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                       |
-| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                           |
-| Page head                    | Title, a short subtitle on its baseline that truncates, an optional description under it at 72ch, actions on the title line. |
-| Dialog                       | Title, muted text, then a footer row across the full width with the actions at the end.                                      |
-| Form layout                  | Label column of 96px, control and messages in the second column.                                                             |
-| List page                    | The table sheet under the page head and filters. Detail cards sit below.                                                     |
+| Rule                         | Detail                                                                                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                      |
+| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                  |
+| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                      |
+| Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line. |
+| Dialog                       | Title, muted text, then a footer row across the full width with the actions at the end.                                                 |
+| Form layout                  | Label column of 96px, control and messages in the second column.                                                                        |
+| List page                    | The table sheet under the page head and filters. Detail cards sit below.                                                                |
 
 ## Never
 

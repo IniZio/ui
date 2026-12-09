@@ -1,6 +1,6 @@
 @layer os.components {
   /* A small tone mark (dot, check, warning, cross, turning ring) and the label in the text colour.
-     On a selected row both take the on-selected colour. */
+     On a selected row both keep their colour. */
   .root {
     display: inline-flex;
     align-items: baseline;
@@ -33,12 +33,6 @@
     .root[data-tone='run'] > svg {
       animation: turn 1.2s linear infinite;
     }
-  }
-  :is([data-selected], [aria-selected='true']) .root {
-    color: var(--os-on-selected);
-  }
-  :is([data-selected], [aria-selected='true']) .root[data-tone] > svg {
-    color: var(--os-on-selected);
   }
   @keyframes turn {
     to {

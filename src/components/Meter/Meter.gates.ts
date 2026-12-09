@@ -24,6 +24,11 @@ export default {
       lineHeight: 20,
       fontWeight: 400,
     },
+    {
+      name: 'Meter bad fill on a selected row keeps its tone',
+      selector: '[data-selected] .os-meter-bar[data-tone="bad"]',
+      color: 'bad',
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

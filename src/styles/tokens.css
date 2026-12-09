@@ -59,17 +59,21 @@
       color-mix(in oklab, var(--k-ink) 9%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.1) c h)
     );
-    /* A field edge, one step firmer than a sheet's. */
+    /* A field edge: input, textarea, select. 3:1 on the canvas and on a sheet. */
     --os-line-field: light-dark(
-      color-mix(in oklab, var(--k-ink) 16%, var(--k-paper)),
-      oklch(from var(--os-dark) calc(l + 0.17) c h)
+      color-mix(in oklab, var(--k-ink) 47%, var(--k-paper)),
+      oklch(from var(--os-dark) calc(l + 0.36) c h)
     );
     /* A boundary that alone identifies a control (checkbox, switch track): 3:1 or more. */
     --os-line-strong: light-dark(
       color-mix(in oklab, var(--k-ink) 55%, var(--k-paper)),
       oklch(0.6 calc(var(--k-chroma) * 1.6) var(--k-hue))
     );
-    --os-rule: var(--os-line-field);
+    /* One step firmer than a hairline: a separator rule, and the edge of a button and a key cap. */
+    --os-rule: light-dark(
+      color-mix(in oklab, var(--k-ink) 16%, var(--k-paper)),
+      oklch(from var(--os-dark) calc(l + 0.17) c h)
+    );
     --os-rule-heavy: 2px;
     --os-ink: var(--os-text);
     --os-on-ink: light-dark(var(--k-paper), var(--os-dark));
@@ -83,18 +87,18 @@
       oklch(from var(--k-accent) min(l, 0.48) c h),
       oklch(from var(--k-accent) max(l, 0.78) calc(c * 0.8) h)
     );
-    /* Selection is a soft accent tint with accent-coloured text, never a solid fill. */
+    /* Selection is a soft accent tint, never a solid fill. Muted text holds 4.5:1 on every step. */
     --os-selected: light-dark(
-      color-mix(in oklab, var(--k-accent) 9%, var(--k-paper)),
-      color-mix(in oklab, var(--k-accent) 20%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 8%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 18%, var(--os-raised))
     );
     --os-selected-hover: light-dark(
-      color-mix(in oklab, var(--k-accent) 13%, var(--k-paper)),
-      color-mix(in oklab, var(--k-accent) 26%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 11%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 22%, var(--os-raised))
     );
     --os-selected-pressed: light-dark(
-      color-mix(in oklab, var(--k-accent) 17%, var(--k-paper)),
-      color-mix(in oklab, var(--k-accent) 32%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 14%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 26%, var(--os-raised))
     );
     --os-on-selected: light-dark(
       oklch(from var(--k-accent) min(l, 0.42) min(c, 0.16) h),
@@ -118,7 +122,7 @@
       var(--os-primary-away) 20%
     );
     --os-thumb: light-dark(var(--k-paper), oklch(0.97 0.004 var(--k-hue)));
-    --os-focus: var(--os-accent);
+    --os-focus: var(--os-selected-line);
     --os-halo: color-mix(in oklab, var(--k-accent) 18%, transparent);
 
     /* ---- navigation on the canvas. Steps are a fixed contrast ratio from the canvas (1.13 for hover,
@@ -248,11 +252,7 @@
       0 4px 12px -4px light-dark(oklch(from var(--os-shadow-ink) l c h / 0.08), oklch(0 0 0 / 0.35)),
       0 24px 56px -12px
         light-dark(oklch(from var(--os-shadow-ink) l c h / 0.24), oklch(0 0 0 / 0.65));
-    --os-scrim: light-dark(
-      oklch(0.25 0.02 var(--k-hue) / 0.22),
-      oklch(0.08 0.01 var(--k-hue) / 0.6)
-    );
-    --os-scrim-blur: 3px;
+    --os-scrim: light-dark(oklch(0.2 0 0 / 0.2), oklch(0 0 0 / 0.5));
     --os-ease: cubic-bezier(0.2, 0, 0, 1);
     --os-dur-fast: 140ms;
     --os-dur-overlay: 160ms;

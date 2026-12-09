@@ -115,7 +115,6 @@
   height: var(--os-h-row);
   padding: 0 12px;
   background: var(--os-selected);
-  color: var(--os-on-selected);
 }
 
 .specimen-well {

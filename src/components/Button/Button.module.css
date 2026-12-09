@@ -1,5 +1,5 @@
 @layer os.components {
-  /* A default button is a small sheet: paper, a field hairline and the sheet shadow, the same height and
+  /* A default button is a small sheet: paper, a rule hairline and the sheet shadow, the same height and
      corner as an input. Primary and destructive are solid fills. Quiet and danger have no box at rest. */
   .root {
     display: inline-flex;
@@ -9,7 +9,7 @@
     height: var(--os-h-control);
     min-width: 64px;
     padding: 0 12px;
-    border: 1px solid var(--os-line-field);
+    border: 1px solid var(--os-rule);
     border-radius: var(--os-radius-control);
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
@@ -26,7 +26,8 @@
       box-shadow var(--os-dur-fast) var(--os-ease);
   }
   .root:where(:not([aria-busy='true'])):hover {
-    background: var(--os-hover);
+    border-color: color-mix(in oklch, var(--os-rule), var(--os-line-strong) 35%);
+    background: color-mix(in oklab, var(--os-raised), var(--os-text) 4%);
   }
   .root:where(:not([aria-busy='true'])):active {
     background: var(--os-pressed);

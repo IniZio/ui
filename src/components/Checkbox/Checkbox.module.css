@@ -88,7 +88,7 @@
   .input:disabled,
   .input[aria-disabled='true'],
   .input[data-disabled] {
-    border-color: var(--os-line-field);
+    border-color: var(--os-rule);
     background: var(--os-sunken);
     box-shadow: none;
   }
@@ -97,8 +97,8 @@
       [aria-disabled='true'],
       [data-disabled]
     ) {
-    border-color: var(--os-line-field);
-    background: var(--os-line-field);
+    border-color: var(--os-rule);
+    background: var(--os-rule);
   }
   .tick,
   .dash {

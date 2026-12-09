@@ -42,6 +42,16 @@ export default {
       lineHeight: 16,
       padding: CELL_PADDING,
     },
+    {
+      name: 'Table selected row text stays ink',
+      selector: '.os-table tbody tr[data-selected] td:nth-child(3)',
+      color: 'text',
+    },
+    {
+      name: 'Table selected row id stays muted',
+      selector: '.os-table tbody tr[data-selected] td[data-kind="id"]',
+      color: 'muted',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
   slots: ['.os-table th', '.os-table td'],

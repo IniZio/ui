@@ -104,13 +104,4 @@
       background-position-x: 100%;
     }
   }
-
-  /* On a selected row the accent fill would vanish, so the bar takes the on-selected colour. */
-  :is([data-selected], [aria-selected='true']) .bar {
-    background-color: color-mix(in oklch, var(--os-on-selected) 30%, transparent);
-    color: var(--os-on-selected);
-  }
-  :is([data-selected], [aria-selected='true']) .root {
-    color: var(--os-on-selected);
-  }
 }

@@ -78,7 +78,7 @@
     background: var(--os-line);
   }
   .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
-    background: var(--os-line-field);
+    background: var(--os-rule);
   }
   .thumb {
     align-self: center;
@@ -98,7 +98,7 @@
   .input:disabled ~ .thumb,
   .input[aria-disabled='true'] ~ .thumb,
   .input[data-disabled] ~ .thumb {
-    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-line-field));
+    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-rule));
     box-shadow: none;
   }
   .input:checked ~ .thumb:dir(rtl) {

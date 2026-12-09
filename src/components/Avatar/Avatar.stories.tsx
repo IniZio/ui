@@ -4,7 +4,7 @@ import { Avatar } from './Avatar';
 
 const SIZES = ['sm', 'md', 'lg'] as const;
 const PEOPLE = [
-  { label: 'two words', name: 'Newman Chan' },
+  { label: 'two words', name: 'Priya Nair' },
   { label: 'one word', name: 'Ada' },
   { label: 'three words', name: 'Clara Winifred Hutton' },
   { label: 'accented', name: 'Ünal Öz' },
@@ -14,7 +14,7 @@ const PEOPLE = [
 const meta = {
   title: 'Base Components/Data Display/Avatar',
   component: Avatar,
-  args: { name: 'Newman Chan', size: 'md' },
+  args: { name: 'Priya Nair', size: 'md' },
   argTypes: {
     name: { control: 'text', description: 'Who the avatar stands for.' },
     initials: { control: 'text', description: 'Letters to show. Defaults to the name initials.' },

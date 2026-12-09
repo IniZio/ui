@@ -8,7 +8,6 @@
     border: 1px solid var(--os-line-field);
     border-radius: var(--os-radius-control);
     background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
