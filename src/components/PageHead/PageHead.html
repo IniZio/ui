@@ -1,9 +1,11 @@
 <div class="specimen-stack">
   <div class="os-page-head">
-    <h1 class="os-page-head-title" tabindex="-1">Runs</h1>
-    <p class="os-page-head-subtitle">24 runs in the last 7 days</p>
+    <div>
+      <h1 class="os-page-head-title" tabindex="-1">Runs</h1>
+      <p class="os-page-head-subtitle">24 runs in the last 7 days</p>
+    </div>
     <div class="os-page-head-actions" data-toolbar="">
-      <button class="os-button" type="button" data-variant="quiet" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="export"><use href="/dist/icons.svg#export"></use></svg>Export</button>
+      <button class="os-button" type="button" data-variant="quiet" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="upload"><use href="/dist/icons.svg#upload"></use></svg>Export</button>
       <button class="os-button" type="button" data-variant="default" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="funnel"><use href="/dist/icons.svg#funnel"></use></svg>Filter</button>
       <button class="os-button" type="button" data-variant="default" data-size="md" disabled><svg class="os-icon" aria-hidden="true" data-glyph="pause"><use href="/dist/icons.svg#pause"></use></svg>Pause</button>
       <button class="os-button" type="button" data-variant="danger" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="stop"><use href="/dist/icons.svg#stop"></use></svg>Cancel all</button>
@@ -11,10 +13,23 @@
     </div>
   </div>
   <div class="os-page-head">
-    <h1 class="os-page-head-title" tabindex="-1">Releases</h1>
-    <p class="os-page-head-subtitle">24 runs in the last 7 days</p>
+    <div>
+      <h1 class="os-page-head-title" tabindex="-1">Releases</h1>
+      <p class="os-page-head-subtitle">24 runs in the last 7 days</p>
+    </div>
   </div>
   <div class="os-page-head">
-    <h1 class="os-page-head-title" tabindex="-1">Settings</h1>
+    <div>
+      <h1 class="os-page-head-title" tabindex="-1">Settings</h1>
+    </div>
+  </div>
+  <div class="os-page-head" data-example="long">
+    <div>
+      <h1 class="os-page-head-title" tabindex="-1">Pipelines</h1>
+      <p class="os-page-head-subtitle">Every run from the last seven days, grouped by pipeline. Reruns keep the original start time, so a retried run appears once with its latest result, and cancelled runs stay listed.</p>
+    </div>
+    <div class="os-page-head-actions" data-toolbar="">
+      <button class="os-button" type="button" data-variant="primary" data-size="md"><svg class="os-icon" aria-hidden="true" data-glyph="play"><use href="/dist/icons.svg#play"></use></svg>Rerun failed</button>
+    </div>
   </div>
 </div>

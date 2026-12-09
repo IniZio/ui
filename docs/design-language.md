@@ -14,20 +14,20 @@ A working tool should read like a well-made instrument.
 
 ## Type
 
-| Role         | Size / line | Weight                | Tokens                                                    | Use                                                    |
-| ------------ | ----------- | --------------------- | --------------------------------------------------------- | ------------------------------------------------------ |
-| Page title   | 28 / 32     | 600, tracking -0.02em | `--os-text-title`, `--os-lh-title`, `--os-tracking-title` | One per page. Shares a baseline with its subtitle.     |
-| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                    | Pane and dialog titles, product name in the title bar. |
-| Body         | 13 / 18     | 400                   | `--os-text-body`, `--os-lh-body`                          | Everything else.                                       |
-| Strong       | 13 / 18     | 500                   | `--os-weight-strong`                                      | Buttons, current nav item, current tab.                |
-| Small        | 12 / 16     | 400                   | `--os-text-small`, `--os-lh-small`                        | Help, errors, pager label, column heads at 600.        |
-| Mono         | 12          | 400                   | `--os-font-mono`                                          | Ids, hashes, log lines.                                |
+| Role         | Size / line | Weight                | Tokens                                                    | Use                                                               |
+| ------------ | ----------- | --------------------- | --------------------------------------------------------- | ----------------------------------------------------------------- |
+| Page title   | 28 / 32     | 600, tracking -0.02em | `--os-text-title`, `--os-lh-title`, `--os-tracking-title` | One per page. Shares a baseline with its subtitle when that fits. |
+| Section head | 16 / 22     | 600                   | `--os-text-section`, `--os-lh-section`                    | Pane and dialog titles, product name in the title bar.            |
+| Body         | 13 / 18     | 400                   | `--os-text-body`, `--os-lh-body`                          | Everything else.                                                  |
+| Strong       | 13 / 18     | 500                   | `--os-weight-strong`                                      | Buttons, current nav item, current tab.                           |
+| Small        | 12 / 16     | 400                   | `--os-text-small`, `--os-lh-small`                        | Help, errors, pager label, column heads at 600.                   |
+| Mono         | 12          | 400                   | `--os-font-mono`                                          | Ids, hashes, log lines.                                           |
 
 - Faces are IBM Plex Sans and IBM Plex Mono.
 - The package ships them in an optional fonts stylesheet. The main stylesheet ships no font files.
 - A product theme may swap the text and brand faces. The moor fixture uses Figtree and Bricolage Grotesque.
 - Title size is one value for every product. Rank must look the same wherever a person works.
-- Numerals in tables and the pager count are tabular, so columns of figures align. Durations and counts align right. Running text keeps the font's own figures.
+- Numerals are tabular in the pager count and in table cells that align to the end or are marked numeric, so columns of figures align. Durations and counts align right. Text cells and running text keep the font's own figures, so a hyphen in a name keeps its width.
 - Mono marks text a machine produced. Never use it for labels or prose.
 - Names and values stay in text colour. Only ids, times, subtitles and help text are muted.
 
@@ -169,16 +169,16 @@ Two products whose accents are near each other must differ in at least two of ch
 
 ## Composition
 
-| Rule                         | Detail                                                                                                                              |
-| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| One filled primary per layer | A page and each dialog get one filled button. It goes to the action the layer exists for.                                           |
-| Embedded forms               | A form inside a page about something else submits with a default push button. When the form is the page, its submit is the primary. |
-| Destructive                  | Danger text in toolbars. A filled danger button appears only inside a confirming dialog, as that layer's primary.                   |
-| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the right edge.                                                |
-| Toolbar buttons              | Flat glyph and label, no box at rest. Outside toolbars a default button is a push button shaped like an input.                      |
-| Page head                    | Title and subtitle on one line, actions to the right on the same line.                                                              |
-| Form layout                  | Label column of 88px, control and messages in the second column. Actions start under the controls.                                  |
-| List page hero               | The table well, full width, directly under the filters and any band. Detail panes sit below in a 2:1 split.                         |
+| Rule                         | Detail                                                                                                                                            |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| One filled primary per layer | A page and each dialog get one filled button. It goes to the action the layer exists for.                                                         |
+| Embedded forms               | A form inside a page about something else submits with a default push button. When the form is the page, its submit is the primary.               |
+| Destructive                  | Danger text in toolbars. A filled danger button appears only inside a confirming dialog, as that layer's primary.                                 |
+| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the right edge.                                                              |
+| Toolbar buttons              | Flat glyph and label, no box at rest. Outside toolbars a default button is a push button shaped like an input.                                    |
+| Page head                    | Title and subtitle on one baseline when the subtitle fits, else the subtitle wraps under the title at 72ch. Actions stay right of the title line. |
+| Form layout                  | Label column of 88px, control and messages in the second column. Actions start under the controls.                                                |
+| List page hero               | The table well, full width, directly under the filters and any band. Detail panes sit below in a 2:1 split.                                       |
 
 ## Never
 
