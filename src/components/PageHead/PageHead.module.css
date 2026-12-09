@@ -1,22 +1,24 @@
 @layer os.components {
-  /* The text block is a grid. Row one holds the title and a short subtitle on the title's baseline; the
-     subtitle stays on one line and truncates. Row two holds the description, a muted paragraph under the
-     title that breaks at 72ch. Actions stay at the right of the title line. */
+  /* The text block is a wrapping row. The subtitle sits on the title's baseline while it fits whole;
+     otherwise it drops to its own line under the title, where it stays on one line and truncates. The
+     description always takes a line of its own and breaks at 72ch. Actions stay at the right of the
+     title line. */
   .root {
     display: flex;
     align-items: flex-start;
     gap: 16px;
   }
   .root > :first-child {
-    display: grid;
+    display: flex;
     flex: 1 1 auto;
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    flex-wrap: wrap;
     align-items: baseline;
     column-gap: 12px;
     min-width: 0;
   }
   .title {
-    grid-column: 1;
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: var(--os-text-title);
     line-height: var(--os-lh-title);
     font-weight: var(--os-weight-title);
@@ -26,8 +28,9 @@
     outline: none;
   }
   .subtitle {
-    grid-column: 2;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     color: var(--os-muted);
     font-size: var(--os-text-body);
@@ -35,8 +38,13 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .root > :first-child::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
   .description {
-    grid-column: 1 / -1;
+    order: 2;
     max-width: 72ch;
     margin-top: 6px;
     color: var(--os-muted);
