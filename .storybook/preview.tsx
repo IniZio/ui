@@ -49,6 +49,7 @@ const preview: Preview = {
           ['Colors', 'Typography', 'Spacing', 'Radius', 'Elevation', 'Motion', '*'],
           'Base Components',
           ['Forms', 'Feedback', 'Overlays', 'Navigation', 'Data Display'],
+          'Screens',
         ],
       },
     },
