@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 
 const css = await readFile(
   fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
@@ -29,7 +29,7 @@ const measure = (selector) =>
   page.locator(selector).evaluate((root) => {
     const rect = (el) => el.getBoundingClientRect();
     const baseline = (el) => {
-      const probe = document.createElement('span');
+      const probe = el.ownerDocument.createElement('span');
       probe.style.cssText = 'display:inline-block;width:0;height:0';
       el.append(probe);
       const y = rect(probe).bottom;
@@ -39,7 +39,7 @@ const measure = (selector) =>
     const title = root.querySelector('.os-page-head-title');
     const subtitle = root.querySelector('.os-page-head-subtitle');
     const actions = root.querySelector('.os-page-head-actions');
-    const measureBox = document.createElement('i');
+    const measureBox = root.ownerDocument.createElement('i');
     measureBox.style.cssText = 'display:block;width:72ch;height:0';
     subtitle.append(measureBox);
     const cap = rect(measureBox).width;

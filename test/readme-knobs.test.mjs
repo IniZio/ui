@@ -2,7 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { URL, fileURLToPath } from 'node:url';
 
 const osCss = await readFile(
   fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
@@ -25,19 +25,31 @@ before(async () => {
 });
 after(() => browser?.close());
 
+const probe = (property, value) =>
+  page.locator('body').evaluate(
+    (body, [p, v]) => {
+      const doc = body.ownerDocument;
+      const el = doc.createElement('i');
+      el.style.setProperty(p, v);
+      body.append(el);
+      const computed = doc.defaultView.getComputedStyle(el).getPropertyValue(p);
+      el.remove();
+      return computed;
+    },
+    [property, value],
+  );
 const read = (name) =>
-  page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim(), name);
-const colorOf = (token) =>
-  page.evaluate((t) => {
-    const probe = document.createElement('i');
-    probe.style.color = `var(${t})`;
-    document.body.append(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, token);
+  page
+    .locator('html')
+    .evaluate(
+      (root, n) => root.ownerDocument.defaultView.getComputedStyle(root).getPropertyValue(n).trim(),
+      name,
+    );
 const button = (prop) =>
-  page.locator('.os-button').evaluate((el, p) => getComputedStyle(el)[p], prop);
+  page
+    .locator('.os-button')
+    .evaluate((el, p) => el.ownerDocument.defaultView.getComputedStyle(el)[p], prop);
+const colorOf = (token) => probe('color', `var(${token})`);
 
 test('the README knob block changes the accent, the hue and the text face of the package', async () => {
   const before = {
@@ -55,16 +67,7 @@ test('the README knob block changes the accent, the hue and the text face of the
 
 test('dark mode follows the product color-scheme', async () => {
   await page.addStyleTag({ content: knobs });
-  const surface = () =>
-    page.evaluate(() => {
-      const probe = document.createElement('i');
-      probe.style.background = 'var(--os-bg)';
-      document.body.append(probe);
-      const color = getComputedStyle(probe).backgroundColor;
-      probe.remove();
-      return color;
-    });
-  const light = await surface();
+  const light = await probe('background-color', 'var(--os-bg)');
   await page.addStyleTag({ content: ':root { color-scheme: dark; }' });
-  assert.notEqual(await surface(), light);
+  assert.notEqual(await probe('background-color', 'var(--os-bg)'), light);
 });
