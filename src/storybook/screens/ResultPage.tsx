@@ -32,12 +32,13 @@ const NOT_DONE = [
 function Thumbnail({ shot }: { shot: Shot }) {
   return (
     <figure className="scr-stack-1">
-      <Panel
-        variant="well"
+      <div
+        className="os-panel"
+        data-variant="well"
         role="img"
         aria-label={`Screenshot of the storefront, ${shot.caption.slice(3).toLowerCase()}`}
       >
-        <div className="scr-stack-2">
+        <div className="os-panel-body scr-stack-2">
           <div className="scr-between">
             <Text size="small" weight="strong">
               Harbor &amp; Co.
@@ -54,7 +55,7 @@ function Thumbnail({ shot }: { shot: Shot }) {
             ))}
           </div>
         </div>
-      </Panel>
+      </div>
       <figcaption>
         <Text size="small" tone="muted">
           {shot.caption}
