@@ -1,5 +1,5 @@
 .PHONY: setup audit lint format check-format build test storybook storybook-build gates ci
-.PHONY: check-public-api update-public-api check-themes list-checks
+.PHONY: check-public-api update-public-api check-themes list-checks screens
 
 setup:
 	pnpm install --frozen-lockfile
@@ -43,5 +43,8 @@ gates: build storybook-build
 
 list-checks: storybook-build
 	pnpm list-checks
+
+screens: storybook-build
+	node scripts/shoot-screens.mjs
 
 ci: setup check-format lint build check-public-api check-themes test storybook-build gates
