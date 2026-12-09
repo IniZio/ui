@@ -15,7 +15,7 @@ A product built only from the package loads base.css before os.css. base.css sty
 <script src="/static/os/os.js" defer></script>
 ```
 
-A product that keeps its own page styles leaves base.css out. os.css then changes only elements with an `os-*` class and what sits inside them.
+A product that keeps its own page styles leaves base.css out. os.css then changes only package elements. Those carry an `os-*` class, or a component always renders them, such as the cells of an `os-table`. Content the product puts inside a package element keeps the product's styles. A paragraph in a panel body or a link in a table cell is such content. It inherits the package font and colour. No margin, list, link or focus-ring rule reaches it. A link the package should style carries the component's class, as in `<a class="os-banner-link" href="/review">Review</a>` inside `os-banner-action`.
 
 - A product whose CSS uses cascade layers declares the order once, before any stylesheet loads, as in `@layer theme, base, os, components, utilities;`. The package's layers all sit under `os`.
 - Dark mode follows `color-scheme`. Set `data-scheme="dark"` on `<html>`, or keep the product's own rule, such as `:root.dark { color-scheme: dark; }`.

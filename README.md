@@ -8,7 +8,7 @@ This repo is a tracer bullet. It builds the package and the Storybook. Two compo
 
 The package loads in one of two ways.
 
-**As a guest**, beside a product's own styles. Load os.css only. It styles package elements and sets `--os-*` tokens on `:root`. It touches no other element, so the product's body font, buttons and links stay as they are.
+**As a guest**, beside a product's own styles. Load os.css only. It styles package elements and sets `--os-*` tokens on `:root`. It touches no other element, so the product's body font, buttons and links stay as they are. That holds inside a package element too. Take a paragraph, list, link or button that the product passes into a panel, table cell, dialog or sheet. It inherits the package font and colour. It keeps the product's margins, markers, link colour and focus ring.
 
 ```ts
 import '@inizio/ui/fonts.css'; // optional: IBM Plex Sans and Mono
