@@ -79,6 +79,7 @@
   .input:disabled ~ .thumb,
   .input[aria-disabled='true'] ~ .thumb,
   .input[data-disabled] ~ .thumb {
+    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-line-field));
     box-shadow: none;
   }
   .input:checked ~ .thumb:dir(rtl) {

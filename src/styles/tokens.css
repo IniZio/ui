@@ -29,40 +29,40 @@
     --os-raised: light-dark(var(--k-paper), oklch(from var(--os-dark) calc(l + 0.035) c h));
     --os-float: light-dark(var(--k-paper), oklch(from var(--os-dark) calc(l + 0.065) c h));
     --os-sunken: light-dark(
-      color-mix(in oklch, var(--k-ink) 3.5%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 3.5%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.012) c h)
     );
     --os-hover: light-dark(
-      color-mix(in oklch, var(--k-ink) 5.5%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 5.5%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.09) c h)
     );
     --os-pressed: light-dark(
-      color-mix(in oklch, var(--k-ink) 9%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 9%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.13) c h)
     );
     --os-current: var(--os-hover);
     --os-text: light-dark(var(--k-ink), oklch(0.94 calc(var(--k-chroma) * 0.6) var(--k-hue)));
     --os-muted: light-dark(
-      color-mix(in oklch, var(--k-ink) 66%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 66%, var(--k-paper)),
       oklch(0.73 calc(var(--k-chroma) * 1.4) var(--k-hue))
     );
     --os-disabled: light-dark(
-      color-mix(in oklch, var(--k-ink) 38%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 38%, var(--k-paper)),
       oklch(0.5 var(--k-chroma) var(--k-hue))
     );
     /* Hairline: the edge of a sheet and the line inside one. */
     --os-line: light-dark(
-      color-mix(in oklch, var(--k-ink) 9%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 9%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.1) c h)
     );
     /* A field edge, one step firmer than a sheet's. */
     --os-line-field: light-dark(
-      color-mix(in oklch, var(--k-ink) 16%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 16%, var(--k-paper)),
       oklch(from var(--os-dark) calc(l + 0.17) c h)
     );
     /* A boundary that alone identifies a control (checkbox, switch track): 3:1 or more. */
     --os-line-strong: light-dark(
-      color-mix(in oklch, var(--k-ink) 55%, var(--k-paper)),
+      color-mix(in oklab, var(--k-ink) 55%, var(--k-paper)),
       oklch(0.6 calc(var(--k-chroma) * 1.6) var(--k-hue))
     );
     --os-rule: var(--os-line-field);
@@ -81,16 +81,16 @@
     );
     /* Selection is a soft accent tint with accent-coloured text, never a solid fill. */
     --os-selected: light-dark(
-      color-mix(in oklch, var(--k-accent) 9%, var(--k-paper)),
-      color-mix(in oklch, var(--k-accent) 20%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 9%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 20%, var(--os-raised))
     );
     --os-selected-hover: light-dark(
-      color-mix(in oklch, var(--k-accent) 13%, var(--k-paper)),
-      color-mix(in oklch, var(--k-accent) 26%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 13%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 26%, var(--os-raised))
     );
     --os-selected-pressed: light-dark(
-      color-mix(in oklch, var(--k-accent) 17%, var(--k-paper)),
-      color-mix(in oklch, var(--k-accent) 32%, var(--os-raised))
+      color-mix(in oklab, var(--k-accent) 17%, var(--k-paper)),
+      color-mix(in oklab, var(--k-accent) 32%, var(--os-raised))
     );
     --os-on-selected: light-dark(
       oklch(from var(--k-accent) min(l, 0.42) min(c, 0.16) h),
@@ -101,13 +101,13 @@
       oklch(from var(--k-accent) max(l, 0.68) min(c, 0.14) h)
     );
     --os-primary: var(--k-primary);
-    --os-primary-edge: color-mix(in oklch, var(--os-primary), black 8%);
+    --os-primary-edge: color-mix(in oklab, var(--os-primary), black 8%);
     /* Interaction steps on a fill move away from the text on it, toward black or white. */
     --os-primary-away: oklch(from var(--os-on-primary) clamp(0, (0.5 - l) * 1000, 1) 0 h);
-    --os-primary-hover: color-mix(in oklch, var(--os-primary), var(--os-primary-away) 10%);
-    --os-primary-pressed: color-mix(in oklch, var(--os-primary), var(--os-primary-away) 20%);
+    --os-primary-hover: color-mix(in oklab, var(--os-primary), var(--os-primary-away) 10%);
+    --os-primary-pressed: color-mix(in oklab, var(--os-primary), var(--os-primary-away) 20%);
     --os-on-primary: var(--k-on-primary);
-    --os-accent-fill-hover: color-mix(in oklch, var(--os-accent-fill), var(--os-primary-away) 10%);
+    --os-accent-fill-hover: color-mix(in oklab, var(--os-accent-fill), var(--os-primary-away) 10%);
     --os-accent-fill-pressed: color-mix(
       in oklch,
       var(--os-accent-fill),
@@ -115,7 +115,7 @@
     );
     --os-thumb: light-dark(var(--k-paper), oklch(0.97 0.004 var(--k-hue)));
     --os-focus: var(--os-accent);
-    --os-halo: color-mix(in oklch, var(--k-accent) 18%, transparent);
+    --os-halo: color-mix(in oklab, var(--k-accent) 18%, transparent);
 
     /* ---- navigation on the canvas. Steps are a fixed contrast ratio from the canvas (1.13 for hover,
        1.13 squared for current), so they read the same on a warm, a cool and a dark canvas. Y is l cubed. ---- */
@@ -128,7 +128,7 @@
             (1 - clamp(0, (0.66 - l) * 1000, 1)) *
             pow(max(0, (l * l * l + 0.05) / 1.13 - 0.05), 1 / 3)
         )
-        calc(c + 0.004) h
+        calc(c + 0.004) var(--k-hue)
     );
     --os-chrome-current: oklch(
       from var(--os-chrome)
@@ -137,7 +137,7 @@
             (1 - clamp(0, (0.66 - l) * 1000, 1)) *
             pow(max(0, (l * l * l + 0.05) / 1.2769 - 0.05), 1 / 3)
         )
-        calc(c + 0.008) h
+        calc(c + 0.008) var(--k-hue)
     );
     --os-chrome-line: var(--os-line);
 
@@ -184,8 +184,8 @@
     );
     --os-bad-fill: oklch(from var(--k-bad) min(l, 0.52) c h);
     --os-on-bad: oklch(0.99 0 0);
-    --os-bad-fill-hover: color-mix(in oklch, var(--os-bad-fill), black 10%);
-    --os-bad-fill-pressed: color-mix(in oklch, var(--os-bad-fill), black 20%);
+    --os-bad-fill-hover: color-mix(in oklab, var(--os-bad-fill), black 10%);
+    --os-bad-fill-pressed: color-mix(in oklab, var(--os-bad-fill), black 20%);
 
     /* ---- geometry: radius follows role ---- */
     --os-radius-check: calc(var(--k-radius) / 2);

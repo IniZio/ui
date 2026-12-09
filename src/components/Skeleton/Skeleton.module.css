@@ -6,7 +6,7 @@
     flex: none;
     box-sizing: border-box;
     border-radius: var(--os-radius-mark);
-    background-color: var(--os-hover);
+    background-color: var(--os-pressed);
     background-image: linear-gradient(
       90deg,
       transparent 30%,
