@@ -7,6 +7,11 @@ os-avatar
 os-banner
 os-banner-action
 os-banner-text
+os-breadcrumb
+os-breadcrumb-current
+os-breadcrumb-item
+os-breadcrumb-link
+os-breadcrumb-list
 os-button
 os-button-glyph
 os-checkbox
@@ -43,6 +48,9 @@ os-menu-popup
 os-menu-positioner
 os-menu-separator
 os-menu-shortcut
+os-meter
+os-meter-bar
+os-meter-value
 os-page-head
 os-page-head-actions
 os-page-head-subtitle
@@ -121,6 +129,7 @@ os-top-bar-nav
 --os-h-control
 --os-h-control-sm
 --os-h-head
+--os-h-meter
 --os-h-pane-head
 --os-h-row
 --os-h-title-bar

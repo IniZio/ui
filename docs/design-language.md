@@ -143,6 +143,7 @@ Running and Queued share `--os-info`. Neither is a result yet, and shape and the
 | Column gap          | 32                                  |                     |
 | Form label column   | 88, gap 12, rows 10 apart           |                     |
 | Icon and glyph      | 14                                  | `--os-glyph`        |
+| Meter track         | 6                                   | `--os-h-meter`      |
 | Content width       | 1120 max                            |                     |
 
 The density gate checks these sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).

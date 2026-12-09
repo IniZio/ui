@@ -177,6 +177,7 @@
     --os-h-title-bar: 40px;
     --os-w-sidebar: 224px;
     --os-glyph: 14px;
+    --os-h-meter: 6px;
 
     /* ---- type ---- */
     --os-font-text: var(--k-font-text);

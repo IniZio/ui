@@ -2,6 +2,7 @@ import './styles/index.css';
 
 export * from './components/Avatar';
 export * from './components/Banner';
+export * from './components/Breadcrumb';
 export * from './components/Button';
 export * from './components/Checkbox';
 export * from './components/Dialog';
@@ -13,6 +14,7 @@ export * from './components/IconButton';
 export * from './components/Input';
 export * from './components/Kbd';
 export * from './components/Menu';
+export * from './components/Meter';
 export * from './components/PageHead';
 export * from './components/Pager';
 export * from './components/Panel';

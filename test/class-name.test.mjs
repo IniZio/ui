@@ -34,6 +34,7 @@ const rows = (row) => h('table', null, h('tbody', null, row));
 const CASES = {
   Avatar: { props: { name: 'Ada Lovelace' } },
   Banner: { props: { children: 'Saved' } },
+  Breadcrumb: { props: { items: [{ label: 'Acme', href: '/acme' }], current: 'Review 482' } },
   Button: { props: { children: 'Save' } },
   Checkbox: { props: { children: 'Agree' }, control: 'input' },
   DialogTrigger: { props: { children: 'Open' }, wrap: (el) => dialog(el), bare: true },
@@ -46,6 +47,7 @@ const CASES = {
   Kbd: { props: { children: 'K' } },
   PageHead: { props: { title: 'Runs' } },
   Pager: { props: { label: '1-6 of 24' } },
+  Meter: { props: { kind: 'measure', value: 50, label: 'Coverage' }, control: 'meter' },
   Panel: { props: { title: 'Section', children: 'Body' } },
   Select: { props: { children: h('option', null, 'One') }, control: 'select' },
   Separator: { props: {} },
