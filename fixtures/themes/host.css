@@ -3,9 +3,8 @@
     --k-accent: #3857f7;
     --k-hue: 255;
     --k-chroma: 0.002;
-    --k-paper: oklch(1 0 0);
-    --k-radius: 2px;
-    --k-depth: 0.04;
+    --k-canvas: oklch(0.968 0 0);
+    --k-radius: 6px;
     --k-primary: var(--os-ink);
     --k-on-primary: var(--os-on-ink);
   }

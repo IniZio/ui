@@ -6,12 +6,12 @@ import './specimen.css';
 
 # Typography
 
-Size and weight carry rank. Faces are IBM Plex Sans and IBM Plex Mono unless a theme swaps them. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Size and weight carry rank. One friendly geometric sans, Figtree, for text and headings, and JetBrains Mono for text a machine produced. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 ## Faces
 
 <TokenTable
-  tokens={['--os-font-text', '--os-font-brand', '--os-font-mono']}
+  tokens={['--os-font-text', '--os-font-mono']}
   sample={(t) => <span style={{ fontFamily: `var(${t})` }}>Run 8f3a2c passed in 4m 12s</span>}
 />
 
@@ -28,8 +28,14 @@ Size and weight carry rank. Faces are IBM Plex Sans and IBM Plex Mono unless a t
     '--os-lh-body',
     '--os-text-small',
     '--os-lh-small',
+    '--os-text-label',
+    '--os-lh-label',
+    '--os-text-number',
+    '--os-lh-number',
     '--os-weight-strong',
+    '--os-weight-current',
     '--os-weight-head',
+    '--os-weight-title',
   ]}
 />
 
@@ -37,7 +43,7 @@ Size and weight carry rank. Faces are IBM Plex Sans and IBM Plex Mono unless a t
   style={{
     fontSize: 'var(--os-text-title)',
     lineHeight: 'var(--os-lh-title)',
-    fontWeight: 'var(--os-weight-head)',
+    fontWeight: 'var(--os-weight-title)',
     letterSpacing: 'var(--os-tracking-title)',
   }}
 >
@@ -62,7 +68,17 @@ Size and weight carry rank. Faces are IBM Plex Sans and IBM Plex Mono unless a t
     fontWeight: 'var(--os-weight-strong)',
   }}
 >
-  Strong, for buttons and the current item.
+  Strong, for labels and buttons.
+</p>
+<p
+  style={{
+    fontSize: 'var(--os-text-number)',
+    lineHeight: 'var(--os-lh-number)',
+    fontWeight: 'var(--os-weight-title)',
+    fontVariantNumeric: 'tabular-nums',
+  }}
+>
+  248
 </p>
 <p style={{ fontSize: 'var(--os-text-small)', lineHeight: 'var(--os-lh-small)' }}>
   Small, for help and errors.

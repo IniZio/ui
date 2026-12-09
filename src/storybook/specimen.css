@@ -72,7 +72,7 @@
   justify-content: space-between;
   gap: 24px;
   height: var(--os-h-control);
-  padding: 0 8px;
+  padding: 0 10px;
   border-radius: var(--os-radius-mark);
   color: var(--os-text);
 }
@@ -119,20 +119,30 @@
 }
 
 .specimen-well {
+  display: grid;
+  gap: 12px;
   width: 720px;
-  border-top: 1px solid var(--os-line-strong);
-  background: var(--os-raised);
 }
 
 .specimen-foot {
   display: flex;
   align-items: center;
-  min-height: 36px;
-  padding: 0 8px 0 12px;
+  min-height: var(--os-h-control);
 }
 
 .specimen-tabs {
+  display: grid;
+  justify-items: start;
+  gap: 32px;
   width: 560px;
+}
+
+.specimen-tabs > * {
+  justify-self: stretch;
+}
+
+.specimen-tabs > [data-variant='segmented'] {
+  justify-self: start;
 }
 
 .specimen-overlay {

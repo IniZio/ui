@@ -1,11 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import {
-  CONTROL_RADIUS,
-  FLOAT_RADIUS_EXTRA,
-  type DensityRow,
-  type Side,
-  type Sides,
-} from './density.ts';
+import { CONTROL_RADIUS, RADIUS_ROLE, type DensityRow, type Side, type Sides } from './density.ts';
 import type { Theme } from './env.ts';
 
 type Sizes = Record<string, number>;
@@ -44,8 +38,7 @@ async function measure(target: Locator): Promise<Sizes[]> {
 
 function radiusOf(row: DensityRow, theme: Theme): number | undefined {
   if (row.radius === undefined) return undefined;
-  const control = CONTROL_RADIUS[theme];
-  return row.radius === 'control' ? control : control + FLOAT_RADIUS_EXTRA;
+  return RADIUS_ROLE[row.radius](CONTROL_RADIUS[theme]);
 }
 
 /** A bare number is the width of all four sides. An object names only the sides it checks. */
