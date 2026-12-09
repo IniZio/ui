@@ -34,8 +34,8 @@ export default {
   open: { activate: trigger, shows: viewLog },
   keyboard: [
     {
-      name: 'opens on Enter',
-      do: [{ focus: trigger }, { press: 'Enter' }],
+      name: 'opens on Enter under a resting pointer',
+      do: [{ hover: 'corner' }, { focus: trigger }, { press: 'Enter' }],
       expect: { shown: viewLog },
     },
     { name: 'the trigger keeps focus', expect: { focused: trigger } },
@@ -45,7 +45,11 @@ export default {
       expect: { hidden: undo },
     },
     { name: 'focus moves to the next toast', expect: { focusIn: stack } },
-    { name: 'the other toasts stay', expect: { shown: viewLog } },
+    {
+      name: 'focus holds the timer',
+      do: [{ hover: 'outside' }, { wait: 5600 }],
+      expect: { shown: viewLog },
+    },
     {
       name: 'the close button closes its toast',
       do: [{ focus: dismissInfo }, { press: 'Enter' }],
@@ -64,12 +68,12 @@ export default {
     },
     {
       name: 'opens again on Enter',
-      do: [{ focus: trigger }, { press: 'Enter' }],
+      do: [{ hover: 'corner' }, { focus: trigger }, { press: 'Enter' }],
       expect: { shown: viewLog },
     },
     {
       name: 'hover holds the timer',
-      do: [{ hover: viewLog }, { wait: 5600 }],
+      do: [{ wait: 5600 }],
       expect: { shown: viewLog },
     },
     {
