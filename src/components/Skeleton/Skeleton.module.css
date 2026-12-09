@@ -1,12 +1,12 @@
 @layer os.components {
-  /* Sized like the real thing, so nothing moves when it arrives. Soft neutral blocks with the mark
-     corner. A slow shimmer crosses them only when the person has not asked for less motion. */
+  /* Sized like the real thing, so nothing moves when it arrives. Translucent ink blocks with the mark
+     corner, so they read on the canvas and on a sheet alike. A slow shimmer crosses them only when the person has not asked for less motion. */
   .root {
     display: block;
     flex: none;
     box-sizing: border-box;
     border-radius: var(--os-radius-mark);
-    background-color: var(--os-pressed);
+    background-color: color-mix(in oklab, var(--os-text) 14%, transparent);
     background-image: linear-gradient(
       90deg,
       transparent 30%,
