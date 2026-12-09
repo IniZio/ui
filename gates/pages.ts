@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Request } from '@playwright/test';
 import { fixtureUrl, storyUrl, tokensUrl, type Scheme, type Theme } from './env.ts';
 
 type StorybookWindow = {
@@ -15,10 +15,52 @@ async function settle(page: Page) {
   });
 }
 
+/**
+ * Chrome aborts requests in flight when a host network interface appears or goes, loopback
+ * included. Another process on the machine can cause that, so a page that lost a request that way
+ * loads again instead of reporting a product failure. Every other failed request still fails.
+ */
+export const HOST_NETWORK_RELOADS = 2;
+export const hostNetworkChanged = (problem: string) => problem.includes('net::ERR_NETWORK_CHANGED');
+
+/** Loads a story and returns what Storybook shows in its place when it cannot render it. */
+async function storyError(page: Page, url: string): Promise<string | null> {
+  await page.goto(url);
+  await page.waitForSelector(
+    'body.sb-show-main, body.sb-show-errordisplay, body.sb-show-nopreview',
+    { state: 'attached' },
+  );
+  return page.evaluate(() => {
+    const shows = document.body.classList;
+    if (shows.contains('sb-show-main')) return null;
+    if (!shows.contains('sb-show-errordisplay')) return 'Storybook found no story to show';
+    return document.querySelector('.sb-errordisplay h1')?.textContent?.trim() || 'Storybook error';
+  });
+}
+
 /** Opens a story and waits until Storybook has rendered it with the requested globals. */
 export async function openStory(page: Page, id: string, theme: Theme, scheme: Scheme) {
-  await page.goto(storyUrl(id, theme, scheme));
-  await page.waitForSelector('body.sb-show-main');
+  for (let reloads = 0; ; reloads += 1) {
+    const failed: string[] = [];
+    const record = (r: Request) => failed.push(`${r.url()} ${r.failure()?.errorText ?? ''}`.trim());
+    page.on('requestfailed', record);
+    let error: string | null;
+    try {
+      error = await storyError(page, storyUrl(id, theme, scheme));
+    } catch (thrown) {
+      error = thrown instanceof Error ? thrown.message : String(thrown);
+      failed.push(error);
+    } finally {
+      page.off('requestfailed', record);
+    }
+    if (error === null) break;
+    if (reloads === HOST_NETWORK_RELOADS || !failed.some(hostNetworkChanged)) {
+      throw new Error(
+        `story ${id} ${theme}/${scheme} did not load: ${error}. Failed requests: ${failed.join('; ') || 'none'}`,
+      );
+    }
+    console.warn(`host network changed: story ${id} ${theme}/${scheme} loaded again`);
+  }
   await waitForPair(page, theme, scheme);
   await settle(page);
 }

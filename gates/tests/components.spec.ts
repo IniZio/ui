@@ -6,6 +6,8 @@ import { MATRIX, type Scheme, type Theme } from '../env.ts';
 import { openOverlay } from '../overlay.ts';
 import {
   fixtureRoot,
+  HOST_NETWORK_RELOADS,
+  hostNetworkChanged,
   openFixture,
   openStory,
   placeStoryAtOrigin,
@@ -21,14 +23,6 @@ import { discover, gated, type Gated } from '../registry.ts';
 // fixture page. Each gate that runs on a pair is its own named step, and a failure there never
 // stops the next pair. Chrome slows a page that is not in front, so each page is raised before use.
 const PAIR_BUDGET_MS = 25_000;
-
-/**
- * Chrome aborts requests in flight when a host network interface appears or goes, loopback
- * included. Another process on the machine can cause that, so the fixture loads again instead
- * of reporting it as a product failure. Every other failed request still fails the gate.
- */
-const HOST_NETWORK_RELOADS = 2;
-const hostNetworkChanged = (problem: string) => problem.includes('net::ERR_NETWORK_CHANGED');
 
 /** Runs the setup the first time a check asks, and hands every later check the same outcome. */
 const once = (setup: () => Promise<void>) => {
