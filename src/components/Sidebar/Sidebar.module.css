@@ -6,9 +6,25 @@
     flex-direction: column;
     gap: 16px;
     width: var(--os-w-sidebar);
+    min-height: 100%;
     padding: 12px;
     background: var(--os-chrome);
     color: var(--os-on-chrome);
+  }
+  .head {
+    display: grid;
+    gap: 8px;
+  }
+  .group[data-pinned] {
+    margin-top: auto;
+  }
+  .foot {
+    margin-top: auto;
+    padding: 8px 6px 0;
+    border-top: 1px solid var(--os-chrome-line);
+  }
+  .group[data-pinned] ~ .foot {
+    margin-top: 0;
   }
   .label {
     padding: 4px 10px;
@@ -24,6 +40,7 @@
   .link {
     display: flex;
     align-items: center;
+    gap: 8px;
     height: var(--os-h-control);
     padding: 0 10px;
     border-radius: var(--os-radius-control);
@@ -32,6 +49,21 @@
     line-height: var(--os-lh-body);
     text-decoration: none;
     transition: background-color var(--os-dur-fast) var(--os-ease);
+  }
+  .link > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-muted);
+  }
+  .text {
+    min-width: 0;
+  }
+  .count {
+    margin-left: auto;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-variant-numeric: tabular-nums;
   }
   .link:hover {
     background: var(--os-chrome-hover);

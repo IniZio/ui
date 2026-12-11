@@ -34,6 +34,28 @@
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
   }
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 -4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-text);
+    font: inherit;
+    cursor: default;
+  }
+  .sort:hover {
+    background: var(--os-hover);
+  }
+  .sort > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-muted);
+  }
   .root td {
     border-top: 1px solid var(--os-line);
     font-size: var(--os-text-body);

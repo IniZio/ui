@@ -18,19 +18,35 @@ export const GLYPHS = {
   close: { body: '<path d="M4 4l8 8M12 4l-8 8"/>', filled: false },
   copy: { body: '<path d="M2.5 6.5h7v7h-7zM6.5 6.5v-4h7v7h-4"/>', filled: false },
   dots: { body: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2.2"/>', filled: false },
+  download: { body: '<path d="M8 2.75v7.75M5 7.5l3 3 3-3M2.75 10v3.25h10.5V10"/>', filled: false },
   'external-link': {
     body: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
     filled: false,
   },
+  folder: { body: '<path d="M2 3.5h4.25L7.5 5H14v7.5H2z"/>', filled: false },
   funnel: { body: '<path d="M2.5 3.5h11l-4.25 5v4l-2.5 1.25V8.5z"/>', filled: false },
+  history: {
+    body: '<path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.75V5.5H5.25M8 5v3.25l2 1.25"/>',
+    filled: false,
+  },
+  'message-square': { body: '<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>', filled: false },
   minus: { body: '<path d="M4 8h8" stroke-width="2"/>', filled: false },
+  paperclip: {
+    body: '<path d="M12.5 7.5 8 12a3 3 0 0 1-4.25-4.25l5-5a2 2 0 0 1 2.85 2.85l-5 5a1 1 0 0 1-1.4-1.4L9.5 5"/>',
+    filled: false,
+  },
   pause: { body: '<path d="M6 4v8M10 4v8"/>', filled: false },
   play: { body: '<path d="M5 3.25v9.5L12.5 8z"/>', filled: false },
+  plus: { body: '<path d="M8 3v10M3 8h10"/>', filled: false },
   refresh: {
     body: '<path d="M13 8a5 5 0 1 1-5-5c1.4 0 2.74.56 3.74 1.52L13 5.75M13 2.5v3.25h-3.25"/>',
     filled: false,
   },
   search: { body: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/>', filled: false },
+  settings: {
+    body: '<circle cx="8" cy="8" r="2"/><path d="M8 1.75v1.5M8 12.75v1.5M1.75 8h1.5M12.75 8h1.5M3.6 3.6l1.05 1.05M11.35 11.35l1.05 1.05M3.6 12.4l1.05-1.05M11.35 4.65l1.05-1.05"/>',
+    filled: false,
+  },
   stop: {
     body: '<circle cx="8" cy="8" r="6"/><path d="M6.25 6.25h3.5v3.5h-3.5z"/>',
     filled: false,

@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { cx } from '../../cx';
+import { Icon } from '../Icon';
 import s from './Table.module.css';
 
 export type TableProps = ComponentProps<'table'>;
@@ -24,6 +25,10 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'fill';
   /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. */
   truncate?: boolean;
+  /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
+  sort?: 'ascending' | 'descending' | 'none';
+  /** Called when the sort button on the head is pressed. */
+  onSort?: () => void;
 };
 
 /** A data table with a heavy rule under the column heads and a hairline between rows. */
@@ -57,6 +62,9 @@ export function TableCell({
   header = false,
   width,
   truncate = false,
+  sort,
+  onSort,
+  children,
   ...rest
 }: TableCellProps) {
   const data = {
@@ -65,5 +73,26 @@ export function TableCell({
     'data-width': width,
     'data-truncate': truncate ? '' : undefined,
   };
-  return header ? <th scope="col" {...rest} {...data} /> : <td {...rest} {...data} />;
+  if (!header)
+    return (
+      <td {...rest} {...data}>
+        {children}
+      </td>
+    );
+  if (sort === undefined)
+    return (
+      <th scope="col" {...rest} {...data}>
+        {children}
+      </th>
+    );
+  const arrow =
+    sort === 'ascending' ? 'arrow-up' : sort === 'descending' ? 'arrow-down' : 'chevron-up-down';
+  return (
+    <th scope="col" {...rest} {...data} aria-sort={sort}>
+      <button type="button" className={s.sort} onClick={onSort}>
+        {children}
+        <Icon name={arrow} />
+      </button>
+    </th>
+  );
 }

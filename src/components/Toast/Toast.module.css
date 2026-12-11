@@ -61,6 +61,20 @@
     padding-block: calc((var(--os-h-control-sm) - var(--os-lh-body)) / 2);
     font: inherit;
   }
+  .body {
+    flex: 1;
+    min-width: 0;
+  }
+  .body > .text {
+    padding-bottom: 0;
+  }
+  .detail {
+    margin: 0;
+    padding-bottom: calc((var(--os-h-control-sm) - var(--os-lh-body)) / 2);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
   .action,
   .close {
     flex: none;

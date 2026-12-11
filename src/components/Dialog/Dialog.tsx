@@ -11,6 +11,8 @@ export type DialogProps = {
   title: ReactNode;
   /** Supporting text under the title. */
   text: ReactNode;
+  /** What the dialog asks for, such as fields, between the text and the buttons. */
+  children?: ReactNode;
   /** Buttons shown at the bottom, right aligned. */
   actions: ReactNode;
   /** A DialogTrigger that opens the dialog and gets focus back when it closes. */
@@ -18,7 +20,15 @@ export type DialogProps = {
 };
 
 /** Modal dialog with a title, text and an action row. Built on Base UI. */
-export function Dialog({ open, onOpenChange, title, text, actions, trigger }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  text,
+  children,
+  actions,
+  trigger,
+}: DialogProps) {
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger}
@@ -27,6 +37,7 @@ export function Dialog({ open, onOpenChange, title, text, actions, trigger }: Di
         <BaseDialog.Popup className={s.popup}>
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
+          {children ? <div className={s.body}>{children}</div> : null}
           <div className={s.actions}>{actions}</div>
         </BaseDialog.Popup>
       </BaseDialog.Portal>

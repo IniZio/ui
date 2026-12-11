@@ -13,6 +13,8 @@ export type PageHeadProps = Omit<ComponentProps<'div'>, 'title' | 'children'> & 
   description?: ReactNode;
   /** Buttons for the page, set as a toolbar at the right edge. */
   actions?: ReactNode;
+  /** start sets the title at the left. center sets it in the middle, for a greeting. */
+  align?: 'start' | 'center';
 };
 
 /** The 24px page title with a one-line subtitle on its baseline, an optional description under it, and the page actions on the right. */
@@ -22,11 +24,16 @@ export function PageHead({
   subtitle,
   description,
   actions,
+  align = 'start',
   className,
   ...rest
 }: PageHeadProps) {
   return (
-    <div {...rest} className={cx(s.root, className)}>
+    <div
+      {...rest}
+      className={cx(s.root, className)}
+      data-align={align === 'center' ? 'center' : undefined}
+    >
       <div>
         <h1 ref={titleRef} tabIndex={-1} className={s.title}>
           {title}
