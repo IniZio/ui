@@ -13,14 +13,14 @@ export default {
     {
       name: 'Switch row with a description',
       selector: 'label.os-switch[data-description]:has([data-state="rest"])',
-      height: 48,
-      padding: { top: 6, bottom: 6 },
+      height: 40,
+      padding: { top: 0, bottom: 0 },
     },
     {
       name: 'Switch description',
       selector: '.os-switch-description',
       fontSize: 12,
-      lineHeight: 16,
+      lineHeight: 18,
     },
     {
       name: 'Switch track',

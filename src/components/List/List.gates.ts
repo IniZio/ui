@@ -23,16 +23,29 @@ export default {
     },
     {
       name: 'List summary',
-      selector: '.os-list-summary',
+      selector: '[data-layout="row"] .os-list-summary',
       fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
     },
     {
       name: 'List meta',
-      selector: '.os-list-meta',
+      selector: '[data-layout="row"] .os-list-meta',
       fontSize: 12,
       lineHeight: 16,
+    },
+    {
+      name: 'List stacked summary',
+      selector: '[data-layout="stacked"] .os-list-summary',
+      fontSize: 12,
+      lineHeight: 20,
+      fontWeight: 400,
+    },
+    {
+      name: 'List stacked meta',
+      selector: '[data-layout="stacked"] .os-list-meta',
+      fontSize: 12,
+      lineHeight: 20,
     },
     {
       name: 'List stacked row',

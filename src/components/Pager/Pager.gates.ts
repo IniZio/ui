@@ -5,8 +5,8 @@ export default {
     {
       name: 'Pager label',
       selector: '.os-pager > span',
-      fontSize: 12,
-      lineHeight: 16,
+      fontSize: 13,
+      lineHeight: 20,
     },
     {
       name: 'Pager button',

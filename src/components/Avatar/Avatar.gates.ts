@@ -6,7 +6,7 @@ export default {
       name: 'Avatar sm',
       selector: '.os-avatar[data-size="sm"]',
       height: 24,
-      fontSize: 11,
+      fontSize: 10,
       fontWeight: 600,
     },
     {

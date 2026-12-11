@@ -6,7 +6,7 @@ export default {
       name: 'WorkspaceSwitcher row',
       selector: '.os-workspace-switcher[data-state="rest"]',
       height: 32,
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
       fontWeight: 500,
       border: 0,

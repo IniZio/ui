@@ -10,7 +10,7 @@ export default {
       selector: '.os-table th',
       height: 32,
       fontSize: 12,
-      lineHeight: 16,
+      lineHeight: 20,
       fontWeight: 500,
       padding: CELL_PADDING,
     },

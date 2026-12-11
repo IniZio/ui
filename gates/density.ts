@@ -18,6 +18,7 @@ export const RADIUS_ROLE = {
   mark: (control: number) => control - 2,
   control: (control: number) => control,
   sheet: (control: number) => control + 2,
+  pane: (control: number) => control + 6,
   modal: (control: number) => control + 8,
   flat: () => 0,
 } as const;

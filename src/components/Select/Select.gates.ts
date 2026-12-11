@@ -27,7 +27,7 @@ export default {
     {
       name: 'Select glyph',
       selector: '.os-select-glyph > svg',
-      height: 16,
+      height: 14,
     },
   ],
   states: ['hover', 'focus'],
