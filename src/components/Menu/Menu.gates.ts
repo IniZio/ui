@@ -69,12 +69,12 @@ const keyboard: readonly KeyStep[] = [
 
 export default {
   density: [
-    { name: 'Menu popup', selector: '.os-menu-popup', padding: 6, border: 1, radius: 'sheet' },
+    { name: 'Menu popup', selector: '.os-menu-popup', padding: 4, border: 0, radius: 'sheet' },
     {
       name: 'Menu item',
       selector: '.os-menu-item',
       height: 32,
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
       radius: 'mark',
     },

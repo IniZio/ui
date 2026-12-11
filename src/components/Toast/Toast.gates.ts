@@ -18,10 +18,10 @@ export default {
     {
       name: 'Toast surface',
       selector: '.os-toast',
-      padding: { top: 8, bottom: 8 },
-      border: 1,
+      padding: { top: 10, bottom: 10 },
+      border: 0,
       radius: 'sheet',
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
     },
     {

@@ -12,7 +12,7 @@ export default {
       name: 'Dialog popup',
       selector: '.os-dialog-popup',
       padding: 20,
-      border: 1,
+      border: 0,
       radius: 'modal',
     },
   ],

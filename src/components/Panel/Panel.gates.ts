@@ -5,7 +5,7 @@ export default {
     {
       name: 'Panel well sheet',
       selector: '.os-panel[data-variant="well"]',
-      border: 1,
+      border: 0,
       radius: 'sheet',
     },
     {
@@ -21,8 +21,8 @@ export default {
     {
       name: 'Panel title',
       selector: '.os-panel-title',
-      fontSize: 16,
-      lineHeight: 22,
+      fontSize: 14,
+      lineHeight: 20,
       fontWeight: 600,
     },
     {
@@ -33,7 +33,7 @@ export default {
     {
       name: 'Panel well body',
       selector: '.os-panel[data-variant="well"] .os-panel-body',
-      padding: { right: 16, bottom: 16, left: 16 },
+      padding: { right: 20, bottom: 20, left: 20 },
     },
     {
       name: 'Panel well foot',

@@ -29,8 +29,8 @@ export default {
     {
       name: 'Tooltip popup',
       selector: '.os-tooltip-popup',
-      padding: { top: 6, bottom: 6 },
-      border: 1,
+      padding: { top: 4, bottom: 4 },
+      border: 0,
       radius: 'control',
       fontSize: 12,
       lineHeight: 16,

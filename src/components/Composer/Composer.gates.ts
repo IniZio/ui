@@ -10,8 +10,8 @@ export default {
     {
       name: 'Composer sheet',
       selector: '.os-composer',
-      border: 1,
-      radius: 'modal',
+      border: 0,
+      radius: 'sheet',
     },
     {
       name: 'Composer text area',
@@ -20,12 +20,12 @@ export default {
       lineHeight: 20,
       fontWeight: 400,
       border: 0,
-      padding: { top: 16, right: 16, left: 16 },
+      padding: { top: 14, right: 14, left: 14 },
     },
     {
       name: 'Composer foot',
       selector: '.os-composer-foot',
-      padding: { top: 8, right: 12, bottom: 12, left: 12 },
+      padding: { top: 4, right: 8, bottom: 8, left: 8 },
     },
   ],
   keyboard: [
