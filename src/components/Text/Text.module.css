@@ -1,5 +1,5 @@
 @layer os.components {
-  /* Tone is a text colour, size is body or small, weight is 400 or 550. A truncating block cuts its one line
+  /* Tone is a text colour, size is one of three steps (body, small or section), weight is 400, 500 or 600. A truncating block cuts its one line
      with an ellipsis. A truncating span becomes a block that is as wide as its text, up to its parent. */
   .root {
     margin: 0;
@@ -17,8 +17,16 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
   }
+  .root[data-size='section'] {
+    font-size: var(--os-text-section);
+    line-height: var(--os-lh-section);
+    letter-spacing: var(--os-tracking-section);
+  }
   .root[data-weight='strong'] {
     font-weight: var(--os-weight-strong);
+  }
+  .root[data-weight='head'] {
+    font-weight: var(--os-weight-head);
   }
   .root[data-truncate] {
     display: block;
