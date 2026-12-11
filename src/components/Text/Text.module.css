@@ -18,7 +18,7 @@
     line-height: var(--os-lh-small);
   }
   .root[data-weight='strong'] {
-    font-weight: var(--os-weight-current);
+    font-weight: var(--os-weight-strong);
   }
   .root[data-truncate] {
     display: block;

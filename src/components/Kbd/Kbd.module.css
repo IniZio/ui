@@ -1,6 +1,6 @@
 @layer os.components {
-  /* Standing alone, a key is a small chip: paper, a rule hairline with a firmer lower edge, and the
-     checkbox corner. In a menu it is plain mono text that follows the item. */
+  /* A key is a quiet chip: paper, an 8% ink ring, the mark corner and 12px text in the muted colour.
+     The plain variant is bare text that follows its parent. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -9,37 +9,33 @@
     min-width: 20px;
     height: 20px;
     padding: 0 5px;
-    border: 1px solid var(--os-rule);
-    border-radius: var(--os-radius-check);
-    background: var(--os-raised);
-    box-shadow: inset 0 -1px 0 var(--os-rule);
-    color: var(--os-text);
-    font-family: var(--os-font-mono);
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-chip);
+    box-shadow: var(--os-shadow-chip);
+    color: var(--os-muted);
+    font-family: var(--os-font-text);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
-    font-weight: 400;
+    line-height: 1;
+    font-weight: var(--os-weight-ui);
     white-space: nowrap;
   }
-  .root[data-variant='plain'],
-  :where([role='menu'], [role='menuitem'], [data-menu]) .root {
+  .root[data-variant='plain'] {
     min-width: 0;
     height: auto;
     padding: 0;
-    border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
     color: var(--os-muted);
   }
+  :where([aria-disabled='true'], [data-disabled]) .root {
+    color: var(--os-disabled);
+  }
   .root + .root {
     margin-inline-start: 2px;
   }
-  :where([data-highlighted], [aria-selected='true']) .root[data-variant='plain'],
-  :where([data-highlighted], [aria-selected='true']) .root[data-variant='auto'] {
+  :where([data-highlighted], [aria-selected='true']) .root[data-variant='plain'] {
     color: inherit;
-  }
-  :where([aria-disabled='true'], [data-disabled]) .root[data-variant='plain'],
-  :where([aria-disabled='true'], [data-disabled]) .root[data-variant='auto'] {
-    color: var(--os-disabled);
   }
 }

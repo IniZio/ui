@@ -1,9 +1,5 @@
 @layer os.tokens {
   :root[data-theme='authgear'] {
-    --k-accent: #176df3;
-    --k-hue: 258;
-    --k-chroma: 0.02;
-    --k-canvas: oklch(0.965 0.014 255);
-    --k-radius: 8px;
+    --k-accent-hue: 260;
   }
 }

@@ -1,17 +1,17 @@
 @layer os.components {
-  /* The sidebar sits on the canvas with no edge: the content sheets beside it make the split. Links are
-     ink on the canvas; hover and current are the canvas's own two steps, and current adds weight. */
+  /* The sidebar sits on the page with no edge: the pane beside it makes the split. Links are muted on the
+     page; hover is the 4% ink fill and the current link the 6.5% selected fill in ink. */
   .root {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 8px;
     width: var(--os-w-sidebar);
-    padding: 12px;
-    background: var(--os-chrome);
-    color: var(--os-on-chrome);
+    padding: 10px 8px 10px 10px;
+    background: var(--os-bg);
+    color: var(--os-text);
   }
   .label {
-    padding: 4px 10px;
+    padding: 14px 8px 4px;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
@@ -19,28 +19,39 @@
   }
   .list {
     display: grid;
-    gap: 2px;
+    gap: 1px;
   }
   .link {
     display: flex;
     align-items: center;
-    height: var(--os-h-control);
-    padding: 0 10px;
+    gap: 8px;
+    height: 30px;
+    padding: 0 8px;
     border-radius: var(--os-radius-control);
-    color: inherit;
+    color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    font-weight: var(--os-weight-ui);
     text-decoration: none;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition:
+      background-color var(--os-dur-fast) var(--os-ease),
+      color var(--os-dur-fast) var(--os-ease);
+  }
+  .link > svg {
+    color: var(--os-icon);
   }
   .link:hover {
-    background: var(--os-chrome-hover);
+    background: var(--os-hover);
+    color: var(--os-text);
   }
-  .link:active,
-  .link[aria-current='page'] {
-    background: var(--os-chrome-current);
+  .link:active {
+    background: var(--os-pressed);
   }
   .link[aria-current='page'] {
-    font-weight: var(--os-weight-current);
+    background: var(--os-selected);
+    color: var(--os-text);
+  }
+  .link[aria-current='page'] > svg {
+    color: var(--os-text);
   }
 }

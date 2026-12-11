@@ -16,7 +16,7 @@
     margin-right: 8px;
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
-    font-weight: var(--os-weight-title);
+    font-weight: var(--os-weight-head);
     white-space: nowrap;
   }
   .nav {
@@ -30,6 +30,7 @@
     padding: 0 10px;
     border-radius: var(--os-radius-control);
     color: var(--os-muted);
+    font-weight: var(--os-weight-ui);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     text-decoration: none;
@@ -50,7 +51,7 @@
     color: var(--os-on-chrome);
   }
   .link[aria-current='page'] {
-    font-weight: var(--os-weight-current);
+    font-weight: var(--os-weight-strong);
   }
   .end {
     display: flex;

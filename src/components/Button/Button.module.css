@@ -1,6 +1,7 @@
 @layer os.components {
-  /* A default button is a small sheet: paper, a rule hairline and the sheet shadow, the same height and
-     corner as an input. Primary and destructive are solid fills. Quiet and danger have no box at rest. */
+  /* A default button is lit: paper, a 10% ink ring and a 3% contact shadow, the height and corner of a
+     field. Primary is a near-black lit fill: a top highlight, a bottom shade and a contact shadow. Quiet and
+     danger have no box at rest. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -9,10 +10,10 @@
     height: var(--os-h-control);
     min-width: 64px;
     padding: 0 12px;
-    border: 1px solid var(--os-rule);
+    border: 0 solid transparent;
     border-radius: var(--os-radius-control);
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    background: var(--os-control);
+    box-shadow: var(--os-shadow-control);
     color: var(--os-text);
     font-size: var(--os-text-label);
     line-height: var(--os-lh-label);
@@ -22,23 +23,16 @@
     position: relative;
     transition:
       background-color var(--os-dur-fast) var(--os-ease),
-      border-color var(--os-dur-fast) var(--os-ease),
       box-shadow var(--os-dur-fast) var(--os-ease);
   }
-  .root:where(:not([aria-busy='true'])):hover {
-    border-color: color-mix(in oklch, var(--os-rule), var(--os-line-strong) 35%);
-    background: color-mix(in oklab, var(--os-raised), var(--os-text) 4%);
-  }
-  .root:where(:not([aria-busy='true'])):active {
-    background: var(--os-pressed);
-    box-shadow: none;
+  .root:where(:not([aria-busy='true'])):is(:hover, :active) {
+    background: var(--os-control-hover);
   }
   .root[data-variant='quiet'],
   .root[data-variant='danger'],
   :where([data-toolbar]) .root[data-variant='default'] {
     min-width: 0;
     padding-inline: 10px;
-    border-color: transparent;
     background: transparent;
     box-shadow: none;
   }
@@ -56,36 +50,21 @@
     background: var(--os-pressed);
   }
   .root[data-variant='primary'] {
-    border-color: var(--os-primary-edge);
-    background: var(--os-primary);
-    box-shadow:
-      var(--os-shadow-sheet),
-      inset 0 1px 0 color-mix(in oklch, var(--os-on-primary) 16%, transparent);
+    background-color: var(--os-primary);
+    background-image: var(--os-primary-light);
+    box-shadow: var(--os-shadow-primary);
     color: var(--os-on-primary);
-    font-weight: var(--os-weight-head);
   }
-  .root[data-variant='primary']:where(:not([aria-busy='true'])):hover {
-    background: var(--os-primary-hover);
-  }
-  .root[data-variant='primary']:where(:not([aria-busy='true'])):active {
-    background: var(--os-primary-pressed);
-    box-shadow: none;
+  .root[data-variant='primary']:where(:not([aria-busy='true'])):is(:hover, :active) {
+    background-color: var(--os-primary-hover);
   }
   .root[data-variant='destructive'] {
-    border-color: var(--os-bad-fill-hover);
     background: var(--os-bad-fill);
-    box-shadow:
-      var(--os-shadow-sheet),
-      inset 0 1px 0 color-mix(in oklch, var(--os-on-bad) 16%, transparent);
+    box-shadow: var(--os-shadow-bad);
     color: var(--os-on-bad);
-    font-weight: var(--os-weight-head);
   }
-  .root[data-variant='destructive']:where(:not([aria-busy='true'])):hover {
+  .root[data-variant='destructive']:where(:not([aria-busy='true'])):is(:hover, :active) {
     background: var(--os-bad-fill-hover);
-  }
-  .root[data-variant='destructive']:where(:not([aria-busy='true'])):active {
-    background: var(--os-bad-fill-pressed);
-    box-shadow: none;
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
@@ -96,15 +75,21 @@
   }
   .root:disabled,
   .root[aria-disabled='true']:where(:not([aria-busy='true'])) {
-    border-color: var(--os-line);
-    background: var(--os-sunken);
-    box-shadow: none;
+    background: var(--os-control);
+    box-shadow: 0 0 0 1px var(--os-ring);
     color: var(--os-disabled);
   }
   :where([data-toolbar]) .root:disabled,
   .root:is([data-variant='quiet'], [data-variant='danger']):disabled {
-    border-color: transparent;
     background: transparent;
+    box-shadow: none;
+  }
+  .root:is([data-variant='primary'], [data-variant='destructive']):is(
+      :disabled,
+      [aria-disabled='true']:where(:not([aria-busy='true']))
+    ) {
+    background: var(--os-selected);
+    box-shadow: none;
   }
   .root > svg {
     flex: none;

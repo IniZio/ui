@@ -6,7 +6,7 @@ import './specimen.css';
 
 # Typography
 
-Size and weight carry rank. One friendly geometric sans, Figtree, for text and headings, and JetBrains Mono for text a machine produced. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Size and weight carry rank. Geist for text and headings, Geist Mono for code, and a theme may set a serif page-title face such as Newsreader. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 ## Faces
 
@@ -33,7 +33,7 @@ Size and weight carry rank. One friendly geometric sans, Figtree, for text and h
     '--os-text-number',
     '--os-lh-number',
     '--os-weight-strong',
-    '--os-weight-current',
+    '--os-weight-ui',
     '--os-weight-head',
     '--os-weight-title',
   ]}
@@ -41,6 +41,7 @@ Size and weight carry rank. One friendly geometric sans, Figtree, for text and h
 
 <p
   style={{
+    fontFamily: 'var(--os-font-title)',
     fontSize: 'var(--os-text-title)',
     lineHeight: 'var(--os-lh-title)',
     fontWeight: 'var(--os-weight-title)',

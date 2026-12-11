@@ -1,6 +1,5 @@
 @layer os.components {
-  /* A pill track and a round thumb. Off, the track is the 3:1 boundary colour, so it reads as a control on
-     any surface; on, it takes the accent fill. The thumb is paper with the sheet shadow in both states. */
+  /* A pill track and a round white thumb. Off, the track is a 14% ink fill; on, it is ink. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -51,34 +50,17 @@
     border: 0;
     border-radius: var(--os-radius-full);
     appearance: none;
-    background: var(--os-line-strong);
+    background: var(--os-track);
     transition: background-color var(--os-dur-fast) var(--os-ease);
   }
-  .input:where(:hover, .root:hover *):where(:enabled) {
-    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 15%);
-  }
-  .input:where(:active, .root:active *):where(:enabled) {
-    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 28%);
-  }
   .input:checked {
-    background: var(--os-accent-fill);
-  }
-  .input:checked:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--os-accent-fill-hover);
-  }
-  .input:checked:where(:active, .root:active *):where(:enabled) {
-    background: var(--os-accent-fill-pressed);
+    background: var(--os-ink);
   }
   .input:focus-visible {
     outline-offset: 2px;
   }
-  .input:disabled,
-  .input[aria-disabled='true'],
-  .input[data-disabled] {
-    background: var(--os-line);
-  }
-  .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
-    background: var(--os-rule);
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .track {
+    opacity: 0.5;
   }
   .thumb {
     align-self: center;
@@ -87,19 +69,13 @@
     height: 14px;
     margin-inline-start: 2px;
     border-radius: var(--os-radius-full);
-    background: var(--os-thumb);
-    box-shadow: var(--os-shadow-sheet);
+    background: var(--os-knob);
+    box-shadow: var(--os-shadow-knob);
     pointer-events: none;
     transition: transform var(--os-dur-fast) var(--os-ease);
   }
   .input:checked ~ .thumb {
     transform: translateX(14px);
-  }
-  .input:disabled ~ .thumb,
-  .input[aria-disabled='true'] ~ .thumb,
-  .input[data-disabled] ~ .thumb {
-    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-rule));
-    box-shadow: none;
   }
   .input:checked ~ .thumb:dir(rtl) {
     transform: translateX(-14px);

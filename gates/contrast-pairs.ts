@@ -74,7 +74,8 @@ export const PAIRS: readonly Pair[] = [
   },
   { group: 'selected tile edge', fg: 'selected-line', on: ['raised', 'float'], min: BOUNDARY_MIN },
   { group: 'control boundary', fg: 'line-strong', on: SURFACES, min: BOUNDARY_MIN },
-  { group: 'field edge', fg: 'line-field', on: ['bg', 'raised', 'float'], min: BOUNDARY_MIN },
+  { group: 'field focus ring', fg: 'focus', on: ['bg', 'raised', 'float'], min: BOUNDARY_MIN },
+  { group: 'field invalid edge', fg: 'bad', on: ['bg', 'raised', 'float'], min: BOUNDARY_MIN },
   { group: 'focus ring', fg: 'focus', on: SURFACES, min: BOUNDARY_MIN },
 ];
 

@@ -45,5 +45,7 @@
     font-family: var(--os-font-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 }

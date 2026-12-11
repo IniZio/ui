@@ -1,14 +1,8 @@
 @layer os.tokens {
   :root[data-theme='moor'] {
-    --k-accent: #6b4aa8;
-    --k-hue: 75;
-    --k-chroma: 0.006;
-    --k-canvas: #fbfaf7;
-    --k-ink: #1d2433;
-    --k-radius: 8px;
-    --k-ok: #3f7a3a;
-    --k-warn: #9a6a0c;
-    --k-bad: #a63a26;
-    --k-info: #2f5f86;
+    --k-hue: 85;
+    --k-chroma: 0.008;
+    --k-font-title: 'Newsreader', Georgia, serif;
+    --k-title-serif: 1;
   }
 }
