@@ -28,7 +28,7 @@
   .root:where(:not([aria-busy='true'])):is(:hover, :active) {
     background: var(--os-control-hover);
   }
-  .root > svg {
+  .root > svg:not(.glyph) {
     flex: none;
     width: calc(var(--os-glyph) - 1px);
     height: calc(var(--os-glyph) - 1px);
@@ -42,7 +42,7 @@
     color: var(--os-muted);
     font-weight: var(--os-weight-ui);
   }
-  .root[data-variant='quiet'] > svg {
+  .root[data-variant='quiet'] > svg:not(.glyph) {
     width: 14px;
     height: 14px;
   }
@@ -112,6 +112,9 @@
     top: calc(50% - var(--os-glyph) / 2);
     left: calc(50% - var(--os-glyph) / 2);
     color: var(--os-text);
+  }
+  .root[data-variant='quiet'] > .glyph {
+    color: var(--os-muted);
   }
   .root[data-variant='danger'] > .glyph {
     color: var(--os-bad);
