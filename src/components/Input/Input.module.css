@@ -1,47 +1,44 @@
 @layer os.components {
-  /* A field is a small sheet: paper, a hairline one step firmer than a card's, the sheet shadow, and the
-     control corner. Focus keeps the 2px ring and adds a soft accent halo. */
+  /* A field is paper with an 8% ink ring, the control height and corner. Hover firms the ring to 14%.
+     Focus is a 1px accent ring and a soft 3px halo; invalid is a 1px bad ring. */
   .root {
     display: block;
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--os-line-field);
+    border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-raised);
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-field);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    transition:
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+    transition: box-shadow var(--os-dur-fast) var(--os-ease);
     height: var(--os-h-control);
     padding: 0 10px;
   }
   .root::placeholder {
-    color: var(--os-muted);
+    color: var(--os-faint);
     opacity: 1;
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
   }
   .root:hover {
-    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
-  }
-  .root:focus-visible {
-    outline: 2px solid var(--os-focus);
-    outline-offset: 0;
-    box-shadow: 0 0 0 5px var(--os-halo);
+    box-shadow: var(--os-shadow-field-hover);
   }
   .root[aria-invalid='true'],
   .root[data-invalid] {
-    border-color: var(--os-bad);
+    box-shadow: var(--os-shadow-invalid);
+  }
+  .root:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
   .root:disabled,
   .root[aria-disabled='true'],
   .root[data-disabled] {
-    border-color: var(--os-line);
     background: var(--os-sunken);
-    box-shadow: none;
+    box-shadow: var(--os-shadow-field);
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
   }
@@ -50,5 +47,10 @@
   .root[data-disabled]::placeholder {
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
+  }
+  .root:is([aria-invalid='true'], [data-invalid]):focus-visible {
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      0 0 0 3px var(--os-bad-surface);
   }
 }

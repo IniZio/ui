@@ -9,7 +9,7 @@
     height: 28px;
     border-radius: var(--os-radius-full);
     background: var(--os-selected-hover);
-    color: var(--os-on-selected);
+    color: var(--os-text);
     font-size: var(--os-text-small);
     line-height: 1;
     font-weight: var(--os-weight-head);

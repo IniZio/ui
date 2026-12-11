@@ -1,6 +1,5 @@
 @layer os.components {
-  /* No boundary and no fill at rest. Hover and pressed mix the inherited text colour, so the same
-     button works on a sheet, on a selected row and on the canvas. On is the selection tint. */
+  /* No boundary and no fill at rest. Hover and pressed are the 4% and 9% ink fills. On is the selected fill. */
   .root {
     display: inline-grid;
     place-items: center;
@@ -24,12 +23,12 @@
     color: var(--os-on-selected);
   }
   .root:hover {
-    background: color-mix(in oklch, currentcolor 7%, transparent);
+    background: var(--os-hover);
   }
   .root:active,
   .root[aria-expanded='true'],
   .root[data-popup-open] {
-    background: color-mix(in oklch, currentcolor 12%, transparent);
+    background: var(--os-pressed);
   }
   .root:where([aria-pressed='true'], [data-pressed]):hover {
     background: var(--os-selected-hover);
