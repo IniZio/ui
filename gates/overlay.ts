@@ -220,8 +220,8 @@ async function countSubmits(page: Page) {
   });
 }
 
-/** Runs every step in order, soft-asserting each, so one report names every failing step. */
-export async function runKeyboard(page: Page, steps: readonly KeyStep[], rendering: string) {
+/** Starts the page-side records a table's rows read: submits, popover toggles and timed overlays. */
+async function watch(page: Page, steps: readonly KeyStep[]) {
   if (steps.some((step) => 'submits' in step.expect)) await countSubmits(page);
   await page.evaluate(() => {
     const log: string[] = [];
@@ -239,6 +239,11 @@ export async function runKeyboard(page: Page, steps: readonly KeyStep[], renderi
     page,
     steps.flatMap((s) => ('timedOut' in s.expect ? [s.expect.timedOut.name] : [])),
   );
+}
+
+/** Runs every step in order, soft-asserting each, so one report names every failing step. */
+export async function runKeyboard(page: Page, steps: readonly KeyStep[], rendering: string) {
+  await watch(page, steps);
   for (const step of steps) {
     if (STEP_DELAY > 0) await hold(STEP_DELAY);
     for (const action of step.do ?? []) await act(page, action);
