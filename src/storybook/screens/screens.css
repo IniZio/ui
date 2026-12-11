@@ -164,20 +164,15 @@
 }
 .scr-ask-lists {
   display: grid;
-  gap: 28px;
+  gap: calc(var(--os-space-6) + var(--os-space-1));
   margin-top: var(--os-space-8);
 }
 .scr-wip {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: calc(var(--os-space-5) / 2);
   padding: 0 var(--os-space-2);
   line-height: var(--os-lh-body);
-}
-.scr-wip .os-status > svg {
-  width: 14px;
-  height: 14px;
-  margin-block: -1px;
 }
 
 .scr-settings {
@@ -197,14 +192,7 @@
 .scr-card-rows {
   display: grid;
   align-content: start;
-  gap: 18px;
-}
-.scr-card-title {
-  margin: 0;
-  font-size: var(--os-text-section);
-  line-height: var(--os-lh-section);
-  font-weight: var(--os-weight-head);
-  letter-spacing: var(--os-tracking-section);
+  gap: calc(var(--os-space-4) + var(--os-space-1) / 2);
 }
 
 .scr-help {

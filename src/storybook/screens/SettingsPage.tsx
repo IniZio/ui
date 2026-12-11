@@ -90,7 +90,9 @@ function DeleteWorkspace({
     <Panel variant="well" aria-label="Delete workspace">
       <div className="scr-between">
         <div className="scr-stack-1">
-          <h2 className="scr-card-title">Delete workspace</h2>
+          <Text as="h2" size="section" weight="head">
+            Delete workspace
+          </Text>
           <Text tone="muted" size="small" className="scr-help">
             Removes 86 runs, their artifacts and all members. This cannot be undone.
           </Text>
