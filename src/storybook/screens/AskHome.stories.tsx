@@ -11,5 +11,5 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** A prompt box, then the lists of what needs a person and what came back. */
+/** A greeting, a prompt box, then the lists of what needs a person and what came back. */
 export const Home: Story = {};

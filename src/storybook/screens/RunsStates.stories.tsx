@@ -68,6 +68,7 @@ export const Empty: Story = {
       <div className="scr-state-body">
         <EmptyState
           glyph="search"
+          headingLevel={2}
           title="No runs match these filters"
           text="Nothing ran for shop-api in the last 30 days. Widen the project or the status, or start a run."
           action={<Button variant="primary">Clear filters</Button>}
@@ -83,6 +84,7 @@ export const Failed: Story = {
     <RunsPage>
       <div className="scr-state-body">
         <ErrorState
+          headingLevel={2}
           title="Runs could not be loaded"
           text="The runs service did not answer. Your filters are kept, so retrying shows the same list."
           detail={'GET /v1/runs?window=30d 503 Service Unavailable\nrequest id req_8f3a2c19'}
