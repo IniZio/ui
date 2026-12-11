@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import type { ComponentProps, ReactNode } from 'react';
+import { useInstant } from '../../motion';
 import s from './Dialog.module.css';
 
 export type DialogProps = {
@@ -29,12 +30,13 @@ export function Dialog({
   actions,
   trigger,
 }: DialogProps) {
+  const instant = useInstant(open) ? '' : undefined;
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger}
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={s.backdrop} />
-        <BaseDialog.Popup className={s.popup}>
+        <BaseDialog.Backdrop className={s.backdrop} data-instant={instant} />
+        <BaseDialog.Popup className={s.popup} data-instant={instant}>
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
           {children ? <div className={s.body}>{children}</div> : null}
