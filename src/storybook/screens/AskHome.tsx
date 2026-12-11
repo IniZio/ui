@@ -32,7 +32,7 @@ const NEEDS_YOU: Item[] = [
     title: 'Review the checkout copy changes',
     summary: 'Nine strings changed in web-checkout, with before and after screenshots.',
     time: '1 h',
-    tone: 'run',
+    tone: 'info',
     mark: 'Review',
   },
 ];
@@ -77,9 +77,13 @@ function Items({ items, label }: { items: Item[]; label: string }) {
           href="#result"
           layout="stacked"
           leading={
-            <Status tone={item.tone}>
-              <VisuallyHidden>{item.mark}</VisuallyHidden>
-            </Status>
+            item.tone === 'ok' ? (
+              <Icon name="tick" label={item.mark} className="scr-done" />
+            ) : (
+              <Status tone={item.tone}>
+                <VisuallyHidden>{item.mark}</VisuallyHidden>
+              </Status>
+            )
           }
           title={item.title}
           summary={item.summary}
@@ -111,55 +115,59 @@ function Picker({ icon, label, options }: { icon?: 'folder'; label: string; opti
 /** The home page: ask for something, then see what is waiting and what came back. */
 export function AskHome() {
   return (
-    <Workspace current="Ask" width="narrow">
-      <PageHead title="Good afternoon, Sam" align="center" />
-      <Composer
-        label="Ask for a review, a fix or a run"
-        placeholder="Ask for a review, a fix or a run"
-        hint
-        start={
-          <>
-            <IconButton icon="paperclip" label="Attach files" size="sm" />
-            <Picker
-              icon="folder"
-              label="payments-api"
-              options={['payments-api', 'web-checkout', 'ledger-service']}
-            />
-            <Picker label="Auto" options={['Auto', 'Quick', 'Thorough']} />
-          </>
-        }
-        end={
-          <Button type="submit" variant="primary" size="sm" aria-label="Send" disabled>
-            <Icon name="arrow-up" />
-          </Button>
-        }
-      />
-      <Panel
-        title={
-          <>
-            Needs you <Text tone="muted">3</Text>
-          </>
-        }
-        headingLevel={2}
-      >
-        <Items items={NEEDS_YOU} label="Needs you" />
-      </Panel>
-      <Panel
-        title={
-          <>
-            Came back <Text tone="muted">4</Text>
-          </>
-        }
-        headingLevel={2}
-      >
-        <Items items={CAME_BACK} label="Came back" />
-      </Panel>
-      <Text as="p" tone="muted" size="small">
-        <Status tone="run">
-          <VisuallyHidden>Running</VisuallyHidden>
-        </Status>{' '}
-        Working on 2: refactor ledger client, update payment snapshots
-      </Text>
+    <Workspace current="Ask" width="wide">
+      <div className="scr-ask">
+        <PageHead title="Good afternoon, Sam" align="center" />
+        <Composer
+          label="Ask for a review, a fix or a run"
+          placeholder="Ask for a review, a fix or a run"
+          hint
+          start={
+            <>
+              <IconButton icon="paperclip" label="Attach files" size="sm" />
+              <Picker
+                icon="folder"
+                label="payments-api"
+                options={['payments-api', 'web-checkout', 'ledger-service']}
+              />
+              <Picker label="Auto" options={['Auto', 'Quick', 'Thorough']} />
+            </>
+          }
+          end={
+            <Button type="submit" variant="primary" size="sm" aria-label="Send" disabled>
+              <Icon name="arrow-up" />
+            </Button>
+          }
+        />
+        <div className="scr-ask-lists">
+          <Panel
+            title={
+              <>
+                Needs you <span>3</span>
+              </>
+            }
+            headingLevel={2}
+          >
+            <Items items={NEEDS_YOU} label="Needs you" />
+          </Panel>
+          <Panel
+            title={
+              <>
+                Came back <span>4</span>
+              </>
+            }
+            headingLevel={2}
+          >
+            <Items items={CAME_BACK} label="Came back" />
+          </Panel>
+          <Text as="p" tone="muted" size="small" className="scr-wip">
+            <Status tone="run">
+              <VisuallyHidden>Running</VisuallyHidden>
+            </Status>
+            Working on 2: refactor ledger client, update payment snapshots
+          </Text>
+        </div>
+      </div>
     </Workspace>
   );
 }

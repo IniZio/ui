@@ -51,11 +51,13 @@ function RunRow({ run, selected, menuOpen }: { run: Run; selected: boolean; menu
   return (
     <TableRow interactive selected={selected}>
       <TableCell kind="id">#{run.id}</TableCell>
-      <TableCell truncate>
-        <Text>{run.name}</Text>{' '}
-        <Text tone="muted" size="small">
-          {run.branch}
-        </Text>
+      <TableCell>
+        <span className="scr-run-name">
+          <Text truncate>{run.name}</Text>
+          <Text tone="muted" size="small">
+            {run.branch}
+          </Text>
+        </span>
       </TableCell>
       <TableCell>
         <Status tone={run.status}>{run.statusText}</Status>
@@ -87,25 +89,17 @@ export function RunsHead() {
   return (
     <thead>
       <TableRow>
-        <TableCell header width="sm">
+        <TableCell header className="scr-id">
           Run
         </TableCell>
-        <TableCell header width="fill">
-          Name
-        </TableCell>
-        <TableCell header width="md">
-          Status
-        </TableCell>
-        <TableCell header width="lg">
-          Coverage
-        </TableCell>
-        <TableCell header width="md">
-          Duration
-        </TableCell>
-        <TableCell header width="md" sort="descending">
+        <TableCell header>Name</TableCell>
+        <TableCell header>Status</TableCell>
+        <TableCell header>Coverage</TableCell>
+        <TableCell header>Duration</TableCell>
+        <TableCell header sort="descending">
           Started
         </TableCell>
-        <TableCell header align="end" width="xs">
+        <TableCell header align="end" className="scr-act">
           <VisuallyHidden>Actions</VisuallyHidden>
         </TableCell>
       </TableRow>
@@ -216,6 +210,7 @@ function RunsHeader({ overlay }: { overlay?: RunsOverlay }) {
   }, [overlay, exported]);
   return (
     <PageHead
+      className="scr-head"
       title="Runs"
       subtitle="86"
       actions={
@@ -245,33 +240,35 @@ export function RunsPage({ children, foot, overlay }: RunsPageProps) {
   return (
     <ToastProvider>
       <Workspace current="Runs" width="wide">
-        <RunsHeader overlay={overlay} />
-        <div className="scr-filters">
-          <InputGroup
-            type="search"
-            className="scr-search"
-            placeholder="Filter runs"
-            aria-label="Filter runs"
-            start={<Icon name="search" />}
-          />
-          <Select className="scr-select" aria-label="Branch" defaultValue="all">
-            <option value="all">All branches</option>
-            <option value="main">main</option>
-            <option value="release/4.2">release/4.2</option>
-            <option value="fix/*">fix/*</option>
-          </Select>
-          <Tabs defaultValue="all" variant="segmented">
-            <TabsList label="Status filter">
-              <TabsTab value="all">All</TabsTab>
-              <TabsTab value="running">Running</TabsTab>
-              <TabsTab value="failed">Failed</TabsTab>
-              <TabsTab value="passed">Passed</TabsTab>
-            </TabsList>
-          </Tabs>
+        <div className="scr-runs">
+          <RunsHeader overlay={overlay} />
+          <div className="scr-filters">
+            <InputGroup
+              type="search"
+              className="scr-search"
+              placeholder="Filter runs"
+              aria-label="Filter runs"
+              start={<Icon name="search" />}
+            />
+            <Select className="scr-select" aria-label="Branch" defaultValue="all">
+              <option value="all">All branches</option>
+              <option value="main">main</option>
+              <option value="release/4.2">release/4.2</option>
+              <option value="fix/*">fix/*</option>
+            </Select>
+            <Tabs defaultValue="all" variant="segmented">
+              <TabsList label="Status filter">
+                <TabsTab value="all">All</TabsTab>
+                <TabsTab value="running">Running</TabsTab>
+                <TabsTab value="failed">Failed</TabsTab>
+                <TabsTab value="passed">Passed</TabsTab>
+              </TabsList>
+            </Tabs>
+          </div>
+          <Panel aria-label="All runs" foot={foot}>
+            {children}
+          </Panel>
         </div>
-        <Panel aria-label="All runs" foot={foot}>
-          {children}
-        </Panel>
       </Workspace>
     </ToastProvider>
   );

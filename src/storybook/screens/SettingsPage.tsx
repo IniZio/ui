@@ -20,7 +20,7 @@ import { Workspace } from './Workspace';
 function Workspaces() {
   return (
     <Panel variant="well" title="Workspace">
-      <div className="scr-stack-5">
+      <div className="scr-card-rows">
         <Field label="Name" help="Shown in the sidebar and in emails.">
           <Input defaultValue="Northwind" />
         </Field>
@@ -52,7 +52,7 @@ function Notifications() {
         </>
       }
     >
-      <div className="scr-stack-3">
+      <div className="scr-card-rows">
         <Checkbox
           defaultChecked
           description="One email per failed run, with the first failing test."
@@ -87,11 +87,14 @@ function DeleteWorkspace({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <Panel variant="well" title="Delete workspace">
+    <Panel variant="well" aria-label="Delete workspace">
       <div className="scr-between">
-        <Text tone="muted" size="small">
-          Removes 86 runs, their artifacts and all members. This cannot be undone.
-        </Text>
+        <div className="scr-stack-1">
+          <h2 className="scr-card-title">Delete workspace</h2>
+          <Text tone="muted" size="small" className="scr-help">
+            Removes 86 runs, their artifacts and all members. This cannot be undone.
+          </Text>
+        </div>
         <Dialog
           open={open}
           onOpenChange={onOpenChange}
@@ -139,28 +142,30 @@ type SettingsPageProps = {
 export function SettingsPage({ confirm = false, saved = false }: SettingsPageProps) {
   const [open, setOpen] = useState(confirm);
   const page = (
-    <Workspace current="Settings" width="narrow">
-      <PageHead title="Settings" />
-      <Tabs defaultValue="general">
-        <TabsList label="Settings section">
-          <TabsTab value="general">General</TabsTab>
-          <TabsTab value="members">Members</TabsTab>
-          <TabsTab value="billing">Billing</TabsTab>
-          <TabsTab value="integrations">Integrations</TabsTab>
-        </TabsList>
-      </Tabs>
-      <Workspaces />
-      <Notifications />
-      <DeleteWorkspace open={open} onOpenChange={setOpen} />
-      <SaveBar
-        message="Unsaved changes"
-        actions={
-          <>
-            <Button>Discard</Button>
-            <Button variant="primary">Save changes</Button>
-          </>
-        }
-      />
+    <Workspace current="Settings" width="wide">
+      <div className="scr-settings">
+        <PageHead className="scr-head" title="Settings" />
+        <Tabs defaultValue="general" className="scr-tabs">
+          <TabsList label="Settings section">
+            <TabsTab value="general">General</TabsTab>
+            <TabsTab value="members">Members</TabsTab>
+            <TabsTab value="billing">Billing</TabsTab>
+            <TabsTab value="integrations">Integrations</TabsTab>
+          </TabsList>
+        </Tabs>
+        <Workspaces />
+        <Notifications />
+        <DeleteWorkspace open={open} onOpenChange={setOpen} />
+        <SaveBar
+          message="Unsaved changes"
+          actions={
+            <>
+              <Button>Discard</Button>
+              <Button variant="primary">Save changes</Button>
+            </>
+          }
+        />
+      </div>
     </Workspace>
   );
   return saved ? (

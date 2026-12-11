@@ -44,7 +44,7 @@ export function Workspace({ current, width = 'default', children }: WorkspacePro
       label: 'Projects',
       links: PROJECTS.map((label) => ({ label, href: `#${label}`, icon: 'folder' as const })),
     },
-    { pinned: true, links: [link('Settings', 'settings')] },
+    { links: [link('Settings', 'settings')] },
   ];
   const head = (
     <>
@@ -67,7 +67,7 @@ export function Workspace({ current, width = 'default', children }: WorkspacePro
     <div className="scr-account">
       <Avatar name="Sam Kade" size="sm" />
       <div className="scr-account-text">
-        <Text as="div" weight="strong">
+        <Text as="div" size="small" weight="strong">
           Sam Kade
         </Text>
         <Text as="div" tone="muted" size="small">
