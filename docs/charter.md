@@ -7,7 +7,7 @@ One design system for several products. Product teams write screens. They do not
 Done means all of these hold.
 
 - A product adopts the system with one dependency and one theme file of at most 15 declarations.
-- Every theme passes 4.5:1 text contrast and 3:1 boundary contrast in light and dark. CI enforces it.
+- Every theme passes 4.5:1 text contrast in light and dark. Focus rings, invalid edges and marks that alone carry meaning pass 3:1. CI enforces it.
 - React and plain HTML render each component from the same stylesheet. CI fails above 0.1% differing pixels.
 - Three products adopt it and delete their own tokens and primitives. They are a review tool (the pilot), an artifact host and moor.
 
@@ -25,7 +25,7 @@ Each product built its own system. Surveyed 2026-12-08.
 | Authgear portal | reference | React 18 SPA | Tailwind 3, 240 CSS Modules | Radix Themes | Four colour systems, 23 distinct radii |
 | Document-workflow app | reference | React 19 SPA | Tailwind 4 | shadcn on Radix | Arbitrary colour classes throughout, many distinct radii, glow tokens |
 
-Three of them converged on compact layouts without coordination. The default stays compact, drawn as soft sheets on a tinted canvas, the look the owner chose from a reference product.
+Three of them converged on compact layouts without coordination. The default stays compact. Every product shares one base look, one white pane inset on a near-white page.
 
 ## Shape
 
@@ -38,16 +38,15 @@ flowchart LR
   S --> H["plain HTML, Go templ"]
 ```
 
-A product theme sets knobs only. Tokens derive from knobs. Components read tokens only.
+A product theme sets knobs only. Tokens derive from knobs. Components read tokens only. The block above is the moor fixture. It sets a warm temperature and a serif title face.
 
 ```css
 @layer os.tokens {
-  :root[data-theme='authgear'] {
-    --k-accent: #176df3;
-    --k-hue: 258;
-    --k-chroma: 0.02;
-    --k-canvas: oklch(0.965 0.014 255);
-    --k-radius: 8px;
+  :root[data-theme='moor'] {
+    --k-hue: 85;
+    --k-chroma: 0.008;
+    --k-font-title: 'Newsreader', Georgia, serif;
+    --k-title-serif: 1;
   }
 }
 ```
@@ -57,18 +56,21 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
-| 2 | A theme holds knobs only: accent, neutral hue and chroma, canvas, paper, ink, radius, fonts, primary fill, optional status hues. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
+| 2 | A theme holds knobs only. They set the temperature (neutral hue and chroma), the accent hue, the primary fill, the title face and the text face. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Compact defaults: 14/20 text in Figtree, 32px controls, 28px small controls, 40px rows, control radius 6 to 10px from the theme, sheets 4px more, dialogs 8px more. Content sits on white sheets with a hairline and a soft shadow. | Three products chose compact sizes independently. The owner rejected two square, rule-drawn looks and chose a soft-sheet reference. The numbers come from the design language. |
+| 7 | Compact defaults. Text is 13/20 in Geist. Controls are 32px, small controls 28px, rows 36px. Radius steps are 4, 6, 8, 12 and 14px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
 | 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
 | 12 | Plain HTML overlays use the platform first: native `<dialog>` with invoker commands, `popover`, and CSS anchor positioning. One small script fills the gaps: menu arrow keys, dialog Tab wrap, tabs, tooltip timing and toast timeout. | A prototype measured three approaches against Base UI with real keys. This one passed every check at about 1 KB of script. The shipped script is 5.7 KB minified, 2.1 KB gzip, because it matches the full Base UI keyboard behaviour of five components. Platform alone failed tabs, the focus wrap and the toast timer. A script alone rebuilt the top layer by hand. |
 | 13 | Plain HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. React rendering has no such floor. | Invoker commands and anchor positioning arrived in those versions. |
+| 14 | 2026-12-11. One base look, Graphite, for every product. The moor fixture is the same look with a warm temperature and serif page titles. | The direction came from a measured comparison of well-made products, after three looks were rejected. |
+| 15 | 2026-12-11. A field's resting edge is a faint ring and is not held to 3:1. Its focus ring and invalid edge are. | The label and its place identify a field. A faint ring keeps fields in the ring look. |
+| 16 | 2026-12-11. Faces are Geist for text, Geist Mono for code and Newsreader for serif titles. | One sans and its mono match the chosen look. The serif serves a warm fixture's page titles. |
 
 ## Prototype comparison
 
@@ -92,7 +94,6 @@ The first and last columns are close. The last wins on structure and needs no Ta
 - React rendering has 6 `aria-hidden-focus` failures with a menu or dialog open.
 - Renaming a class in a module renames a public `os-*` class. A committed class list must gate it.
 - CSS Modules give no typed class maps without an extra tool.
-- A pale status knob can fail contrast. Nothing clamps it yet.
 - Each stateful component carries two state selectors, one for Base UI and one for native HTML.
 
 ## Component scope
@@ -107,7 +108,7 @@ The first and last columns are close. The last wins on structure and needs no Ta
 
 ```mermaid
 flowchart LR
-  A["scaffold, Storybook and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>direction picked from rendered candidates, then written rules"]
+  A["scaffold, Storybook and CI gates<br/>parity, axe, contrast, density"] --> B["design language<br/>direction picked from a measured comparison, then written rules"]
   B --> C["tier 1 components"]
   C --> D["pilot: review tool"]
   D --> E["tier 2 patterns"]
@@ -139,7 +140,7 @@ Decisions the pilot settled:
 - A product keeps its utility CSS for layout. The package does not map its tokens into it.
 - A product keeps its font through `--k-font-text` while it migrates, so old and new pages read as one product.
 - A product replaces its toast provider in one step. Two toast stacks on one page overlap, so the package offers no second placement.
-- The package had no pill then, so a private repository showed as muted text after its name. The second look adds a Badge, a 6px-cornered tinted chip, which can carry that mark.
+- The package had no pill then, so a private repository showed as muted text after its name. The package now has a Badge, a tinted chip, which can carry that mark.
 
 A guest-mode gate now loads the package beside a hostile host stylesheet in both load orders. It fails when a package rule leaks out or a host rule leaks in.
 
