@@ -65,8 +65,8 @@
     box-shadow: var(--os-shadow-field-hover);
   }
   .input:where(:checked, :indeterminate, [data-indeterminate]) {
-    background: var(--os-ink);
-    box-shadow: 0 0 0 1px var(--os-ink);
+    background: var(--os-text);
+    box-shadow: 0 0 0 1px var(--os-text);
   }
   .input[aria-invalid='true'] {
     box-shadow: var(--os-shadow-invalid);

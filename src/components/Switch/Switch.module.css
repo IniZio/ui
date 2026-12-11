@@ -54,7 +54,7 @@
     transition: background-color var(--os-dur-fast) var(--os-ease);
   }
   .input:checked {
-    background: var(--os-ink);
+    background: var(--os-text);
   }
   .input:focus-visible {
     outline-offset: 2px;

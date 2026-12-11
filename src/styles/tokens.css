@@ -9,7 +9,7 @@
     --k-hue: 265;
     --k-chroma: 0.003;
     --k-accent-hue: 255;
-    --k-primary: var(--os-ink);
+    --k-primary: var(--os-text);
     --k-font-text: 'Geist', system-ui, sans-serif;
     --k-font-title: var(--k-font-text);
     --k-title-serif: 0;
@@ -51,10 +51,6 @@
     );
 
     /* ---- ink. Text, then muted, faint and glyph steps of the same temperature. ---- */
-    --os-ink: light-dark(
-      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue))
-    );
     --os-text: light-dark(
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)),
       oklch(0.95 calc(var(--k-chroma) * 0.4) var(--k-hue))
@@ -144,10 +140,10 @@
       oklch(0.7 0.15 var(--k-accent-hue) / 0.3)
     );
     --os-accent: light-dark(
-      oklch(0.46 0.19 var(--k-accent-hue)),
+      oklch(0.45 0.19 var(--k-accent-hue)),
       oklch(0.7 0.15 var(--k-accent-hue))
     );
-    --os-accent-fill: oklch(0.46 0.19 var(--k-accent-hue));
+    --os-accent-fill: oklch(0.45 0.19 var(--k-accent-hue));
     --os-on-accent: oklch(1 0 0);
 
     /* ---- primary action: a lit fill, near-black by default ---- */

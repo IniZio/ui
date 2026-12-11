@@ -81,27 +81,31 @@ export const PAIRS: readonly Pair[] = [
 
 /** Tokens in tokens.css that no pair above measures, with the reason. */
 export const LEFT_OUT: readonly { token: string; reason: string }[] = [
-  { token: 'line', reason: 'Hairline at a sheet edge and between rows. It is decoration.' },
   {
-    token: 'rule',
+    token: 'ring, line, line-row, line-field, line-field-hover',
     reason:
-      'One step firmer than line: the rule rank of Separator, a button edge, a key cap, disabled marks. The label or the content identifies each. Decoration.',
+      'Edge rings and hairlines at 5 to 14% of the ink. A field is identified by its label and placement; its focus ring and invalid edge are measured above.',
   },
-  { token: 'chrome-line', reason: 'Alias of line. Nothing draws it between chrome and content.' },
   { token: 'ok-line, warn-line, bad-line, info-line', reason: 'Edge of a tone tint. Decoration.' },
   { token: 'disabled', reason: 'Inactive controls are exempt from the contrast rules.' },
   {
-    token: 'primary-edge',
-    reason: 'Edge of the primary fill. The label on the fill identifies the control.',
+    token: 'icon',
+    reason: 'Grey of a glyph beside a label. The label carries the meaning. Decoration.',
   },
-  { token: 'current', reason: 'Alias of hover, which is a surface above.' },
+  {
+    token: 'track, meter-track, meter',
+    reason:
+      'Switch track off and the meter track and fill. The switch label and the meter value carry the meaning.',
+  },
+  {
+    token: 'field, control, control-hover, chip, thumb, knob, tip, on-tip',
+    reason:
+      'Fills of controls, keys, segments, the switch knob and the tooltip, all at the surface or the text colour that the pairs above measure.',
+  },
   { token: 'halo', reason: 'Soft glow outside the focus ring. The ring is measured as focus.' },
+  { token: 'on-ink', reason: 'Tick on a checked box, paper on the ink fill.' },
   {
-    token: 'ink, on-ink',
-    reason: 'Aliases of text and paper. The host theme reaches them as primary.',
-  },
-  {
-    token: 'scrim, shadow-sheet, shadow-float, shadow-modal, shadow-ink',
-    reason: 'Overlay and shadows, neither text nor a boundary.',
+    token: 'scrim, shadow-*, primary-light',
+    reason: 'Overlay, shadows and the light on a lit button, neither text nor a boundary.',
   },
 ];

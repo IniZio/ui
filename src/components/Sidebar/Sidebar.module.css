@@ -1,6 +1,6 @@
 @layer os.components {
-  /* The sidebar sits on the page with no edge: the pane beside it makes the split. Links are muted on the
-     page; hover is the 4% ink fill and the current link the 6.5% selected fill in ink. */
+  /* The sidebar sits on the page with no edge: the pane beside it makes the split. Links are ink with
+     grey glyphs; hover is the 4% ink fill and the current link the 6.5% selected fill. */
   .root {
     display: flex;
     flex-direction: column;
@@ -28,7 +28,7 @@
     height: 30px;
     padding: 0 8px;
     border-radius: var(--os-radius-control);
-    color: var(--os-muted);
+    color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     font-weight: var(--os-weight-ui);
