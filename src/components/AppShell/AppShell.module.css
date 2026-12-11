@@ -38,6 +38,8 @@
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
     overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
   .root:not(:has(> .top > *)) .main {
     margin-top: 8px;

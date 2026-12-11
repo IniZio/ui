@@ -8,7 +8,7 @@
     width: 28px;
     height: 28px;
     border-radius: var(--os-radius-full);
-    background: var(--os-selected-hover);
+    background: var(--os-avatar);
     color: var(--os-text);
     font-size: var(--os-text-small);
     line-height: 1;
@@ -20,7 +20,7 @@
   .root[data-size='sm'] {
     width: 24px;
     height: 24px;
-    font-size: 11px;
+    font-size: 10px;
   }
   .root[data-size='lg'] {
     width: 36px;

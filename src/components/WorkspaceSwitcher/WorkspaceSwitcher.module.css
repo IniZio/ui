@@ -32,10 +32,11 @@
     place-items: center;
     width: 20px;
     height: 20px;
-    border-radius: var(--os-radius-mark);
+    border-radius: 5px;
     background: var(--os-text);
+    box-shadow: var(--os-shadow-mark);
     color: var(--os-on-ink);
-    font-size: var(--os-text-small);
+    font-size: 11px;
     line-height: 1;
     font-weight: var(--os-weight-head);
   }
@@ -48,8 +49,9 @@
   }
   .root > svg {
     flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
-    color: var(--os-muted);
+    margin-left: auto;
+    width: 14px;
+    height: 14px;
+    color: var(--os-icon);
   }
 }

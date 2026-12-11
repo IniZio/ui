@@ -48,42 +48,44 @@ export function Sidebar({
   return (
     <nav {...rest} className={cx(s.root, className)} aria-label={label}>
       {head ? <div className={s.head}>{head}</div> : null}
-      {groups.map((group, index) => (
-        <div
-          key={group.label ?? index}
-          className={s.group}
-          data-pinned={group.pinned ? '' : undefined}
-        >
-          {group.label && (
-            <p className={s.label} aria-hidden="true">
-              {group.label}
-            </p>
-          )}
-          <ul className={s.list} aria-label={group.label}>
-            {group.links.map(
-              ({ label: text, current, icon, count, className: linkClass, ...link }) => (
-                <li key={text}>
-                  <a
-                    {...link}
-                    className={cx(s.link, linkClass)}
-                    aria-current={current ? 'page' : undefined}
-                  >
-                    {icon || count !== undefined ? (
-                      <>
-                        {icon && <Icon name={icon} />}
-                        <span className={s.text}>{text}</span>
-                        {count !== undefined && <span className={s.count}>{count}</span>}
-                      </>
-                    ) : (
-                      text
-                    )}
-                  </a>
-                </li>
-              ),
+      <div className={s.groups}>
+        {groups.map((group, index) => (
+          <div
+            key={group.label ?? index}
+            className={s.group}
+            data-pinned={group.pinned ? '' : undefined}
+          >
+            {group.label && (
+              <p className={s.label} aria-hidden="true">
+                {group.label}
+              </p>
             )}
-          </ul>
-        </div>
-      ))}
+            <ul className={s.list} aria-label={group.label}>
+              {group.links.map(
+                ({ label: text, current, icon, count, className: linkClass, ...link }) => (
+                  <li key={text}>
+                    <a
+                      {...link}
+                      className={cx(s.link, linkClass)}
+                      aria-current={current ? 'page' : undefined}
+                    >
+                      {icon || count !== undefined ? (
+                        <>
+                          {icon && <Icon name={icon} />}
+                          <span className={s.text}>{text}</span>
+                          {count !== undefined && <span className={s.count}>{count}</span>}
+                        </>
+                      ) : (
+                        text
+                      )}
+                    </a>
+                  </li>
+                ),
+              )}
+            </ul>
+          </div>
+        ))}
+      </div>
       {foot ? <div className={s.foot}>{foot}</div> : null}
     </nav>
   );

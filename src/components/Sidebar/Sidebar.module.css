@@ -15,16 +15,22 @@
     display: grid;
     gap: 8px;
   }
+  .head [class~='os-input-group'] {
+    height: 30px;
+    padding-inline-end: 5px;
+  }
+  .groups {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
   .group[data-pinned] {
     margin-top: auto;
   }
   .foot {
-    margin-top: auto;
-    padding: 8px 6px 0;
-    border-top: 1px solid var(--os-line);
-  }
-  .group[data-pinned] ~ .foot {
-    margin-top: 0;
+    padding: 8px 6px 2px;
+    box-shadow: inset 0 1px 0 var(--os-line);
   }
   .label {
     padding: 14px 8px 4px;

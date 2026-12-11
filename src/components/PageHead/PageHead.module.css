@@ -13,7 +13,7 @@
     flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 12px;
+    column-gap: 8px;
     min-width: 0;
   }
   .root[data-align='center'] {
@@ -31,6 +31,11 @@
     line-height: var(--os-lh-title);
     font-weight: var(--os-weight-title);
     letter-spacing: var(--os-tracking-title);
+  }
+  .root[data-align='center'] .title {
+    font-size: var(--os-text-display);
+    line-height: 1.25;
+    letter-spacing: var(--os-tracking-display);
   }
   .title:focus:not(:focus-visible) {
     outline: none;
@@ -63,7 +68,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
   }

@@ -85,7 +85,7 @@
   .row[data-layout='stacked'] {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: 'lead title meta' 'lead summary summary';
+    grid-template-areas: 'lead title meta' 'lead summary .';
     align-items: start;
     column-gap: 10px;
     row-gap: 0;
@@ -93,18 +93,27 @@
   }
   .row[data-layout='stacked'] .leading {
     grid-area: lead;
+    width: 18px;
+    padding-top: 2px;
+  }
+  .row[data-layout='stacked'] .leading svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
   }
   .row[data-layout='stacked'] .title {
     grid-area: title;
   }
   .row[data-layout='stacked'] .summary {
     grid-area: summary;
+    font-size: var(--os-text-small);
     overflow: visible;
     white-space: normal;
   }
   .row[data-layout='stacked'] .meta {
     grid-area: meta;
-    align-self: baseline;
+    position: relative;
+    top: 1px;
+    line-height: var(--os-lh-body);
   }
   .row[data-layout='stacked']:not(:has(> .leading)) {
     grid-template-columns: minmax(0, 1fr) auto;

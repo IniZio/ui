@@ -29,7 +29,7 @@
     box-shadow: inset 0 -1px 0 var(--os-line);
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
+    line-height: var(--os-lh-body);
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
   }
@@ -51,8 +51,8 @@
   }
   .sort > svg {
     flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
+    width: 13px;
+    height: 13px;
     color: var(--os-muted);
   }
   .root td {
@@ -64,7 +64,7 @@
     text-align: right;
   }
   .root :is(th, td)[data-align='end'],
-  .root td:is([data-kind='numeric'], [data-kind='id']) {
+  .root td:is([data-kind='numeric'], [data-kind='id'], [data-kind='muted']) {
     font-variant-numeric: tabular-nums;
   }
   .root td[data-kind='id'],

@@ -1,5 +1,5 @@
 @layer os.components {
-  /* A section is a heading block on the pane: no line, space separates it from the next.
+  /* A section opens with a small muted label over a hairline, the way a list groups its rows.
      A well is a card: paper, the 8% ink ring and the card corner. Its head carries the title with no line
      under it; a foot is split off by a hairline. A table placed straight in a well's body gives up its own
      sheet, so a sheet never sits in a sheet. */
@@ -17,18 +17,39 @@
   .head {
     display: flex;
     align-items: center;
-    gap: 12px;
-    min-height: var(--os-h-control);
-    margin-bottom: 8px;
+    gap: 6px;
+    min-height: var(--os-lh-body);
+    margin-bottom: 0;
+    padding: 0 8px 8px;
+    box-shadow: inset 0 -1px 0 var(--os-line);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-weight: var(--os-weight-strong);
   }
   .root[data-variant='well'] .head {
-    min-height: var(--os-h-pane-head);
+    min-height: 0;
     margin: 0;
-    padding: 0 12px 0 20px;
+    padding: 20px 20px 0;
+    box-shadow: none;
+  }
+  .root[data-variant='well']
+    .head:has(+ .body > :is(table[class~='os-table'], div[class~='os-list']):only-child) {
+    padding-bottom: 14px;
   }
   .title {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     min-width: 0;
     margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-body);
+    font-weight: var(--os-weight-strong);
+  }
+  .root[data-variant='well'] .title {
+    display: block;
+    color: var(--os-text);
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
     font-weight: var(--os-weight-head);
@@ -44,7 +65,7 @@
     padding: 20px;
   }
   .root[data-variant='well'] .head + .body {
-    padding-top: 0;
+    padding-top: 18px;
   }
   .root[data-variant='well']
     .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
@@ -71,7 +92,10 @@
     line-height: var(--os-lh-small);
   }
   .root[data-variant='section'] .foot {
-    padding-top: 12px;
+    padding: 12px 12px 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
   }
   .root[data-variant='well'] .foot {
     min-height: var(--os-h-pane-head);

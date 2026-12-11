@@ -10,8 +10,8 @@
     justify-content: space-between;
     gap: 12px;
     padding: 8px 8px 8px 16px;
-    border: 1px solid var(--os-line);
-    border-radius: var(--os-radius-sheet);
+    border: 0;
+    border-radius: calc(var(--os-radius-sheet) + 4px);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
@@ -26,8 +26,8 @@
   }
   .message > svg {
     flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
+    width: 14px;
+    height: 14px;
     color: var(--os-warn);
   }
   .actions {
