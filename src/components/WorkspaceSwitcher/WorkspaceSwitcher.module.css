@@ -33,7 +33,7 @@
     width: 20px;
     height: 20px;
     border-radius: var(--os-radius-mark);
-    background: var(--os-ink);
+    background: var(--os-text);
     color: var(--os-on-ink);
     font-size: var(--os-text-small);
     line-height: 1;
