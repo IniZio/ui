@@ -9,7 +9,7 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    width: min(360px, calc(100vw - 32px));
+    width: min(380px, calc(100vw - 32px));
     margin: 0;
     padding: 0;
     border: 0;
@@ -22,7 +22,7 @@
   }
   .root {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 10px;
     padding: 10px 8px 10px 14px;
     border: 0;
@@ -39,7 +39,7 @@
     display: none;
   }
   .root > svg {
-    margin-top: calc((var(--os-h-control-sm) - var(--os-glyph)) / 2);
+    flex: none;
     color: var(--os-muted);
   }
   .root[data-tone='ok'] > svg {
@@ -58,22 +58,18 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    padding-block: calc((var(--os-h-control-sm) - var(--os-lh-body)) / 2);
     font: inherit;
+    font-weight: var(--os-weight-strong);
   }
   .body {
     flex: 1;
     min-width: 0;
   }
-  .body > .text {
-    padding-bottom: 0;
-  }
   .detail {
     margin: 0;
-    padding-bottom: calc((var(--os-h-control-sm) - var(--os-lh-body)) / 2);
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
+    line-height: var(--os-lh-body);
   }
   .action,
   .close {

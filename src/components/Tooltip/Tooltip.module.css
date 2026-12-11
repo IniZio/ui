@@ -40,7 +40,7 @@
   .popup:popover-open {
     position: fixed;
     inset: auto;
-    margin: 0 0 8px;
+    margin: 0 0 6px;
     position-area: top;
     position-try-fallbacks: flip-block;
   }

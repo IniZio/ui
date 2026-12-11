@@ -57,6 +57,9 @@
       transform: scale(0.98);
     }
   }
+  .popup:focus {
+    outline: none;
+  }
   .title {
     font-size: var(--os-text-heading);
     line-height: var(--os-lh-heading);
@@ -69,8 +72,11 @@
   }
   .body {
     display: grid;
-    gap: 12px;
+    gap: 6px;
     margin-top: 16px;
+  }
+  .body > :where(label) {
+    margin-top: 8px;
   }
   .actions {
     display: flex;

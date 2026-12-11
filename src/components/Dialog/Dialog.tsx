@@ -1,5 +1,5 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import type { ComponentProps, ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
 import s from './Dialog.module.css';
 
 export type DialogProps = {
@@ -29,12 +29,17 @@ export function Dialog({
   actions,
   trigger,
 }: DialogProps) {
+  const popup = useRef<HTMLDivElement>(null);
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop className={s.backdrop} />
-        <BaseDialog.Popup className={s.popup}>
+        <BaseDialog.Popup
+          ref={popup}
+          className={s.popup}
+          initialFocus={(openType) => (openType === 'keyboard' ? true : popup.current)}
+        >
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
           {children ? <div className={s.body}>{children}</div> : null}
