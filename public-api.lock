@@ -21,6 +21,7 @@ os-breadcrumb-link
 os-breadcrumb-list
 os-button
 os-button-glyph
+os-button-keys
 os-checkbox
 os-checkbox-box
 os-checkbox-dash
@@ -36,6 +37,7 @@ os-composer-input
 os-composer-start
 os-dialog-actions
 os-dialog-backdrop
+os-dialog-body
 os-dialog-popup
 os-dialog-text
 os-dialog-title
@@ -56,6 +58,10 @@ os-field-label
 os-icon
 os-icon-button
 os-input
+os-input-group
+os-input-group-control
+os-input-group-end
+os-input-group-start
 os-kbd
 os-list
 os-list-item
@@ -92,6 +98,9 @@ os-panel-body
 os-panel-foot
 os-panel-head
 os-panel-title
+os-save-bar
+os-save-bar-actions
+os-save-bar-message
 os-select
 os-select-control
 os-select-glyph
@@ -103,9 +112,14 @@ os-sheet-head
 os-sheet-popup
 os-sheet-title
 os-sidebar
+os-sidebar-count
+os-sidebar-foot
+os-sidebar-group
+os-sidebar-head
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-sidebar-text
 os-skeleton
 os-stat
 os-stat-delta
@@ -121,6 +135,7 @@ os-switch-text
 os-switch-thumb
 os-switch-track
 os-table
+os-table-sort
 os-tabs
 os-tabs-list
 os-tabs-panel
@@ -129,7 +144,9 @@ os-text
 os-textarea
 os-toast
 os-toast-action
+os-toast-body
 os-toast-close
+os-toast-detail
 os-toast-text
 os-toast-viewport
 os-tooltip-popup
@@ -141,6 +158,9 @@ os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
 os-visually-hidden
+os-workspace-switcher
+os-workspace-switcher-mark
+os-workspace-switcher-name
 
 [tokens]
 --os-accent

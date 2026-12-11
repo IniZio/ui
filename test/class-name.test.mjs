@@ -46,6 +46,7 @@ const CASES = {
   Icon: { props: { name: 'bell' } },
   IconButton: { props: { label: 'Search', icon: 'search' } },
   Input: { props: {} },
+  InputGroup: { props: {}, control: 'input' },
   Kbd: { props: { children: 'K' } },
   List: { props: {} },
   ListItem: {
@@ -78,6 +79,7 @@ const CASES = {
   },
   Textarea: { props: {} },
   TopBar: { props: { brand: 'Brand' } },
+  WorkspaceSwitcher: { props: { name: 'Northwind' } },
 };
 
 /** Components with no single element of their own to carry a host class. Their prop types have no className, so tsc rejects one. */
