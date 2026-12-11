@@ -115,6 +115,7 @@ os-sidebar
 os-sidebar-count
 os-sidebar-foot
 os-sidebar-group
+os-sidebar-groups
 os-sidebar-head
 os-sidebar-label
 os-sidebar-link
@@ -165,6 +166,7 @@ os-workspace-switcher-name
 [tokens]
 --os-accent
 --os-accent-fill
+--os-avatar
 --os-bad
 --os-bad-fill
 --os-bad-fill-hover
@@ -255,6 +257,7 @@ os-workspace-switcher-name
 --os-shadow-focus
 --os-shadow-invalid
 --os-shadow-knob
+--os-shadow-mark
 --os-shadow-modal
 --os-shadow-primary
 --os-shadow-sheet
