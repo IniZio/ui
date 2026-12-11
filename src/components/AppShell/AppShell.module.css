@@ -1,6 +1,7 @@
 @layer os.components {
-  /* The frame fills the window. The top bar and the sidebar sit on the canvas with no edge, and the main
-     region scrolls on its own, so the bars stay where they are. A host that wants a shorter frame sets a height. */
+  /* The frame fills the window. The top bar and the sidebar sit on the page with no edge; the main region
+     is a pane inset 8px from the window: paper, the 8% ink ring and the pane corner. It scrolls on its own,
+     so the bars stay where they are. A host that wants a shorter frame sets a height. */
   .root {
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
@@ -29,6 +30,16 @@
   .main {
     min-width: 0;
     min-height: 0;
+    margin: 0 8px 8px;
+    border-radius: var(--os-radius-pane);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
     overflow-y: auto;
+  }
+  .root:not(:has(> .top > *)) .main {
+    margin-top: 8px;
+  }
+  .root[data-sidebar] .main {
+    margin-left: 0;
   }
 }

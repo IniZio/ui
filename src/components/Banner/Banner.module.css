@@ -7,8 +7,9 @@
     align-items: flex-start;
     gap: 10px;
     min-height: var(--os-h-row);
-    padding: 9px 12px;
-    border: 1px solid var(--os-info-line);
+    padding: 8px 12px;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--os-info-line);
     border-radius: var(--os-radius-sheet);
     background: var(--os-info-surface);
     color: var(--os-text);
@@ -16,16 +17,16 @@
     line-height: var(--os-lh-body);
   }
   .root[data-tone='warn'] {
-    border-color: var(--os-warn-line);
     background: var(--os-warn-surface);
+    box-shadow: inset 0 0 0 1px var(--os-warn-line);
   }
   .root[data-tone='bad'] {
-    border-color: var(--os-bad-line);
     background: var(--os-bad-surface);
+    box-shadow: inset 0 0 0 1px var(--os-bad-line);
   }
   .root[data-tone='ok'] {
-    border-color: var(--os-ok-line);
     background: var(--os-ok-surface);
+    box-shadow: inset 0 0 0 1px var(--os-ok-line);
   }
   .root > svg {
     margin-top: calc((var(--os-lh-body) - var(--os-glyph)) / 2);

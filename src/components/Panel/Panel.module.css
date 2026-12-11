@@ -1,8 +1,8 @@
 @layer os.components {
-  /* A section is a heading block on the canvas: no line, space separates it from the next.
-     A well is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Its head carries the
-     title with no line under it; a foot is split off by a hairline. A table placed straight in a well's body
-     gives up its own sheet, so a sheet never sits in a sheet. */
+  /* A section is a heading block on the pane: no line, space separates it from the next.
+     A well is a card: paper, the 8% ink ring and the card corner. Its head carries the title with no line
+     under it; a foot is split off by a hairline. A table placed straight in a well's body gives up its own
+     sheet, so a sheet never sits in a sheet. */
   .root {
     min-width: 0;
     color: var(--os-text);
@@ -10,7 +10,6 @@
     line-height: var(--os-lh-body);
   }
   .root[data-variant='well'] {
-    border: 1px solid var(--os-line);
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
@@ -25,7 +24,7 @@
   .root[data-variant='well'] .head {
     min-height: var(--os-h-pane-head);
     margin: 0;
-    padding: 0 12px 0 16px;
+    padding: 0 12px 0 20px;
   }
   .title {
     min-width: 0;
@@ -33,6 +32,7 @@
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
     font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-section);
   }
   .actions {
     display: flex;
@@ -41,7 +41,7 @@
     margin-left: auto;
   }
   .root[data-variant='well'] .body {
-    padding: 16px;
+    padding: 20px;
   }
   .root[data-variant='well'] .head + .body {
     padding-top: 0;

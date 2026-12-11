@@ -1,32 +1,24 @@
 @layer os.components {
-  /* One sheet at the dialog radius. The text area has no edge of its own and grows with its text up to
-     ten lines, then scrolls. The sheet shows the focus ring while the text area has focus, with the soft
-     halo a field gets. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
+  /* One card: paper, the 8% ink ring and the card corner. The text area has no edge of its own and grows
+     with its text up to ten lines, then scrolls. While the text area has focus the card shows the 1px accent
+     ring and its soft halo. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
   .root {
     display: grid;
-    border: 1px solid var(--os-line-field);
-    border-radius: var(--os-radius-modal);
-    background: var(--os-raised);
+    border: 0;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-field);
     box-shadow: var(--os-shadow-sheet);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    transition:
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
-  }
-  .root:hover {
-    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
+    transition: box-shadow var(--os-dur-fast) var(--os-ease);
   }
   .root:is(:focus-visible, :has(.input:focus-visible)) {
-    outline: 2px solid var(--os-focus);
-    outline-offset: 0;
-    box-shadow: 0 0 0 5px var(--os-halo);
+    outline: none;
+    box-shadow: var(--os-shadow-focus);
   }
   .root[data-disabled] {
-    border-color: var(--os-line);
     background: var(--os-sunken);
-    box-shadow: none;
     color: var(--os-disabled);
   }
   .input {
@@ -34,21 +26,22 @@
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    min-height: calc(var(--os-lh-body) * 2 + var(--os-space-4) + var(--os-space-2));
-    max-height: calc(var(--os-lh-body) * 10 + var(--os-space-4) + var(--os-space-2));
+    min-height: 52px;
+    max-height: 220px;
     margin: 0;
-    padding: var(--os-space-4) var(--os-space-4) var(--os-space-2);
+    padding: 14px 14px 6px;
     border: 0;
-    border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    border-radius: var(--os-radius-sheet) var(--os-radius-sheet) 0 0;
     background: transparent;
     color: inherit;
     font: inherit;
+    font-size: var(--os-text-section);
     field-sizing: content;
     outline: none;
     resize: none;
   }
   .input::placeholder {
-    color: var(--os-muted);
+    color: var(--os-faint);
     opacity: 1;
   }
   .input:disabled {
@@ -63,7 +56,7 @@
     display: flex;
     align-items: center;
     gap: var(--os-space-2);
-    padding: var(--os-space-2) var(--os-space-3) var(--os-space-3);
+    padding: 4px 8px 8px;
   }
   .start,
   .end {

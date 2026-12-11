@@ -8,8 +8,7 @@
     color: var(--os-text);
   }
   .root[data-sheet] {
-    padding: var(--os-space-4);
-    border: 1px solid var(--os-line);
+    padding: var(--os-space-5);
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
@@ -31,7 +30,8 @@
   .value {
     font-size: var(--os-text-number);
     line-height: var(--os-lh-number);
-    font-weight: var(--os-weight-title);
+    font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-display);
     font-variant-numeric: tabular-nums;
   }
   .unit {

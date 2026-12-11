@@ -25,9 +25,9 @@
     border: 0;
     border-radius: var(--os-radius-full);
     appearance: none;
-    background-color: var(--os-pressed);
+    background-color: var(--os-meter-track);
     overflow: hidden;
-    color: var(--os-accent);
+    color: var(--os-meter);
   }
   .bar[data-tone='ok'] {
     color: var(--os-ok);
