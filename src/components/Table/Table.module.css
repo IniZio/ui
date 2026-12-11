@@ -64,7 +64,7 @@
     text-align: right;
   }
   .root :is(th, td)[data-align='end'],
-  .root td:is([data-kind='numeric'], [data-kind='id'], [data-kind='muted']) {
+  .root td:is([data-kind='numeric'], [data-kind='id']) {
     font-variant-numeric: tabular-nums;
   }
   .root td[data-kind='id'],
