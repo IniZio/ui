@@ -23,7 +23,7 @@ const FACES = [
   {
     family: 'Newsreader',
     pkg: '@fontsource-variable/newsreader',
-    file: 'newsreader-latin-wght-normal.woff2',
+    file: 'newsreader-latin-opsz-normal.woff2',
     weight: '200 800',
   },
 ];
