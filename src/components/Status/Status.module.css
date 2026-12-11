@@ -7,14 +7,15 @@
     gap: 6px;
     color: var(--os-text);
     white-space: nowrap;
+    font-weight: var(--os-weight-ui);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
   .root > svg {
     align-self: center;
-    width: calc(var(--os-glyph) - 2px);
-    height: calc(var(--os-glyph) - 2px);
-    color: var(--os-muted);
+    width: calc(var(--os-glyph) - 1px);
+    height: calc(var(--os-glyph) - 1px);
+    color: var(--os-icon);
   }
   .root[data-tone='ok'] > svg {
     color: var(--os-ok);
