@@ -7,35 +7,36 @@
     width: 100%;
     min-width: 0;
     height: var(--os-h-control);
-    padding: 0 8px;
-    border: 1px solid var(--os-line-field);
+    padding: 0 10px 0 8px;
+    border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-raised);
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-field);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    transition:
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+    transition: box-shadow var(--os-dur-fast) var(--os-ease);
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
   }
   .root:is(:hover, :has(> .control:hover)) {
-    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
-  }
-  .root:has(> .control:focus-visible) {
-    outline: 2px solid var(--os-focus);
-    outline-offset: 0;
-    box-shadow: 0 0 0 5px var(--os-halo);
+    box-shadow: var(--os-shadow-field-hover);
   }
   .root[data-invalid] {
-    border-color: var(--os-bad);
+    box-shadow: var(--os-shadow-invalid);
+  }
+  .root:has(> .control:focus-visible) {
+    box-shadow: var(--os-shadow-focus);
+  }
+  .root[data-invalid]:has(> .control:focus-visible) {
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      0 0 0 3px var(--os-bad-surface);
   }
   .root[data-disabled] {
-    border-color: var(--os-line);
     background: var(--os-sunken);
-    box-shadow: none;
+    box-shadow: var(--os-shadow-field);
     color: var(--os-disabled);
   }
   .control {
@@ -51,7 +52,7 @@
     outline: 0;
   }
   .control::placeholder {
-    color: var(--os-muted);
+    color: var(--os-icon);
     opacity: 1;
   }
   .control:disabled {
@@ -67,13 +68,17 @@
     display: flex;
     flex: none;
     align-items: center;
-    color: var(--os-muted);
+    color: var(--os-icon);
   }
   .start {
     margin-inline-end: 6px;
   }
-  .start:not(:has(> svg)) {
-    margin-inline-end: 0;
+  .start[data-text] {
+    margin-inline-end: 1px;
+    color: var(--os-muted);
+  }
+  .root:has(> .start[data-text]) {
+    padding-inline-start: 10px;
   }
   .end {
     margin-inline-start: 6px;

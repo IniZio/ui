@@ -41,7 +41,7 @@
     resize: none;
   }
   .input::placeholder {
-    color: var(--os-faint);
+    color: var(--os-icon);
     opacity: 1;
   }
   .input:disabled {
@@ -62,7 +62,7 @@
   .end {
     display: flex;
     align-items: center;
-    gap: var(--os-space-2);
+    gap: 2px;
   }
   .start {
     flex: 1 1 auto;
@@ -73,7 +73,10 @@
   }
   .hint {
     display: inline-flex;
+    align-items: center;
     gap: 2px;
+    margin-inline-end: 2px;
     color: var(--os-muted);
+    font-size: var(--os-text-small);
   }
 }

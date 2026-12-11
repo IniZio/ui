@@ -5,8 +5,7 @@
   .root {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: var(--os-h-control);
+    gap: 12px;
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -26,19 +25,23 @@
   }
   .root[data-description] {
     align-items: flex-start;
+    gap: 12px;
     min-height: 0;
-    padding-block: calc((var(--os-h-control) - var(--os-lh-body)) / 2);
   }
   .root[data-description] .box {
     margin-top: calc((var(--os-lh-body) - var(--os-glyph)) / 2);
   }
   .text {
     display: grid;
+    gap: 2px;
+  }
+  .root[data-description] .text > :first-child {
+    font-weight: var(--os-weight-ui);
   }
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
+    line-height: 18px;
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
     color: var(--os-disabled);

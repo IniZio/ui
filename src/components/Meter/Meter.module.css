@@ -4,21 +4,20 @@
      The fill is one solid colour taken from the text colour of the element, so a tone is one rule.
      Both ends are round. */
   .root {
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 8px;
     min-width: 0;
     min-height: var(--os-lh-body);
-    color: var(--os-text);
+    color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
   .bar {
     display: block;
-    flex: 1 1 auto;
+    flex: none;
     box-sizing: border-box;
-    width: 120px;
-    min-width: 48px;
+    width: 36px;
     height: var(--os-h-meter);
     margin: 0;
     padding: 0;

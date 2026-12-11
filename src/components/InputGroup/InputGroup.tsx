@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { isValidElement, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import s from './InputGroup.module.css';
 
@@ -32,7 +32,11 @@ export function InputGroup({
       data-disabled={disabled ? '' : undefined}
       aria-disabled={disabled ? true : undefined}
     >
-      {start ? <span className={s.start}>{start}</span> : null}
+      {start ? (
+        <span className={s.start} data-text={isValidElement(start) ? undefined : ''}>
+          {start}
+        </span>
+      ) : null}
       <input
         {...rest}
         className={s.control}

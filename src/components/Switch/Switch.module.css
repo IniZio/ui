@@ -22,20 +22,26 @@
     height: 18px;
   }
   .root[data-description] {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 12px;
+    display: flex;
     align-items: flex-start;
     min-height: 0;
-    padding-block: calc((var(--os-h-control) - var(--os-lh-body)) / 2);
   }
   .root[data-description] .track {
-    margin-top: calc((var(--os-lh-body) - 18px) / 2);
+    margin-top: 1px;
   }
   .text {
     display: grid;
+    gap: 2px;
+    font-weight: var(--os-weight-ui);
   }
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
+    line-height: 18px;
+    font-weight: 400;
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
     color: var(--os-disabled);

@@ -17,7 +17,7 @@
     padding: 0 10px;
   }
   .root::placeholder {
-    color: var(--os-faint);
+    color: var(--os-icon);
     opacity: 1;
   }
   .root[data-size='sm'] {

@@ -10,7 +10,7 @@
     border: 0;
     border-radius: var(--os-radius-control);
     background: transparent;
-    color: inherit;
+    color: var(--os-muted);
     cursor: default;
     transition: background-color var(--os-dur-fast) var(--os-ease);
   }
@@ -18,22 +18,26 @@
     width: var(--os-h-control-sm);
     height: var(--os-h-control-sm);
   }
-  .root:where([aria-pressed='true'], [data-pressed]) {
+  .root:where([aria-pressed='true'], [data-pressed]):not([data-popup-open]) {
     background: var(--os-selected);
     color: var(--os-on-selected);
   }
   .root:hover {
     background: var(--os-hover);
+    color: var(--os-text);
   }
-  .root:active,
   .root[aria-expanded='true'],
   .root[data-popup-open] {
+    background: var(--os-hover);
+    color: var(--os-text);
+  }
+  .root:active {
     background: var(--os-pressed);
   }
-  .root:where([aria-pressed='true'], [data-pressed]):hover {
+  .root:where([aria-pressed='true'], [data-pressed]):where(:not([data-popup-open])):hover {
     background: var(--os-selected-hover);
   }
-  .root:where([aria-pressed='true'], [data-pressed]):active {
+  .root:where([aria-pressed='true'], [data-pressed]):where(:not([data-popup-open])):active {
     background: var(--os-selected-pressed);
   }
   .root:disabled,

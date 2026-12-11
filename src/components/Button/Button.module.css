@@ -28,23 +28,34 @@
   .root:where(:not([aria-busy='true'])):is(:hover, :active) {
     background: var(--os-control-hover);
   }
-  .root[data-variant='quiet'],
-  .root[data-variant='danger'] {
+  .root > svg {
+    flex: none;
+    width: calc(var(--os-glyph) - 1px);
+    height: calc(var(--os-glyph) - 1px);
+  }
+  .root[data-variant='quiet'] {
+    gap: 4px;
     min-width: 0;
     padding-inline: 10px;
     background: transparent;
     box-shadow: none;
+    color: var(--os-muted);
+    font-weight: var(--os-weight-ui);
+  }
+  .root[data-variant='quiet'] > svg {
+    width: 14px;
+    height: 14px;
   }
   .root[data-variant='danger'] {
     color: var(--os-bad);
   }
-  .root[data-variant='quiet']:where(:not([aria-busy='true'])):hover,
-  .root[data-variant='danger']:where(:not([aria-busy='true'])):hover {
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):hover {
     background: var(--os-hover);
+    color: var(--os-text);
   }
-  .root[data-variant='quiet']:where(:not([aria-busy='true'])):active,
-  .root[data-variant='danger']:where(:not([aria-busy='true'])):active {
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):active {
     background: var(--os-pressed);
+    color: var(--os-text);
   }
   .root[data-variant='primary'] {
     background-color: var(--os-primary);
@@ -67,7 +78,7 @@
     height: var(--os-h-control-sm);
     padding-inline: 10px;
   }
-  .root[data-size='sm']:is([data-variant='quiet'], [data-variant='danger']) {
+  .root[data-size='sm'][data-variant='quiet'] {
     padding-inline: 8px;
   }
   .root:disabled,
@@ -76,7 +87,7 @@
     box-shadow: 0 0 0 1px var(--os-ring);
     color: var(--os-disabled);
   }
-  .root:is([data-variant='quiet'], [data-variant='danger']):disabled {
+  .root[data-variant='quiet']:disabled {
     background: transparent;
     box-shadow: none;
   }
@@ -86,11 +97,6 @@
     ) {
     background: var(--os-selected);
     box-shadow: none;
-  }
-  .root > svg {
-    flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
   }
   .root[aria-busy='true'] {
     cursor: progress;
@@ -117,11 +123,19 @@
     color: var(--os-on-bad);
   }
   .root:has(> svg:first-child:not(.glyph)) > .glyph {
-    left: 9px;
+    left: 10px;
   }
   .keys {
     display: inline-flex;
     margin-inline-end: -6px;
+  }
+  .keys > kbd {
+    min-width: 18px;
+    height: 18px;
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 16%, transparent);
+    color: inherit;
+    font-size: 11px;
   }
   .root[data-icon-only][data-size] {
     width: var(--os-h-control);
@@ -141,10 +155,10 @@
       transform: rotate(1turn);
     }
   }
-  .root:has(> svg:first-child:not(.glyph)) {
-    padding-left: 9px;
+  .root:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
+    padding-left: 10px;
   }
-  .root[data-size='sm']:has(> svg:first-child:not(.glyph)) {
+  .root[data-size='sm']:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
     padding-left: 8px;
   }
   .root[data-size='sm']:has(> svg:first-child:not(.glyph)) > .glyph {

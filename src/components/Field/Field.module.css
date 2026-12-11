@@ -1,10 +1,10 @@
 @layer os.components {
-  /* Settings layout: a 96px label column, 12px gap, the control and its messages in the second column. */
+  /* Settings layout: a 150px label column, 16px gap, the control and its messages in the second column. */
   .root {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 4px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 6px;
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -28,8 +28,8 @@
   }
   .root[data-group] > .label {
     float: left;
-    width: 96px;
-    margin-right: 12px;
+    width: 150px;
+    margin-right: 16px;
     padding: 0;
   }
   .group {
@@ -38,19 +38,37 @@
     overflow: hidden;
   }
   .root[data-group] > :is(.help, .error) {
-    margin-top: 4px;
-    margin-left: 108px;
+    margin-top: 6px;
+    margin-left: 166px;
   }
   .help,
   .error {
+    margin: 0;
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
+    line-height: 18px;
   }
   .help {
     color: var(--os-muted);
   }
   .error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--os-bad);
+  }
+  .error > svg {
+    flex: none;
+    width: 14px;
+    height: 14px;
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) > :not(.label) {
+    grid-column: 1;
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) > .label {
+    padding-top: 4px;
   }
   .root[data-disabled] .label {
     color: var(--os-disabled);

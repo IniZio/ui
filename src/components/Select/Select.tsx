@@ -10,7 +10,7 @@ export type SelectProps = Omit<ComponentProps<'select'>, 'size'> & {
   invalid?: boolean;
 };
 
-/** A native select shaped like an input, with a chevron-up-down glyph. className goes to the wrapper, other props to the select. The browser draws the list. */
+/** A native select shaped like an input, with a chevron-down glyph. className goes to the wrapper, other props to the select. The browser draws the list. */
 export function Select({
   size = 'md',
   invalid = false,
@@ -30,7 +30,7 @@ export function Select({
         {children}
       </select>
       <span className={s.glyph}>
-        <Icon name="chevron-up-down" />
+        <Icon name="chevron-down" />
       </span>
     </span>
   );

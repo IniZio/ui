@@ -1,5 +1,6 @@
 import { cloneElement, useId, type HTMLAttributes, type ReactElement, type ReactNode } from 'react';
 import { cx } from '../../cx';
+import { Icon } from '../Icon';
 import s from './Field.module.css';
 
 type ControlProps = {
@@ -47,6 +48,7 @@ function Notes({ help, error, helpId, errorId }: Messages) {
       ) : null}
       {error ? (
         <p className={s.error} id={errorId}>
+          <Icon name="status-warn" />
           {error}
         </p>
       ) : null}
