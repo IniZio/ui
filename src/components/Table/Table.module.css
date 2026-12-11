@@ -1,17 +1,14 @@
 @layer os.components {
-  /* A table is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Column heads are
-     small muted labels on a faint band. Rows are split by hairlines; the last row has none. Selection is a
-     soft accent tint behind the row; text, marks and meters keep their own colour. The sheet clips its rows
-     to its corner. */
+  /* A table sits on its pane with no frame of its own. Column heads are small muted labels over one
+     hairline. Rows are 36px, split by space rather than rules, with rounded ends. Hover and selection are
+     soft ink fills behind the row; text, marks and meters keep their own colour. */
   .root {
     width: 100%;
-    border: 1px solid var(--os-line);
+    margin-top: -2px;
+    border: 0;
     border-collapse: separate;
-    border-spacing: 0;
-    border-radius: var(--os-radius-sheet);
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
-    overflow: hidden;
+    border-spacing: 0 2px;
+    background: transparent;
     text-align: left;
   }
   .root th,
@@ -22,42 +19,39 @@
     text-align: left;
     vertical-align: middle;
   }
-  .root tr {
+  .root tbody tr {
+    border-radius: var(--os-radius-control);
     transition: background-color var(--os-dur-fast) var(--os-ease);
   }
   .root th {
     height: var(--os-h-head);
-    border-bottom: 1px solid var(--os-line);
-    background: var(--os-sunken);
+    background: transparent;
+    box-shadow: inset 0 -1px 0 var(--os-line);
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
+    white-space: nowrap;
   }
   .root td {
-    border-top: 1px solid var(--os-line);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     white-space: nowrap;
-  }
-  .root tbody tr:first-child > td {
-    border-top: 0;
   }
   .root :is(th, td)[data-align='end'] {
     text-align: right;
   }
   .root :is(th, td)[data-align='end'],
-  .root td[data-kind='numeric'] {
+  .root td:is([data-kind='numeric'], [data-kind='id']) {
     font-variant-numeric: tabular-nums;
   }
-  .root td[data-kind='id'] {
-    color: var(--os-muted);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
-  }
+  .root td[data-kind='id'],
   .root td[data-kind='muted'] {
     color: var(--os-muted);
+  }
+  .root tbody tr:first-child > td {
+    border-top: 6px solid transparent;
+    background-clip: padding-box;
   }
   .root :is(th, td)[data-width='hug'] {
     width: 1%;
@@ -93,10 +87,10 @@
     white-space: nowrap;
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
-    background: var(--os-sunken);
+    background-color: var(--os-hover);
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
-    background: var(--os-hover);
+    background-color: var(--os-pressed);
   }
   .root tbody tr:focus-visible {
     outline: 2px solid var(--os-focus);
@@ -111,12 +105,12 @@
     color: inherit;
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) {
-    background: var(--os-selected);
+    background-color: var(--os-selected);
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
-    background: var(--os-selected-hover);
+    background-color: var(--os-selected-hover);
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
-    background: var(--os-selected-pressed);
+    background-color: var(--os-selected-pressed);
   }
 }

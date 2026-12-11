@@ -19,6 +19,7 @@
   .title {
     flex: 0 1 auto;
     min-width: 0;
+    font-family: var(--os-font-title);
     font-size: var(--os-text-title);
     line-height: var(--os-lh-title);
     font-weight: var(--os-weight-title);
