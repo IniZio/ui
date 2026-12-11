@@ -6,7 +6,7 @@ export default {
       name: 'Switch row',
       selector: 'label.os-switch:not([data-description]):has([data-state="rest"])',
       height: 32,
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
     },

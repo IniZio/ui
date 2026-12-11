@@ -9,7 +9,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 500,
-      border: 1,
+      border: 0,
       radius: 'mark',
     },
     { name: 'Badge glyph', selector: '.os-badge > svg', height: 12 },

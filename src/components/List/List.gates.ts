@@ -5,26 +5,26 @@ const row = (name: string): ByRole => ({ role: 'link', name });
 
 export default {
   density: [
-    { name: 'List sheet', selector: '.os-list', border: 1, radius: 'sheet' },
+    { name: 'List sheet', selector: '.os-list', border: 0, radius: 'flat' },
     {
       name: 'List row',
       selector: '.os-list-row[data-layout="row"]',
-      height: 40,
+      height: 36,
       border: 0,
-      padding: { top: 0, right: 12, bottom: 0, left: 12 },
+      padding: { top: 0, right: 8, bottom: 0, left: 8 },
     },
-    { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 1 } },
+    { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
     {
       name: 'List title',
       selector: '.os-list-title',
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
-      fontWeight: 550,
+      fontWeight: 450,
     },
     {
       name: 'List summary',
       selector: '.os-list-summary',
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
     },
@@ -37,7 +37,7 @@ export default {
     {
       name: 'List stacked row',
       selector: '.os-list-row[data-layout="stacked"]',
-      padding: 12,
+      padding: { top: 9, right: 8, bottom: 9, left: 8 },
     },
   ],
   keyboard: [

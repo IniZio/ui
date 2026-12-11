@@ -1,6 +1,6 @@
 @layer os.components {
   /* The bar sits on the canvas with no edge. Links are muted at rest; hover and current take the canvas's
-     own two steps in ink, and current adds weight. */
+     own two steps in ink; current keeps the link weight. */
   .root {
     background: var(--os-chrome);
     color: var(--os-on-chrome);
@@ -49,9 +49,6 @@
   .end > button:where([class^='os-'], [class*=' os-']):active {
     background: var(--os-chrome-current);
     color: var(--os-on-chrome);
-  }
-  .link[aria-current='page'] {
-    font-weight: var(--os-weight-strong);
   }
   .end {
     display: flex;

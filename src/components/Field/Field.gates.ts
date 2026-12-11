@@ -6,7 +6,7 @@ export default {
       name: 'Field label',
       selector: '.os-field-label',
       fontSize: 13,
-      lineHeight: 32,
+      lineHeight: 20,
       fontWeight: 500,
     },
     {
