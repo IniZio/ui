@@ -4,47 +4,38 @@ import { Checkbox } from '../../components/Checkbox';
 import { Dialog, DialogClose, DialogTrigger } from '../../components/Dialog';
 import { Field } from '../../components/Field';
 import { Input } from '../../components/Input';
+import { InputGroup } from '../../components/InputGroup';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
+import { SaveBar } from '../../components/SaveBar';
 import { Select } from '../../components/Select';
 import { Switch } from '../../components/Switch';
+import { VisuallyHidden } from '../../components/VisuallyHidden';
+import { Tabs, TabsList, TabsTab } from '../../components/Tabs';
+import { Text } from '../../components/Text';
 import { Textarea } from '../../components/Textarea';
 import { ToastProvider, useToast } from '../../components/Toast';
-import { Screen } from './Shell';
+import { Workspace } from './Workspace';
 
-const NOTIFY = [
-  ['A run fails', true],
-  ['A run needs review', true],
-  ['Someone mentions me in a comment', true],
-] as const;
-
-const DELIVERY = [
-  ['Weekly digest', 'Every Monday at 08:00, one email with the runs that need a decision.', true],
-  ['Quiet hours', 'Hold notifications between 20:00 and 08:00 in your time zone.', false],
-] as const;
-
-function General() {
+function Workspaces() {
   return (
-    <Panel variant="well" title="General">
+    <Panel variant="well" title="Workspace">
       <div className="scr-stack-5">
-        <Field label="Name" help="Shown in the title bar and in every email about this project.">
-          <Input defaultValue="Harbor shop" />
+        <Field label="Name" help="Shown in the sidebar and in emails.">
+          <Input defaultValue="Northwind" />
         </Field>
-        <Field label="Slug" error="harbor-shop is already used by another project in example-org.">
-          <Input defaultValue="harbor-shop" />
+        <Field label="URL" error="Use lowercase letters, numbers and dashes.">
+          <InputGroup start="runs.app/" defaultValue="northwind_labs" />
         </Field>
-        <Field label="Branch" help="Runs start from this branch unless a recipe says otherwise.">
-          <Select defaultValue="main">
-            <option value="main">main</option>
-            <option value="develop">develop</option>
-            <option value="release/2026-12">release/2026-12</option>
+        <Field label="Region" help="Runs and artifacts stay in this region.">
+          <Select defaultValue="eu-central-1">
+            <option value="eu-central-1">Frankfurt, eu-central-1</option>
+            <option value="eu-west-1">Dublin, eu-west-1</option>
+            <option value="us-east-1">Virginia, us-east-1</option>
           </Select>
         </Field>
-        <Field label="About">
-          <Textarea
-            rows={2}
-            defaultValue="The storefront for Harbor & Co. Guests browse and save items, sign-in merges their list with the account, and checkout hands over to the payment provider."
-          />
+        <Field label="Description" help="Optional. Markdown is fine.">
+          <Textarea rows={3} defaultValue="Test runs and reviews for the payments team." />
         </Field>
       </div>
     </Panel>
@@ -53,28 +44,42 @@ function General() {
 
 function Notifications() {
   return (
-    <Panel variant="well" title="Alerts">
-      <div className="scr-stack-5">
-        <Field group label="Notify when">
-          {NOTIFY.map(([label, on]) => (
-            <Checkbox key={label} defaultChecked={on}>
-              {label}
-            </Checkbox>
-          ))}
-        </Field>
-        <Field group label="Delivery">
-          {DELIVERY.map(([title, text, on]) => (
-            <Switch key={title} defaultChecked={on} description={text}>
-              {title}
-            </Switch>
-          ))}
-        </Field>
+    <Panel
+      variant="well"
+      title={
+        <>
+          Notifications<VisuallyHidden> settings</VisuallyHidden>
+        </>
+      }
+    >
+      <div className="scr-stack-3">
+        <Checkbox
+          defaultChecked
+          description="One email per failed run, with the first failing test."
+        >
+          Email me when a run fails
+        </Checkbox>
+        <Checkbox description="Pass rate, slowest tests and coverage, every Monday.">
+          Weekly summary
+        </Checkbox>
+        <Switch
+          defaultChecked
+          description="A test that fails and then passes is marked flaky, not failed."
+        >
+          Rerun flaky tests once
+        </Switch>
+        <Switch description="A single comment, updated in place on each run.">
+          Post results on pull requests
+        </Switch>
+        <Switch disabled description="Available on the Business plan.">
+          Single sign-on
+        </Switch>
       </div>
     </Panel>
   );
 }
 
-function DeleteProject({
+function DeleteWorkspace({
   open,
   onOpenChange,
 }: {
@@ -82,19 +87,28 @@ function DeleteProject({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <Dialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title="Delete Harbor shop?"
-      text="This removes 126 runs, 9 recipes and 48 comments. Members lose access at once. You cannot undo it."
-      trigger={<DialogTrigger render={<Button variant="danger" />}>Delete project</DialogTrigger>}
-      actions={
-        <>
-          <DialogClose render={<Button />}>Cancel</DialogClose>
-          <DialogClose render={<Button variant="destructive" />}>Delete project</DialogClose>
-        </>
-      }
-    />
+    <Panel variant="well" title="Delete workspace">
+      <div className="scr-between">
+        <Text tone="muted" size="small">
+          Removes 86 runs, their artifacts and all members. This cannot be undone.
+        </Text>
+        <Dialog
+          open={open}
+          onOpenChange={onOpenChange}
+          title="Delete Northwind?"
+          text="86 runs, their artifacts and 6 members lose access at once. This cannot be undone."
+          trigger={
+            <DialogTrigger render={<Button variant="danger" />}>Delete workspace…</DialogTrigger>
+          }
+          actions={
+            <>
+              <DialogClose render={<Button />}>Cancel</DialogClose>
+              <DialogClose render={<Button variant="destructive" />}>Delete workspace</DialogClose>
+            </>
+          }
+        />
+      </div>
+    </Panel>
   );
 }
 
@@ -105,7 +119,8 @@ function SavedToast() {
     if (shown.current) return;
     shown.current = true;
     toast.add({
-      text: 'Settings saved. They apply from the next run.',
+      text: 'Settings saved',
+      description: 'Changes apply to the next run.',
       tone: 'ok',
       timeout: 3_600_000,
     });
@@ -120,24 +135,33 @@ type SettingsPageProps = {
   saved?: boolean;
 };
 
-/** Project settings: three sections and a footer that stays in view. */
+/** Workspace settings: tabs, three cards and a bar for the unsaved changes. */
 export function SettingsPage({ confirm = false, saved = false }: SettingsPageProps) {
   const [open, setOpen] = useState(confirm);
   const page = (
-    <Screen
-      current="Settings"
-      footStart={<DeleteProject open={open} onOpenChange={setOpen} />}
-      foot={
-        <>
-          <Button>Cancel</Button>
-          <Button variant="primary">Save changes</Button>
-        </>
-      }
-    >
-      <PageHead title="Project settings" subtitle="Harbor shop · example-org" />
-      <General />
+    <Workspace current="Settings" width="narrow">
+      <PageHead title="Settings" />
+      <Tabs defaultValue="general">
+        <TabsList label="Settings section">
+          <TabsTab value="general">General</TabsTab>
+          <TabsTab value="members">Members</TabsTab>
+          <TabsTab value="billing">Billing</TabsTab>
+          <TabsTab value="integrations">Integrations</TabsTab>
+        </TabsList>
+      </Tabs>
+      <Workspaces />
       <Notifications />
-    </Screen>
+      <DeleteWorkspace open={open} onOpenChange={setOpen} />
+      <SaveBar
+        message="Unsaved changes"
+        actions={
+          <>
+            <Button>Discard</Button>
+            <Button variant="primary">Save changes</Button>
+          </>
+        }
+      />
+    </Workspace>
   );
   return saved ? (
     <ToastProvider>

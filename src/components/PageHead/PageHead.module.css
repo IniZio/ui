@@ -16,6 +16,13 @@
     column-gap: 12px;
     min-width: 0;
   }
+  .root[data-align='center'] {
+    justify-content: center;
+    text-align: center;
+  }
+  .root[data-align='center'] > :first-child {
+    justify-content: center;
+  }
   .title {
     flex: 0 1 auto;
     min-width: 0;

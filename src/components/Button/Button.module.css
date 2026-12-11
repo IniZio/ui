@@ -119,6 +119,18 @@
   .root:has(> svg:first-child:not(.glyph)) > .glyph {
     left: 9px;
   }
+  .keys {
+    display: inline-flex;
+    margin-inline-end: -6px;
+  }
+  .root[data-icon-only][data-size] {
+    width: var(--os-h-control);
+    min-width: 0;
+    padding: 0;
+  }
+  .root[data-icon-only][data-size='sm'] {
+    width: var(--os-h-control-sm);
+  }
   @media (prefers-reduced-motion: no-preference) {
     .glyph {
       animation: turn 1.2s linear infinite;

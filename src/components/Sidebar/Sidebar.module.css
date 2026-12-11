@@ -6,9 +6,25 @@
     flex-direction: column;
     gap: 8px;
     width: var(--os-w-sidebar);
+    min-height: 100%;
     padding: 10px 8px 10px 10px;
     background: var(--os-bg);
     color: var(--os-text);
+  }
+  .head {
+    display: grid;
+    gap: 8px;
+  }
+  .group[data-pinned] {
+    margin-top: auto;
+  }
+  .foot {
+    margin-top: auto;
+    padding: 8px 6px 0;
+    border-top: 1px solid var(--os-line);
+  }
+  .group[data-pinned] ~ .foot {
+    margin-top: 0;
   }
   .label {
     padding: 14px 8px 4px;
@@ -38,7 +54,19 @@
       color var(--os-dur-fast) var(--os-ease);
   }
   .link > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
     color: var(--os-icon);
+  }
+  .text {
+    min-width: 0;
+  }
+  .count {
+    margin-left: auto;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-variant-numeric: tabular-nums;
   }
   .link:hover {
     background: var(--os-hover);

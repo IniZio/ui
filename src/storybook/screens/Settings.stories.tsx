@@ -11,7 +11,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Three sections with fields, one of them in error, and the footer with Cancel and Save. */
+/** Tabs, three cards with fields (one in error), checkboxes and switches, and the bar for unsaved changes. */
 export const Form: Story = {};
 
 /** The destructive confirmation, open over the form. */

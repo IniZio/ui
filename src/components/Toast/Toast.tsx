@@ -15,6 +15,8 @@ const GLYPH = {
 export type ToastOptions = {
   /** The message, in one short sentence. It is also the toast's accessible name. */
   text: string;
+  /** A second line under the message, for the detail. */
+  description?: string;
   /** What the toast reports. Sets the glyph shape and colour. */
   tone?: ToastTone;
   /** A button after the message, such as Undo. Pressing it also dismisses the toast. */
@@ -42,9 +44,10 @@ export function ToastProvider({ children }: ToastProviderProps) {
 export function useToast() {
   const { add, close } = BaseToast.useToastManager();
   return {
-    add: ({ text, tone = 'info', action, timeout }: ToastOptions): string =>
+    add: ({ text, description, tone = 'info', action, timeout }: ToastOptions): string =>
       add({
         title: text,
+        description,
         type: tone,
         timeout,
         actionProps: action ? { children: action.label, onClick: action.onClick } : undefined,
@@ -65,7 +68,14 @@ function ToastStack() {
             return (
               <BaseToast.Root key={toast.id} toast={toast} className={s.root} data-tone={tone}>
                 <Icon name={GLYPH[tone]} />
-                <BaseToast.Title className={s.text} />
+                {toast.description ? (
+                  <div className={s.body}>
+                    <BaseToast.Title className={s.text} />
+                    <BaseToast.Description className={s.detail} />
+                  </div>
+                ) : (
+                  <BaseToast.Title className={s.text} />
+                )}
                 {toast.actionProps ? (
                   <BaseToast.Action className={s.action} onClick={() => close(toast.id)} />
                 ) : null}

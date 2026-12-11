@@ -68,7 +68,18 @@
 }
 
 .scr-search {
-  width: 280px;
+  width: 240px;
+}
+
+.scr-account {
+  display: flex;
+  align-items: center;
+  gap: var(--os-space-2);
+}
+
+.scr-account-text {
+  display: grid;
+  min-width: 0;
 }
 
 .scr-select {

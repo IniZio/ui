@@ -67,6 +67,11 @@
     margin-top: 4px;
     color: var(--os-muted);
   }
+  .body {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
   .actions {
     display: flex;
     justify-content: flex-end;

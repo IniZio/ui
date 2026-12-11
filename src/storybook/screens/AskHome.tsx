@@ -1,67 +1,84 @@
 import { Button } from '../../components/Button';
 import { Composer } from '../../components/Composer';
+import { Icon } from '../../components/Icon';
+import { IconButton } from '../../components/IconButton';
 import { List, ListItem } from '../../components/List';
+import { Menu, MenuItem } from '../../components/Menu';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
-import { Select } from '../../components/Select';
 import { Status, type StatusTone } from '../../components/Status';
 import { Text } from '../../components/Text';
 import { VisuallyHidden } from '../../components/VisuallyHidden';
-import { Screen } from './Shell';
+import { Workspace } from './Workspace';
 
-type Item = { title: string; summary: string; time: string };
+type Item = { title: string; summary: string; time: string; tone: StatusTone; mark: string };
 
 const NEEDS_YOU: Item[] = [
   {
-    title: 'Partial refund on checkout orders',
-    summary: 'Needs a decision on the shipping fee, and whether gift cards are refunded as cash.',
-    time: '40 min',
+    title: 'Approve a schema change in ledger-service',
+    summary: 'Adds a nullable currency column. It wants a yes before migrating staging.',
+    time: '4 min',
+    tone: 'warn',
+    mark: 'Question',
   },
   {
-    title: 'Dependency sweep',
-    summary: 'Jordan updated this recipe. Take the change for Harbor shop?',
+    title: 'Refund webhooks failed on retry',
+    summary: '2 of 38 tests fail after the timeout change; it proposes reverting one line.',
+    time: '12 min',
+    tone: 'bad',
+    mark: 'Failed',
+  },
+  {
+    title: 'Review the checkout copy changes',
+    summary: 'Nine strings changed in web-checkout, with before and after screenshots.',
     time: '1 h',
+    tone: 'run',
+    mark: 'Review',
   },
 ];
 
 const CAME_BACK: Item[] = [
   {
-    title: 'Where does staging get its TLS certificate?',
-    summary: 'cert-manager, with a Let’s Encrypt DNS challenge on the staging zone.',
-    time: '09:12',
+    title: 'Upgrade Playwright to 1.58',
+    summary: 'All 412 tests pass. One flaky test is quarantined with a note.',
+    time: '2 h',
+    tone: 'ok',
+    mark: 'Done',
   },
   {
-    title: 'Dependency sweep · Mon 7 Dec',
-    summary: '4 pull requests opened. 2 upgrades left for you.',
-    time: '09:06',
+    title: 'Explain the coverage drop in payments-api',
+    summary: 'Generated clients are now counted; it suggests an ignore rule.',
+    time: '3 h',
+    tone: 'ok',
+    mark: 'Done',
   },
   {
-    title: 'Proof for pull request #488',
-    summary: 'Passed 5 of 5 steps. Posted on the pull request.',
-    time: 'Sun',
+    title: 'Draft release notes for 4.2',
+    summary: 'Eleven changes grouped by area, ready to paste.',
+    time: 'Yesterday',
+    tone: 'ok',
+    mark: 'Done',
   },
   {
-    title: 'Wishlist button, kept after sign-in',
-    summary: 'v3: saved items merge on sign-in. 2 comments are waiting for an answer.',
-    time: 'Fri',
-  },
-  {
-    title: 'Search index rebuild',
-    summary: 'Finished in 24 minutes. Product search now includes archived items.',
-    time: 'Thu',
+    title: 'Find slow tests in web-checkout',
+    summary: 'Five tests take 61% of the time; all wait on a fixed sleep.',
+    time: 'Yesterday',
+    tone: 'ok',
+    mark: 'Done',
   },
 ];
 
-function Items({ items, tone, label }: { items: Item[]; tone: StatusTone; label: string }) {
+function Items({ items, label }: { items: Item[]; label: string }) {
   return (
     <List aria-label={label}>
       {items.map((item) => (
         <ListItem
           key={item.title}
           href="#result"
+          layout="stacked"
           leading={
-            <Status tone={tone}>
-              <VisuallyHidden>{label}</VisuallyHidden>
+            <Status tone={item.tone}>
+              <VisuallyHidden>{item.mark}</VisuallyHidden>
             </Status>
           }
           title={item.title}
@@ -73,40 +90,76 @@ function Items({ items, tone, label }: { items: Item[]; tone: StatusTone; label:
   );
 }
 
+function Picker({ icon, label, options }: { icon?: 'folder'; label: string; options: string[] }) {
+  return (
+    <Menu
+      trigger={
+        <Button variant="quiet" size="sm">
+          {icon && <Icon name={icon} />}
+          {label}
+          <Icon name="chevron-down" />
+        </Button>
+      }
+    >
+      {options.map((option) => (
+        <MenuItem key={option}>{option}</MenuItem>
+      ))}
+    </Menu>
+  );
+}
+
 /** The home page: ask for something, then see what is waiting and what came back. */
 export function AskHome() {
   return (
-    <Screen width="narrow">
-      <PageHead title="Hi Priya, what should we work on?" />
+    <Workspace current="Ask" width="narrow">
+      <PageHead title="Good afternoon, Sam" align="center" />
       <Composer
-        label="Ask or describe a change"
-        placeholder="Ask your workspace, or describe a change…"
+        label="Ask for a review, a fix or a run"
+        placeholder="Ask for a review, a fix or a run"
         hint
         start={
-          <Select aria-label="Repository" defaultValue="harbor-shop">
-            <option value="harbor-shop">example-org/harbor-shop</option>
-            <option value="ferry-tickets">example-org/ferry-tickets</option>
-            <option value="docs-site">example-org/docs-site</option>
-          </Select>
+          <>
+            <IconButton icon="paperclip" label="Attach files" size="sm" />
+            <Picker
+              icon="folder"
+              label="payments-api"
+              options={['payments-api', 'web-checkout', 'ledger-service']}
+            />
+            <Picker label="Auto" options={['Auto', 'Quick', 'Thorough']} />
+          </>
         }
         end={
-          <Button type="submit" variant="primary">
-            Start
+          <Button type="submit" variant="primary" size="sm" aria-label="Send" disabled>
+            <Icon name="arrow-up" />
           </Button>
         }
       />
-      <Panel title="Needs you" headingLevel={2}>
-        <Items items={NEEDS_YOU} tone="warn" label="Needs you" />
+      <Panel
+        title={
+          <>
+            Needs you <Text tone="muted">3</Text>
+          </>
+        }
+        headingLevel={2}
+      >
+        <Items items={NEEDS_YOU} label="Needs you" />
       </Panel>
-      <Panel title="Came back" headingLevel={2}>
-        <Items items={CAME_BACK} tone="ok" label="Done" />
+      <Panel
+        title={
+          <>
+            Came back <Text tone="muted">4</Text>
+          </>
+        }
+        headingLevel={2}
+      >
+        <Items items={CAME_BACK} label="Came back" />
       </Panel>
       <Text as="p" tone="muted" size="small">
         <Status tone="run">
           <VisuallyHidden>Running</VisuallyHidden>
         </Status>{' '}
-        Working on 2 · Proof for pull request #491 · Why is the product feed slow on Mondays?
+        Working on 2: refactor ledger client, update payment snapshots
       </Text>
-    </Screen>
+    </Workspace>
   );
 }
