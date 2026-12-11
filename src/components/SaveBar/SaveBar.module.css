@@ -11,7 +11,7 @@
     gap: 12px;
     padding: 8px 8px 8px 16px;
     border: 0;
-    border-radius: calc(var(--os-radius-sheet) + 4px);
+    border-radius: var(--os-radius-pane);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
