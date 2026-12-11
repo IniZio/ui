@@ -54,7 +54,8 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
   return out;
 }
 
-function expected(row: DensityRow, theme: Theme): Sizes {
+function expected(base: DensityRow, theme: Theme): Sizes {
+  const row = { ...base, ...base.themes?.[theme] };
   const sizes = {
     height: row.height,
     width: row.width,

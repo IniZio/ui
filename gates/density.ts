@@ -1,4 +1,5 @@
 import type { KeyStep, OpenStep } from './overlay.ts';
+import type { Theme } from './env.ts';
 import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
@@ -25,6 +26,11 @@ export type Side = 'top' | 'right' | 'bottom' | 'left';
 /** One width for all four sides, or the widths of the sides that matter. */
 export type Sides = number | { readonly [S in Side]?: number };
 
+/** The text sizes a theme may set differently from the row's own, such as a theme's title face. */
+export type ThemeSizes = Partial<
+  Pick<DensityRow, 'height' | 'fontSize' | 'lineHeight' | 'fontWeight'>
+>;
+
 /** One fixed size the design language names. Every element the selector finds must have it. */
 export type DensityRow = {
   name: string;
@@ -35,6 +41,8 @@ export type DensityRow = {
   fontSize?: number;
   lineHeight?: number;
   fontWeight?: number;
+  /** Exact values a theme measures instead of the row's own. Themes not named keep the row's values. */
+  themes?: { readonly [T in Theme]?: ThemeSizes };
   border?: Sides;
   padding?: Sides;
   radius?: keyof typeof RADIUS_ROLE;
