@@ -30,13 +30,18 @@ export default {
     { name: 'Table md column', selector: '.os-table th[data-width="md"]', width: 144 },
     { name: 'Table lg column', selector: '.os-table th[data-width="lg"]', width: 224 },
     {
-      name: 'Table truncated cell stays one row',
-      selector: '.os-table td[data-truncate]',
-      height: 36,
+      name: 'Table first row: a 36px row under 6px of space',
+      selector: '.os-table tbody tr:first-child td',
+      height: 42,
+    },
+    {
+      name: 'Table truncated cell stays one row, the first row of its table',
+      selector: '.os-table tbody tr:first-child td[data-truncate]',
+      height: 42,
     },
     {
       name: 'Table id cell',
-      selector: '.os-table tbody td[data-kind="id"]',
+      selector: '.os-table tbody tr:not(:first-child) td[data-kind="id"]',
       height: 36,
       fontSize: 13,
       lineHeight: 20,
