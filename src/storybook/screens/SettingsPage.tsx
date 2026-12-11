@@ -158,15 +158,17 @@ export function SettingsPage({ confirm = false, saved = false }: SettingsPagePro
         <Workspaces />
         <Notifications />
         <DeleteWorkspace open={open} onOpenChange={setOpen} />
-        <SaveBar
-          message="Unsaved changes"
-          actions={
-            <>
-              <Button>Discard</Button>
-              <Button variant="primary">Save changes</Button>
-            </>
-          }
-        />
+        {saved ? null : (
+          <SaveBar
+            message="Unsaved changes"
+            actions={
+              <>
+                <Button>Discard</Button>
+                <Button variant="primary">Save changes</Button>
+              </>
+            }
+          />
+        )}
       </div>
     </Workspace>
   );
