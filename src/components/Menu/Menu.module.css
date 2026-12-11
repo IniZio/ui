@@ -2,13 +2,13 @@
   .positioner {
     z-index: var(--os-z-pop);
   }
-  /* A float sheet: paper, a hairline edge, the float shadow and the sheet corner. Items take the mark
-     corner, so 6px of padding keeps the two corners concentric. It fades and grows from 0.98. */
+  /* A menu floats: paper, the 8% ink ring, the layered float shadow and the card corner. Items take the
+     mark corner, so 4px of padding keeps the two corners concentric. It fades and grows from 0.98. */
   .popup {
     box-sizing: border-box;
-    min-width: 200px;
-    padding: 6px;
-    border: 1px solid var(--os-line);
+    min-width: 208px;
+    padding: 4px;
+    border: 0;
     border-radius: var(--os-radius-sheet);
     background: var(--os-float);
     color: var(--os-text);
@@ -49,7 +49,7 @@
     box-sizing: border-box;
     width: 100%;
     height: var(--os-h-control);
-    padding: 0 10px;
+    padding: 0 8px;
     border: 0;
     border-radius: var(--os-radius-mark);
     background: transparent;
@@ -62,20 +62,17 @@
     user-select: none;
   }
   .item > svg {
+    width: 15px;
+    height: 15px;
     color: var(--os-muted);
   }
   .item[data-tone='danger'] {
     color: var(--os-bad);
   }
-  /* The highlighted item is the current one: a soft accent tint, and everything on it takes the
-     accent-coloured on-selected text. */
+  /* The highlighted item takes the 4% ink fill; its text and glyph keep their colours. */
   .item:focus,
   .item[data-highlighted] {
-    background: var(--os-selected);
-    color: var(--os-on-selected);
-  }
-  .item:is(:focus, [data-highlighted]) > svg {
-    color: inherit;
+    background: var(--os-hover);
   }
   .item:disabled,
   .item[aria-disabled='true'],
@@ -91,19 +88,17 @@
     flex: 1;
   }
   .shortcut {
-    margin-inline-start: 24px;
-  }
-  .item:is(:focus, [data-highlighted]) .shortcut > * {
-    color: inherit;
+    margin-inline-start: auto;
+    padding-inline-start: 24px;
   }
   .separator {
     height: 1px;
-    margin: 6px -6px;
+    margin: 4px -4px;
     border: 0;
     background: var(--os-line);
   }
   .heading {
-    padding: 8px 10px 4px;
+    padding: 6px 8px 4px;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);

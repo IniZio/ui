@@ -95,9 +95,10 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--os-text-section);
-    line-height: var(--os-lh-section);
+    font-size: var(--os-text-heading);
+    line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-section);
   }
   .body {
     flex: 1;

@@ -23,17 +23,17 @@
       opacity: 0;
     }
   }
-  /* A modal sheet: paper, a hairline edge, the modal shadow and the largest corner. The actions sit in a
-     footer row across the full width, split off by a hairline. */
+  /* A modal card: paper, the 8% ink ring, the layered modal shadow and the largest corner. The actions
+     sit at the end of a row under the text, with no line above them. */
   .popup {
     position: fixed;
     inset: 0;
     z-index: var(--os-z-modal);
     margin: auto;
-    width: min(420px, calc(100vw - 32px));
+    width: min(440px, calc(100vw - 32px));
     height: fit-content;
     padding: 20px;
-    border: 1px solid var(--os-line);
+    border: 0;
     border-radius: var(--os-radius-modal);
     background: var(--os-float);
     color: var(--os-text);
@@ -58,20 +58,19 @@
     }
   }
   .title {
-    font-size: var(--os-text-section);
-    line-height: var(--os-lh-section);
+    font-size: var(--os-text-heading);
+    line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-section);
   }
   .text {
-    margin-top: 6px;
+    margin-top: 4px;
     color: var(--os-muted);
   }
   .actions {
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    margin: 20px -20px -20px;
-    padding: 12px 20px;
-    border-top: 1px solid var(--os-line);
+    margin-top: 20px;
   }
 }

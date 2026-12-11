@@ -3,19 +3,20 @@
   .positioner {
     z-index: var(--os-z-toast);
   }
-  /* A small float sheet: paper, a hairline edge, the float shadow, and the control corner, since a 12px
-     corner on one line of small type reads as a pill. Small type, one line when it fits. */
+  /* A small ink label: ink fill and paper text in light, a lifted surface with a ring in dark. The control
+     corner, 12px type, one line when it fits. */
   .popup {
     box-sizing: border-box;
     max-width: 240px;
-    padding: 6px 10px;
-    border: 1px solid var(--os-line);
+    padding: 4px 8px;
+    border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-float);
-    color: var(--os-text);
-    box-shadow: var(--os-shadow-float);
+    background: var(--os-tip);
+    color: var(--os-on-tip);
+    box-shadow: var(--os-shadow-tip);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-ui);
     overflow-wrap: break-word;
     transform-origin: bottom;
     transition:

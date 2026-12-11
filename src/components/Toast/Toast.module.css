@@ -1,5 +1,5 @@
 @layer os.components {
-  /* A float sheet in the corner: paper, a hairline edge, the float shadow and the sheet corner. The
+  /* A card in the corner: paper, the 8% ink ring, the layered float shadow and the card corner. The
      glyph carries the tone. The viewport is a popover in plain HTML and a portalled div in React, so it places
      itself and shows only while open. */
   .viewport {
@@ -23,9 +23,9 @@
   .root {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
-    padding: 8px 8px 8px 12px;
-    border: 1px solid var(--os-line);
+    gap: 10px;
+    padding: 10px 8px 10px 14px;
+    border: 0;
     border-radius: var(--os-radius-sheet);
     background: var(--os-float);
     color: var(--os-text);
@@ -74,7 +74,7 @@
     cursor: default;
   }
   .action {
-    padding: 0 8px;
+    padding: 0 10px;
     font-weight: var(--os-weight-strong);
   }
   .close {
