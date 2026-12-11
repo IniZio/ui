@@ -61,8 +61,8 @@
     background: var(--os-field);
     box-shadow: var(--os-shadow-field);
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
   }
   .input:where(:hover, .root:hover *):where(:enabled) {
     box-shadow: var(--os-shadow-field-hover);

@@ -32,11 +32,46 @@
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    transition:
+      transform var(--os-dur-toast) var(--os-ease-toast),
+      opacity var(--os-dur-toast) var(--os-ease-toast),
+      display var(--os-dur-toast) allow-discrete;
   }
   /* A toast past the provider's limit waits, inert, until one ahead of it closes. */
   .root[hidden],
   .root[data-limited] {
     display: none;
+  }
+  .root[data-limited] {
+    transition: none;
+  }
+  /* A toast rises from below the corner over 400ms and leaves over 200ms, fading as it drops a little. */
+  .root[data-starting-style] {
+    opacity: 0;
+  }
+  @starting-style {
+    .viewport:popover-open .root {
+      opacity: 0;
+    }
+  }
+  .root[data-ending-style],
+  .root[hidden] {
+    opacity: 0;
+    transition-duration: var(--os-dur-toast-exit);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-starting-style] {
+      transform: translateY(calc(100% + 16px));
+    }
+    @starting-style {
+      .viewport:popover-open .root {
+        transform: translateY(calc(100% + 16px));
+      }
+    }
+    .root[data-ending-style],
+    .root[hidden] {
+      transform: translateY(8px) scale(0.98);
+    }
   }
   .root > svg {
     flex: none;
@@ -80,7 +115,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition: background-color var(--os-dur-state) var(--os-ease);
     cursor: default;
   }
   .action {
@@ -98,6 +133,7 @@
   .close:hover {
     background: var(--os-hover);
     color: var(--os-text);
+    transition-duration: 0s;
   }
   .action:active,
   .close:active {

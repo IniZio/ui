@@ -30,7 +30,7 @@
     text-decoration: none;
     text-underline-offset: auto;
     text-decoration-thickness: auto;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   a.row,
   button.row {
@@ -39,6 +39,7 @@
   a.row:hover,
   button.row:hover {
     background: var(--os-hover);
+    transition-duration: 0s;
   }
   a.row:active,
   button.row:active {

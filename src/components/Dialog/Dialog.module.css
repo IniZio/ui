@@ -5,9 +5,17 @@
   .popup::backdrop {
     background: var(--os-scrim);
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  .backdrop[data-open],
+  dialog.popup[open]::backdrop {
+    transition-duration: var(--os-dur-modal);
+  }
+  .backdrop[data-instant],
+  dialog.popup[data-instant]::backdrop {
+    transition-duration: 0s;
   }
   .backdrop {
     position: fixed;
@@ -15,7 +23,8 @@
     z-index: var(--os-z-modal);
   }
   .backdrop[data-starting-style],
-  .backdrop[data-ending-style] {
+  .backdrop[data-ending-style],
+  dialog.popup:not([open])::backdrop {
     opacity: 0;
   }
   @starting-style {
@@ -41,20 +50,42 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      transform var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  /* The card fades and grows from 0.96 over 260ms and leaves over 180ms, with its scrim. Opened or closed
+     from the keyboard it does not animate. */
+  .popup:is([data-open], [open]) {
+    transition-duration: var(--os-dur-modal);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
+  }
+  dialog.popup:not([open]) {
+    display: none;
   }
   .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .popup[data-ending-style],
+  dialog.popup:not([open]) {
     opacity: 0;
-    transform: scale(0.98);
   }
   @starting-style {
     dialog.popup[open] {
       opacity: 0;
-      transform: scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    dialog.popup:not([open]) {
+      transform: scale(0.96);
+    }
+    @starting-style {
+      dialog.popup[open] {
+        transform: scale(0.96);
+      }
     }
   }
   .popup:focus {

@@ -24,8 +24,14 @@
     white-space: nowrap;
     cursor: default;
     transition:
-      color var(--os-dur-fast) var(--os-ease),
-      background-color var(--os-dur-fast) var(--os-ease);
+      color var(--os-dur-state) var(--os-ease),
+      background-color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .tab:where(:not(:disabled, [aria-disabled='true'], [data-disabled])):active {
+      transform: scale(var(--os-press));
+    }
   }
   .tab:hover {
     color: var(--os-text);
@@ -57,6 +63,9 @@
     background: var(--os-hover);
   }
   .root[data-variant='segmented'] .tab {
+    transition:
+      color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
     height: 100%;
     padding: 0 10px;
     border-radius: var(--os-radius-control);

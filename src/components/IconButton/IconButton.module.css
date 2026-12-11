@@ -12,7 +12,15 @@
     background: transparent;
     color: var(--os-muted);
     cursor: default;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:where(:not(:disabled, [aria-disabled='true'], [data-disabled])):active {
+      transform: scale(var(--os-press));
+    }
   }
   .root[data-size='sm'] {
     width: var(--os-h-control-sm);
@@ -25,6 +33,7 @@
   .root:hover {
     background: var(--os-hover);
     color: var(--os-text);
+    transition-duration: 0s, 0s, var(--os-dur-state);
   }
   .root[aria-expanded='true'],
   .root[data-popup-open] {

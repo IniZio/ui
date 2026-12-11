@@ -15,7 +15,7 @@
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    transition: box-shadow var(--os-dur-fast) var(--os-ease);
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
@@ -28,6 +28,7 @@
   }
   .root:has(> .control:focus-visible) {
     box-shadow: var(--os-shadow-focus);
+    transition-duration: 0s;
   }
   .root[data-invalid]:has(> .control:focus-visible) {
     box-shadow:

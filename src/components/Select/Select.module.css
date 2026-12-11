@@ -15,7 +15,7 @@
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    transition: box-shadow var(--os-dur-fast) var(--os-ease);
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
     height: var(--os-h-control);
     padding: 0 30px 0 10px;
     appearance: none;
@@ -36,6 +36,7 @@
   .control:focus-visible {
     outline: none;
     box-shadow: var(--os-shadow-focus);
+    transition-duration: 0s;
   }
   .control:disabled,
   .control[aria-disabled='true'],
