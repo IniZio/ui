@@ -18,22 +18,44 @@
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-ui);
     overflow-wrap: break-word;
-    transform-origin: bottom;
+    transform-origin: bottom center;
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-tip-exit) var(--os-ease-out),
+      transform var(--os-dur-tip-exit) var(--os-ease-out),
+      overlay var(--os-dur-tip-exit) allow-discrete,
+      display var(--os-dur-tip-exit) allow-discrete;
+  }
+  /* It grows from its control's side over 125ms and leaves over 90ms. The next tooltip while one shows,
+     and one opened by focus, appear at once. */
+  .popup[data-side='bottom'] {
+    transform-origin: top center;
+  }
+  .popup:is([data-open], :popover-open) {
+    transition-duration: var(--os-dur-tip);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
   }
   .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .popup[data-ending-style],
+  .popup[popover]:not(:popover-open) {
     opacity: 0;
-    transform: scale(0.98);
   }
   @starting-style {
     .popup:popover-open {
       opacity: 0;
-      transform: scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    .popup[popover]:not(:popover-open) {
+      transform: scale(0.97);
+    }
+    @starting-style {
+      .popup:popover-open {
+        transform: scale(0.97);
+      }
     }
   }
   /* Plain HTML: the popover sits above its control through CSS anchor positioning. */

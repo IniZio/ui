@@ -20,6 +20,12 @@
     flex: none;
     width: 32px;
     height: 18px;
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track:has(.input:active:enabled:not([aria-disabled='true'], [data-disabled])) {
+      transform: scale(var(--os-press));
+    }
   }
   .root[data-description] {
     align-items: flex-start;
@@ -51,7 +57,7 @@
     border-radius: var(--os-radius-full);
     appearance: none;
     background: var(--os-track);
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .input:checked {
     background: var(--os-text);
@@ -72,7 +78,7 @@
     background: var(--os-knob);
     box-shadow: var(--os-shadow-knob);
     pointer-events: none;
-    transition: transform var(--os-dur-fast) var(--os-ease);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   .input:checked ~ .thumb {
     transform: translateX(14px);

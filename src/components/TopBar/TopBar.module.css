@@ -36,13 +36,14 @@
     text-decoration: none;
     white-space: nowrap;
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      color var(--os-dur-fast) var(--os-ease);
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
   }
   .link:hover,
   .end > button:where([class^='os-'], [class*=' os-']):hover {
     background: var(--os-chrome-hover);
     color: var(--os-on-chrome);
+    transition-duration: 0s;
   }
   .link:active,
   .link[aria-current='page'],

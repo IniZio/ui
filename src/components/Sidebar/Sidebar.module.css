@@ -50,8 +50,8 @@
     font-weight: var(--os-weight-ui);
     text-decoration: none;
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      color var(--os-dur-fast) var(--os-ease);
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
   }
   .link > svg {
     flex: none;
@@ -71,6 +71,7 @@
   .link:hover {
     background: var(--os-hover);
     color: var(--os-text);
+    transition-duration: 0s;
   }
   .link:active {
     background: var(--os-pressed);

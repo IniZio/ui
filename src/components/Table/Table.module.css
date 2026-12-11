@@ -21,7 +21,7 @@
   }
   .root tbody tr {
     border-radius: var(--os-radius-control);
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .root th {
     height: var(--os-h-head);
@@ -110,6 +110,7 @@
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
     background-color: var(--os-hover);
+    transition-duration: 0s;
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
     background-color: var(--os-pressed);

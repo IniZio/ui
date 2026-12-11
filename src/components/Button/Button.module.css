@@ -22,8 +22,15 @@
     cursor: default;
     position: relative;
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:where(:not([aria-busy='true'], :disabled, [aria-disabled='true'])):active {
+      transform: scale(var(--os-press));
+    }
   }
   .root:where(:not([aria-busy='true'])):is(:hover, :active) {
     background: var(--os-control-hover);

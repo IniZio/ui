@@ -373,9 +373,21 @@
       oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.16),
       oklch(0 0 0 / 0.55)
     );
-    --os-ease: cubic-bezier(0.2, 0, 0, 1);
-    --os-dur-fast: 140ms;
-    --os-dur-overlay: 160ms;
+    /* ---- motion. State changes take 150ms: fills and colours on the standard curve, movement on the
+       strong ease-out. A press scales to 0.97. Overlays enter on the ease-out and leave faster. ---- */
+    --os-ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --os-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --os-ease-toast: ease;
+    --os-press: 0.97;
+    --os-dur-state: 150ms;
+    --os-dur-pop: 180ms;
+    --os-dur-pop-exit: 120ms;
+    --os-dur-tip: 125ms;
+    --os-dur-tip-exit: 90ms;
+    --os-dur-modal: 260ms;
+    --os-dur-modal-exit: 180ms;
+    --os-dur-toast: 400ms;
+    --os-dur-toast-exit: 200ms;
     --os-z-sticky: 10;
     --os-z-pop: 50;
     --os-z-modal: 100;
@@ -386,11 +398,5 @@
   }
   :root[data-scheme='dark'] {
     color-scheme: dark;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    :root {
-      --os-dur-fast: 0s;
-      --os-dur-overlay: 0s;
-    }
   }
 }

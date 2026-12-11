@@ -17,10 +17,18 @@
     font-weight: var(--os-weight-strong);
     text-align: left;
     cursor: default;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
   }
   .root:hover {
     background: var(--os-hover);
+    transition-duration: 0s, var(--os-dur-state);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:active {
+      transform: scale(var(--os-press));
+    }
   }
   .root:active,
   .root[aria-expanded='true'] {

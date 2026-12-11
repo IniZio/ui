@@ -16,22 +16,44 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     outline: none;
-    transform-origin: top;
+    transform-origin: top left;
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-pop-exit) var(--os-ease-out),
+      transform var(--os-dur-pop-exit) var(--os-ease-out),
+      overlay var(--os-dur-pop-exit) allow-discrete,
+      display var(--os-dur-pop-exit) allow-discrete;
+  }
+  /* It grows from the side its trigger is on, enters over 180ms and leaves over 120ms. Opened or closed
+     from the keyboard it does not animate. */
+  .popup[data-side='top'] {
+    transform-origin: bottom left;
+  }
+  .popup:is([data-open], :popover-open) {
+    transition-duration: var(--os-dur-pop);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
   }
   .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .popup[data-ending-style],
+  .popup[popover]:not(:popover-open) {
     opacity: 0;
-    transform: scale(0.98);
   }
   @starting-style {
     .popup:popover-open {
       opacity: 0;
-      transform: scale(0.98);
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    .popup[popover]:not(:popover-open) {
+      transform: scale(0.96);
+    }
+    @starting-style {
+      .popup:popover-open {
+        transform: scale(0.96);
+      }
     }
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. */

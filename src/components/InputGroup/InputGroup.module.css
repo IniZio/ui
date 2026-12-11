@@ -15,8 +15,8 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     transition:
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+      border-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
@@ -25,6 +25,7 @@
     border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
   }
   .root:has(> .control:focus-visible) {
+    transition-duration: 0s;
     outline: 2px solid var(--os-focus);
     outline-offset: 0;
     box-shadow: 0 0 0 5px var(--os-halo);
