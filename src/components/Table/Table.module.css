@@ -72,6 +72,7 @@
     color: var(--os-muted);
   }
   .root tbody tr:first-child > td {
+    height: calc(var(--os-h-row) + 6px);
     border-top: 6px solid transparent;
     background-clip: padding-box;
   }

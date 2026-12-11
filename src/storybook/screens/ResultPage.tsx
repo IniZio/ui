@@ -13,7 +13,7 @@ import { Tabs, TabsList, TabsPanel, TabsTab } from '../../components/Tabs';
 import { Text } from '../../components/Text';
 import { CommentList } from './Comments';
 import { OPEN_COMMENTS, RESOLVED_COMMENTS } from './data';
-import { Screen } from './Shell';
+import { Workspace } from './Workspace';
 
 type Shot = { caption: string; saved: number; marked: readonly boolean[] };
 
@@ -155,7 +155,7 @@ function CommentTabs() {
 export function ResultPage({ sheet = false }: { sheet?: boolean }) {
   const [open, setOpen] = useState(sheet);
   return (
-    <Screen>
+    <Workspace>
       <Breadcrumb
         items={[
           { label: 'Home', href: '#home' },
@@ -183,6 +183,6 @@ export function ResultPage({ sheet = false }: { sheet?: boolean }) {
       />
       <Evidence />
       <CommentsPanel open={open} onOpenChange={setOpen} />
-    </Screen>
+    </Workspace>
   );
 }

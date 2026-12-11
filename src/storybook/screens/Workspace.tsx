@@ -12,8 +12,8 @@ import { WorkspaceSwitcher } from '../../components/WorkspaceSwitcher';
 import './screens.css';
 
 type WorkspaceProps = {
-  /** Label of the sidebar link for the page that is open. */
-  current: string;
+  /** Label of the sidebar link for the page that is open. Leave it out for a page the navigation does not list. */
+  current?: string;
   width?: PageProps['width'];
   children: ReactNode;
 };

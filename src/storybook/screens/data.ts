@@ -154,25 +154,6 @@ export const RUNS: Run[] = [
   },
 ];
 
-export const NAV = [
-  {
-    links: [
-      { label: 'Runs', href: '#runs' },
-      { label: 'Dashboard', href: '#dashboard' },
-      { label: 'Projects', href: '#projects' },
-      { label: 'Recipes', href: '#recipes' },
-    ],
-  },
-  {
-    label: 'Workspace',
-    links: [
-      { label: 'Members', href: '#members' },
-      { label: 'Billing', href: '#billing' },
-      { label: 'Settings', href: '#settings' },
-    ],
-  },
-];
-
 export type Comment = { who: string; on: string; when: string; text: string };
 
 export const OPEN_COMMENTS: Comment[] = [

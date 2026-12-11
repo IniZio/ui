@@ -61,20 +61,34 @@
     gap: 2px;
     margin-left: auto;
   }
+  .actions:has(> [class~='os-button']) {
+    gap: 8px;
+  }
+  .root[data-variant='section'] .body {
+    padding-inline: 8px;
+  }
   .root[data-variant='well'] .body {
     padding: 20px;
   }
   .root[data-variant='well'] .head + .body {
     padding-top: 18px;
   }
-  .root[data-variant='well']
+  .root[data-variant='section']
     .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
-    padding: 0;
+    padding-inline: 0;
   }
   .root[data-variant='well']
-    .head
-    + .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
+    .body:has(> :is(table[class~='os-table'], div[class~='os-list']):only-child) {
+    padding: 0 8px 8px;
+  }
+  .root[data-variant='well'] .head + .body:has(> div[class~='os-list']:only-child) {
     border-top: 1px solid var(--os-line);
+  }
+  .root[data-variant='well'] .body > div[class~='os-list'] {
+    padding-top: 6px;
+  }
+  .root[data-variant='well'] .body > div[class~='os-list'] > * > :is(a, button, div) {
+    padding-inline: 12px;
   }
   .root[data-variant='well'] .body > :is(table[class~='os-table'], div[class~='os-list']) {
     border: 0;
@@ -91,15 +105,21 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
   }
+  .root[data-variant='well'] .foot {
+    min-height: var(--os-h-pane-head);
+    padding: 0 20px;
+    border-top: 1px solid var(--os-line);
+  }
   .root[data-variant='section'] .foot {
-    padding: 12px 12px 0;
+    padding: 12px 8px 0;
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
   }
-  .root[data-variant='well'] .foot {
-    min-height: var(--os-h-pane-head);
-    padding: 0 12px 0 16px;
-    border-top: 1px solid var(--os-line);
+  .root[data-variant='well'] .foot:has(> :is(input, textarea, [class~='os-input-group'])) {
+    padding: 12px 20px;
+  }
+  .root[data-variant='section'] .body:has(> table[class~='os-table']) + .foot {
+    padding-inline: 12px;
   }
 }

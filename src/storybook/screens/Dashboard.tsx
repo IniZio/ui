@@ -2,13 +2,13 @@ import { Banner } from '../../components/Banner';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { Meter, type MeterTone } from '../../components/Meter';
+import { Meter } from '../../components/Meter';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
 import { Select } from '../../components/Select';
 import { Stat, type StatProps } from '../../components/Stat';
 import { Table, TableCell, TableRow } from '../../components/Table';
-import { Screen } from './Shell';
+import { Workspace } from './Workspace';
 
 const STATS: (Pick<StatProps, 'value' | 'unit' | 'delta'> & { label: string })[] = [
   {
@@ -48,12 +48,10 @@ const COVERAGE: [string, number][] = [
   ['legacy-admin', 41],
 ];
 
-const toneOf = (value: number): MeterTone => (value < 60 ? 'bad' : value < 80 ? 'warn' : 'default');
-
 /** Usage figures for the last 90 days: four numbers, a short table and a table of meters. */
 export function Dashboard() {
   return (
-    <Screen current="Dashboard">
+    <Workspace>
       <Breadcrumb items={[{ label: 'Dashboards', href: '#dashboards' }]} current="Guided reviews" />
       <PageHead
         title="Guided reviews"
@@ -133,7 +131,6 @@ export function Dashboard() {
                     <Meter
                       kind="measure"
                       value={value}
-                      tone={toneOf(value)}
                       label={`Coverage of ${name}`}
                       showValue
                       valueText={`${value}%`}
@@ -145,6 +142,6 @@ export function Dashboard() {
           </Table>
         </Panel>
       </div>
-    </Screen>
+    </Workspace>
   );
 }

@@ -150,7 +150,7 @@
 
 .specimen-tooltips {
   display: flex;
-  gap: 2px;
+  gap: 8px;
   padding: 48px;
 }
 
@@ -234,4 +234,9 @@
 
 .specimen-page {
   outline: 1px dashed var(--os-line-strong);
+}
+
+.specimen-buttons {
+  display: flex;
+  gap: 8px;
 }

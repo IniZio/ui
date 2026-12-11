@@ -93,7 +93,7 @@
   }
   .row[data-layout='stacked'] .leading {
     grid-area: lead;
-    width: 18px;
+    min-width: 18px;
     padding-top: 2px;
   }
   .row[data-layout='stacked'] .leading svg {

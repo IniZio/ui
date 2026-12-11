@@ -30,7 +30,7 @@
     float: left;
     width: 150px;
     margin-right: 16px;
-    padding: calc((var(--os-h-control) - var(--os-lh-label)) / 2) 0;
+    padding: 0;
   }
   .group {
     display: grid;

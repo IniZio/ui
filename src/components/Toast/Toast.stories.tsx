@@ -66,7 +66,7 @@ const ALL = [
 function AllToasts() {
   const toast = useToast();
   return (
-    <>
+    <div className="specimen-buttons">
       <Button
         onClick={() => {
           for (const { tone, text, action } of ALL) {
@@ -75,11 +75,11 @@ function AllToasts() {
         }}
       >
         Show notifications
-      </Button>{' '}
+      </Button>
       <Button onClick={() => toast.add({ text: 'Settings saved.', tone: 'ok', timeout: 5000 })}>
         Show timed notification
       </Button>
-    </>
+    </div>
   );
 }
 
