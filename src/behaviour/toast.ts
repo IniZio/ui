@@ -80,9 +80,11 @@ export const toast: Behaviour = {
     const clock = clockOf(stack);
     window.clearTimeout(clock.id);
     clock.id = 0;
-    if (event.newState !== 'open') return;
-    for (const hidden of stack.querySelectorAll<HTMLElement>(`${TOAST}[hidden]`)) {
-      hidden.hidden = false;
+    if (event.newState !== 'open') {
+      for (const hidden of stack.querySelectorAll<HTMLElement>(`${TOAST}[hidden]`)) {
+        hidden.hidden = false;
+      }
+      return;
     }
     if (document.activeElement) openers.set(stack, document.activeElement);
     clock.left = Number(stack.dataset.timeout) || 0;
