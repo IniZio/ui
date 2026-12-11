@@ -14,8 +14,9 @@
   }
   .label {
     grid-row: 1;
+    padding-top: calc((var(--os-h-control) - var(--os-lh-label)) / 2);
     font-size: var(--os-text-label);
-    line-height: var(--os-h-control);
+    line-height: var(--os-lh-label);
     font-weight: var(--os-weight-strong);
   }
   .root[data-group] {
