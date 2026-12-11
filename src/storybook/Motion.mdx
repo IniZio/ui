@@ -6,6 +6,22 @@ import './specimen.css';
 
 # Motion
 
-Hover, press and selection ease out in 140ms. Overlays fade and grow from 0.98 in 160ms. Reduced motion turns all of it off. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Fills, colours and a field's ring change in 150ms; a press scales to 0.97 and releases. Hover and the focus ring appear at once and fade out. Menus, tooltips and dialogs fade and grow from their trigger's side, and leave faster than they enter. A toast rises from below. Anything opened from the keyboard shows at once. Reduced motion keeps the fades and drops every movement. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
-<TokenTable tokens={['--os-dur-fast', '--os-dur-overlay', '--os-ease']} />
+<TokenTable
+  tokens={[
+    '--os-ease',
+    '--os-ease-out',
+    '--os-ease-toast',
+    '--os-press',
+    '--os-dur-state',
+    '--os-dur-pop',
+    '--os-dur-pop-exit',
+    '--os-dur-tip',
+    '--os-dur-tip-exit',
+    '--os-dur-modal',
+    '--os-dur-modal-exit',
+    '--os-dur-toast',
+    '--os-dur-toast-exit',
+  ]}
+/>

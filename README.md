@@ -63,7 +63,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 - Variants are props that render data attributes, such as `data-variant`.
 - Every rule sits in one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Only base.css fills `os.base`. Unlayered product CSS wins without `!important`.
 - Each component root takes its font, size, line height and colour from tokens. A host changes the font through `--k-font-text`, never by inheritance.
-- Reduced motion zeroes `--os-dur-fast` and `--os-dur-overlay` and stops the status spinner and skeleton shimmer. No rule outside the package's own elements changes motion.
+- Reduced motion keeps the fades and drops every movement. That covers the press scale, overlay growth, the sheet slide and the toast rise. It also stops the status spinner and skeleton shimmer. No rule outside the package's own elements changes motion.
 - Tabular numerals apply in tables, meters and the pager count. Other text keeps the font's own figures.
 - The main stylesheet ships no font files. An optional fonts stylesheet ships Geist, Geist Mono and Newsreader, each one variable file, latin subset, all under the SIL Open Font License. The font tokens name them first and fall back to system stacks.
 - `fixtures/themes` holds five test themes. They are not part of the package.
