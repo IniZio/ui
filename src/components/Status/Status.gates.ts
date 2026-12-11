@@ -6,7 +6,7 @@ export default {
       name: 'Status text',
       selector: '.os-status[data-tone="ok"]',
       height: 20,
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
     },
     { name: 'Status glyph', selector: '.os-status[data-tone="ok"] > svg', height: 14 },

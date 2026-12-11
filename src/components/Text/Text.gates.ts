@@ -5,7 +5,7 @@ export default {
     {
       name: 'Text body',
       selector: '.os-text[data-size="body"]',
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
     },
     {
@@ -22,7 +22,7 @@ export default {
     {
       name: 'Text strong weight',
       selector: '.os-text[data-weight="strong"]',
-      fontWeight: 550,
+      fontWeight: 500,
     },
     {
       name: 'Text truncated line is one line',

@@ -20,7 +20,7 @@ export default {
       name: 'Avatar lg',
       selector: '.os-avatar[data-size="lg"]',
       height: 36,
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: 600,
     },
   ],

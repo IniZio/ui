@@ -4,21 +4,22 @@ import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
 export const CONTROL_RADIUS = {
-  default: 8,
+  default: 6,
   review: 6,
   host: 6,
-  moor: 8,
-  authgear: 8,
+  moor: 6,
+  authgear: 6,
   workflow: 6,
 } as const;
 
-/** Radius by role, from the control radius: a checkbox halves it, marks take 2px off, sheets add 4, dialogs 8. */
+/** Radius by role, from the control radius: checkboxes and marks take 2px off, sheets add 2, dialogs 8, flat sheets have none. */
 export const RADIUS_ROLE = {
-  check: (control: number) => control / 2,
+  check: (control: number) => control - 2,
   mark: (control: number) => control - 2,
   control: (control: number) => control,
-  sheet: (control: number) => control + 4,
+  sheet: (control: number) => control + 2,
   modal: (control: number) => control + 8,
+  flat: () => 0,
 } as const;
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
