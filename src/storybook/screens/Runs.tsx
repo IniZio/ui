@@ -35,6 +35,7 @@ import { Table, TableCell, TableRow } from '../../components/Table';
 import { Tabs, TabsList, TabsTab } from '../../components/Tabs';
 import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
+import { ToggleChip, ToggleChips } from '../../components/ToggleChips';
 import { VisuallyHidden } from '../../components/VisuallyHidden';
 import {
   ago,
@@ -92,24 +93,19 @@ function groupsOf(runs: SampleRun[], by: Grouping): Group[] {
       ],
       ['passed', 'Passed', 'ok', (r) => r.status === 'passed'],
     ];
-    return parts
-      .map(([id, name, tone, test]) => ({
-        id,
-        name,
-        glyph: <Status tone={tone} />,
-        runs: sorted.filter(test),
-      }))
-      .filter((g) => g.runs.length > 0);
+    return parts.flatMap(([id, name, tone, test]) => {
+      const runs = sorted.filter(test);
+      return runs.length > 0 ? [{ id, name, glyph: <Status tone={tone} />, runs }] : [];
+    });
   }
   if (by === 'assignee') {
-    return (Object.keys(PEOPLE) as PersonKey[])
-      .map((key) => ({
-        id: `a-${key}`,
-        name: PEOPLE[key].name,
-        glyph: <Avatar name={PEOPLE[key].name} initials={PEOPLE[key].initials} size="sm" />,
-        runs: sorted.filter((r) => r.who === key),
-      }))
-      .filter((g) => g.runs.length > 0);
+    return (Object.keys(PEOPLE) as PersonKey[]).flatMap((key) => {
+      const who = PEOPLE[key];
+      const runs = sorted.filter((r) => r.who === key);
+      if (runs.length === 0) return [];
+      const glyph = <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />;
+      return [{ id: `a-${key}`, name: who.name, glyph, runs }];
+    });
   }
   return [...new Set(sorted.map((r) => r.branch))].sort().map((branch) => ({
     id: `b-${branch}`,
@@ -235,7 +231,7 @@ function RunRow({ run, picked, onPick, id, hidden, menuOpen }: RowProps) {
         {duration(run.seconds)}
       </TableCell>
       <TableCell kind="mark" className="scr-c-who">
-        <Avatar name={who.name} initials={who.initials} size="sm" />
+        <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
       </TableCell>
       <TableCell kind="muted" align="end">
         <time>{ago(run.minutes)}</time>
@@ -330,7 +326,7 @@ function Display({
         <Text tone="muted" size="small">
           Display properties
         </Text>
-        <div className="scr-props">
+        <ToggleChips aria-label="Display properties">
           {[
             'Priority',
             'ID',
@@ -342,11 +338,11 @@ function Display({
             'Assignee',
             'Updated',
           ].map((name) => (
-            <Checkbox key={name} defaultChecked>
+            <ToggleChip key={name} defaultPressed>
               {name}
-            </Checkbox>
+            </ToggleChip>
           ))}
-        </div>
+        </ToggleChips>
       </PopoverSection>
     </Popover>
   );
@@ -400,7 +396,7 @@ const PLACEHOLDERS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
 
 function LoadingRows() {
   return (
-    <Table className="scr-fixed" aria-label="Runs" aria-busy="true">
+    <Table density="compact" className="scr-fixed" aria-label="Runs" aria-busy="true">
       <tbody>
         {PLACEHOLDERS.map((row) => (
           <TableRow key={row}>
@@ -590,7 +586,7 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
           />
         </div>
       ) : (
-        <Table className="scr-fixed" aria-label="Runs, grouped by status">
+        <Table density="compact" className="scr-fixed" aria-label="Runs, grouped by status">
           <thead>
             <tr>
               <TableCell header kind="select">

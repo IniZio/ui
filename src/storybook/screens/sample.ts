@@ -5,14 +5,14 @@ import type { PriorityLevel } from '../../components/Priority';
 
 export type PersonKey = 'sk' | 'iv' | 'da' | 'pn' | 'lo' | 'mt' | 'ag';
 
-export const PEOPLE: Record<PersonKey, { name: string; initials: string }> = {
-  sk: { name: 'Sam Kade', initials: 'SK' },
-  iv: { name: 'Ines Varga', initials: 'IV' },
-  da: { name: 'Dov Almeida', initials: 'DA' },
-  pn: { name: 'Priya Nandakumar', initials: 'PN' },
-  lo: { name: 'Lena Okafor', initials: 'LO' },
-  mt: { name: 'Mateo Tran', initials: 'MT' },
-  ag: { name: 'Review agent', initials: 'AG' },
+export const PEOPLE: Record<PersonKey, { name: string; initials: string; hue: TagHue }> = {
+  sk: { name: 'Sam Kade', initials: 'SK', hue: 'blue' },
+  iv: { name: 'Ines Varga', initials: 'IV', hue: 'red' },
+  da: { name: 'Dov Almeida', initials: 'DA', hue: 'green' },
+  pn: { name: 'Priya Nandakumar', initials: 'PN', hue: 'purple' },
+  lo: { name: 'Lena Okafor', initials: 'LO', hue: 'amber' },
+  mt: { name: 'Mateo Tran', initials: 'MT', hue: 'teal' },
+  ag: { name: 'Review agent', initials: 'AG', hue: 'blue' },
 };
 
 export const ME: PersonKey = 'sk';

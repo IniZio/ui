@@ -1,7 +1,6 @@
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { Avatar } from '../../components/Avatar';
 import { Button } from '../../components/Button';
-import { Checkbox } from '../../components/Checkbox';
 import { Composer } from '../../components/Composer';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
@@ -14,6 +13,7 @@ import { Status } from '../../components/Status';
 import { Switch } from '../../components/Switch';
 import { Tabs, TabsList, TabsTab } from '../../components/Tabs';
 import { Text } from '../../components/Text';
+import { ToggleChip, ToggleChips } from '../../components/ToggleChips';
 import { VisuallyHidden } from '../../components/VisuallyHidden';
 import { TONE } from './Runs';
 import { ago, INBOX, PEOPLE, STATUS_TEXT, type InboxItem, type InboxKind } from './sample';
@@ -41,7 +41,12 @@ const inTab = (item: InboxItem, tab: Tab) =>
   (tab === 'failures' && item.kind === 'fail');
 
 const PROJECTS = ['payments-api', 'web-checkout', 'ledger-service'];
-const MODES = ['Auto', 'Quick', 'Thorough'];
+const MODES = ['Auto', 'Quick', 'Thorough'] as const;
+const MODE_NOTES = {
+  Auto: 'Picks the depth per task',
+  Quick: 'Answers in seconds',
+  Thorough: 'Runs tests before answering',
+} satisfies Record<(typeof MODES)[number], string>;
 
 function Picker({
   label,
@@ -49,17 +54,19 @@ function Picker({
   value,
   onChange,
   start,
+  notes,
 }: {
   label: string;
-  options: string[];
+  options: readonly string[];
   value: string;
   onChange: (value: string) => void;
   start?: ReactNode;
+  notes?: Readonly<Partial<Record<string, string>>>;
 }) {
   return (
     <Menu
       trigger={
-        <Button variant="quiet" size="sm" aria-label={label}>
+        <Button variant="quiet" size="sm" aria-label={`${label}: ${value}`}>
           {start}
           {value}
           <Icon name="chevron-down" />
@@ -68,7 +75,7 @@ function Picker({
     >
       <MenuRadioGroup label={label} value={value} onValueChange={onChange}>
         {options.map((option) => (
-          <MenuRadioItem key={option} value={option}>
+          <MenuRadioItem key={option} value={option} description={notes?.[option]}>
             {option}
           </MenuRadioItem>
         ))}
@@ -90,7 +97,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
   const [showRead, setShowRead] = useState(true);
   const [order, setOrder] = useState<'new' | 'old'>('new');
   const [project, setProject] = useState(PROJECTS[0] ?? '');
-  const [mode, setMode] = useState(MODES[0] ?? '');
+  const [mode, setMode] = useState<string>(MODES[0]);
   const [prompt, setPrompt] = useState('');
 
   const items = INBOX.filter((item) => !gone.has(item.title));
@@ -138,7 +145,13 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                   onChange={setProject}
                   start={<Icon name="folder" />}
                 />
-                <Picker label="Mode" options={MODES} value={mode} onChange={setMode} />
+                <Picker
+                  label="Mode"
+                  options={MODES}
+                  notes={MODE_NOTES}
+                  value={mode}
+                  onChange={setMode}
+                />
               </>
             }
             end={
@@ -225,13 +238,13 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                 <Text tone="muted" size="small">
                   Display properties
                 </Text>
-                <div className="scr-props">
+                <ToggleChips aria-label="Display properties">
                   {['Reason', 'Status', 'Age'].map((name) => (
-                    <Checkbox key={name} defaultChecked>
+                    <ToggleChip key={name} defaultPressed>
                       {name}
-                    </Checkbox>
+                    </ToggleChip>
                   ))}
-                </div>
+                </ToggleChips>
               </PopoverSection>
             </Popover>
           </span>
@@ -254,6 +267,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                     <Avatar
                       name={who.name}
                       initials={who.initials}
+                      hue={who.hue}
                       size="sm"
                       badge={WHY[item.kind]}
                     />

@@ -34,14 +34,20 @@ function SavedToast() {
 export type SettingsScreenProps = {
   /** Opens the delete confirmation on load. */
   confirm?: boolean;
-  /** Shows the saved toast on load, with no unsaved changes. */
+  /** Shows the saved toast on load. */
   saved?: boolean;
+  /** Starts with an unsaved change, so the save bar shows. Without it the bar appears after the first change. */
+  unsaved?: boolean;
 };
 
 /** Workspace settings: sections of setting rows with every kind of control, an invalid field, a danger section and the bar for unsaved changes. */
-export function SettingsScreen({ confirm = false, saved = false }: SettingsScreenProps) {
+export function SettingsScreen({
+  confirm = false,
+  saved = false,
+  unsaved = false,
+}: SettingsScreenProps) {
   const [open, setOpen] = useState(confirm);
-  const [dirty, setDirty] = useState(!saved);
+  const [dirty, setDirty] = useState(unsaved);
   const [slug, setSlug] = useState('northwind_labs');
   const invalid = !/^[a-z0-9-]+$/.test(slug);
   const touch = () => setDirty(true);
@@ -56,7 +62,7 @@ export function SettingsScreen({ confirm = false, saved = false }: SettingsScree
     >
       <div className="scr-settings" onChange={touch}>
         <PageHead title="General" />
-        <Section level={3} title="Workspace">
+        <Section level={2} title="Workspace">
           <SettingRow
             label="Name"
             description="Shown in the sidebar and in emails."
@@ -119,7 +125,7 @@ export function SettingsScreen({ confirm = false, saved = false }: SettingsScree
             </Tabs>
           </SettingRow>
         </Section>
-        <Section level={3} title="Notifications">
+        <Section level={2} title="Alerts">
           <SettingRow
             label="Email me when a run fails"
             description="One email per failed run, with the first failing test."
@@ -154,7 +160,7 @@ export function SettingsScreen({ confirm = false, saved = false }: SettingsScree
             <Switch />
           </SettingRow>
         </Section>
-        <Section level={3} title="Danger zone" tone="danger">
+        <Section level={2} title="Danger zone" tone="danger">
           <SettingRow
             label="Delete workspace"
             description={`Removes ${SAMPLE_RUNS.length} runs, their artifacts and all members. This cannot be undone.`}

@@ -288,12 +288,6 @@
   min-width: 360px;
   margin-inline: auto;
 }
-.scr-props {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--os-space-2);
-}
-
 .scr-dbody {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;

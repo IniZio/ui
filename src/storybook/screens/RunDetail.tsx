@@ -14,6 +14,7 @@ import { ProgressRing } from '../../components/ProgressRing';
 import { Property, PropertyList } from '../../components/PropertyList';
 import { Status } from '../../components/Status';
 import { Table, TableCell, TableRow } from '../../components/Table';
+import { Section } from '../../components/Section';
 import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
 import { Timeline, TimelineItem } from '../../components/Timeline';
@@ -47,10 +48,10 @@ const FEED_TONE = {
 const DONE = STEP_FLOW.filter((status) => status === 'passed').length;
 
 function Steps() {
+  const [open, setOpen] = useState(true);
   return (
-    <Panel
-      variant="well"
-      headingLevel={3}
+    <Section
+      level={2}
       title={
         <>
           Steps{' '}
@@ -63,49 +64,59 @@ function Steps() {
         <>
           <IconButton icon="plus" label="Add step" size="sm" />
           <IconButton icon="dots" label="Step options" size="sm" />
+          <IconButton
+            icon="chevron-down"
+            label="Collapse steps"
+            size="sm"
+            aria-expanded={open}
+            aria-controls="run-steps"
+            onClick={() => setOpen(!open)}
+          />
         </>
       }
     >
-      <Table className="scr-fixed" aria-label="Steps of run 1508">
-        <tbody>
-          {STEPS.map((step, index) => {
-            const status = STEP_FLOW[index] ?? 'queued';
-            const who = PEOPLE[step.who];
-            const chips =
-              status === 'canceled'
-                ? [{ text: 'skipped, dependency failed' }]
-                : status === 'queued'
-                  ? []
-                  : step.chips;
-            return (
-              <TableRow key={step.name} interactive>
-                <TableCell kind="mark">
-                  <Status tone={TONE[status]}>
-                    <VisuallyHidden>{STATUS_TEXT[status]}</VisuallyHidden>
-                  </Status>
-                </TableCell>
-                <TableCell kind="id" className="scr-c-step">
-                  #{RUN.id}.{index + 1}
-                </TableCell>
-                <TableCell>{step.name}</TableCell>
-                <TableCell className="scr-c-chips">
-                  <span className="scr-chips">
-                    {chips.map((chip) => (
-                      <Badge key={chip.text} glyph={'glyph' in chip ? chip.glyph : undefined}>
-                        {chip.text}
-                      </Badge>
-                    ))}
-                  </span>
-                </TableCell>
-                <TableCell kind="mark">
-                  <Avatar name={who.name} initials={who.initials} size="sm" />
-                </TableCell>
-              </TableRow>
-            );
-          })}
-        </tbody>
-      </Table>
-    </Panel>
+      <Panel variant="well" aria-label="Steps" id="run-steps" hidden={!open}>
+        <Table density="compact" className="scr-fixed" aria-label="Steps of run 1508">
+          <tbody>
+            {STEPS.map((step, index) => {
+              const status = STEP_FLOW[index] ?? 'queued';
+              const who = PEOPLE[step.who];
+              const chips =
+                status === 'canceled'
+                  ? [{ text: 'skipped, dependency failed' }]
+                  : status === 'queued'
+                    ? []
+                    : step.chips;
+              return (
+                <TableRow key={step.name} interactive>
+                  <TableCell kind="mark">
+                    <Status tone={TONE[status]}>
+                      <VisuallyHidden>{STATUS_TEXT[status]}</VisuallyHidden>
+                    </Status>
+                  </TableCell>
+                  <TableCell kind="id" className="scr-c-step">
+                    #{RUN.id}.{index + 1}
+                  </TableCell>
+                  <TableCell>{step.name}</TableCell>
+                  <TableCell className="scr-c-chips">
+                    <span className="scr-chips">
+                      {chips.map((chip) => (
+                        <Badge key={chip.text} glyph={'glyph' in chip ? chip.glyph : undefined}>
+                          {chip.text}
+                        </Badge>
+                      ))}
+                    </span>
+                  </TableCell>
+                  <TableCell kind="mark">
+                    <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </tbody>
+        </Table>
+      </Panel>
+    </Section>
   );
 }
 
@@ -113,13 +124,19 @@ function Activity() {
   const [text, setText] = useState('');
   return (
     <Panel
-      headingLevel={3}
+      headingLevel={2}
       title="Activity"
       actions={
         <>
           <span className="scr-stack-avatars">
             {(['sk', 'iv', 'da'] as const).map((key) => (
-              <Avatar key={key} name={PEOPLE[key].name} initials={PEOPLE[key].initials} size="sm" />
+              <Avatar
+                key={key}
+                name={PEOPLE[key].name}
+                initials={PEOPLE[key].initials}
+                hue={PEOPLE[key].hue}
+                size="sm"
+              />
             ))}
           </span>
           <Button size="sm">
@@ -138,12 +155,14 @@ function Activity() {
               return (
                 <TimelineItem
                   key={event.text}
-                  avatar={<Avatar name={who.name} initials={who.initials} size="sm" />}
+                  avatar={
+                    <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+                  }
                   time={time}
                 >
                   <Text weight="strong">{event.text}</Text>
                   {event.rest}
-                  {event.code ? <Tag glyph="git-branch">{event.code}</Tag> : null}
+                  {event.code ? <Text as="code">{event.code}</Text> : null}
                 </TimelineItem>
               );
             }
@@ -246,7 +265,7 @@ function Properties() {
             </>
           }
         >
-          <Avatar name={who.name} initials={who.initials} size="sm" />
+          <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
           {who.name}
         </Property>
         <Property label="Branch" menu={<MenuItem>main</MenuItem>}>
@@ -325,9 +344,9 @@ export function RunDetailScreen() {
           </p>
           <div className="scr-stack-2">
             <Text as="p">
-              Full purchase path on <Tag glyph="git-branch">main</Tag> after the cart service split:
-              add to cart, apply a coupon, pay with a stored card, receive the receipt. Fails fast
-              on the first payment error and attaches a trace.
+              Full purchase path on <Text as="code">main</Text> after the cart service split: add to
+              cart, apply a coupon, pay with a stored card, receive the receipt. Fails fast on the
+              first payment error and attaches a trace.
             </Text>
             <Text as="p">
               Triggered by the merge of #3187. Watch the contract step; it failed twice on the same
