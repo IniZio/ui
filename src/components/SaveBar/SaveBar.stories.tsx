@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** The bar with its message and two buttons, and with one button. It has no states of its own. */
+/** The bar with its message and two buttons, with one button, and with no glyph, as a count of selected rows reads. It has no states of its own. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-surfaces">
@@ -39,6 +39,13 @@ export const AllVariants: Story = {
         label="Draft"
         message="Draft not published"
         actions={<Button variant="primary">Publish</Button>}
+      />
+      <span>no glyph</span>
+      <SaveBar
+        label="Selection"
+        message="3 selected"
+        glyph={null}
+        actions={<Button>Archive</Button>}
       />
     </div>
   ),

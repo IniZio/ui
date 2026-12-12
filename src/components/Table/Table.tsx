@@ -17,8 +17,12 @@ export type TableRowProps = ComponentProps<'tr'> & {
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   /** Horizontal alignment. Numeric columns use end, and an end cell sets its figures tabular. */
   align?: 'start' | 'end';
-  /** An id is set in mono. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start. */
-  kind?: 'text' | 'id' | 'muted' | 'numeric';
+  /**
+   * An id is set in mono. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
+   * select is the 44px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark.
+   * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer.
+   */
+  kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'actions';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, xs, sm, md and lg are 64, 96, 144 and 224px, and fill takes what is left. Leave it out for a column that shares the rest. */
@@ -31,7 +35,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
-/** A data table with a heavy rule under the column heads and a hairline between rows. */
+/** A data table with a heavy rule under the column heads and a hairline between rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({ className, ...rest }: TableProps) {
   return <table {...rest} className={cx(s.root, className)} />;
 }

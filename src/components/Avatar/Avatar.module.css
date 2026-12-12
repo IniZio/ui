@@ -29,4 +29,31 @@
     height: var(--os-size-avatar-lg);
     font-size: var(--os-text-small);
   }
+  .wrap {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+  }
+  .badge {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--os-radius-full);
+    background: var(--os-muted);
+    box-shadow: 0 0 0 2px var(--os-bg);
+    color: var(--os-bg);
+  }
+  .badge > svg {
+    width: 8px;
+    height: 8px;
+  }
+  .badge[data-tone='bad'] {
+    background: var(--os-bad);
+    color: var(--os-on-bad);
+  }
 }

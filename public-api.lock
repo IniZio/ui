@@ -9,6 +9,8 @@ os-app-shell-main
 os-app-shell-side
 os-app-shell-top
 os-avatar
+os-avatar-badge
+os-avatar-wrap
 os-badge
 os-banner
 os-banner-action
@@ -83,12 +85,15 @@ os-input-group-end
 os-input-group-start
 os-kbd
 os-list
+os-list-actions
 os-list-item
 os-list-leading
 os-list-meta
 os-list-row
+os-list-status
 os-list-summary
 os-list-title
+os-list-unread
 os-menu-check
 os-menu-chevron
 os-menu-heading

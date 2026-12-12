@@ -1,5 +1,6 @@
 import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../cx';
+import { StatusDot } from '../StatusDot';
 import s from './List.module.css';
 
 export type ListProps = ComponentProps<'div'>;
@@ -13,8 +14,14 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'childre
   summary?: ReactNode;
   /** The end of the row: a time, a count or a Badge. */
   meta?: ReactNode;
-  /** row keeps one line. stacked puts the summary under the title, for comments. */
-  layout?: 'row' | 'stacked';
+  /** row keeps one line. stacked puts the summary under the title, for comments. inbox is a 44px row of a title over a one-line preview, with the status mark and the time in fixed columns. */
+  layout?: 'row' | 'stacked' | 'inbox';
+  /** An inbox row only: a mark between the text and the time, such as a Status glyph. It has a 20px column so marks line up. */
+  status?: ReactNode;
+  /** An inbox row only: marks the row unread. A dot sits in the margin before it and the title takes the strong weight. */
+  unread?: boolean;
+  /** IconButtons for the row, such as Archive and Snooze. They sit over the time and show on hover and focus, and always under a coarse pointer. They are siblings of the row, so each is its own tab stop. */
+  actions?: ReactNode;
   /** Makes the whole row a link. */
   href?: string;
   /** Where a link opens. */
@@ -36,6 +43,9 @@ export function ListItem({
   title,
   summary,
   meta,
+  status,
+  unread = false,
+  actions,
   layout = 'row',
   href,
   target,
@@ -49,23 +59,47 @@ export function ListItem({
       {leading ? <span className={s.leading}>{leading}</span> : null}
       <span className={s.title}>{title}</span>
       {summary ? <span className={s.summary}>{summary}</span> : null}
+      {status ? <span className={s.status}>{status}</span> : null}
       {meta ? <span className={s.meta}>{meta}</span> : null}
     </>
   );
   const row = { ...rest, className: s.row, 'data-layout': layout };
   return (
-    <div role="listitem" className={cx(s.item, className)}>
-      {href !== undefined ? (
-        <a {...row} href={href} target={target} rel={rel}>
-          {parts}
-        </a>
-      ) : onClick ? (
-        <button {...row} type="button" onClick={onClick}>
-          {parts}
-        </button>
-      ) : (
-        <div {...row}>{parts}</div>
-      )}
+    <div
+      role="listitem"
+      className={cx(s.item, className)}
+      data-layout={layout}
+      data-unread={unread ? '' : undefined}
+      data-actions={actions ? '' : undefined}
+    >
+      {unread ? <StatusDot tone="unread" className={s.unread} /> : null}
+      <Row row={row} href={href} target={target} rel={rel} onClick={onClick}>
+        {parts}
+      </Row>
+      {actions ? <span className={s.actions}>{actions}</span> : null}
     </div>
   );
+}
+
+type RowProps = Pick<ListItemProps, 'href' | 'target' | 'rel' | 'onClick'> & {
+  row: HTMLAttributes<HTMLElement> & { 'data-layout': string };
+  children: ReactNode;
+};
+
+function Row({ row, href, target, rel, onClick, children }: RowProps) {
+  if (href !== undefined) {
+    return (
+      <a {...row} href={href} target={target} rel={rel}>
+        {children}
+      </a>
+    );
+  }
+  if (onClick) {
+    return (
+      <button {...row} type="button" onClick={onClick}>
+        {children}
+      </button>
+    );
+  }
+  return <div {...row}>{children}</div>;
 }

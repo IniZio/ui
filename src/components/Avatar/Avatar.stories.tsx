@@ -10,6 +10,13 @@ const PEOPLE = [
   { label: 'accented', name: 'Ünal Öz' },
   { label: 'explicit', name: 'Service account', initials: 'SA' },
 ] as const;
+const BADGES = [
+  { label: 'mention', glyph: 'at-sign', text: 'mentioned you' },
+  { label: 'failure', glyph: 'close', text: 'failed', tone: 'bad' },
+  { label: 'review', glyph: 'eye', text: 'wants a review' },
+  { label: 'question', glyph: 'circle-help', text: 'asks a question' },
+  { label: 'done', glyph: 'tick', text: 'finished' },
+] as const;
 
 const meta = {
   title: 'Base Components/Data Display/Avatar',
@@ -28,7 +35,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every size, with initials from one, two and three word names, accents and an explicit override. No interactive states. */
+/** Every size, with initials from one, two and three word names, accents and an explicit override, and a row of corner badges. No interactive states. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid">
@@ -44,6 +51,12 @@ export const AllVariants: Story = {
           </span>
         )),
       ])}
+      <span>badge</span>
+      {BADGES.map(({ label, glyph, text, ...badge }) => (
+        <span key={label} className="specimen-cell">
+          <Avatar name="Priya Nair" size="md" badge={{ glyph, label: text, ...badge }} />
+        </span>
+      ))}
     </div>
   ),
   parameters: { controls: { disable: true } },

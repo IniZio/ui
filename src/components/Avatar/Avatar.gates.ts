@@ -23,6 +23,12 @@ export default {
       fontSize: 12,
       fontWeight: 560,
     },
+    {
+      name: 'Avatar badge',
+      selector: '.os-avatar-badge',
+      height: 12,
+      width: 12,
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;
