@@ -28,7 +28,7 @@ The contrast gate holds every theme in light and dark.
 
 - Text holds 4.5:1 on the page, a pane, a float and the hover, pressed, selected and tone fills. It holds 4.5:1 on a field, a well, the frame, the current sidebar item and a badge. It holds 4.5:1 on a button, a key and the tooltip.
 - The focus ring and a field's invalid edge hold 3:1, on the page, a pane, a float and the recessed fills.
-- A field's resting ring is a faint 11% ring and is not held to 3:1. The label and its place identify the field.
+- A field's resting ring is a faint 11% ring and is not held to 3:1. The label and its place identify the field. The same holds for an unchecked box and a switch that is off: their resting edges sit near 1.2:1.
 - A mark that alone carries meaning, such as the breadcrumb slash, uses `--os-line-strong` and holds 3:1.
 - Top-bar steps hold 1.12:1 or more against the step under them.
 
