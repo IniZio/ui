@@ -7,8 +7,8 @@ export type ToastTone = 'ok' | 'info' | 'warn' | 'bad';
 
 const GLYPH = {
   ok: 'status-ok',
-  info: 'status-info',
-  warn: 'status-warn',
+  info: 'circle-dot',
+  warn: 'circle-alert',
   bad: 'status-bad',
 } as const satisfies Record<ToastTone, GlyphName>;
 

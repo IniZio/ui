@@ -48,7 +48,7 @@ function Notes({ help, error, helpId, errorId }: Messages) {
       ) : null}
       {error ? (
         <p className={s.error} id={errorId}>
-          <Icon name="status-warn" />
+          <Icon name="circle-alert" />
           {error}
         </p>
       ) : null}

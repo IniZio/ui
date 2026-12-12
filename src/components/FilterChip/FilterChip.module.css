@@ -1,0 +1,105 @@
+@layer os.components {
+  /* One 24px raised object in the control corner: a fill, the control ring and its contact shadow. The
+     segments are flat buttons split by hairlines. A segment fills with the hover ink, deeper when
+     pressed, and while its menu is open. Focus rings sit inside the chip so the edge clip never cuts
+     them. */
+  .root {
+    display: inline-flex;
+    align-items: stretch;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--os-h-control-sm);
+    border-radius: var(--os-radius-control);
+    background: var(--os-control);
+    box-shadow: var(--os-shadow-control);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-ui);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .root:focus-within {
+    overflow: visible;
+  }
+  .property,
+  .operator,
+  .value,
+  .remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
+  }
+  .root > button + button {
+    box-shadow: inset 1px 0 0 var(--os-line);
+  }
+  .property > svg {
+    flex: none;
+    color: var(--os-icon);
+  }
+  .value {
+    color: var(--os-text);
+    font-weight: var(--os-weight-strong);
+  }
+  .remove {
+    padding: 0 5px;
+    color: var(--os-faint);
+  }
+  .remove > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .property:where([aria-expanded='true'], [data-popup-open]),
+  .operator:where([aria-expanded='true'], [data-popup-open]),
+  .value:where([aria-expanded='true'], [data-popup-open]),
+  .property:hover,
+  .operator:hover,
+  .value:hover,
+  .remove:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .property:active,
+  .operator:active,
+  .value:active,
+  .remove:active {
+    background: var(--os-pressed);
+    color: var(--os-text);
+  }
+  .property:focus-visible,
+  .operator:focus-visible,
+  .value:focus-visible,
+  .remove:focus-visible {
+    outline-offset: -2px;
+  }
+  .root[data-disabled] {
+    background: var(--os-sunken);
+    box-shadow: var(--os-shadow-field);
+  }
+  .root[data-disabled] > button,
+  .root[data-disabled] .property > svg {
+    background: transparent;
+    color: var(--os-disabled);
+  }
+  .property:first-child {
+    border-radius: var(--os-radius-control) 0 0 var(--os-radius-control);
+  }
+  .root > :last-child {
+    border-radius: 0 var(--os-radius-control) var(--os-radius-control) 0;
+  }
+  .root > :first-child:last-child {
+    border-radius: var(--os-radius-control);
+  }
+}

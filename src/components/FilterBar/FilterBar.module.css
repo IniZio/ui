@@ -1,0 +1,34 @@
+@layer os.components {
+  /* A 40px toolbar row under one hairline. Chips, the add action and the match mode sit 6px apart and
+     wrap onto further rows when the width runs out. The result count takes the free space before it, so
+     it stays at the far end of its line. */
+  .root {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    min-height: var(--os-h-toolbar);
+    padding: 8px var(--os-pad-pane);
+    box-shadow: inset 0 -1px 0 var(--os-line);
+    color: var(--os-text);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-row);
+  }
+  .add,
+  .mode {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+  }
+  .count {
+    margin-inline-start: auto;
+    color: var(--os-muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .figure {
+    color: var(--os-text);
+    font-weight: var(--os-weight-strong);
+  }
+}

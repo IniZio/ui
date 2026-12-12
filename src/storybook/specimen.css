@@ -117,6 +117,10 @@
   background: var(--os-selected);
 }
 
+.specimen-narrow {
+  width: 420px;
+}
+
 .specimen-well {
   display: grid;
   gap: 12px;
