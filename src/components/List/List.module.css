@@ -183,8 +183,11 @@
   .item:is(:hover, :focus-within) .actions {
     opacity: 1;
   }
+  .item[data-actions]:focus-within > .row[data-layout='inbox'] {
+    background: var(--os-hover);
+  }
   .item[data-actions]:is(:hover, :focus-within) .row[data-layout='inbox'] .meta {
-    visibility: hidden;
+    opacity: 0;
   }
   @media (pointer: coarse) {
     .actions {
@@ -194,7 +197,7 @@
       padding-right: calc(var(--os-pad-pane) + 64px);
     }
     .item[data-actions] .row[data-layout='inbox'] .meta {
-      visibility: visible;
+      opacity: 1;
     }
   }
 }
