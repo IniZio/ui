@@ -47,7 +47,8 @@
     color: inherit;
   }
   @media (pointer: coarse) {
-    :where(button, [role^='menuitem'], [class~='os-input-group'], [class~='os-composer-foot']) .root {
+    :where(button, [role^='menuitem'], [class~='os-input-group'], [class~='os-composer-foot'])
+      .root {
       display: none;
     }
   }
