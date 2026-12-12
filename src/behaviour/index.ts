@@ -5,6 +5,7 @@ import { filter } from './filter';
 import { groupHeader } from './group-header';
 import { menu } from './menu';
 import { motion } from './motion';
+import { popover } from './popover';
 import { tabs } from './tabs';
 import { toast } from './toast';
 import { tooltip } from './tooltip';
@@ -17,6 +18,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   filter,
   groupHeader,
   menu,
+  popover,
   tabs,
   toast,
   tooltip,

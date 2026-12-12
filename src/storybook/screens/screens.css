@@ -202,3 +202,21 @@
 .scr-done {
   color: var(--os-ok);
 }
+
+.scr-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  align-items: start;
+  gap: var(--os-space-6);
+  width: 100%;
+}
+.scr-detail-main {
+  display: grid;
+  align-content: start;
+  gap: var(--os-space-4);
+  min-width: 0;
+}
+.scr-detail-side {
+  position: sticky;
+  top: 0;
+}

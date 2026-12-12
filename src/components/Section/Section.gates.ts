@@ -1,0 +1,39 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+
+export default {
+  density: [
+    {
+      name: 'Section frame',
+      selector: '.os-section',
+      padding: 4,
+      border: 0,
+      radius: 'pane',
+    },
+    {
+      name: 'Section head',
+      selector: '.os-section-head:not(:has(.os-section-description))',
+      height: 28,
+      padding: { left: 8, right: 8 },
+    },
+    {
+      name: 'Section title',
+      selector: '.os-section-title',
+      fontSize: 12,
+      lineHeight: 16,
+    },
+    {
+      name: 'Section description',
+      selector: '.os-section-description',
+      fontSize: 12,
+      lineHeight: 16,
+    },
+    {
+      name: 'Section card',
+      selector: '.os-section-body',
+      padding: { left: 16, right: 16 },
+      border: 0,
+      radius: 'sheet',
+    },
+  ],
+  slots: ['.os-section-body', '.os-section-actions'],
+} satisfies ComponentGates;
