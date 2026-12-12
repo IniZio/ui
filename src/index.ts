@@ -50,6 +50,7 @@ export * from './components/Text';
 export * from './components/Textarea';
 export * from './components/Timeline';
 export * from './components/Toast';
+export * from './components/ToggleChips';
 export * from './components/Tooltip';
 export * from './components/TopBar';
 export * from './components/VisuallyHidden';

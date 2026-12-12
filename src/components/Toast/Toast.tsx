@@ -28,14 +28,16 @@ export type ToastOptions = {
 export type ToastProviderProps = {
   /** The app. Any component below it can call useToast. */
   children: ReactNode;
+  /** Names the corner stack for assistive technology. Give another name when the page has a region called Notifications. */
+  label?: string;
 };
 
 /** Holds the toast queue and draws the corner stack. Mount it once, near the root. */
-export function ToastProvider({ children }: ToastProviderProps) {
+export function ToastProvider({ children, label = 'Notifications' }: ToastProviderProps) {
   return (
     <BaseToast.Provider limit={5}>
       {children}
-      <ToastStack />
+      <ToastStack label={label} />
     </BaseToast.Provider>
   );
 }
@@ -56,11 +58,11 @@ export function useToast() {
   };
 }
 
-function ToastStack() {
+function ToastStack({ label }: { label: string }) {
   const { toasts, close } = BaseToast.useToastManager();
   return (
     <BaseToast.Portal>
-      <BaseToast.Viewport className={s.viewport}>
+      <BaseToast.Viewport className={s.viewport} aria-label={label}>
         {toasts
           .map((toast) => {
             const tone = (toast.type ?? 'info') as ToastTone;

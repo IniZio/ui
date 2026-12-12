@@ -23,6 +23,38 @@ export default {
       fontSize: 12,
       fontWeight: 560,
     },
+    {
+      name: 'Avatar badge',
+      selector: '.os-avatar-badge',
+      height: 12,
+      width: 12,
+    },
+    { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
+    {
+      name: 'Avatar amber initials',
+      selector: '.os-avatar[data-hue="amber"]',
+      color: 'on-avatar-amber',
+    },
+    {
+      name: 'Avatar green initials',
+      selector: '.os-avatar[data-hue="green"]',
+      color: 'on-avatar-green',
+    },
+    {
+      name: 'Avatar blue initials',
+      selector: '.os-avatar[data-hue="blue"]',
+      color: 'on-avatar-blue',
+    },
+    {
+      name: 'Avatar purple initials',
+      selector: '.os-avatar[data-hue="purple"]',
+      color: 'on-avatar-purple',
+    },
+    {
+      name: 'Avatar teal initials',
+      selector: '.os-avatar[data-hue="teal"]',
+      color: 'on-avatar-teal',
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

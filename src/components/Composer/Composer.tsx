@@ -71,7 +71,8 @@ export function Composer({
         {hint ? (
           <span className={s.hint} aria-hidden="true">
             <Kbd>Ctrl</Kbd>
-            <Kbd>Enter</Kbd>
+            <Kbd>⏎</Kbd>
+            <span className={s.send}>to send</span>
           </span>
         ) : null}
         <div className={s.end} data-toolbar="">

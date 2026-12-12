@@ -19,6 +19,9 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
   }
+  .root[hidden] {
+    display: none;
+  }
   .message {
     display: flex;
     align-items: center;

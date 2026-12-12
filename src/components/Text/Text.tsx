@@ -3,8 +3,8 @@ import { cx } from '../../cx';
 import s from './Text.module.css';
 
 export type TextProps = ComponentProps<'span'> & {
-  /** span runs inline. p and div are blocks. h2 to h4 are headings, for a title that is not a panel head. */
-  as?: 'span' | 'p' | 'div' | 'h2' | 'h3' | 'h4';
+  /** span runs inline. p and div are blocks. h2 to h4 are headings, for a title that is not a panel head. code is inline mono on a faint recessed chip, for a branch, a commit or a path in running text. */
+  as?: 'span' | 'p' | 'div' | 'h2' | 'h3' | 'h4' | 'code';
   /** default is the text colour. muted is for notes and times. faint is for what a person rarely needs to read. */
   tone?: 'default' | 'muted' | 'faint';
   /** body is 13px. small is 12px. section is 14px, the size of a panel title. */

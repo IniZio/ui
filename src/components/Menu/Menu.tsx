@@ -41,6 +41,8 @@ type RowProps = {
   icon?: GlyphName;
   /** The item's label. */
   children: ReactNode;
+  /** A second line under the label in muted small text, saying what the choice does. */
+  description?: ReactNode;
   /** The setting the item shows, in muted text before any shortcut, such as "10 min". */
   value?: ReactNode;
   /** Keys of the shortcut that does the same thing, shown after the label as plain text. */
@@ -59,14 +61,20 @@ export type MenuItemProps = RowProps & {
 function Row({
   icon,
   children,
+  description,
   value,
   shortcut,
   end,
-}: Pick<RowProps, 'icon' | 'children' | 'value' | 'shortcut'> & { end?: ReactNode }) {
+}: Pick<RowProps, 'icon' | 'children' | 'description' | 'value' | 'shortcut'> & {
+  end?: ReactNode;
+}) {
   return (
     <>
       {icon && <Icon name={icon} />}
-      <span className={s.label}>{children}</span>
+      <span className={s.label}>
+        {children}
+        {description !== undefined && <span className={s.description}>{description}</span>}
+      </span>
       {value !== undefined && <span className={s.value}>{value}</span>}
       {shortcut && (
         <span className={s.shortcut} aria-hidden="true">
@@ -84,6 +92,7 @@ function Row({
 export function MenuItem({
   children,
   icon,
+  description,
   value,
   shortcut,
   tone = 'default',
@@ -98,7 +107,7 @@ export function MenuItem({
       onClick={onClick}
       aria-keyshortcuts={shortcut?.join('+')}
     >
-      <Row icon={icon} value={value} shortcut={shortcut}>
+      <Row icon={icon} description={description} value={value} shortcut={shortcut}>
         {children}
       </Row>
     </BaseMenu.Item>
@@ -153,6 +162,7 @@ export type MenuCheckboxItemProps = RowProps & {
 export function MenuCheckboxItem({
   children,
   icon,
+  description,
   value,
   shortcut,
   disabled,
@@ -170,7 +180,7 @@ export function MenuCheckboxItem({
       onCheckedChange={onCheckedChange ? (next) => onCheckedChange(next) : undefined}
       aria-keyshortcuts={shortcut?.join('+')}
     >
-      <Row icon={icon} value={value} shortcut={shortcut} end={<Tick />}>
+      <Row icon={icon} description={description} value={value} shortcut={shortcut} end={<Tick />}>
         {children}
       </Row>
     </BaseMenu.CheckboxItem>
@@ -223,7 +233,14 @@ export type MenuRadioItemProps = RowProps & {
 };
 
 /** One choice in a MenuRadioGroup, with a tick at the end while it is selected. */
-export function MenuRadioItem({ children, icon, value, shortcut, disabled }: MenuRadioItemProps) {
+export function MenuRadioItem({
+  children,
+  icon,
+  description,
+  value,
+  shortcut,
+  disabled,
+}: MenuRadioItemProps) {
   return (
     <BaseMenu.RadioItem
       className={s.item}
@@ -234,6 +251,7 @@ export function MenuRadioItem({ children, icon, value, shortcut, disabled }: Men
     >
       <Row
         icon={icon}
+        description={description}
         shortcut={shortcut}
         end={
           <BaseMenu.RadioItemIndicator keepMounted className={s.check}>

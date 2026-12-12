@@ -1,111 +1,231 @@
+import { useState } from 'react';
 import { Avatar } from '../../components/Avatar';
-import { Breadcrumb } from '../../components/Breadcrumb';
+import { Badge } from '../../components/Badge';
 import { Button } from '../../components/Button';
-import { Checkbox } from '../../components/Checkbox';
+import { Composer } from '../../components/Composer';
 import { Icon } from '../../components/Icon';
-import { List, ListItem } from '../../components/List';
-import { MenuItem } from '../../components/Menu';
+import { IconButton } from '../../components/IconButton';
 import { PageHead } from '../../components/PageHead';
-import { Popover, PopoverSection } from '../../components/Popover';
+import { MenuItem } from '../../components/Menu';
+import { Meter } from '../../components/Meter';
+import { Panel } from '../../components/Panel';
+import { Priority } from '../../components/Priority';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Property, PropertyList } from '../../components/PropertyList';
 import { Status } from '../../components/Status';
-import { StatusDot } from '../../components/StatusDot';
-import { Switch } from '../../components/Switch';
+import { Table, TableCell, TableRow } from '../../components/Table';
+import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
 import { Timeline, TimelineItem } from '../../components/Timeline';
-import { Workspace } from './Workspace';
+import { VisuallyHidden } from '../../components/VisuallyHidden';
+import { TONE } from './Runs';
+import {
+  ago,
+  duration,
+  FEED,
+  LABEL_HUE,
+  PEOPLE,
+  PRIORITIES,
+  SAMPLE_RUNS,
+  STATUS_TEXT,
+  STEP_FLOW,
+  STEPS,
+  type PersonKey,
+} from './sample';
+import { Shell } from './Shell';
 
-const STEPS = [
-  { name: 'Install dependencies', tone: 'ok', took: '14s' },
-  { name: 'Lint and format', tone: 'ok', took: '9s' },
-  { name: 'Contract tests, ledger-service', tone: 'bad', took: '41s' },
-  { name: 'Browser tests, checkout flow', tone: 'run', took: '3m' },
-  { name: 'Publish report', tone: 'neutral', took: '' },
-] as const;
-
-const DONE = STEPS.filter((step) => step.tone === 'ok' || step.tone === 'bad').length;
-
-function DisplayOptions() {
-  return (
-    <Popover
-      trigger={<Button>Display</Button>}
-      title="Display"
-      footer={<Button variant="quiet">Reset to default</Button>}
-    >
-      <PopoverSection>
-        <Switch defaultChecked>Show passed steps</Switch>
-        <Switch>Show skipped steps</Switch>
-      </PopoverSection>
-      <PopoverSection>
-        <Checkbox defaultChecked>Show durations</Checkbox>
-        <Checkbox defaultChecked>Show activity</Checkbox>
-      </PopoverSection>
-    </Popover>
-  );
-}
+const RUN = SAMPLE_RUNS[0]!;
+const PRIORITY_NAME = ['No priority', 'Low', 'Medium', 'High'] as const;
+const FEED_TONE = {
+  passed: 'ok',
+  failed: 'bad',
+  running: 'info',
+  queued: 'info',
+  canceled: 'neutral',
+  waiting: 'warn',
+} as const;
+const DONE = STEP_FLOW.filter((status) => status === 'passed').length;
 
 function Steps() {
+  const [open, setOpen] = useState(true);
   return (
-    <section className="scr-stack-2" aria-labelledby="rd-steps">
-      <div className="scr-between">
-        <Text as="h2" size="section" weight="strong" id="rd-steps">
-          Steps
-        </Text>
-        <span className="scr-cluster">
-          <ProgressRing label="Steps finished" value={DONE} max={STEPS.length} />
-          <Text size="small" tone="muted">
-            {DONE} of {STEPS.length} finished
+    <section className="scr-block" aria-labelledby="run-steps-title">
+      <div className="scr-block-head">
+        <div className="scr-block-title">
+          <IconButton
+            icon="chevron-down"
+            label="Collapse steps"
+            size="sm"
+            aria-expanded={open}
+            aria-controls="run-steps"
+            onClick={() => setOpen(!open)}
+          />
+          <Text as="h2" weight="strong" id="run-steps-title">
+            Steps{' '}
+            <Text tone="muted">
+              {DONE} of {STEPS.length}
+            </Text>
           </Text>
+        </div>
+        <span className="scr-block-actions">
+          <IconButton icon="plus" label="Add step" size="sm" />
+          <IconButton icon="dots" label="Step options" size="sm" />
         </span>
       </div>
-      <List aria-label="Steps">
-        {STEPS.map((step) => (
-          <ListItem
-            key={step.name}
-            title={<Status tone={step.tone}>{step.name}</Status>}
-            meta={step.took || undefined}
-          />
-        ))}
-      </List>
+      <Panel variant="well" aria-label="Steps" id="run-steps" hidden={!open}>
+        <Table density="compact" className="scr-fixed" aria-label="Steps of run 1508">
+          <tbody>
+            {STEPS.map((step, index) => {
+              const status = STEP_FLOW[index] ?? 'queued';
+              const who = PEOPLE[step.who];
+              const chips =
+                status === 'canceled'
+                  ? [{ text: 'skipped, dependency failed' }]
+                  : status === 'queued'
+                    ? []
+                    : step.chips;
+              return (
+                <TableRow key={step.name} interactive>
+                  <TableCell kind="mark">
+                    <Status tone={TONE[status]}>
+                      <VisuallyHidden>{STATUS_TEXT[status]}</VisuallyHidden>
+                    </Status>
+                  </TableCell>
+                  <TableCell kind="id" className="scr-c-step">
+                    #{RUN.id}.{index + 1}
+                  </TableCell>
+                  <TableCell>{step.name}</TableCell>
+                  <TableCell className="scr-c-chips">
+                    <span className="scr-chips">
+                      {chips.map((chip) => (
+                        <Badge key={chip.text} glyph={'glyph' in chip ? chip.glyph : undefined}>
+                          {chip.text}
+                        </Badge>
+                      ))}
+                    </span>
+                  </TableCell>
+                  <TableCell kind="mark">
+                    <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </tbody>
+        </Table>
+      </Panel>
     </section>
   );
 }
 
 function Activity() {
+  const [text, setText] = useState('');
   return (
-    <section className="scr-stack-2" aria-labelledby="rd-activity">
-      <Text as="h2" size="section" weight="strong" id="rd-activity">
-        Activity
-      </Text>
-      <Timeline aria-label="Run activity">
-        <TimelineItem avatar={<Avatar name="Sam Kade" size="sm" />} time="12m ago">
-          <Text weight="strong">Sam Kade</Text> started this run on main
-        </TimelineItem>
-        <TimelineItem glyph="status-bad" tone="bad" time="9m ago">
-          <Text weight="strong">Contract tests</Text> failed on the first attempt
-        </TimelineItem>
-        <TimelineItem glyph="rotate-ccw" time="8m ago">
-          Review agent retried the step twice
-        </TimelineItem>
-        <TimelineItem avatar={<Avatar name="Ines Varga" size="sm" />} time="6m ago">
-          <Text weight="strong">Ines Varga</Text> commented: the schema change probably broke the
-          fixture
-        </TimelineItem>
-        <TimelineItem glyph="status-run" tone="info" time="3m ago">
-          <Text weight="strong">Browser tests</Text> started on 4 shards
-        </TimelineItem>
-      </Timeline>
-    </section>
+    <Panel
+      headingLevel={2}
+      title="Activity"
+      actions={
+        <>
+          <span className="scr-stack-avatars">
+            {(['sk', 'iv', 'da'] as const).map((key) => (
+              <Avatar
+                key={key}
+                name={PEOPLE[key].name}
+                initials={PEOPLE[key].initials}
+                hue={PEOPLE[key].hue}
+                size="sm"
+              />
+            ))}
+          </span>
+          <Button size="sm">
+            <Icon name="bell" />
+            Subscribe
+          </Button>
+        </>
+      }
+    >
+      <div className="scr-stack-3">
+        <Timeline aria-label="Run activity">
+          {FEED.map((event) => {
+            const time = ago(event.minutes);
+            if (event.lead === 'person') {
+              const who = PEOPLE[event.who as PersonKey];
+              return (
+                <TimelineItem
+                  key={event.text}
+                  avatar={
+                    <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+                  }
+                  time={time}
+                >
+                  <Text weight="strong">{event.text}</Text>
+                  {event.rest}
+                  {event.code ? <Text as="code">{event.code}</Text> : null}
+                </TimelineItem>
+              );
+            }
+            if (event.lead === 'retry') {
+              return (
+                <TimelineItem key={event.text} glyph="rotate-ccw" time={time}>
+                  {event.text}
+                </TimelineItem>
+              );
+            }
+            return (
+              <TimelineItem
+                key={event.text}
+                glyph={`status-${TONE[event.status]}`}
+                tone={FEED_TONE[event.status]}
+                time={time}
+              >
+                <Text weight="strong">{event.text}</Text>
+                {event.rest}
+              </TimelineItem>
+            );
+          })}
+        </Timeline>
+        <Composer
+          label="Leave a comment"
+          placeholder="Leave a comment"
+          value={text}
+          onChange={(event) => setText(event.currentTarget.value)}
+          start={
+            <>
+              <IconButton icon="paperclip" label="Attach files" size="sm" />
+              <IconButton icon="at-sign" label="Mention someone" size="sm" />
+            </>
+          }
+          end={
+            <Button
+              type="submit"
+              variant="primary"
+              size="sm"
+              shortcut={['⌘', '⏎']}
+              disabled={text.trim() === ''}
+            >
+              Comment
+            </Button>
+          }
+        />
+      </div>
+    </Panel>
   );
 }
 
 function Properties() {
+  const who = PEOPLE[RUN.who];
   return (
-    <aside className="scr-detail-side scr-stack-2" aria-labelledby="rd-props">
-      <Text as="h2" size="section" weight="strong" id="rd-props">
-        Properties
-      </Text>
+    <Panel
+      headingLevel={2}
+      title="Properties"
+      aria-label="Properties"
+      actions={
+        <>
+          <IconButton icon="link" label="Copy link" size="sm" />
+          <IconButton icon="copy" label="Copy run ID" size="sm" />
+          <IconButton icon="git-branch" label="Copy branch name" size="sm" />
+        </>
+      }
+    >
       <PropertyList>
         <Property
           label="Status"
@@ -117,92 +237,126 @@ function Properties() {
             </>
           }
         >
-          <Icon name="status-run" />
-          Running
+          <Status tone={TONE[RUN.status]}>{STATUS_TEXT[RUN.status]}</Status>
         </Property>
         <Property
           label="Priority"
           menu={
             <>
-              <MenuItem>Low</MenuItem>
-              <MenuItem>Medium</MenuItem>
-              <MenuItem>High</MenuItem>
+              {PRIORITY_NAME.map((name) => (
+                <MenuItem key={name}>{name}</MenuItem>
+              ))}
             </>
           }
         >
-          <Icon name="pr-3" />
-          High
+          <Priority level={PRIORITIES[RUN.priority]} />
+          {PRIORITY_NAME[RUN.priority]}
         </Property>
         <Property
           label="Assignee"
           menu={
             <>
-              <MenuItem>Sam Kade</MenuItem>
-              <MenuItem>Ines Varga</MenuItem>
+              {(Object.keys(PEOPLE) as PersonKey[]).map((key) => (
+                <MenuItem key={key}>{PEOPLE[key].name}</MenuItem>
+              ))}
             </>
           }
         >
-          <Avatar name="Sam Kade" size="sm" />
-          Sam Kade
+          <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+          {who.name}
         </Property>
-        <Property
-          label="Branch"
-          menu={
-            <>
-              <MenuItem>main</MenuItem>
-              <MenuItem>release</MenuItem>
-            </>
-          }
-        >
+        <Property label="Branch" menu={<MenuItem>main</MenuItem>}>
           <Icon name="git-branch" />
-          main
+          {RUN.branch}
+        </Property>
+        <Property label="Labels">
+          {RUN.labels.map((label) => (
+            <Tag key={label} hue={LABEL_HUE[label]}>
+              {label}
+            </Tag>
+          ))}
+          <IconButton icon="plus" label="Add label" size="sm" />
         </Property>
         <Property label="Trigger">
           <Icon name="zap" />
-          Push to main
+          Push to {RUN.branch}
         </Property>
         <Property label="Duration">
           <Icon name="clock" />
-          2m 14s
+          {duration(RUN.seconds)}
         </Property>
-        <Property label="Review">
-          <StatusDot tone="warn" label="Needs attention" />
-          Needs attention
+        <Property label="Coverage">
+          <Icon name="gauge" />
+          {RUN.coverage === null ? (
+            '—'
+          ) : (
+            <Meter kind="measure" value={RUN.coverage} label="Coverage" showValue />
+          )}
         </Property>
       </PropertyList>
-    </aside>
+    </Panel>
   );
 }
 
-/** A run: breadcrumb, title and Display options, the steps with a progress ring, the activity timeline, and the properties in a side pane. */
+/** A run: header actions, the title and status line, a description, a steps list in a framed well, an activity timeline with a comment box, and the properties in a side pane. */
 export function RunDetailScreen() {
+  const [subscribed, setSubscribed] = useState(false);
   return (
-    <Workspace current="Runs" width="wide">
-      <div className="scr-detail">
-        <div className="scr-detail-main">
-          <Breadcrumb
-            aria-label="Run location"
-            items={[
-              { label: 'Northwind', href: '#northwind' },
-              { label: 'payments-api', href: '#payments-api' },
-            ]}
-            current="Run #1508"
+    <Shell
+      trail={[
+        { label: 'Northwind', href: '#northwind' },
+        { label: 'payments-api', href: '#payments-api' },
+      ]}
+      page={`Run #${RUN.id}`}
+      current="Runs"
+      actions={
+        <>
+          <Button shortcut={['R']}>
+            <Icon name="refresh" />
+            Re-run
+          </Button>
+          <Button>
+            <Icon name="close" />
+            Cancel
+          </Button>
+          <IconButton
+            icon="bell"
+            label="Subscribe to this run"
+            aria-pressed={subscribed}
+            onClick={() => setSubscribed(!subscribed)}
           />
-          <PageHead
-            title="Checkout flow regression"
-            subtitle="#1508"
-            actions={
-              <>
-                <DisplayOptions />
-                <Button variant="primary">Re-run</Button>
-              </>
-            }
-          />
+        </>
+      }
+    >
+      <div className="scr-dbody">
+        <div className="scr-dcol">
+          <PageHead title={RUN.name} />
+          <p className="scr-parent">
+            <ProgressRing label="Runs passed" value={3} max={5} />
+            <Text>Part of</Text>
+            <a className="scr-link" href="#ring">
+              Release 4.2 smoke ring
+            </a>
+            <Text tone="muted">3 of 5 runs passed</Text>
+          </p>
+          <div className="scr-stack-2">
+            <Text as="p">
+              Full purchase path on <Text as="code">main</Text> after the cart service split: add to
+              cart, apply a coupon, pay with a stored card, receive the receipt. Fails fast on the
+              first payment error and attaches a trace.
+            </Text>
+            <Text as="p">
+              Triggered by the merge of #3187. Watch the contract step; it failed twice on the same
+              fixture last night.
+            </Text>
+          </div>
           <Steps />
           <Activity />
         </div>
-        <Properties />
+        <div className="scr-props-pane">
+          <Properties />
+        </div>
       </div>
-    </Workspace>
+    </Shell>
   );
 }
