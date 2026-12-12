@@ -37,7 +37,7 @@
   "scripts": {
     "build": "vite build && cp src/styles/base.css dist/base.css && tsc -p tsconfig.build.json && node scripts/build-fonts.mjs && node scripts/build-icons.mjs && node scripts/build-behaviour.mjs",
     "typecheck": "tsc --noEmit",
-    "lint": "tsc --noEmit && eslint . && stylelint \"src/**/*.css\" && node scripts/check-token-refs.mjs",
+    "lint": "tsc --noEmit && eslint . && stylelint \"src/**/*.css\" && node scripts/check-token-refs.mjs && bash scripts/audit-names.sh",
     "format": "prettier --write .",
     "check-format": "prettier --check .",
     "test": "node --test \"test/*.test.mjs\"",
