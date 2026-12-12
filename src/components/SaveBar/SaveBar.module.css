@@ -40,11 +40,13 @@
     gap: 8px;
   }
 
-  /* Below 640px wide the bar docks to the bottom edge across the full width: the dialog corner on top,
-     56px high, and its padding clears the safe area. */
+  /* Below 640px wide the bar docks to the bottom edge across the full width of the window, out of the
+     padding of the column it sits in: the dialog corner on top, 56px high, and its padding clears the
+     safe area. */
   @media (width < 640px) {
     .root {
       bottom: 0;
+      margin-inline: calc(50% - 50vw);
       min-height: 56px;
       padding: 8px 8px calc(8px + var(--os-safe-bottom)) var(--os-pad-pane);
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
