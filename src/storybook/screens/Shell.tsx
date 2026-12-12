@@ -104,6 +104,7 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
           <AppShellToggle aria-pressed={!rail} onClick={() => setRail(!rail)} />
           <Breadcrumb items={trail} current={page} />
           <IconButton
+            className="scr-fav"
             label={favourite ? 'Remove from favourites' : 'Add to favourites'}
             icon={favourite ? 'star-fill' : 'star'}
             aria-pressed={favourite}

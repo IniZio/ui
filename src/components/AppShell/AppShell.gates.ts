@@ -67,6 +67,13 @@ export default {
       bottom: 0,
       radius: 'flat',
     },
+    {
+      name: 'AppShell pane header on a phone',
+      selector: '.os-app-shell-main .os-top-bar[data-variant="pane"] .os-top-bar-inner',
+      at: ['phone'],
+      height: 48,
+      padding: { left: 8, right: 8, top: 0, bottom: 0 },
+    },
   ],
   phoneKeyboard: [
     { name: 'the drawer starts closed', expect: { hidden: drawer } },
