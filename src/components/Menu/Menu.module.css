@@ -128,6 +128,18 @@
   .label {
     flex: 1;
   }
+  .item:has(.description) {
+    height: auto;
+    padding-block: 5px;
+  }
+  .label:has(> .description) {
+    display: grid;
+  }
+  .description {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
   .value {
     color: var(--os-muted);
     font-size: var(--os-text-small);

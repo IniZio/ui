@@ -127,7 +127,7 @@ const keyboard: readonly KeyStep[] = [
   {
     name: 'typeahead reaches a radio item',
     do: [{ wait: PAUSE }, { press: 'u' }],
-    expect: { focused: radio('Updated') },
+    expect: { focused: radio('Updated Most recent first') },
   },
   {
     name: 'Space on a radio item keeps the menu open',
@@ -148,7 +148,7 @@ export default {
     },
     {
       name: 'Menu item',
-      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item',
+      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item:not(:has(.os-menu-description))',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -173,12 +173,26 @@ export default {
     },
     {
       name: 'Menu checkbox and radio item',
-      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item[aria-checked]',
+      selector:
+        '.os-menu-popup:not([data-submenu]) .os-menu-item[aria-checked]:not(:has(.os-menu-description))',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
       coarse: { height: 44, fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Menu item with a description is two lines',
+      selector: '.os-menu-item:has(.os-menu-description)',
+      height: 44,
+      padding: { top: 5, right: 8, bottom: 5, left: 8 },
+    },
+    {
+      name: 'Menu item description',
+      selector: '.os-menu-description',
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
     },
     {
       name: 'Menu trailing value',

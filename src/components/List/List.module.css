@@ -10,6 +10,7 @@
     overflow: hidden;
   }
   .item {
+    position: relative;
     min-width: 0;
   }
   .row {
@@ -118,5 +119,85 @@
   .row[data-layout='stacked']:not(:has(> .leading)) {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: 'title meta' 'summary summary';
+  }
+  .status {
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--os-muted);
+  }
+  .item[data-layout='inbox'] + .item[data-layout='inbox'] {
+    box-shadow: inset 0 var(--os-hair) 0 var(--os-line-row);
+  }
+  .row[data-layout='inbox'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 20px auto;
+    grid-template-areas: 'lead title status meta' 'lead summary status meta';
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 0;
+    min-height: 44px;
+    padding: 0 var(--os-pad-pane);
+    border-radius: 0;
+  }
+  .row[data-layout='inbox'] .leading {
+    grid-area: lead;
+  }
+  .row[data-layout='inbox'] .title {
+    grid-area: title;
+    font-weight: var(--os-weight-ui);
+  }
+  .item[data-unread] .row[data-layout='inbox'] .title {
+    font-weight: var(--os-weight-strong);
+  }
+  .row[data-layout='inbox'] .summary {
+    grid-area: summary;
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .row[data-layout='inbox'] .status {
+    grid-area: status;
+  }
+  .row[data-layout='inbox'] .meta {
+    grid-area: meta;
+    justify-content: flex-end;
+    min-width: 64px;
+    margin-left: 0;
+  }
+  .unread {
+    position: absolute;
+    top: 50%;
+    left: 1px;
+    translate: 0 -50%;
+    pointer-events: none;
+  }
+  .actions {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--os-pad-pane) - 4px);
+    display: flex;
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity var(--os-dur-state) var(--os-ease);
+  }
+  .item:is(:hover, :focus-within) .actions {
+    opacity: 1;
+  }
+  .item[data-actions]:focus-within > .row[data-layout='inbox'] {
+    background: var(--os-hover);
+  }
+  .item[data-actions]:is(:hover, :focus-within) .row[data-layout='inbox'] .meta {
+    opacity: 0;
+  }
+  @media (pointer: coarse) {
+    .actions {
+      opacity: 1;
+    }
+    .item[data-actions] .row[data-layout='inbox'] {
+      padding-right: calc(var(--os-pad-pane) + 64px);
+    }
+    .item[data-actions] .row[data-layout='inbox'] .meta {
+      opacity: 1;
+    }
   }
 }

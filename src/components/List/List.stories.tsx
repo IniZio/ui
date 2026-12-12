@@ -3,6 +3,9 @@ import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
 import { Icon } from '../Icon';
+import { IconButton } from '../IconButton';
+import { Status } from '../Status';
+import { VisuallyHidden } from '../VisuallyHidden';
 import { List, ListItem } from './List';
 
 const meta = {
@@ -56,7 +59,7 @@ export const Default: Story = {
   ),
 };
 
-/** Static, link and button rows, a long title and summary that are cut, a Badge and an Avatar at the lead, a stacked item for comments, and one row per forced state. Only a link or a button row fills on hover and press. */
+/** Static, link and button rows, a long title and summary that are cut, a Badge and an Avatar at the lead, a stacked item for comments, two inbox rows with a mark, a time and row actions, and one row per forced state. Only a link or a button row fills on hover and press. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-list">
@@ -118,6 +121,61 @@ export const AllVariants: Story = {
           title="Jordan Alvarez"
           summary="Counter says 1, but tiles 2 and 3 both look saved after hover. This one is long enough to wrap onto a second line of the item."
           meta="2 h ago"
+        />
+        <ListItem
+          layout="inbox"
+          unread
+          href="#inbox-1"
+          leading={
+            <Avatar name="Ines Varga" badge={{ glyph: 'at-sign', label: 'mentioned you' }} />
+          }
+          title="Review the ledger migration plan"
+          summary="Ines Varga mentioned you: can you confirm the rollback step?"
+          status={
+            <Status tone="warn">
+              <VisuallyHidden>Waiting</VisuallyHidden>
+            </Status>
+          }
+          meta="4m ago"
+          actions={
+            <>
+              <IconButton
+                icon="archive"
+                label="Archive: Review the ledger migration plan"
+                size="sm"
+              />
+              <IconButton icon="clock" label="Snooze: Review the ledger migration plan" size="sm" />
+            </>
+          }
+        />
+        <ListItem
+          layout="inbox"
+          href="#inbox-2"
+          leading={
+            <Avatar
+              name="Review agent"
+              initials="AG"
+              badge={{ glyph: 'close', label: 'failed', tone: 'bad' }}
+            />
+          }
+          title="Refund webhooks failed on retry"
+          summary="2 of 38 tests fail after the timeout change; reverting one line is proposed"
+          status={
+            <Status tone="bad">
+              <VisuallyHidden>Failed</VisuallyHidden>
+            </Status>
+          }
+          meta="12m ago"
+          actions={
+            <>
+              <IconButton
+                icon="archive"
+                label="Archive: Refund webhooks failed on retry"
+                size="sm"
+              />
+              <IconButton icon="clock" label="Snooze: Refund webhooks failed on retry" size="sm" />
+            </>
+          }
         />
       </List>
     </div>

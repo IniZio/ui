@@ -103,6 +103,34 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .root :is(th, td)[data-kind='select'] {
+    width: 42px;
+    padding: 0 4px 0 var(--os-pad-pane);
+  }
+  .root :is(th, td)[data-kind='mark'] {
+    width: 28px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .root :is(th, td)[data-kind='actions'] {
+    width: 48px;
+    padding: 0 var(--os-pad-pane) 0 4px;
+    text-align: right;
+  }
+  .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
+    opacity: 0;
+    transition: opacity var(--os-dur-state) var(--os-ease);
+  }
+  .root tbody tr:hover td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
+  .root tbody tr:focus-within td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
+  .root td[data-kind='actions'] > :where([aria-expanded='true'], [data-popup-open]) {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
+      opacity: 1;
+    }
+  }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
     background-color: var(--os-hover);
     transition-duration: 0s;
@@ -130,5 +158,11 @@
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background-color: var(--os-selected-pressed);
+  }
+  .root[data-density='compact'] :is(th, td):not([data-kind='select'], [data-kind='actions']) {
+    padding: 0 4px;
+  }
+  .root[data-density='compact'] :is(th, td)[data-align='end'] {
+    padding-right: 12px;
   }
 }

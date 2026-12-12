@@ -150,6 +150,18 @@
     --os-info: light-dark(oklch(0.55 0.16 255), oklch(0.72 0.13 250));
     --os-purple: light-dark(oklch(0.6 0.16 305), oklch(0.74 0.14 305));
     --os-teal: light-dark(oklch(0.62 0.1 200), oklch(0.76 0.1 200));
+    --os-avatar-red: light-dark(oklch(0.9 0.035 27), oklch(0.38 0.05 27));
+    --os-on-avatar-red: light-dark(oklch(0.36 0.06 27), oklch(0.9 0.04 27));
+    --os-avatar-amber: light-dark(oklch(0.9 0.035 65), oklch(0.38 0.05 65));
+    --os-on-avatar-amber: light-dark(oklch(0.36 0.06 65), oklch(0.9 0.04 65));
+    --os-avatar-green: light-dark(oklch(0.9 0.035 150), oklch(0.38 0.05 150));
+    --os-on-avatar-green: light-dark(oklch(0.36 0.06 150), oklch(0.9 0.04 150));
+    --os-avatar-blue: light-dark(oklch(0.9 0.035 255), oklch(0.38 0.05 255));
+    --os-on-avatar-blue: light-dark(oklch(0.36 0.06 255), oklch(0.9 0.04 255));
+    --os-avatar-purple: light-dark(oklch(0.9 0.035 305), oklch(0.38 0.05 305));
+    --os-on-avatar-purple: light-dark(oklch(0.36 0.06 305), oklch(0.9 0.04 305));
+    --os-avatar-teal: light-dark(oklch(0.9 0.035 200), oklch(0.38 0.05 200));
+    --os-on-avatar-teal: light-dark(oklch(0.36 0.06 200), oklch(0.9 0.04 200));
     --os-ok-surface: light-dark(oklch(0.55 0.14 150 / 0.1), oklch(0.74 0.15 150 / 0.16));
     --os-warn-surface: light-dark(oklch(0.62 0.14 65 / 0.1), oklch(0.8 0.14 75 / 0.16));
     --os-bad-surface: light-dark(oklch(0.52 0.2 27 / 0.1), oklch(0.7 0.17 25 / 0.16));

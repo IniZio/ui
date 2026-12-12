@@ -7,8 +7,10 @@ import { menu } from './menu';
 import { motion } from './motion';
 import { popover } from './popover';
 import { sidebar } from './sidebar';
+import { tableSelect } from './table-select';
 import { tabs } from './tabs';
 import { toast } from './toast';
+import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
 
 /** One module per component. */
@@ -21,8 +23,10 @@ const BEHAVIOURS: readonly Behaviour[] = [
   menu,
   popover,
   sidebar,
+  tableSelect,
   tabs,
   toast,
+  toggleChip,
   tooltip,
 ];
 

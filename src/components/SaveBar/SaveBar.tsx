@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { cx } from '../../cx';
-import { Icon } from '../Icon';
+import { renderGlyph, type GlyphSlot } from '../../glyph-slot';
 import s from './SaveBar.module.css';
 
 export type SaveBarProps = Omit<ComponentProps<'div'>, 'children' | 'aria-label'> & {
@@ -10,6 +10,8 @@ export type SaveBarProps = Omit<ComponentProps<'div'>, 'children' | 'aria-label'
   message: ReactNode;
   /** The buttons that settle it, such as Discard and Save changes. */
   actions: ReactNode;
+  /** The mark before the message, by package glyph name or as a node. Defaults to the alert glyph. null leaves it out, as a count of selected rows does. */
+  glyph?: GlyphSlot | null;
 };
 
 /** A bar that floats over the bottom of a form while it has unsaved changes: the message at the start, the buttons at the end. */
@@ -17,13 +19,14 @@ export function SaveBar({
   label = 'Unsaved changes',
   message,
   actions,
+  glyph = 'circle-alert',
   className,
   ...rest
 }: SaveBarProps) {
   return (
     <div {...rest} role="region" aria-label={label} className={cx(s.root, className)}>
       <span className={s.message}>
-        <Icon name="circle-alert" />
+        {glyph !== null && renderGlyph(glyph)}
         {message}
       </span>
       <div className={s.actions}>{actions}</div>

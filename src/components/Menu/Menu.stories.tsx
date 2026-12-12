@@ -35,8 +35,12 @@ const items = (
     <MenuCheckboxItem defaultChecked>Show passed</MenuCheckboxItem>
     <MenuCheckboxItem>Show empty groups</MenuCheckboxItem>
     <MenuRadioGroup label="Sort by" defaultValue="updated">
-      <MenuRadioItem value="updated">Updated</MenuRadioItem>
-      <MenuRadioItem value="priority">Priority</MenuRadioItem>
+      <MenuRadioItem value="updated" description="Most recent first">
+        Updated
+      </MenuRadioItem>
+      <MenuRadioItem value="priority" description="Urgent first">
+        Priority
+      </MenuRadioItem>
     </MenuRadioGroup>
     <MenuSeparator />
     <MenuGroup label="Move to">
