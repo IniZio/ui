@@ -47,10 +47,23 @@ export function SettingsScreen({
   unsaved = false,
 }: SettingsScreenProps) {
   const [open, setOpen] = useState(confirm);
-  const [dirty, setDirty] = useState(unsaved);
+  const [changes, setChanges] = useState(unsaved ? 1 : 0);
   const [slug, setSlug] = useState('northwind_labs');
   const invalid = !/^[a-z0-9-]+$/.test(slug);
-  const touch = () => setDirty(true);
+  const form = useRef<HTMLDivElement>(null);
+  const saved0 = useRef<readonly string[]>([]);
+  const fields = () =>
+    Array.from(form.current?.querySelectorAll<HTMLInputElement>('input, select') ?? [], (field) =>
+      field.type === 'checkbox' ? String(field.checked) : field.value,
+    );
+  useEffect(() => {
+    saved0.current = fields();
+  }, []);
+  const count = () => fields().filter((value, at) => value !== saved0.current[at]).length;
+  const settle = () => {
+    saved0.current = fields();
+    setChanges(0);
+  };
 
   const page = (
     <Shell
@@ -60,7 +73,7 @@ export function SettingsScreen({
       ]}
       page="General"
     >
-      <div className="scr-settings" onChange={touch}>
+      <div className="scr-settings" ref={form} onChange={() => setChanges(count())}>
         <PageHead title="General" />
         <Section level={2} title="Workspace">
           <SettingRow
@@ -186,17 +199,17 @@ export function SettingsScreen({
             />
           </SettingRow>
         </Section>
-        {dirty && (
+        {changes > 0 && (
           <SaveBar
-            message="Unsaved changes"
+            message={`${changes} unsaved ${changes === 1 ? 'change' : 'changes'}`}
             actions={
               <>
-                <Button onClick={() => setDirty(false)}>Discard</Button>
+                <Button onClick={settle}>Discard</Button>
                 <Button
                   variant="primary"
                   shortcut={['⌘', 'S']}
                   disabled={invalid}
-                  onClick={() => setDirty(false)}
+                  onClick={settle}
                 >
                   Save changes
                 </Button>
