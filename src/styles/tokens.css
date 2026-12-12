@@ -225,6 +225,7 @@
     --os-h-menu-item: 28px;
     --os-h-badge: 20px;
     --os-h-key: 18px;
+    --os-size-avatar-xs: 16px;
     --os-size-avatar-sm: 20px;
     --os-size-avatar-md: 24px;
     --os-size-avatar-lg: 32px;
@@ -1059,6 +1060,7 @@
       --os-h-nav: 40px;
       --os-h-menu-item: 44px;
       --os-h-badge: 22px;
+      --os-size-avatar-xs: 24px;
       --os-size-avatar-sm: 24px;
       --os-size-avatar-md: 28px;
       --os-glyph: 16px;

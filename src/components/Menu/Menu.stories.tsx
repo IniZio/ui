@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import {
   Menu,
@@ -24,9 +25,15 @@ const items = (
     <MenuSeparator />
     <MenuSubmenu label="Assign to" icon="user">
       <MenuRadioGroup defaultValue="sam">
-        <MenuRadioItem value="sam">Sam Kade</MenuRadioItem>
-        <MenuRadioItem value="ines">Ines Varga</MenuRadioItem>
-        <MenuRadioItem value="dov">Dov Almeida</MenuRadioItem>
+        <MenuRadioItem value="sam" icon={<Avatar name="Sam Kade" size="xs" />}>
+          Sam Kade
+        </MenuRadioItem>
+        <MenuRadioItem value="ines" icon={<Avatar name="Ines Varga" size="xs" hue="red" />}>
+          Ines Varga
+        </MenuRadioItem>
+        <MenuRadioItem value="dov" icon={<Avatar name="Dov Almeida" size="xs" hue="green" />}>
+          Dov Almeida
+        </MenuRadioItem>
       </MenuRadioGroup>
     </MenuSubmenu>
     <MenuItem icon="clock" value="10 min">

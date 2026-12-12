@@ -8,7 +8,8 @@ import {
   type ReactNode,
 } from 'react';
 import { useNarrow } from '../../narrow';
-import { Icon, type GlyphName } from '../Icon';
+import { isGlyphName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
+import { Icon } from '../Icon';
 import { Kbd } from '../Kbd';
 import s from './Menu.module.css';
 
@@ -62,8 +63,8 @@ export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: Men
 }
 
 type RowProps = {
-  /** A glyph before the label. */
-  icon?: GlyphName;
+  /** A glyph before the label, by name, or a node such as an extra small Avatar. A node is hidden from assistive technology, since the label already names the item. */
+  icon?: GlyphSlot;
   /** The item's label. */
   children: ReactNode;
   /** A second line under the label in muted small text, saying what the choice does. */
@@ -95,7 +96,14 @@ function Row({
 }) {
   return (
     <>
-      {icon && <Icon name={icon} />}
+      {icon !== undefined &&
+        (isGlyphName(icon) ? (
+          renderGlyph(icon)
+        ) : (
+          <span className={s.lead} aria-hidden="true">
+            {icon}
+          </span>
+        ))}
       <span className={s.label}>
         {children}
         {description !== undefined && <span className={s.description}>{description}</span>}

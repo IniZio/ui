@@ -102,6 +102,7 @@ os-menu-description
 os-menu-heading
 os-menu-item
 os-menu-label
+os-menu-lead
 os-menu-popup
 os-menu-positioner
 os-menu-separator
@@ -439,6 +440,7 @@ os-workspace-switcher-name
 --os-size-avatar-lg
 --os-size-avatar-md
 --os-size-avatar-sm
+--os-size-avatar-xs
 --os-size-check
 --os-space-1
 --os-space-2

@@ -19,6 +19,11 @@
     overflow: hidden;
     user-select: none;
   }
+  .root[data-size='xs'] {
+    width: var(--os-size-avatar-xs);
+    height: var(--os-size-avatar-xs);
+    font-size: 8px;
+  }
   .root[data-size='sm'] {
     width: var(--os-size-avatar-sm);
     height: var(--os-size-avatar-sm);
@@ -82,6 +87,7 @@
   }
   @media (pointer: coarse) {
     .root,
+    .root[data-size='xs'],
     .root[data-size='sm'] {
       font-size: 12px;
     }

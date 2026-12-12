@@ -3,6 +3,14 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
+      name: 'Avatar xs',
+      selector: '.os-avatar[data-size="xs"]',
+      height: 16,
+      fontSize: 8,
+      fontWeight: 560,
+      coarse: { height: 24, fontSize: 12 },
+    },
+    {
       name: 'Avatar sm',
       selector: '.os-avatar[data-size="sm"]',
       height: 20,

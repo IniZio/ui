@@ -19,8 +19,8 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   name: string;
   /** Letters to show. Defaults to the first letters of the first and last word of the name. */
   initials?: string;
-  /** Diameter: 24 in a title bar, 28 beside controls, 36 in a pane head. */
-  size?: 'sm' | 'md' | 'lg';
+  /** Diameter: 16 in a menu item, 20 in a dense row, 24 in a row or title bar, 32 in a pane head. */
+  size?: 'xs' | 'sm' | 'md' | 'lg';
   /** A mark on the lower end corner. It sits in a ring of the page colour. */
   badge?: AvatarBadge;
   /** The hue of a person, from the names a Tag takes: a soft tint of it with initials in a deep shade of it. Neutral is the ink tint. */

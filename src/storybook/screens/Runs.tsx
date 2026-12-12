@@ -137,7 +137,18 @@ function RowMenu({ run, defaultOpen }: { run: SampleRun; defaultOpen: boolean })
       <MenuSubmenu label="Assign to" icon="user">
         <MenuRadioGroup defaultValue={run.who}>
           {(Object.keys(PEOPLE) as PersonKey[]).map((key) => (
-            <MenuRadioItem key={key} value={key}>
+            <MenuRadioItem
+              key={key}
+              value={key}
+              icon={
+                <Avatar
+                  name={PEOPLE[key].name}
+                  initials={PEOPLE[key].initials}
+                  hue={PEOPLE[key].hue}
+                  size="xs"
+                />
+              }
+            >
               {PEOPLE[key].name}
             </MenuRadioItem>
           ))}
