@@ -31,6 +31,7 @@ jobs:
       - run: make build
       - run: make check-public-api
       - run: make check-themes
+      - run: make check-glyphs
       - run: make test
       - run: make gates
 
