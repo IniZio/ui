@@ -237,7 +237,8 @@ function rowsTable(page: ComponentPage): string {
         const main = react ?? html;
         if (!main || seen.skipped) return '<td class="skip">skipped</td>';
         const differ = react && html && JSON.stringify(react.got) !== JSON.stringify(html.got);
-        return `<td>${valuesHtml(main.want, main.got)}<div class="muted">${main.count} element${main.count === 1 ? '' : 's'}${html && react ? ', both renderings' : ''}${differ ? ', <b class="bad">renderings differ</b>' : ''}</div></td>`;
+        const colour = seen.colour ? `<br>${valuesHtml(seen.colour.want, seen.colour.got)}` : '';
+        return `<td>${valuesHtml(main.want, main.got)}${colour}<div class="muted">${main.count} element${main.count === 1 ? '' : 's'}${html && react ? ', both renderings' : ''}${differ ? ', <b class="bad">renderings differ</b>' : ''}</div></td>`;
       }).join('');
       const h = r.history;
       const hist = h

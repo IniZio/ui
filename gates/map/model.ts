@@ -101,6 +101,8 @@ export type RowView = {
       {
         react?: DensityData['rows'][number];
         html?: DensityData['rows'][number];
+        /** The colour read of the row, from the colour check, when the row names a token. */
+        colour?: DensityData['rows'][number];
         ok: boolean | null;
         skipped: boolean;
       }
@@ -484,13 +486,23 @@ function rowViewsOf(c: ComponentIn, history: RowHistory[], ran: Map<string, Chec
       const html = pick('html');
       const any = react ?? html;
       if (!any) continue;
+      const colourOf = (rendering: string) =>
+        dataOf(
+          ran,
+          keyFor('G6 colour', c.name, rendering, 'default', 'light', v),
+          'density',
+        )?.rows.find(
+          (r) => r.name === any.name && r.selector === any.selector && r.pseudo === any.pseudo,
+        );
+      const colour = colourOf('react') ?? colourOf('html');
       const good = (r: typeof react) =>
         !r || r.skipped || r.got.every((g) => same(g.values, r.want));
       seen[v] = {
         react,
         html,
         skipped: any.skipped === true,
-        ok: any.skipped ? null : good(react) && good(html),
+        colour,
+        ok: any.skipped ? null : good(react) && good(html) && good(colour),
       };
     }
     return {

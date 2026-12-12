@@ -63,21 +63,46 @@ export const GEOMETRY_PAIRS = [
   { theme: 'moor', scheme: 'dark' },
 ] as const satisfies readonly ThemePair[];
 
+/** Which pairs a gate walks: every pair of the viewport, or the pairs that cover geometry. */
+export type PairScope = 'every' | 'geometry';
+
+const DEFAULT_PAIRS = MATRIX.filter(({ theme }) => theme === 'default');
+
 /**
- * The viewports the gates run at. Desktop takes a mouse and the full theme matrix. Tablet and phone
- * take a finger, so (pointer: coarse) matches, and the default theme in both schemes.
+ * The viewports the gates run at. Desktop takes a mouse and the full theme matrix, with geometry
+ * measured on GEOMETRY_PAIRS. Tablet and phone take a finger, so (pointer: coarse) matches, and the
+ * default theme in both schemes for every gate.
  */
 export const VIEWPORTS = [
-  { name: 'desktop', width: 1280, height: 900, coarse: false, themes: THEMES },
-  { name: 'tablet', width: 820, height: 1180, coarse: true, themes: ['default'] },
-  { name: 'phone', width: 390, height: 844, coarse: true, themes: ['default'] },
+  {
+    name: 'desktop',
+    width: 1280,
+    height: 900,
+    coarse: false,
+    pairs: { every: MATRIX, geometry: GEOMETRY_PAIRS },
+  },
+  {
+    name: 'tablet',
+    width: 820,
+    height: 1180,
+    coarse: true,
+    pairs: { every: DEFAULT_PAIRS, geometry: DEFAULT_PAIRS },
+  },
+  {
+    name: 'phone',
+    width: 390,
+    height: 844,
+    coarse: true,
+    pairs: { every: DEFAULT_PAIRS, geometry: DEFAULT_PAIRS },
+  },
 ] as const satisfies readonly {
   name: string;
   width: number;
   height: number;
   coarse: boolean;
-  themes: readonly Theme[];
+  pairs: Record<PairScope, readonly ThemePair[]>;
 }[];
+export const DESKTOP = VIEWPORTS[0];
 export type Viewport = (typeof VIEWPORTS)[number];
 export type ViewportName = Viewport['name'];
 
@@ -88,9 +113,9 @@ export function viewportOf(info: { project: { name: string } }): Viewport {
   return found;
 }
 
-/** The theme and scheme pairs a viewport walks. */
-export const pairsAt = (viewport: Viewport) =>
-  MATRIX.filter(({ theme }) => (viewport.themes as readonly Theme[]).includes(theme));
+/** The theme and scheme pairs a viewport walks for one scope. */
+export const pairsAt = (viewport: Viewport, scope: PairScope): readonly ThemePair[] =>
+  viewport.pairs[scope];
 
 /** The only policy a plain-HTML product page gets in these gates. */
 export const FIXTURE_CSP =
