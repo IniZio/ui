@@ -17,8 +17,8 @@ exact_case=("h""r" "a""a")
 join() { local IFS='|'; echo "$*"; }
 
 hits=$(
-  git grep -n -I -i -w -E "$(join "${any_case[@]}")" || true
-  git grep -n -I -P "(?<![</])\\b($(join "${exact_case[@]}"))\\b" || true
+  git grep -n -I -i -P "(?<![A-Za-z0-9])($(join "${any_case[@]}"))(?![A-Za-z0-9])" || true
+  git grep -n -I -P "(?<![A-Za-z0-9<\/])($(join "${exact_case[@]}"))(?![A-Za-z0-9])" || true
 )
 
 if [ -n "$hits" ]; then
