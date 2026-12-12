@@ -11,30 +11,34 @@ const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Every element the selector finds, measured one by one. */
-async function measure(target: Locator): Promise<Sizes[]> {
+async function measure(target: Locator, pseudo: DensityRow['pseudo']): Promise<Sizes[]> {
   await target.first().waitFor({ state: 'attached', timeout: MISSING_ROW_MS });
-  return target.evaluateAll((els) =>
-    els.map((el) => {
-      const s = getComputedStyle(el);
-      const px = (v: string) => Number.parseFloat(v);
-      return {
-        height: el.getBoundingClientRect().height,
-        width: el.getBoundingClientRect().width,
-        fontSize: px(s.fontSize),
-        lineHeight: px(s.lineHeight),
-        fontWeight: Number(s.fontWeight),
-        borderTop: px(s.borderTopWidth),
-        borderRight: px(s.borderRightWidth),
-        borderBottom: px(s.borderBottomWidth),
-        borderLeft: px(s.borderLeftWidth),
-        paddingTop: px(s.paddingTop),
-        paddingRight: px(s.paddingRight),
-        paddingBottom: px(s.paddingBottom),
-        paddingLeft: px(s.paddingLeft),
-        radius: px(s.borderTopLeftRadius),
-        color: s.color,
-      };
-    }),
+  return target.evaluateAll(
+    (els, pseudo) =>
+      els.map((el) => {
+        const s = getComputedStyle(el, pseudo);
+        const px = (v: string) => Number.parseFloat(v);
+        const box = el.getBoundingClientRect();
+        return {
+          height: pseudo ? px(s.height) : box.height,
+          width: pseudo ? px(s.width) : box.width,
+          bottom: innerHeight - box.bottom,
+          fontSize: px(s.fontSize),
+          lineHeight: px(s.lineHeight),
+          fontWeight: Number(s.fontWeight),
+          borderTop: px(s.borderTopWidth),
+          borderRight: px(s.borderRightWidth),
+          borderBottom: px(s.borderBottomWidth),
+          borderLeft: px(s.borderLeftWidth),
+          paddingTop: px(s.paddingTop),
+          paddingRight: px(s.paddingRight),
+          paddingBottom: px(s.paddingBottom),
+          paddingLeft: px(s.paddingLeft),
+          radius: px(s.borderTopLeftRadius),
+          color: s.color,
+        };
+      }),
+    pseudo,
   );
 }
 
@@ -57,6 +61,7 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
 function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
   const row: DensityRow = { ...base };
   if (viewport.coarse) Object.assign(row, base.coarse);
+  if (viewport.name === 'phone') Object.assign(row, base.phone);
   Object.assign(row, base.themes?.[theme]);
   const sizes = {
     height: row.height,
@@ -65,6 +70,7 @@ function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
     lineHeight: row.lineHeight,
     fontWeight: row.fontWeight,
     radius: radiusOf(row, theme),
+    bottom: row.bottom,
   };
   const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [string, number][];
   return {
@@ -99,9 +105,10 @@ export async function measureRows(
 ): Promise<Measured[]> {
   const out: Measured[] = [];
   for (const row of rows) {
+    if (row.at && !row.at.includes(viewport.name)) continue;
     const want = expected(row, theme, viewport);
     if (row.color !== undefined) want.color = await tokenColor(page, row.color);
-    const found = await measure(page.locator(row.selector));
+    const found = await measure(page.locator(row.selector), row.pseudo);
     found.forEach((all, index) => {
       out.push({ row, index, count: found.length, got: pick(all, want), want });
     });

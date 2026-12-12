@@ -4,7 +4,12 @@ import { expect, test, type Locator, type Page } from '@playwright/test';
 export type ByRole = { role: Parameters<Page['getByRole']>[0]; name?: string };
 
 /** How the gates open an overlay before parity, axe and density measure it. */
-export type OpenStep = { activate: ByRole; shows: ByRole };
+export type OpenStep = {
+  activate: ByRole;
+  shows: ByRole;
+  /** Opens it by keyboard focus instead of a click, as a tooltip shows under a finger. */
+  focus?: true;
+};
 
 export type Action =
   | { focus: ByRole }
@@ -16,7 +21,9 @@ export type Action =
   /** Waits, in ms, for a timer in the page. */
   | { wait: number }
   /** A click on the page corner, outside any centred popup. */
-  | { click: 'outside' };
+  | { click: 'outside' }
+  /** A finger tap at the top of the page, on the scrim above a bottom sheet. Needs a viewport with touch. */
+  | { tap: 'scrim' };
 
 export type Expectation =
   | { focused: ByRole }
@@ -45,7 +52,8 @@ export const find = (page: Page, q: ByRole): Locator =>
 
 /** Clicks the trigger, waits for the overlay, and parks the pointer so no hover state remains. */
 export async function openOverlay(page: Page, step: OpenStep) {
-  await find(page, step.activate).click();
+  if (step.focus) await find(page, step.activate).focus();
+  else await find(page, step.activate).click();
   await expect(find(page, step.shows)).toBeVisible();
   await page.mouse.move(0, 0);
   await page.evaluate(
@@ -60,19 +68,21 @@ function corner(page: Page, inset: number) {
   return { x: size.width - inset, y: size.height - inset };
 }
 
+/** Rests the pointer on an element, on the page corner, or 24 px in from it. */
+async function hover(page: Page, target: ByRole | 'outside' | 'corner') {
+  if (target === 'outside' || target === 'corner') {
+    const { x, y } = corner(page, target === 'outside' ? 4 : 24);
+    await page.mouse.move(x, y);
+  } else await find(page, target).hover();
+}
+
 async function act(page: Page, action: Action) {
   if ('focus' in action) await find(page, action.focus).focus();
   else if ('press' in action) await page.keyboard.press(action.press);
   else if ('type' in action) await page.keyboard.type(action.type);
-  else if ('hover' in action) {
-    if (action.hover === 'outside') {
-      const { x, y } = corner(page, 4);
-      await page.mouse.move(x, y);
-    } else if (action.hover === 'corner') {
-      const { x, y } = corner(page, 24);
-      await page.mouse.move(x, y);
-    } else await find(page, action.hover).hover();
-  } else if ('wait' in action) await page.waitForTimeout(action.wait);
+  else if ('hover' in action) await hover(page, action.hover);
+  else if ('wait' in action) await page.waitForTimeout(action.wait);
+  else if ('tap' in action) await page.touchscreen.tap(corner(page, 4).x, 4);
   else {
     const { x, y } = corner(page, 4);
     await page.mouse.click(x, y);
