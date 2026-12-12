@@ -61,10 +61,10 @@ Base Components are grouped by category. The categories are Forms, Feedback, Ove
 
 Two toolbar globals set attributes on the document element.
 
-| Global | Values                                 | Attribute                         |
-| ------ | -------------------------------------- | --------------------------------- |
+| Global | Values                                          | Attribute                         |
+| ------ | ----------------------------------------------- | --------------------------------- |
 | Theme  | default, review, host, moor, authgear, workflow | `data-theme`, removed for default |
-| Scheme | light, dark                            | `data-scheme`                     |
+| Scheme | light, dark                                     | `data-scheme`                     |
 
 There are no languages and no breakpoints.
 

@@ -261,10 +261,10 @@ Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are
 | Fixture           | Temperature                   | Accent hue | Primary | Title face       |
 | ----------------- | ----------------------------- | ---------- | ------- | ---------------- |
 | default (no file) | cool, hue 265 at chroma 0.003 | 255        | ink     | Inter            |
-| review                | cool, hue 265 at chroma 0.003 | 262        | ink     | Inter            |
-| host                | cool, hue 265 at chroma 0.003 | 268        | ink     | Inter            |
+| review            | cool, hue 265 at chroma 0.003 | 262        | ink     | Inter            |
+| host              | cool, hue 265 at chroma 0.003 | 268        | ink     | Inter            |
 | authgear          | cool, hue 265 at chroma 0.003 | 260        | ink     | Inter            |
-| workflow             | cool, hue 265 at chroma 0.003 | 177        | ink     | Inter            |
+| workflow          | cool, hue 265 at chroma 0.003 | 177        | ink     | Inter            |
 | moor              | warm, hue 85 at chroma 0.008  | 255        | ink     | Newsreader serif |
 
 No fixture sets `--k-primary`, so every one keeps the ink primary.
