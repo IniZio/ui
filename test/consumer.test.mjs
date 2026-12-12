@@ -66,6 +66,7 @@ test('the ./os.js export is a classic script that only adds listeners on documen
     'keydown',
     'mouseout',
     'mouseover',
+    'pointerdown',
     'toggle',
   ]);
 });
