@@ -9,9 +9,9 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 const FACES = [
   {
-    family: 'Geist',
-    pkg: '@fontsource-variable/geist',
-    file: 'geist-latin-wght-normal.woff2',
+    family: 'Inter',
+    pkg: '@fontsource-variable/inter',
+    file: 'inter-latin-opsz-normal.woff2',
     weight: '100 900',
   },
   {

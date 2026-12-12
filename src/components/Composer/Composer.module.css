@@ -1,17 +1,20 @@
 @layer os.components {
-  /* One card: paper, the 8% ink ring and the card corner. The text area has no edge of its own and grows
-     with its text up to ten lines, then scrolls. While the text area has focus the card shows the 1px accent
-     ring and its soft halo. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
+  /* One recessed field with the card corner, like a large Input. The text area has no edge of its own and
+     grows with its text up to ten lines, then scrolls. Hover firms the inset ring; while the text area has
+     focus the field shows the inset accent ring and its soft halo. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
   .root {
     display: grid;
     border: 0;
     border-radius: var(--os-radius-sheet);
     background: var(--os-field);
-    box-shadow: var(--os-shadow-sheet);
+    box-shadow: var(--os-shadow-field);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     transition: box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .root:hover {
+    box-shadow: var(--os-shadow-field-hover);
   }
   .root:is(:focus-visible, :has(.input:focus-visible)) {
     outline: none;
@@ -19,7 +22,8 @@
     transition-duration: 0s;
   }
   .root[data-disabled] {
-    background: var(--os-sunken);
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
   .input {

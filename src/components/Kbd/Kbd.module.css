@@ -1,6 +1,6 @@
 @layer os.components {
-  /* A key is a quiet chip: paper, an 8% ink ring, the mark corner and 12px text in the muted colour.
-     The plain variant is bare text that follows its parent. */
+  /* A key is a small raised cap: paper lit from above, a hairline ring, a bottom edge and a contact
+     shadow, with 12px muted text. Inside a menu, and in the plain variant, it is bare text. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -11,8 +11,9 @@
     padding: 0 5px;
     border: 0;
     border-radius: var(--os-radius-mark);
-    background: var(--os-chip);
-    box-shadow: var(--os-shadow-chip);
+    background-color: var(--os-chip);
+    background-image: var(--os-key);
+    box-shadow: var(--os-shadow-key);
     color: var(--os-muted);
     font-family: var(--os-font-text);
     font-size: var(--os-text-small);
@@ -32,9 +33,12 @@
   :where([aria-disabled='true'], [data-disabled]) .root {
     color: var(--os-disabled);
   }
-  :where([role='menu']) .root:not([data-variant='plain']) {
-    padding: 0 4px;
-    font-size: 11px;
+  :where([role='menu']) .root {
+    min-width: 0;
+    padding: 0 2px;
+    background: none;
+    box-shadow: none;
+    letter-spacing: 0.02em;
   }
   .root + .root {
     margin-inline-start: 2px;

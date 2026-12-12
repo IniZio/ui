@@ -10,7 +10,8 @@
     box-sizing: border-box;
     height: var(--os-h-control-sm);
     border-radius: var(--os-radius-control);
-    background: var(--os-control);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light);
     box-shadow: var(--os-shadow-control);
     color: var(--os-muted);
     font-size: var(--os-text-small);
@@ -42,7 +43,9 @@
       color var(--os-dur-state) var(--os-ease);
   }
   .root > button + button {
-    box-shadow: inset 1px 0 0 var(--os-line);
+    box-shadow:
+      inset var(--os-hair) 0 0 var(--os-etch-top),
+      inset calc(var(--os-hair) * 2) 0 0 var(--os-etch-bottom);
   }
   .property > svg {
     flex: none;
@@ -62,20 +65,36 @@
   }
   .property:where([aria-expanded='true'], [data-popup-open]),
   .operator:where([aria-expanded='true'], [data-popup-open]),
-  .value:where([aria-expanded='true'], [data-popup-open]),
+  .value:where([aria-expanded='true'], [data-popup-open]) {
+    background: color-mix(in srgb, var(--os-text) 4%, transparent);
+    transition-duration: 0s;
+  }
+  .property:where([aria-expanded='true'], [data-popup-open]),
+  .value:where([aria-expanded='true'], [data-popup-open]) {
+    color: var(--os-text);
+  }
   .property:hover,
   .operator:hover,
   .value:hover,
   .remove:hover {
-    background: var(--os-hover);
-    color: var(--os-text);
+    background: color-mix(in srgb, var(--os-text) 4%, transparent);
     transition-duration: 0s;
+  }
+  .property:hover,
+  .value:hover,
+  .remove:hover {
+    color: var(--os-text);
   }
   .property:active,
   .operator:active,
   .value:active,
   .remove:active {
     background: var(--os-pressed);
+    box-shadow: var(--os-shadow-segment-pressed);
+  }
+  .property:active,
+  .value:active,
+  .remove:active {
     color: var(--os-text);
   }
   .property:focus-visible,

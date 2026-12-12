@@ -6,10 +6,55 @@ import './specimen.css';
 
 # Elevation
 
-Three steps. A sheet has a hairline and a 1px shadow. Menus, tooltips and toasts float. Dialogs and side sheets are modal over a dimmed, lightly blurred page. In dark, a higher step is first a lighter surface. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Two families of texture and four surface steps. Raised controls carry a light from the top, a highlight, a ring and a contact shadow. Recessed controls sit in an inset ring with an inner shadow and a light lip. Surfaces stack faint layers tinted by the theme temperature. A pane has three, a card four and a framed card sits in a 4px frame. Menus, tooltips and toasts float. Dialogs and side sheets are modal over a dimmed page. In dark, a higher step is first a lighter surface, and edges are drawn with light. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+
+## Raised and recessed
 
 <TokenTable
-  tokens={['--os-shadow-sheet', '--os-shadow-float', '--os-shadow-modal', '--os-scrim']}
+  tokens={[
+    '--os-shadow-control',
+    '--os-shadow-control-hover',
+    '--os-shadow-control-pressed',
+    '--os-shadow-primary',
+    '--os-shadow-key',
+    '--os-shadow-field',
+    '--os-shadow-well',
+    '--os-shadow-check',
+  ]}
+  sample={(t) => (
+    <span
+      style={{
+        display: 'inline-block',
+        width: 96,
+        height: 28,
+        backgroundColor: /field|well|check/.test(t)
+          ? 'var(--os-field)'
+          : t.includes('primary')
+            ? 'var(--os-primary)'
+            : 'var(--os-control)',
+        backgroundImage: t.endsWith('control')
+          ? 'var(--os-control-light)'
+          : t.endsWith('primary')
+            ? 'var(--os-primary-light)'
+            : 'none',
+        borderRadius: 'var(--os-radius-control)',
+        boxShadow: `var(${t})`,
+      }}
+    />
+  )}
+/>
+
+## Surfaces
+
+<TokenTable
+  tokens={[
+    '--os-shadow-pane',
+    '--os-shadow-sheet',
+    '--os-shadow-framed',
+    '--os-shadow-float',
+    '--os-shadow-modal',
+    '--os-scrim',
+  ]}
   sample={(t) =>
     t === 'scrim' ? (
       <span
@@ -22,7 +67,6 @@ Three steps. A sheet has a hairline and a 1px shadow. Menus, tooltips and toasts
           width: 96,
           height: 48,
           background: 'var(--os-float)',
-          border: '1px solid var(--os-line)',
           borderRadius: 'var(--os-radius-sheet)',
           boxShadow: `var(${t})`,
         }}

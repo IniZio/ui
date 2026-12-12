@@ -14,7 +14,7 @@ export default {
       height: 24,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
       border: 0,
       radius: 'control',
     },

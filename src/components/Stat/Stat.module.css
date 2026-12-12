@@ -11,7 +11,7 @@
     padding: var(--os-pad-pane);
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    box-shadow: var(--os-shadow-framed);
   }
   .label {
     margin: 0;

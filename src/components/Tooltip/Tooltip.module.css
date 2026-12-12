@@ -3,15 +3,16 @@
   .positioner {
     z-index: var(--os-z-toast);
   }
-  /* A small ink label: ink fill and paper text in light, a lifted surface with a ring in dark. The control
-     corner, 12px type, one line when it fits. */
+  /* A small ink label lit from the top: ink fill and paper text in light, a lifted surface with a light
+     edge in dark. The control corner, 12px type, one line when it fits. */
   .popup {
     box-sizing: border-box;
     max-width: 240px;
     padding: 4px 8px;
     border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-tip);
+    background-color: var(--os-tip);
+    background-image: var(--os-tip-light);
     color: var(--os-on-tip);
     box-shadow: var(--os-shadow-tip);
     font-size: var(--os-text-small);
@@ -58,11 +59,12 @@
       }
     }
   }
-  /* Plain HTML: the popover sits above its control through CSS anchor positioning. */
+  /* Plain HTML: the popover sits above its control through CSS anchor positioning, and keeps 5px from
+     the viewport edge as the React positioner does. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
-    margin: 0 0 6px;
+    margin: 0 5px 6px;
     position-area: top;
     position-try-fallbacks: flip-block;
   }

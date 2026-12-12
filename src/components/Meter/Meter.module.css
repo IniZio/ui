@@ -1,8 +1,8 @@
 @layer os.components {
   /* The browser's own meter and progress elements draw the bar, so no inline style sets its length.
-     The track is one neutral fill, the hover step, which keeps every status colour at 3:1 against it.
-     The fill is one solid colour taken from the text colour of the element, so a tone is one rule.
-     Both ends are round. */
+     The track is one neutral fill sunk with a faint inset, which keeps every status colour at 3:1 against it.
+     The fill is one colour taken from the text colour of the element, so a tone is one rule, with a faint
+     sheen on top. Both ends are round. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -25,6 +25,7 @@
     border-radius: var(--os-radius-full);
     appearance: none;
     background-color: var(--os-meter-track);
+    box-shadow: var(--os-shadow-meter);
     overflow: hidden;
     color: var(--os-meter);
   }
@@ -57,8 +58,9 @@
   meter.bar::-webkit-meter-suboptimum-value,
   meter.bar::-webkit-meter-even-less-good-value {
     border-radius: var(--os-radius-full);
-    background: currentcolor;
-    box-shadow: none;
+    background-color: currentcolor;
+    background-image: var(--os-meter-light);
+    box-shadow: var(--os-shadow-meter-fill);
   }
   progress.bar::-webkit-progress-bar {
     border-radius: var(--os-radius-full);
@@ -66,17 +68,21 @@
   }
   progress.bar::-webkit-progress-value {
     border-radius: var(--os-radius-full);
-    background: currentcolor;
+    background-color: currentcolor;
+    background-image: var(--os-meter-light);
+    box-shadow: var(--os-shadow-meter-fill);
   }
 
   /* Firefox */
   meter.bar::-moz-meter-bar {
     border-radius: var(--os-radius-full);
-    background: currentcolor;
+    background-color: currentcolor;
+    background-image: var(--os-meter-light);
   }
   progress.bar::-moz-progress-bar {
     border-radius: var(--os-radius-full);
-    background: currentcolor;
+    background-color: currentcolor;
+    background-image: var(--os-meter-light);
   }
 
   /* Progress of unknown size shows a short segment on the track. At rest it sits in the middle, so it

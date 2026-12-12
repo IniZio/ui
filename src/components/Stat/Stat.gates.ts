@@ -7,14 +7,14 @@ export default {
       selector: '.os-stat-label',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'Stat value',
       selector: '.os-stat-value',
       fontSize: 28,
       lineHeight: 32,
-      fontWeight: 600,
+      fontWeight: 560,
     },
     {
       name: 'Stat unit',
@@ -28,7 +28,7 @@ export default {
       selector: '.os-stat-delta',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'Stat bare draws no box',

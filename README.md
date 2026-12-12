@@ -11,7 +11,7 @@ The package loads in one of two ways.
 **As a guest**, beside a product's own styles. Load os.css only. It styles package elements and sets `--os-*` tokens on `:root`. It touches no other element, so the product's body font, buttons and links stay as they are. That holds inside a package element too. Take a paragraph, list, link or button that the product passes into a panel, table cell, dialog or sheet. It inherits the package font and colour. It keeps the product's margins, markers, link colour and focus ring.
 
 ```ts
-import '@inizio/ui/fonts.css'; // optional: Geist, Geist Mono and Newsreader
+import '@inizio/ui/fonts.css'; // optional: Inter, Geist Mono and Newsreader
 import '@inizio/ui/os.css';
 import { Button } from '@inizio/ui';
 ```
@@ -65,7 +65,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 - Each component root takes its font, size, line height and colour from tokens. A host changes the font through `--k-font-text`, never by inheritance.
 - Reduced motion keeps the fades and drops every movement. That covers the press scale, overlay growth, the sheet slide and the toast rise. It also stops the status spinner and skeleton shimmer. No rule outside the package's own elements changes motion.
 - Tabular numerals apply in tables, meters and the pager count. Other text keeps the font's own figures.
-- The main stylesheet ships no font files. An optional fonts stylesheet ships Geist, Geist Mono and Newsreader, each one variable file, latin subset, all under the SIL Open Font License. The font tokens name them first and fall back to system stacks.
+- The main stylesheet ships no font files. An optional fonts stylesheet ships Inter, Geist Mono and Newsreader, each one variable file, latin subset, all under the SIL Open Font License. The font tokens name them first and fall back to system stacks.
 - `fixtures/themes` holds five test themes. They are not part of the package.
 
 `make lint` also runs [`check-token-refs.mjs`](scripts/check-token-refs.mjs), which fails on any `--os-*` name that no stylesheet declares. Stylelint blocks colour literals and `--k-*` reads in component CSS. Components read semantic tokens only. Stylelint and eslint reject any custom property in `src` that is neither `--os-*` nor `--k-*`. `make check-public-api` fails when a selector in the built os.css can match outside a package element or `:root`.
@@ -115,7 +115,7 @@ A guest product sets its knobs in one block, inside `@layer os.tokens`, in a sty
   :root {
     --k-accent-hue: 160;
     --k-hue: 160;
-    --k-font-text: 'Inter', system-ui, sans-serif;
+    --k-font-text: 'IBM Plex Sans', system-ui, sans-serif;
   }
 }
 ```

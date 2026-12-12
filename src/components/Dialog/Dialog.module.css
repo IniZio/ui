@@ -32,8 +32,8 @@
       opacity: 0;
     }
   }
-  /* A modal card: paper, the 8% ink ring, the layered modal shadow and the largest corner. The actions
-     sit at the end of a row under the text, with no line above them. */
+  /* A modal card held in a tinted frame: the text sits on a raised inner card 4px in from the edge, with
+     concentric corners, and the actions sit on the frame under it, at the end of the row. */
   .popup {
     position: fixed;
     inset: 0;
@@ -44,11 +44,12 @@
     padding: var(--os-pad-dialog);
     border: 0;
     border-radius: var(--os-radius-modal);
-    background: var(--os-float);
+    background: linear-gradient(var(--os-frame), var(--os-frame)), var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-modal);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    isolation: isolate;
     transition:
       opacity var(--os-dur-modal-exit) var(--os-ease-out),
       transform var(--os-dur-modal-exit) var(--os-ease-out),
@@ -88,6 +89,16 @@
       }
     }
   }
+  .popup::before {
+    content: '';
+    position: absolute;
+    inset: 4px 4px 48px;
+    z-index: -1;
+    border-radius: calc(var(--os-radius-modal) - 4px);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-sheet);
+    pointer-events: none;
+  }
   .popup:focus {
     outline: none;
   }
@@ -111,8 +122,12 @@
   }
   .actions {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    margin-top: 20px;
+    box-sizing: border-box;
+    height: 48px;
+    margin: 16px calc(var(--os-pad-dialog) * -1) calc(var(--os-pad-dialog) * -1);
+    padding: 0 16px 0 var(--os-pad-dialog);
   }
 }

@@ -2,11 +2,11 @@
   .positioner {
     z-index: var(--os-z-pop);
   }
-  /* A menu floats: paper, the 8% ink ring, the layered float shadow and the card corner. Items take the
-     mark corner, so 4px of padding keeps the two corners concentric. It fades and grows from 0.98. */
+  /* A menu floats: paper, a hairline ring, a top highlight, five doubling drops and the card corner. Items
+     take the mark corner, so 4px of padding keeps the two corners concentric. Groups part on an etched line. */
   .popup {
     box-sizing: border-box;
-    min-width: 208px;
+    min-width: 224px;
     padding: 4px;
     border: 0;
     border-radius: var(--os-radius-sheet);
@@ -16,6 +16,7 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
     outline: none;
+    will-change: transform;
     transform-origin: top left;
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
@@ -33,6 +34,9 @@
   }
   .popup[data-instant] {
     transition-duration: 0s;
+  }
+  .popup[data-submenu] {
+    min-width: 192px;
   }
   .popup[data-starting-style],
   .popup[data-ending-style],
@@ -64,6 +68,12 @@
     position-area: bottom span-right;
     position-try-fallbacks: flip-block, flip-inline;
   }
+  /* A submenu opens beside the item that owns it, its first item level with that item, and flips to the other side at the window edge. */
+  .popup[data-submenu]:popover-open {
+    margin: -4px 0 0 -4px;
+    position-area: right span-bottom;
+    position-try-fallbacks: flip-inline, flip-block;
+  }
   .item {
     display: flex;
     align-items: center;
@@ -91,10 +101,19 @@
   .item[data-tone='danger'] {
     color: var(--os-bad);
   }
+  .item[data-tone='danger'] > svg {
+    color: inherit;
+  }
   /* The highlighted item takes the 4% ink fill; its text and glyph keep their colours. */
   .item:focus,
-  .item[data-highlighted] {
+  .item[data-highlighted],
+  .item[aria-expanded='true'],
+  .item[data-popup-open] {
     background: var(--os-hover);
+  }
+  .item[data-tone='danger']:focus,
+  .item[data-tone='danger'][data-highlighted] {
+    background: var(--os-bad-surface);
   }
   .item:disabled,
   .item[aria-disabled='true'],
@@ -109,15 +128,36 @@
   .label {
     flex: 1;
   }
+  .value {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    white-space: nowrap;
+  }
   .shortcut {
     margin-inline-start: auto;
     padding-inline-start: 24px;
   }
+  .item > .chevron {
+    color: var(--os-icon);
+  }
+  .check {
+    display: inline-flex;
+    flex: none;
+  }
+  .item .check > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-muted);
+  }
+  .item[aria-checked='false'] .check {
+    visibility: hidden;
+  }
   .separator {
-    height: 1px;
+    height: 2px;
     margin: 4px -4px;
     border: 0;
-    background: var(--os-line);
+    background: linear-gradient(var(--os-etch-top) 50%, var(--os-etch-bottom) 50%);
   }
   .heading {
     padding: 6px 8px 4px;

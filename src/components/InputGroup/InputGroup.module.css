@@ -1,5 +1,5 @@
 @layer os.components {
-  /* The wrapper is the field: the same paper, hairline, corner and focus ring as Input. The text input
+  /* The wrapper is the field: the same recessed fill, inset stack, corner and focus ring as Input. The text input
      inside it has no box of its own. */
   .root {
     display: flex;
@@ -31,13 +31,11 @@
     transition-duration: 0s;
   }
   .root[data-invalid]:has(> .control:focus-visible) {
-    box-shadow:
-      0 0 0 1px var(--os-bad),
-      0 0 0 3px var(--os-bad-surface);
+    box-shadow: var(--os-shadow-invalid-focus);
   }
   .root[data-disabled] {
-    background: var(--os-sunken);
-    box-shadow: var(--os-shadow-field);
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
   .control {

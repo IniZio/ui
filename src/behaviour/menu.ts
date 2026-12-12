@@ -1,20 +1,55 @@
 import type { Behaviour } from './behaviour';
 
 const MENU = '[role="menu"][popover]';
-const ITEM = '[role="menuitem"]';
+const ITEM = '[role^="menuitem"]';
+const SUBMENU_TRIGGER = '[role="menuitem"][aria-haspopup="menu"]';
+const TYPEAHEAD_RESET = 500;
 
 const itemsOf = (menu: Element) => [...menu.querySelectorAll<HTMLElement>(ITEM)];
 
-const invokerOf = (menu: HTMLElement) =>
-  menu.id ? document.querySelector<HTMLElement>(`[popovertarget="${CSS.escape(menu.id)}"]`) : null;
+/** The button with popovertarget, or the item with aria-controls, that opens a menu. */
+const invokerOf = (menu: HTMLElement) => {
+  if (!menu.id) return null;
+  const id = CSS.escape(menu.id);
+  return document.querySelector<HTMLElement>(
+    `[popovertarget="${id}"], ${SUBMENU_TRIGGER}[aria-controls="${id}"]`,
+  );
+};
 
 function menuOf(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(MENU) : null;
 }
 
+const submenuOf = (trigger: Element) => {
+  const sub = document.getElementById(trigger.getAttribute('aria-controls') ?? '');
+  return sub?.matches(MENU) ? sub : null;
+};
+
+/** Closes one menu and returns focus to what opened it: the button, or the item of the menu beneath. */
 function close(menu: HTMLElement) {
   menu.hidePopover();
   invokerOf(menu)?.focus();
+}
+
+/** Closes the whole chain, from a submenu up to the menu a button opened, and focuses that button. */
+function closeAll(menu: HTMLElement) {
+  let root = menu;
+  for (let up = menuOf(invokerOf(root)); up; up = menuOf(invokerOf(root))) root = up;
+  close(root);
+}
+
+function openSubmenu(trigger: HTMLElement, focusFirst: boolean) {
+  const sub = submenuOf(trigger);
+  if (!sub || sub.matches(':popover-open')) return;
+  sub.showPopover({ source: trigger });
+  if (focusFirst) itemsOf(sub)[0]?.focus();
+}
+
+/** Hides the submenus of this menu's items, except the one item named. */
+function closeSubmenus(menu: HTMLElement, except?: Element) {
+  for (const trigger of menu.querySelectorAll<HTMLElement>(SUBMENU_TRIGGER)) {
+    if (trigger !== except) submenuOf(trigger)?.hidePopover();
+  }
 }
 
 function step(menu: HTMLElement, from: Element, key: string): HTMLElement | undefined {
@@ -26,6 +61,39 @@ function step(menu: HTMLElement, from: Element, key: string): HTMLElement | unde
   if (key === 'ArrowDown') return items[at < 0 || at === last ? 0 : at + 1];
   if (key === 'ArrowUp') return items[at <= 0 ? last : at - 1];
   return undefined;
+}
+
+let typed = '';
+let typedAt = -Infinity;
+
+const isTyping = () => performance.now() - typedAt < TYPEAHEAD_RESET;
+const isCharacter = (event: KeyboardEvent) =>
+  event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey;
+
+const labelOf = (item: HTMLElement) =>
+  (item.querySelector('.os-menu-label') ?? item).textContent?.trim().toLowerCase() ?? '';
+
+/** The next item whose label starts with the letters typed in the last half second. */
+function typeahead(menu: HTMLElement, from: Element, key: string): HTMLElement | undefined {
+  typed = isTyping() ? typed + key.toLowerCase() : key.toLowerCase();
+  typedAt = performance.now();
+  const items = itemsOf(menu);
+  const at = items.indexOf(from as HTMLElement);
+  const from0 = typed.length > 1 ? at : at + 1;
+  const ordered = [...items.slice(from0), ...items.slice(0, from0)];
+  return ordered.find((item) => labelOf(item).startsWith(typed));
+}
+
+/** A checkbox item flips; a radio item selects itself and clears the others in its group. */
+function choose(item: HTMLElement, menu: HTMLElement) {
+  if (item.getAttribute('role') === 'menuitemcheckbox') {
+    item.setAttribute('aria-checked', String(item.getAttribute('aria-checked') !== 'true'));
+    return;
+  }
+  const group = item.closest('[role="group"]') ?? menu;
+  for (const radio of group.querySelectorAll('[role="menuitemradio"]')) {
+    radio.setAttribute('aria-checked', String(radio === item));
+  }
 }
 
 const LANDING = {
@@ -49,15 +117,41 @@ function onTrigger(event: KeyboardEvent, trigger: HTMLButtonElement) {
   (landing === 'first' ? items[0] : items[items.length - 1])?.focus();
 }
 
+/** ArrowRight, Enter and Space on a submenu item open it; ArrowLeft in a submenu closes it. */
+function onSubmenuKey(event: KeyboardEvent, menu: HTMLElement, item: HTMLElement | null) {
+  const opens = item?.matches(SUBMENU_TRIGGER) ?? false;
+  const isOpenKey = event.key === 'ArrowRight' || event.key === 'Enter' || event.key === ' ';
+  if (item && opens && isOpenKey) {
+    event.preventDefault();
+    openSubmenu(item, true);
+    return true;
+  }
+  if (event.key === 'ArrowLeft' && invokerOf(menu)?.matches(SUBMENU_TRIGGER)) {
+    event.preventDefault();
+    close(menu);
+    return true;
+  }
+  return false;
+}
+
 function onMenu(event: KeyboardEvent, menu: HTMLElement, target: Element) {
   if (event.key === 'Tab') {
     event.preventDefault();
-    close(menu);
+    closeAll(menu);
     return;
   }
-  if ((event.key === 'Enter' || event.key === ' ') && target.matches(ITEM)) {
+  const item = target.closest<HTMLElement>(ITEM);
+  const typing = isCharacter(event) && (event.key !== ' ' || isTyping());
+  if (!typing && onSubmenuKey(event, menu, item)) return;
+  if (typing) {
+    const match = typeahead(menu, target, event.key);
     event.preventDefault();
-    (target as HTMLElement).click();
+    match?.focus();
+    return;
+  }
+  if ((event.key === 'Enter' || event.key === ' ') && item) {
+    event.preventDefault();
+    item.click();
     return;
   }
   const next = step(menu, target, event.key);
@@ -66,7 +160,12 @@ function onMenu(event: KeyboardEvent, menu: HTMLElement, target: Element) {
   next.focus();
 }
 
-/** A popover with role=menu: arrow keys, Home and End, Enter and Space, Tab, and focus on open and close. */
+/**
+ * A popover with role=menu: arrow keys, Home and End, typeahead, Enter and Space, Tab, and focus on
+ * open and close. An item with aria-haspopup="menu" and aria-controls opens a second menu popover
+ * beside it: ArrowRight, Enter, Space and hover open it, ArrowLeft and Escape close it. Checkbox and
+ * radio items keep the menu open.
+ */
 export const menu: Behaviour = {
   keydown(event) {
     const target = event.target;
@@ -79,12 +178,18 @@ export const menu: Behaviour = {
     const menu = event.target;
     if (!(menu instanceof HTMLElement) || !menu.matches(MENU)) return;
     const opened = (event as ToggleEvent).newState === 'open';
-    invokerOf(menu)?.setAttribute('aria-expanded', String(opened));
-    if (!opened) return;
+    const invoker = invokerOf(menu);
+    invoker?.setAttribute('aria-expanded', String(opened));
+    const submenu = menu.hasAttribute('data-submenu');
+    if (!opened && submenu) {
+      const active = document.activeElement;
+      if (!active || active === document.body || menu.contains(active)) invoker?.focus();
+    }
+    if (!opened || submenu) return;
     if (!menu.contains(document.activeElement)) menu.focus();
   },
   click(event) {
-    const item = event.target instanceof Element ? event.target.closest(ITEM) : null;
+    const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null;
     const open = menuOf(item);
     if (!item || !open) return;
     if (item.getAttribute('aria-disabled') === 'true') {
@@ -92,10 +197,18 @@ export const menu: Behaviour = {
       event.stopImmediatePropagation();
       return;
     }
-    close(open);
+    if (item.matches(SUBMENU_TRIGGER)) openSubmenu(item, false);
+    else if (item.matches('[role="menuitemcheckbox"], [role="menuitemradio"]')) choose(item, open);
+    else closeAll(open);
   },
   mouseover(event) {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null;
-    if (item && menuOf(item) && document.activeElement !== item) item.focus();
+    const open = menuOf(item);
+    if (!item || !open) return;
+    if (document.activeElement !== item) item.focus();
+    closeSubmenus(open, item);
+    if (item.matches(SUBMENU_TRIGGER) && item.getAttribute('aria-disabled') !== 'true') {
+      openSubmenu(item, false);
+    }
   },
 };

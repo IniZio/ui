@@ -55,7 +55,14 @@ const SEGMENTS = [
   { value: 'all', label: 'All time', state: 'disabled' },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The gates drive the keys of the first. */
+const VIEWS = [
+  { value: 'all', label: 'All', count: 30 },
+  { value: 'running', label: 'Running', count: 4 },
+  { value: 'failed', label: 'Failed', count: 2 },
+  { value: 'mine', label: 'Mine', count: 7 },
+] as const;
+
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. A third and a fourth group put a count beside each label. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -88,6 +95,22 @@ export const AllVariants: Story = {
           </TabsPanel>
         ))}
       </Tabs>
+      {(['underline', 'segmented'] as const).map((variant) => (
+        <Tabs key={variant} defaultValue="all" variant={variant}>
+          <TabsList label={'Run views, ' + variant}>
+            {VIEWS.map(({ value, label, count }) => (
+              <TabsTab key={value} value={value} count={count}>
+                {label}
+              </TabsTab>
+            ))}
+          </TabsList>
+          {VIEWS.map(({ value, label }) => (
+            <TabsPanel key={value} value={value}>
+              {label} runs
+            </TabsPanel>
+          ))}
+        </Tabs>
+      ))}
     </div>
   ),
   parameters: {

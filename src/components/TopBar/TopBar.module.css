@@ -57,4 +57,43 @@
     gap: 4px;
     margin-left: auto;
   }
+
+  /* The pane's header. It sticks to the top of the pane that scrolls, on the pane's own paper at 84% with
+     a blur, so rows pass under it. Its bottom hairline is drawn by the pane's scroll position: nothing
+     at the top, the full line a few pixels in. A browser without scroll-driven animations shows no line. */
+  .root[data-variant='pane'] {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: color-mix(in oklab, var(--os-raised) 84%, transparent);
+    backdrop-filter: blur(12px) saturate(1.4);
+    color: var(--os-text);
+    box-shadow: inset 0 -1px 0 transparent;
+  }
+  .root[data-variant='pane'] .inner {
+    gap: 12px;
+    padding-block: 0;
+    padding-inline: 10px 16px;
+  }
+  .start {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+  }
+  .root[data-variant='pane'] .end {
+    gap: 8px;
+  }
+  @keyframes edge {
+    to {
+      box-shadow: inset 0 -1px 0 var(--os-line);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    .root[data-variant='pane'] {
+      animation: edge linear both;
+      animation-timeline: scroll(nearest);
+      animation-range: 0 12px;
+    }
+  }
 }

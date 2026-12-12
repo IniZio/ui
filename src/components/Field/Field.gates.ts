@@ -7,7 +7,7 @@ export default {
       selector: '.os-field-label',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'Field label beside a one-line control',

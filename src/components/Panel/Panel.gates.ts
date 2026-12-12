@@ -28,14 +28,14 @@ export default {
       selector: '.os-panel[data-variant="section"] .os-panel-title',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'Panel well title',
       selector: '.os-panel[data-variant="well"] .os-panel-title',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'Panel well head',

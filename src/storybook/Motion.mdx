@@ -6,7 +6,7 @@ import './specimen.css';
 
 # Motion
 
-Fills, colours and a field's ring change in 150ms; a press scales to 0.97 and releases. Hover and the focus ring appear at once and fade out. Menus, tooltips and dialogs fade and grow from their trigger's side, and leave faster than they enter. A toast rises from below. Anything opened from the keyboard shows at once. Reduced motion keeps the fades and drops every movement. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
+Fills, colours and shadows change in 150ms. Hover brightens a raised control's light. A press turns the light over, sinks the shadow inside and drops the label 2px, with no scale. Ghost and icon buttons scale to 0.97 instead. Hover and the focus ring appear at once and fade out. Menus, tooltips and dialogs fade and grow from their trigger's side, and leave faster than they enter. A toast rises from below. Anything opened from the keyboard shows at once. Reduced motion keeps the fades and drops every movement. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
   tokens={[
@@ -14,6 +14,7 @@ Fills, colours and a field's ring change in 150ms; a press scales to 0.97 and re
     '--os-ease-out',
     '--os-ease-toast',
     '--os-press',
+    '--os-press-drop',
     '--os-dur-state',
     '--os-dur-pop',
     '--os-dur-pop-exit',

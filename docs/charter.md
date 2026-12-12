@@ -61,7 +61,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Compact defaults. Text is 13/18 in rows and 13/20 in prose, in Geist. Controls are 28px, small controls 24px, text inputs in a form 32px, rows 36px. Radius steps are 3, 4, 6, 8 and 12px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
+| 7 | Compact defaults. Text is 13/18 in rows and 13/20 in prose, in Inter. Controls are 28px, small controls 24px, text inputs in a form 32px, rows 36px. Radius steps are 3, 4, 6, 8 and 12px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
@@ -70,7 +70,9 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 13 | Plain HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. React rendering has no such floor. | Invoker commands and anchor positioning arrived in those versions. |
 | 14 | 2026-12-11. One base look, Graphite, for every product. The moor fixture is the same look with a warm temperature and serif page titles. | The direction came from a measured comparison of well-made products, after three looks were rejected. |
 | 15 | 2026-12-11. A field's resting edge is a faint ring and is not held to 3:1. Its focus ring and invalid edge are. | The label and its place identify a field. A faint ring keeps fields in the ring look. |
-| 16 | 2026-12-11. Faces are Geist for text, Geist Mono for code and Newsreader for serif titles. | One sans and its mono match the chosen look. The serif serves a warm fixture's page titles. |
+| 16 | 2026-12-11. Faces are Geist for text, Geist Mono for code and Newsreader for serif titles. Decision 18 moves text to Inter. | One sans and its mono match the chosen look. The serif serves a warm fixture's page titles. |
+| 17 | 2026-12-12. Flat rings are replaced by two families of layered texture, raised and recessed, at a lower amplitude. | Flat rings read as unfinished on dense screens, and a softer texture tells a control from its ground without noise. |
+| 18 | 2026-12-12. Type moved to Inter at lighter weights: 400 for text and controls, 480 for labels, 560 for headings. | The lighter, softer face reads calmer at 13px and pairs with the softer texture. |
 
 ## Prototype comparison
 

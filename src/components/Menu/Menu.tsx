@@ -1,5 +1,5 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import type { ReactElement, ReactNode } from 'react';
+import { useId, type ReactElement, type ReactNode } from 'react';
 import { Icon, type GlyphName } from '../Icon';
 import { Kbd } from '../Kbd';
 import s from './Menu.module.css';
@@ -7,7 +7,7 @@ import s from './Menu.module.css';
 export type MenuProps = {
   /** The button that opens the menu. It gets the menu's ARIA state and focus back on close. */
   trigger: ReactElement;
-  /** MenuItem, MenuSeparator and MenuGroup elements, in order. */
+  /** MenuItem, MenuSeparator, MenuGroup and MenuSubmenu elements, in order. */
   children: ReactNode;
   /** Whether the menu is shown, for a controlled menu. */
   open?: boolean;
@@ -36,25 +36,55 @@ export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: Men
   );
 }
 
-export type MenuItemProps = {
-  /** The item's label. */
-  children: ReactNode;
+type RowProps = {
   /** A glyph before the label. */
   icon?: GlyphName;
-  /** Keys of the shortcut that does the same thing, shown after the label. */
+  /** The item's label. */
+  children: ReactNode;
+  /** The setting the item shows, in muted text before any shortcut, such as "10 min". */
+  value?: ReactNode;
+  /** Keys of the shortcut that does the same thing, shown after the label as plain text. */
   shortcut?: readonly string[];
-  /** danger marks an action that destroys data. */
-  tone?: 'default' | 'danger';
   /** Shows the item but ignores activation. */
   disabled?: boolean;
+};
+
+export type MenuItemProps = RowProps & {
+  /** danger marks an action that destroys data. */
+  tone?: 'default' | 'danger';
   /** Runs when the item is activated by click, Enter or Space. The menu then closes. */
   onClick?: () => void;
 };
+
+function Row({
+  icon,
+  children,
+  value,
+  shortcut,
+  end,
+}: Pick<RowProps, 'icon' | 'children' | 'value' | 'shortcut'> & { end?: ReactNode }) {
+  return (
+    <>
+      {icon && <Icon name={icon} />}
+      <span className={s.label}>{children}</span>
+      {value !== undefined && <span className={s.value}>{value}</span>}
+      {shortcut && (
+        <span className={s.shortcut} aria-hidden="true">
+          {shortcut.map((key) => (
+            <Kbd key={key}>{key}</Kbd>
+          ))}
+        </span>
+      )}
+      {end}
+    </>
+  );
+}
 
 /** One action in a Menu. */
 export function MenuItem({
   children,
   icon,
+  value,
   shortcut,
   tone = 'default',
   disabled,
@@ -68,16 +98,152 @@ export function MenuItem({
       onClick={onClick}
       aria-keyshortcuts={shortcut?.join('+')}
     >
-      {icon && <Icon name={icon} />}
-      <span className={s.label}>{children}</span>
-      {shortcut && (
-        <span className={s.shortcut} aria-hidden="true">
-          {shortcut.map((key) => (
-            <Kbd key={key}>{key}</Kbd>
-          ))}
-        </span>
-      )}
+      <Row icon={icon} value={value} shortcut={shortcut}>
+        {children}
+      </Row>
     </BaseMenu.Item>
+  );
+}
+
+export type MenuSubmenuProps = Pick<RowProps, 'icon' | 'value' | 'disabled'> & {
+  /** The label of the item that opens the submenu. It also names the submenu. */
+  label: string;
+  /** The submenu's items: MenuItem, MenuCheckboxItem, MenuRadioGroup, MenuSeparator and MenuGroup elements. */
+  children: ReactNode;
+};
+
+/** An item that opens a second menu beside it. ArrowRight opens it and ArrowLeft closes it. */
+export function MenuSubmenu({ label, icon, value, disabled, children }: MenuSubmenuProps) {
+  return (
+    <BaseMenu.SubmenuRoot>
+      <BaseMenu.SubmenuTrigger className={s.item} data-tone="default" disabled={disabled}>
+        <Row icon={icon} value={value} end={<Icon name="chevron-right" className={s.chevron} />}>
+          {label}
+        </Row>
+      </BaseMenu.SubmenuTrigger>
+      <BaseMenu.Portal>
+        <BaseMenu.Positioner className={s.positioner} sideOffset={-4} alignOffset={-4}>
+          <BaseMenu.Popup className={s.popup} data-submenu="">
+            {children}
+          </BaseMenu.Popup>
+        </BaseMenu.Positioner>
+      </BaseMenu.Portal>
+    </BaseMenu.SubmenuRoot>
+  );
+}
+
+function Tick() {
+  return (
+    <BaseMenu.CheckboxItemIndicator keepMounted className={s.check}>
+      <Icon name="tick" />
+    </BaseMenu.CheckboxItemIndicator>
+  );
+}
+
+export type MenuCheckboxItemProps = RowProps & {
+  /** Whether the item is ticked, for a controlled item. */
+  checked?: boolean;
+  /** Whether the item starts ticked, for an uncontrolled item. */
+  defaultChecked?: boolean;
+  /** Called with the next state when the item is toggled. The menu stays open. */
+  onCheckedChange?: (checked: boolean) => void;
+};
+
+/** An item that switches a setting on or off, with a tick at the end while it is on. */
+export function MenuCheckboxItem({
+  children,
+  icon,
+  value,
+  shortcut,
+  disabled,
+  checked,
+  defaultChecked,
+  onCheckedChange,
+}: MenuCheckboxItemProps) {
+  return (
+    <BaseMenu.CheckboxItem
+      className={s.item}
+      data-tone="default"
+      disabled={disabled}
+      checked={checked}
+      defaultChecked={defaultChecked}
+      onCheckedChange={onCheckedChange ? (next) => onCheckedChange(next) : undefined}
+      aria-keyshortcuts={shortcut?.join('+')}
+    >
+      <Row icon={icon} value={value} shortcut={shortcut} end={<Tick />}>
+        {children}
+      </Row>
+    </BaseMenu.CheckboxItem>
+  );
+}
+
+export type MenuRadioGroupProps = {
+  /** Heading shown above the items and used as the group's accessible name. */
+  label?: string;
+  /** The value of the selected item, for a controlled group. */
+  value?: string;
+  /** The value of the item selected first, for an uncontrolled group. */
+  defaultValue?: string;
+  /** Called with the value of the item the user selected. The menu stays open. */
+  onValueChange?: (value: string) => void;
+  /** The group's MenuRadioItem elements. */
+  children: ReactNode;
+};
+
+/** Radio items under an optional heading. One item is selected at a time. */
+export function MenuRadioGroup({
+  label,
+  value,
+  defaultValue,
+  onValueChange,
+  children,
+}: MenuRadioGroupProps) {
+  const id = useId();
+  return (
+    <BaseMenu.RadioGroup
+      className={s.group}
+      value={value}
+      defaultValue={defaultValue}
+      onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+      aria-labelledby={label ? id : undefined}
+    >
+      {label && (
+        <div className={s.heading} id={id} aria-hidden="true">
+          {label}
+        </div>
+      )}
+      {children}
+    </BaseMenu.RadioGroup>
+  );
+}
+
+export type MenuRadioItemProps = RowProps & {
+  /** The value the group reports when this item is selected. */
+  value: string;
+};
+
+/** One choice in a MenuRadioGroup, with a tick at the end while it is selected. */
+export function MenuRadioItem({ children, icon, value, shortcut, disabled }: MenuRadioItemProps) {
+  return (
+    <BaseMenu.RadioItem
+      className={s.item}
+      data-tone="default"
+      value={value}
+      disabled={disabled}
+      aria-keyshortcuts={shortcut?.join('+')}
+    >
+      <Row
+        icon={icon}
+        shortcut={shortcut}
+        end={
+          <BaseMenu.RadioItemIndicator keepMounted className={s.check}>
+            <Icon name="tick" />
+          </BaseMenu.RadioItemIndicator>
+        }
+      >
+        {children}
+      </Row>
+    </BaseMenu.RadioItem>
   );
 }
 

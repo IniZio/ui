@@ -1,6 +1,6 @@
 @layer os.components {
-  /* A chip: the control corner, a hairline, a soft tint of its tone, and 12px medium text in the text
-     colour. A status tone colours only the glyph, as Status does. Accent takes the selection tint and
+  /* A chip: the control corner, a soft tint of its tone with an inset ring in the same hue, and 12px medium
+     text in the text colour. A status tone colours only the glyph, as Status does. Accent takes the selection tint and
      its accent-coloured text. */
   .root {
     display: inline-flex;
@@ -11,8 +11,8 @@
     padding: 0 6px;
     border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-sunken);
-    box-shadow: inset 0 0 0 1px var(--os-line);
+    background: var(--os-badge);
+    box-shadow: inset 0 0 0 1px var(--os-badge-ring);
     color: var(--os-text);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);

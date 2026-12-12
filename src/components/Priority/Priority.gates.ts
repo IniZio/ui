@@ -10,7 +10,7 @@ export default {
       height: 18,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 450,
+      fontWeight: 400,
     },
   ],
   parityCells: '.specimen-cell',

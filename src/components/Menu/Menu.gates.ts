@@ -8,6 +8,11 @@ const first = item('Rerun');
 const second = item('Pause');
 const last = item('Delete run');
 const disabled = item('Publish');
+const assign = item('Assign to');
+const submenu: ByRole = { role: 'menu', name: 'Assign to' };
+const radio = (name: string): ByRole => ({ role: 'menuitemradio', name });
+const checkbox = (name: string): ByRole => ({ role: 'menuitemcheckbox', name });
+const PAUSE = 700;
 
 const keyboard: readonly KeyStep[] = [
   { name: 'opens on Enter', do: [{ focus: trigger }, { press: 'Enter' }], expect: { shown: menu } },
@@ -65,25 +70,141 @@ const keyboard: readonly KeyStep[] = [
   { name: 'focus returns after Tab', expect: { focused: trigger } },
   { name: 'opens before an outside click', do: [{ press: 'Enter' }], expect: { focused: first } },
   { name: 'outside click closes', do: [{ click: 'outside' }], expect: { hidden: menu } },
+  {
+    name: 'opens again for the typeahead rows',
+    do: [{ focus: trigger }, { press: 'Enter' }],
+    expect: { focused: first },
+  },
+  {
+    name: 'a letter moves focus to the next item that starts with it',
+    do: [{ press: 'e' }],
+    expect: { focused: item('Export logs') },
+  },
+  {
+    name: 'after a pause another letter starts a new search',
+    do: [{ wait: PAUSE }, { press: 'a' }],
+    expect: { focused: assign },
+  },
+  {
+    name: 'ArrowRight opens the submenu on its first item',
+    do: [{ press: 'ArrowRight' }],
+    expect: { focused: radio('Sam Kade') },
+  },
+  { name: 'the submenu is shown', expect: { shown: submenu } },
+  {
+    name: 'ArrowDown moves inside the submenu',
+    do: [{ press: 'ArrowDown' }],
+    expect: { focused: radio('Ines Varga') },
+  },
+  {
+    name: 'ArrowLeft closes the submenu and returns focus to its item',
+    do: [{ press: 'ArrowLeft' }],
+    expect: { focused: assign },
+  },
+  { name: 'the submenu is hidden', expect: { hidden: submenu } },
+  { name: 'the menu stays open', expect: { shown: menu } },
+  {
+    name: 'Enter on the item opens the submenu again',
+    do: [{ press: 'Enter' }],
+    expect: { focused: radio('Sam Kade') },
+  },
+  {
+    name: 'Escape closes only the submenu',
+    do: [{ press: 'Escape' }],
+    expect: { focused: assign },
+  },
+  { name: 'the menu is still open', expect: { shown: menu } },
+  {
+    name: 'typeahead reaches a checkbox item',
+    do: [{ wait: PAUSE }, { press: 's' }],
+    expect: { focused: checkbox('Show passed') },
+  },
+  {
+    name: 'Enter on a checkbox item keeps the menu open',
+    do: [{ press: 'Enter' }],
+    expect: { shown: menu },
+  },
+  {
+    name: 'typeahead reaches a radio item',
+    do: [{ wait: PAUSE }, { press: 'u' }],
+    expect: { focused: radio('Updated') },
+  },
+  {
+    name: 'Space on a radio item keeps the menu open',
+    do: [{ wait: PAUSE }, { press: ' ' }],
+    expect: { shown: menu },
+  },
+  { name: 'Escape closes the menu', do: [{ press: 'Escape' }], expect: { hidden: menu } },
+  { name: 'focus returns to the trigger once more', expect: { focused: trigger } },
 ];
 
 export default {
   density: [
     { name: 'Menu popup', selector: '.os-menu-popup', padding: 4, border: 0, radius: 'sheet' },
     {
+      name: 'Menu popup width',
+      selector: '.os-menu-popup:not([data-submenu])',
+      width: 224,
+    },
+    {
       name: 'Menu item',
-      selector: '.os-menu-item',
+      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
     },
     {
+      name: 'Menu danger item',
+      selector: '.os-menu-item[data-tone="danger"]',
+      height: 28,
+      color: 'bad',
+    },
+    {
+      name: 'Menu submenu item',
+      selector: '.os-menu-item[aria-haspopup="menu"]',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      radius: 'mark',
+    },
+    {
+      name: 'Menu checkbox and radio item',
+      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item[aria-checked]',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      radius: 'mark',
+    },
+    {
+      name: 'Menu trailing value',
+      selector: '.os-menu-value',
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+    },
+    {
+      name: 'Menu shortcut key',
+      selector: '.os-menu-shortcut .os-kbd',
+      height: 18,
+      fontSize: 12,
+      padding: { left: 2, right: 2 },
+      border: 0,
+    },
+    {
+      name: 'Menu tick',
+      selector: '.os-menu-popup:not([data-submenu]) .os-menu-check .os-icon',
+      width: 14,
+      height: 14,
+    },
+    { name: 'Menu submenu chevron', selector: '.os-menu-chevron', width: 14, height: 14 },
+    { name: 'Menu separator', selector: '.os-menu-separator', height: 2 },
+    {
       name: 'Menu group label',
       selector: '.os-menu-heading',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 510,
+      fontWeight: 480,
     },
   ],
   open: { activate: trigger, shows: menu },

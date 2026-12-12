@@ -75,6 +75,7 @@ const CASES = {
   Separator: { props: {} },
   SheetTrigger: { props: { children: 'Open' }, wrap: (el) => sheet(el), bare: true },
   Sidebar: { props: { groups: [] } },
+  SidebarPerson: { props: { name: 'Sam Kade' } },
   Skeleton: { props: {} },
   Stat: { props: { label: 'Runs', value: '12' } },
   Status: { props: { children: 'Passed' } },
@@ -107,9 +108,13 @@ const EXCEPTIONS = {
   DialogClose:
     'Renders only inside the open popup, which a portal mounts after hydration. Base UI passes className through.',
   Menu: 'Renders its trigger and a portal popup. The popup mounts only when open, so there is no root.',
+  MenuCheckboxItem: 'Renders only inside the open Menu popup.',
   MenuGroup: 'Renders only inside the open Menu popup.',
   MenuItem: 'Renders only inside the open Menu popup.',
+  MenuRadioGroup: 'Renders only inside the open Menu popup.',
+  MenuRadioItem: 'Renders only inside the open Menu popup.',
   MenuSeparator: 'Renders only inside the open Menu popup.',
+  MenuSubmenu: 'Renders only inside the open Menu popup.',
   Popover:
     'Renders its trigger and a portal popup. The popup mounts only when open, so there is no root.',
   PopoverSection: 'Renders only inside the open Popover panel.',

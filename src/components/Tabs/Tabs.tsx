@@ -50,15 +50,18 @@ export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {
   value: string;
   /** The tab label. Keep it to one or two words. */
   children: ReactNode;
+  /** A figure beside the label, such as how many rows the tab holds. It reads muted, in tabular numerals. */
+  count?: number | string;
   /** Blocks selection and takes the tab out of the arrow key order. */
   disabled?: boolean;
 };
 
 /** One tab. The selected tab reads in ink, with an underline or as a raised segment. */
-export function TabsTab({ value, children, disabled, className, ...rest }: TabsTabProps) {
+export function TabsTab({ value, children, count, disabled, className, ...rest }: TabsTabProps) {
   return (
     <BaseTabs.Tab {...rest} value={value} disabled={disabled} className={cx(s.tab, className)}>
       {children}
+      {count !== undefined && <span className={s.count}>{count}</span>}
     </BaseTabs.Tab>
   );
 }

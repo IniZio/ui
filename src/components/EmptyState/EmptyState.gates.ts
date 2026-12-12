@@ -7,7 +7,7 @@ export default {
       selector: '.os-empty-state-title',
       fontSize: 13,
       lineHeight: 20,
-      fontWeight: 600,
+      fontWeight: 560,
     },
     { name: 'EmptyState text', selector: '.os-empty-state-text', fontSize: 13, lineHeight: 20 },
     { name: 'EmptyState glyph', selector: '.os-empty-state > svg', height: 20 },
