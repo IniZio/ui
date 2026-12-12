@@ -9,7 +9,7 @@ export default {
       border: 0,
       padding: { top: 8, bottom: 8 },
       radius: 'pane',
-      coarse: { height: 52 },
+      coarse: { height: 56 },
     },
     {
       name: 'SaveBar message',

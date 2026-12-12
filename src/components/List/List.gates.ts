@@ -69,6 +69,7 @@ export default {
       height: 44,
       border: 0,
       padding: { top: 0, right: 16, bottom: 0, left: 16 },
+      coarse: { height: 60, padding: { right: 96 } },
     },
     {
       name: 'List inbox read title',
@@ -76,6 +77,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List inbox unread title',
@@ -83,6 +85,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List inbox preview',
@@ -90,6 +93,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
   ],
   keyboard: [

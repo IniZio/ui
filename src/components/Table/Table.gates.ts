@@ -83,6 +83,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       padding: COMPACT_PADDING,
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Table compact head has 4px sides',
@@ -90,18 +91,30 @@ export default {
         '.os-table[data-density="compact"] th:not([data-kind="select"], [data-kind="actions"], [data-align="end"])',
       height: 28,
       padding: COMPACT_PADDING,
+      coarse: { height: 44 },
     },
     {
       name: 'Table compact figure at the end keeps 12px after it',
       selector: '.os-table[data-density="compact"] :is(th, td)[data-align="end"]',
       padding: { top: 0, right: 12, bottom: 0, left: 4 },
     },
-    { name: 'Table mark column', selector: '.os-table th[data-kind="mark"]', width: 28 },
-    { name: 'Table actions column', selector: '.os-table th[data-kind="actions"]', width: 48 },
+    {
+      name: 'Table mark column',
+      selector: '.os-table th[data-kind="mark"]',
+      width: 28,
+      coarse: { width: 32 },
+    },
+    {
+      name: 'Table actions column',
+      selector: '.os-table th[data-kind="actions"]',
+      width: 48,
+      coarse: { width: 56 },
+    },
     {
       name: 'Table selectable row is a 36px row',
       selector: '.os-table[data-selectable] tbody tr td',
       height: 36,
+      coarse: { height: 44 },
     },
   ],
   keyboard: [

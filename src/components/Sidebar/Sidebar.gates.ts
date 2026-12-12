@@ -9,6 +9,12 @@ export default {
       border: 0,
     },
     {
+      name: 'Sidebar nav glyph',
+      selector: '.os-sidebar-list:not([hidden]) .os-sidebar-link > svg',
+      height: 14,
+      coarse: { height: 18 },
+    },
+    {
       name: 'Sidebar full width',
       selector: '.os-sidebar:not([data-rail])',
       width: 220,

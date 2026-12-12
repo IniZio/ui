@@ -127,6 +127,9 @@
     opacity: 1;
   }
   @media (pointer: coarse) {
+    .root :is(th, td)[data-kind='mark'] {
+      width: 32px;
+    }
     .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
       opacity: 1;
     }

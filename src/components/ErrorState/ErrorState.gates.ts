@@ -17,7 +17,12 @@ export default {
       lineHeight: 20,
       coarse: { fontSize: 15 },
     },
-    { name: 'ErrorState glyph', selector: '.os-error-state > svg', height: 20 },
+    {
+      name: 'ErrorState glyph',
+      selector: '.os-error-state > svg',
+      height: 20,
+      coarse: { height: 22 },
+    },
     {
       name: 'ErrorState detail',
       selector: '.os-error-state-detail',

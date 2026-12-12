@@ -76,4 +76,9 @@
       transform: translate(-50%, -50%);
     }
   }
+  @media (pointer: coarse) {
+    .mark {
+      font-size: 12px;
+    }
+  }
 }

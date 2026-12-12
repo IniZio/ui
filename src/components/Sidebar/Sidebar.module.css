@@ -273,4 +273,10 @@
       gap: 8px;
     }
   }
+  @media (pointer: coarse) {
+    .link > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
 }

@@ -103,4 +103,9 @@
       width: auto;
     }
   }
+  @media (pointer: coarse) {
+    .root {
+      min-height: 60px;
+    }
+  }
 }

@@ -191,21 +191,19 @@
   }
   @media (pointer: coarse) {
     .actions {
+      gap: 8px;
       opacity: 1;
     }
     .item[data-actions] .row[data-layout='inbox'] {
-      padding-right: calc(var(--os-pad-pane) + 64px);
+      padding-right: calc(var(--os-pad-pane) + 80px);
     }
     .item[data-actions] .row[data-layout='inbox'] .meta {
       opacity: 1;
     }
   }
   @media (pointer: coarse) {
-    .actions {
-      gap: 8px;
-    }
-    .item[data-actions] .row[data-layout='inbox'] {
-      padding-right: calc(var(--os-pad-pane) + 80px);
+    .row[data-layout='inbox'] {
+      min-height: 60px;
     }
   }
 }

@@ -15,6 +15,7 @@ export default {
       border: 0,
       radius: 'modal',
     },
+    { name: 'Dialog foot', selector: '.os-dialog-actions', height: 48, coarse: { height: 56 } },
   ],
   open: { activate: trigger, shows: dialog },
   keyboard: [

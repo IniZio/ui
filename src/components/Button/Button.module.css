@@ -222,4 +222,9 @@
       transform: translate(-50%, -50%);
     }
   }
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+  }
 }
