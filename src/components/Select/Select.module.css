@@ -1,5 +1,6 @@
 @layer os.components {
-  /* An input-shaped control. The glyph is drawn over the end padding and never takes a click. */
+  /* A raised trigger, lit like a default button. The glyph is drawn over the end padding and never takes
+     a click. */
   .root {
     position: relative;
     display: inline-block;
@@ -10,8 +11,9 @@
     min-width: 0;
     border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-field);
-    box-shadow: var(--os-shadow-field);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light);
+    box-shadow: var(--os-shadow-control);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
@@ -27,22 +29,29 @@
     height: var(--os-h-control-sm);
   }
   .control:hover {
-    box-shadow: var(--os-shadow-field-hover);
+    background-image: var(--os-control-light-hover);
+    box-shadow: var(--os-shadow-control-hover);
+  }
+  .control:active {
+    background-image: var(--os-control-light-pressed);
+    box-shadow: var(--os-shadow-control-pressed);
   }
   .control[aria-invalid='true'],
   .control[data-invalid] {
-    box-shadow: var(--os-shadow-invalid);
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      var(--os-shadow-control);
   }
   .control:focus-visible {
     outline: none;
-    box-shadow: var(--os-shadow-focus);
+    box-shadow: var(--os-shadow-control-focus);
     transition-duration: 0s;
   }
   .control:disabled,
   .control[aria-disabled='true'],
   .control[data-disabled] {
-    background: var(--os-sunken);
-    box-shadow: var(--os-shadow-field);
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
   .glyph {
@@ -63,6 +72,7 @@
   .control:is([aria-invalid='true'], [data-invalid]):focus-visible {
     box-shadow:
       0 0 0 1px var(--os-bad),
-      0 0 0 3px var(--os-bad-surface);
+      0 0 0 3px var(--os-bad-surface),
+      var(--os-shadow-control);
   }
 }

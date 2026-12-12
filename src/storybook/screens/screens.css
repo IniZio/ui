@@ -202,3 +202,22 @@
 .scr-done {
   color: var(--os-ok);
 }
+
+.scr-states-page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: var(--os-space-5);
+  background: var(--os-bg);
+}
+.scr-states {
+  display: grid;
+  grid-template-columns: 112px repeat(5, 196px);
+  align-items: center;
+  gap: var(--os-space-2) var(--os-space-4);
+}
+.scr-states-meter {
+  width: 160px;
+}
+.scr-states-composer {
+  max-width: 560px;
+}

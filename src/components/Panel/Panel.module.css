@@ -1,6 +1,6 @@
 @layer os.components {
   /* A section opens with a small muted label over a hairline, the way a list groups its rows.
-     A well is a card: paper, the 8% ink ring and the card corner. Its head carries the title with no line
+     A well is a card held in a tinted frame: paper, a hairline ring, tucked drops, a 4px frame and its ring. Its head carries the title with no line
      under it; a foot is split off by a hairline. A table placed straight in a well's body gives up its own
      sheet, so a sheet never sits in a sheet. */
   .root {
@@ -12,7 +12,7 @@
   .root[data-variant='well'] {
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    box-shadow: var(--os-shadow-framed);
   }
   .head {
     display: flex;

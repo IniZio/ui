@@ -28,7 +28,7 @@ export default {
       name: 'Toast action',
       selector: '.os-toast-action',
       height: 24,
-      fontWeight: 510,
+      fontWeight: 480,
       radius: 'control',
     },
     {

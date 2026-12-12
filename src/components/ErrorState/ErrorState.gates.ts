@@ -7,7 +7,7 @@ export default {
       selector: '.os-error-state-title',
       fontSize: 13,
       lineHeight: 20,
-      fontWeight: 600,
+      fontWeight: 560,
     },
     { name: 'ErrorState text', selector: '.os-error-state-text', fontSize: 13, lineHeight: 20 },
     { name: 'ErrorState glyph', selector: '.os-error-state > svg', height: 20 },

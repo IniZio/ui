@@ -1,5 +1,5 @@
 @layer os.components {
-  /* Round, on a soft accent tint with accent-coloured initials, like a selected item. */
+  /* Round, on a soft ink tint with a faint light from the top and a hairline edge. */
   .root {
     display: inline-grid;
     flex: none;
@@ -8,7 +8,9 @@
     width: var(--os-size-avatar-md);
     height: var(--os-size-avatar-md);
     border-radius: var(--os-radius-full);
-    background: var(--os-avatar);
+    background-color: var(--os-avatar);
+    background-image: var(--os-avatar-light);
+    box-shadow: var(--os-shadow-avatar);
     color: var(--os-text);
     font-size: 11px;
     line-height: 1;

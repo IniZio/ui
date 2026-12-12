@@ -1,6 +1,6 @@
 @layer os.components {
   /* The frame fills the window. The top bar and the sidebar sit on the page with no edge; the main region
-     is a pane inset 8px from the window: paper, the 8% ink ring and the pane corner. It scrolls on its own,
+     is a pane inset 8px from the window: paper, a hairline ring, faint tucked drops and the pane corner. It scrolls on its own,
      so the bars stay where they are. A host that wants a shorter frame sets a height. */
   .root {
     display: grid;
@@ -36,7 +36,7 @@
     margin: 0 8px 8px;
     border-radius: var(--os-radius-pane);
     background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    box-shadow: var(--os-shadow-pane);
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;

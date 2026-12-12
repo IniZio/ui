@@ -22,7 +22,7 @@ export default {
       selector: '.os-sheet-title',
       fontSize: 16,
       lineHeight: 24,
-      fontWeight: 600,
+      fontWeight: 560,
     },
     { name: 'Sheet body', selector: '.os-sheet-body', padding: 20 },
     {

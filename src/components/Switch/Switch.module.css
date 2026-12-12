@@ -1,5 +1,5 @@
 @layer os.components {
-  /* A pill track and a round white thumb. Off, the track is a 14% ink fill; on, it is ink. */
+  /* A recessed pill track and a raised round knob. Off, the track is a 10% ink well; on, it is ink. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -63,10 +63,12 @@
     border-radius: var(--os-radius-full);
     appearance: none;
     background: var(--os-track);
+    box-shadow: var(--os-shadow-track);
     transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .input:checked {
-    background: var(--os-text);
+    background: var(--os-ink);
+    box-shadow: var(--os-shadow-track-on);
   }
   .input:focus-visible {
     outline-offset: 2px;
@@ -87,6 +89,8 @@
     transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   .input:checked ~ .thumb {
+    background: var(--os-knob-on);
+    box-shadow: var(--os-shadow-knob-on);
     transform: translateX(12px);
   }
   .input:checked ~ .thumb:dir(rtl) {

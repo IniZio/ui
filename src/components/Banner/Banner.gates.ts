@@ -17,7 +17,7 @@ export default {
       selector: '.os-banner-action a[data-state="rest"]',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
   ],
   states: ['hover', 'pressed', 'focus'],

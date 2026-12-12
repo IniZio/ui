@@ -11,7 +11,7 @@ export default {
       height: 28,
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 510,
+      fontWeight: 480,
       padding: CELL_PADDING,
     },
     { name: 'Table head rule', selector: '.os-table th', border: { bottom: 0 } },

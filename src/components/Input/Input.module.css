@@ -1,6 +1,6 @@
 @layer os.components {
-  /* A field is paper with an 8% ink ring, the control height and corner. Hover firms the ring to 14%.
-     Focus is a 1px accent ring and a soft 3px halo; invalid is a 1px bad ring. */
+  /* A field is recessed: a faint ink fill, an inset ring, inset top shadows and a lit bottom lip. Hover
+     firms the ring. Focus is an inset accent ring and a soft 3px halo; invalid is an inset bad ring. */
   .root {
     display: block;
     width: 100%;
@@ -38,8 +38,8 @@
   .root:disabled,
   .root[aria-disabled='true'],
   .root[data-disabled] {
-    background: var(--os-sunken);
-    box-shadow: var(--os-shadow-field);
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
   }
@@ -50,8 +50,6 @@
     -webkit-text-fill-color: var(--os-disabled);
   }
   .root:is([aria-invalid='true'], [data-invalid]):focus-visible {
-    box-shadow:
-      0 0 0 1px var(--os-bad),
-      0 0 0 3px var(--os-bad-surface);
+    box-shadow: var(--os-shadow-invalid-focus);
   }
 }

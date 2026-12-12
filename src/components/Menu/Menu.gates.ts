@@ -83,7 +83,7 @@ export default {
       selector: '.os-menu-heading',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 510,
+      fontWeight: 480,
     },
   ],
   open: { activate: trigger, shows: menu },

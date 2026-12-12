@@ -8,7 +8,7 @@ export default {
       height: 28,
       fontSize: 18,
       lineHeight: 28,
-      fontWeight: 600,
+      fontWeight: 560,
       themes: { moor: { fontSize: 22, lineHeight: 28, fontWeight: 500 } },
     },
     {

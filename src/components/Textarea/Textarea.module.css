@@ -35,8 +35,8 @@
   .root:disabled,
   .root[aria-disabled='true'],
   .root[data-disabled] {
-    background: var(--os-sunken);
-    box-shadow: var(--os-shadow-field);
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
     resize: none;
@@ -48,8 +48,6 @@
     -webkit-text-fill-color: var(--os-disabled);
   }
   .root:is([aria-invalid='true'], [data-invalid]):focus-visible {
-    box-shadow:
-      0 0 0 1px var(--os-bad),
-      0 0 0 3px var(--os-bad-surface);
+    box-shadow: var(--os-shadow-invalid-focus);
   }
 }

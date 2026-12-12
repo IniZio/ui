@@ -12,7 +12,7 @@ export default {
       height: 28,
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 450,
+      fontWeight: 400,
       border: 0,
       radius: 'control',
     },
@@ -20,7 +20,7 @@ export default {
       name: 'Tab selected',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[aria-selected="true"]',
       height: 28,
-      fontWeight: 450,
+      fontWeight: 400,
     },
     {
       name: 'Segmented track',

@@ -9,8 +9,8 @@
     --k-hue: 265;
     --k-chroma: 0.003;
     --k-accent-hue: 255;
-    --k-primary: var(--os-text);
-    --k-font-text: 'Geist', system-ui, sans-serif;
+    --k-primary: var(--os-ink);
+    --k-font-text: 'Inter', system-ui, sans-serif;
     --k-font-title: var(--k-font-text);
     --k-title-serif: 0;
 
@@ -26,42 +26,32 @@
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.03)
     );
     --os-hover: light-dark(
-      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.04),
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.045),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)
     );
     --os-pressed: light-dark(
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.09),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
     );
-    --os-field: light-dark(
-      oklch(1 0 0),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.03)
-    );
-    --os-control: light-dark(
-      oklch(1 0 0),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)
-    );
-    --os-control-hover: light-dark(
-      color-mix(in srgb, oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 3%, oklch(1 0 0)),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
-    );
-    --os-chip: light-dark(
-      oklch(1 0 0),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.05)
-    );
+    --os-control: light-dark(oklch(1 0 0), var(--os-raised));
+    --os-chip: light-dark(oklch(1 0 0), var(--os-raised));
 
     /* ---- ink. Text, then muted, faint and glyph steps of the same temperature. ---- */
-    --os-text: light-dark(
+    --os-ink: light-dark(
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)),
       oklch(0.95 calc(var(--k-chroma) * 0.4) var(--k-hue))
     );
+    --os-text: light-dark(
+      oklch(0.32 calc(var(--k-chroma) * 0.7) var(--k-hue)),
+      oklch(0.91 calc(var(--k-chroma) * 0.4) var(--k-hue))
+    );
     --os-muted: light-dark(
-      oklch(0.475 calc(var(--k-chroma) * 1.4) var(--k-hue)),
-      oklch(0.76 calc(var(--k-chroma) * 0.8) var(--k-hue))
+      oklch(0.5 calc(var(--k-chroma) * 1.4) var(--k-hue)),
+      oklch(0.72 calc(var(--k-chroma) * 0.8) var(--k-hue))
     );
     --os-faint: light-dark(
-      oklch(0.5 calc(var(--k-chroma) * 1.4) var(--k-hue)),
-      oklch(0.7 calc(var(--k-chroma) * 0.8) var(--k-hue))
+      oklch(0.53 calc(var(--k-chroma) * 1.4) var(--k-hue)),
+      oklch(0.68 calc(var(--k-chroma) * 0.8) var(--k-hue))
     );
     --os-icon: light-dark(
       oklch(0.64 calc(var(--k-chroma) * 1.4) var(--k-hue)),
@@ -95,10 +85,6 @@
       oklch(0.55 calc(var(--k-chroma) * 1.4) var(--k-hue)),
       oklch(0.6 calc(var(--k-chroma) * 0.8) var(--k-hue))
     );
-    --os-track: light-dark(
-      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.14),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.18)
-    );
     --os-meter: light-dark(
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.55),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.6)
@@ -108,11 +94,6 @@
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
     );
     --os-on-ink: light-dark(oklch(1 0 0), var(--os-raised));
-    --os-thumb: light-dark(
-      oklch(1 0 0),
-      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
-    );
-    --os-knob: oklch(1 0 0);
     --os-avatar: light-dark(
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.08),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.14)
@@ -160,27 +141,7 @@
       color-mix(in srgb, var(--os-primary), white 12%),
       color-mix(in srgb, var(--os-primary), white 90%)
     );
-    --os-primary-light: linear-gradient(
-      180deg,
-      light-dark(oklch(1 0 0 / 0.1), oklch(1 0 0 / 0.6)),
-      light-dark(oklch(1 0 0 / 0), oklch(1 0 0 / 0.0857)) 60%,
-      oklch(1 0 0 / 0) 70%
-    );
     --os-shadow-mark: inset 0 1px 0 oklch(1 0 0 / 0.18), inset 0 -1px 0 oklch(0 0 0 / 0.2);
-    --os-shadow-primary:
-      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.16), transparent),
-      inset 0 -1px 0 light-dark(oklch(0 0 0 / 0.16), oklch(0 0 0 / 0.14)),
-      0 0 0 1px light-dark(var(--os-primary), oklch(1 0 0 / 0.1)),
-      0 1px 2px
-        light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
-          transparent
-        ),
-      0 2px 4px -1px
-        light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
-          transparent
-        );
 
     /* ---- status: fixed hues, a light mark colour and a lifted dark one, each with a soft tint ---- */
     --os-ok: light-dark(oklch(0.55 0.14 150), oklch(0.74 0.15 150));
@@ -197,10 +158,6 @@
     --os-info-line: light-dark(oklch(0.55 0.16 255 / 0.24), oklch(0.72 0.13 250 / 0.3));
     --os-bad-fill: oklch(0.52 0.2 27);
     --os-on-bad: oklch(1 0 0);
-    --os-bad-fill-hover: color-mix(in srgb, var(--os-bad-fill) 88%, white);
-    --os-shadow-bad:
-      inset 0 1px 0 oklch(1 0 0 / 0.2), inset 0 -1px 0 oklch(0 0 0 / 0.14),
-      0 0 0 1px color-mix(in srgb, var(--os-bad-fill) 80%, black), 0 1px 2px oklch(0 0 0 / 0.06);
 
     /* ---- navigation on the page. Steps are a fixed contrast ratio from the page (1.13 for hover,
        1.13 squared for current), so they read the same on a warm, a cool and a dark page. Y is l cubed. ---- */
@@ -283,112 +240,742 @@
     --os-lh-heading: 24px;
     --os-text-title: calc(18px + 4px * var(--k-title-serif));
     --os-lh-title: 28px;
-    --os-tracking-title: calc(-0.02em + 0.008em * var(--k-title-serif));
+    --os-tracking-title: calc(-0.018em + 0.006em * var(--k-title-serif));
+    --os-title-shift: calc(1.5px * var(--k-title-serif));
     --os-text-display: calc(28px + 6px * var(--k-title-serif));
-    --os-tracking-display: calc(-0.03em + 0.0132em * var(--k-title-serif));
+    --os-tracking-display: calc(-0.018em + 0.0012em * var(--k-title-serif));
     --os-text-number: 28px;
     --os-lh-number: 32px;
-    --os-weight-ui: 450;
-    --os-weight-strong: 510;
-    --os-weight-head: 600;
-    --os-weight-title: calc(600 - 100 * var(--k-title-serif));
+    --os-weight-ui: 400;
+    --os-weight-strong: 480;
+    --os-weight-head: 560;
+    --os-weight-title: calc(560 - 60 * var(--k-title-serif));
 
-    /* ---- depth. Light: a ring and faint layers tucked under the thing. Dark: a white ring and a top
-       highlight; shadows only under floating things. ---- */
-    --os-shadow-sheet:
-      0 0 0 1px var(--os-ring),
-      inset 0 1px 0
+    /* ---- depth. Two families told apart at a glance. Raised things are lit from above: a gradient fill, a
+       top highlight, a bottom shade, a ring and tucked drops. Recessed things take the light inside: an alpha
+       fill, an inset ring, inset top shadows and a lit bottom lip. Drops are tinted with the theme hue.
+       Dark draws edges with light and drops with black. ---- */
+    --os-hair: 1px;
+    --os-press-drop: 2px;
+    --os-control-light:
+      linear-gradient(
+        180deg,
+        light-dark(oklch(1 0 0 / 1), transparent),
+        transparent 45%,
+        transparent
+      ),
+      linear-gradient(
+        180deg,
         light-dark(
-          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0),
-          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.04)
-        );
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.004),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.09)
+        ),
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.022),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.068)
+        )
+      );
+    --os-control-light-hover:
+      linear-gradient(
+        180deg,
+        light-dark(oklch(1 0 0 / 1), transparent),
+        transparent 60%,
+        transparent
+      ),
+      linear-gradient(
+        180deg,
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.001),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.125)
+        ),
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.012),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.085)
+        )
+      );
+    --os-control-light-pressed: linear-gradient(
+      180deg,
+      light-dark(
+        oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.045),
+        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.045)
+      ),
+      light-dark(
+        oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.02),
+        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.065)
+      )
+    );
     --os-shadow-control:
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.08)),
+      inset 0 -1px 0
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.022),
+          oklch(0 0 0 / 0.12)
+        ),
       0 0 0 1px
         light-dark(
-          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.1),
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.09),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.065)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08), transparent),
+      0 0 0 1.5px light-dark(transparent, oklch(0 0 0 / 0.22)),
+      0 1px 2px -1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
+          oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.28)
+        );
+    --os-shadow-control-hover:
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)),
+      inset 0 -1px 0
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.022),
+          oklch(0 0 0 / 0.15)
+        ),
+      0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.12),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.095)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1), transparent),
+      0 0 0 1.5px light-dark(transparent, oklch(0 0 0 / 0.24)),
+      0 2px 3px -1.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08), transparent),
+      0 2px 4px -2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36));
+    --os-shadow-control-pressed:
+      inset 0 1px 2px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.09),
+          oklch(0 0 0 / 0.34)
+        ),
+      inset 0 -1px 0
+        light-dark(oklch(1 0 0 / 0.7), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.04)),
+      0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.12),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.065)
+        ),
+      0 0 0 1.5px light-dark(transparent, oklch(0 0 0 / 0.24));
+    --os-shadow-control-focus:
+      0 0 0 1px var(--os-focus), 0 0 0 3px var(--os-halo), var(--os-shadow-control);
+    --os-shadow-disabled: 0 0 0 1px var(--os-line);
+    --os-primary-light: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 0.08), oklch(1 0 0 / 0.6)),
+      light-dark(transparent, oklch(1 0 0 / 0.0462)) 60%,
+      transparent 65%
+    );
+    --os-primary-light-hover: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 0.16), oklch(1 0 0 / 0.8)),
+      light-dark(oklch(1 0 0 / 0.02), oklch(1 0 0 / 0.1933)) 70%,
+      light-dark(oklch(1 0 0 / 0.02), oklch(1 0 0 / 0.15)) 75%,
+      light-dark(oklch(1 0 0 / 0.02), oklch(1 0 0 / 0.15))
+    );
+    --os-primary-light-pressed: linear-gradient(
+      180deg,
+      light-dark(oklch(0 0 0 / 0.16), oklch(0 0 0 / 0.06)),
+      light-dark(oklch(0 0 0 / 0.0229), transparent) 60%,
+      transparent 70%
+    );
+    --os-shadow-primary:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.12), oklch(1 0 0 / 1)),
+      inset 0 -1px 0 light-dark(oklch(0 0 0 / 0.18), oklch(0 0 0 / 0.14)),
+      0 0 0 1px
+        light-dark(
+          color-mix(in srgb, oklch(0 0 0) 40%, var(--os-primary)),
+          color-mix(in srgb, oklch(0 0 0) 28%, var(--os-primary))
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.18), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36)),
+      0 1px 2px -1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.12), transparent),
+      0 1px 3px -1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.3));
+    --os-shadow-primary-hover:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.16), oklch(1 0 0 / 1)),
+      inset 0 -1px 0 light-dark(oklch(0 0 0 / 0.18), oklch(0 0 0 / 0.14)),
+      0 0 0 1px
+        light-dark(
+          color-mix(in srgb, oklch(0 0 0) 40%, var(--os-primary)),
+          color-mix(in srgb, oklch(0 0 0) 28%, var(--os-primary))
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.2), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.4)),
+      0 2px 3px -1.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.14), transparent),
+      0 2px 4px -2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.34));
+    --os-shadow-primary-pressed:
+      inset 0 1px 2px light-dark(oklch(0 0 0 / 0.36), oklch(0 0 0 / 0.16)),
+      inset 0 -1px 0 light-dark(oklch(1 0 0 / 0.06), oklch(0 0 0 / 0.12)),
+      0 0 0 1px
+        light-dark(
+          color-mix(in srgb, oklch(0 0 0) 40%, var(--os-primary)),
+          color-mix(in srgb, oklch(0 0 0) 28%, var(--os-primary))
+        );
+    --os-bad-light: linear-gradient(180deg, oklch(1 0 0 / 0.1), transparent 60%);
+    --os-bad-light-hover: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 0.26),
+      oklch(1 0 0 / 0.04) 70%,
+      oklch(1 0 0 / 0.04)
+    );
+    --os-bad-light-pressed: linear-gradient(180deg, oklch(0 0 0 / 0.1), transparent 60%);
+    --os-shadow-bad:
+      inset 0 1px 0 oklch(1 0 0 / 0.16), inset 0 -1px 0 oklch(0 0 0 / 0.14),
+      0 0 0 1px color-mix(in srgb, var(--os-bad-fill) 72%, oklch(0 0 0)),
+      0 1px 1px -0.5px color-mix(in srgb, var(--os-bad-fill) 22%, transparent),
+      0 1px 2px -1px color-mix(in srgb, var(--os-bad-fill) 18%, transparent);
+    --os-shadow-bad-hover:
+      inset 0 1px 0 oklch(1 0 0 / 0.22), inset 0 -1px 0 oklch(0 0 0 / 0.22),
+      0 0 0 1px color-mix(in srgb, var(--os-bad-fill) 70%, oklch(0 0 0)),
+      0 1px 1px -0.5px color-mix(in srgb, var(--os-bad-fill) 35%, transparent),
+      0 2px 4px -2px color-mix(in srgb, var(--os-bad-fill) 30%, transparent);
+    --os-shadow-bad-pressed:
+      inset 0 1px 2px oklch(0 0 0 / 0.28), inset 0 -1px 0 oklch(1 0 0 / 0.06),
+      0 0 0 1px color-mix(in srgb, var(--os-bad-fill) 70%, oklch(0 0 0));
+    --os-field: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.016),
+      oklch(0 0 0 / 0.11)
+    );
+    --os-shadow-field:
+      inset 0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.11),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
+        ),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.045),
+          oklch(0 0 0 / 0.22)
+        ),
+      inset 0 2px 4px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      inset 0 2px 4px -1px light-dark(transparent, oklch(0 0 0 / 0.16)),
+      0 1px 0 light-dark(oklch(1 0 0 / 0.9), transparent),
+      inset 0 0 6px light-dark(transparent, oklch(0 0 0 / 0.08)),
+      0 1px 0 light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-shadow-field-hover:
+      inset 0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.17),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.15)
+        ),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.045),
+          oklch(0 0 0 / 0.22)
+        ),
+      inset 0 2px 4px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      inset 0 2px 4px -1px light-dark(transparent, oklch(0 0 0 / 0.16)),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-shadow-focus:
+      inset 0 0 0 1px var(--os-focus),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05),
+          oklch(0 0 0 / 0.22)
+        ),
+      0 0 0 3px var(--os-halo);
+    --os-shadow-invalid:
+      inset 0 0 0 1px var(--os-bad),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05),
+          oklch(0 0 0 / 0.22)
+        ),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-shadow-invalid-focus:
+      inset 0 0 0 1px var(--os-bad),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05),
+          oklch(0 0 0 / 0.22)
+        ),
+      0 0 0 3px var(--os-bad-surface);
+    --os-well: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.04),
+      oklch(0 0 0 / 0.18)
+    );
+    --os-shadow-well:
+      inset 0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.05),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)
+        ),
+      inset 0 1px 2px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05),
+          oklch(0 0 0 / 0.24)
+        ),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.05));
+    --os-thumb: linear-gradient(
+      180deg,
+      light-dark(
+        oklch(1 0 0 / 1),
+        color-mix(
+          in srgb,
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 12%,
+          oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))
+        )
+      ),
+      light-dark(
+        color-mix(
+          in srgb,
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 1.5%,
+          oklch(1 0 0)
+        ),
+        color-mix(
+          in srgb,
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 9.5%,
+          oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))
+        )
+      )
+    );
+    --os-shadow-thumb:
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.08)),
+      0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.085),
+          oklch(0 0 0 / 0.32)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08), transparent),
+      0 1px 2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.28)),
+      0 2px 3px -1.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05), transparent);
+    --os-shadow-check:
+      inset 0 0 0 1px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.2),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.26)
+        ),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
+          oklch(0 0 0 / 0.26)
+        ),
+      0 1px 0 light-dark(oklch(1 0 0 / 0.9), transparent),
+      inset 0 2px 3px -1px light-dark(transparent, oklch(0 0 0 / 0.14)),
+      inset 0 0 4px light-dark(transparent, oklch(0 0 0 / 0.07)),
+      0 1px 0 light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-check-light: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 0.12), oklch(1 0 0 / 0.45)),
+      transparent 70%
+    );
+    --os-shadow-check-on:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 0.14), oklch(1 0 0 / 1)),
+      0 0 0 1px
+        light-dark(
+          color-mix(in srgb, oklch(0 0 0) 40%, var(--os-primary)),
+          color-mix(in srgb, oklch(0 0 0) 28%, var(--os-primary))
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.22), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36)),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-track: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.1),
+      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.13)
+    );
+    --os-shadow-track:
+      inset 0 0 0 1px
+        light-dark(oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06), transparent),
+      inset 0 0 0 0.5px
+        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)),
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.07),
+          oklch(0 0 0 / 0.22)
+        ),
+      inset 0 2px 4px -1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.07),
+          oklch(0 0 0 / 0.24)
+        ),
+      inset 0 0 6px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03),
+          oklch(0 0 0 / 0.1)
+        ),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-shadow-track-on:
+      inset 0 0 0 1px light-dark(oklch(0 0 0 / 0.16), oklch(0 0 0 / 0.15)),
+      inset 0 1px 2px light-dark(oklch(0 0 0 / 0.3), oklch(0 0 0 / 0.22)),
+      0 1px 0
+        light-dark(oklch(1 0 0 / 0.9), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06));
+    --os-knob: linear-gradient(
+      180deg,
+      oklch(1 0 0 / 1),
+      light-dark(
+        color-mix(
+          in srgb,
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 2.5%,
+          oklch(1 0 0)
+        ),
+        color-mix(
+          in srgb,
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 85%,
+          rgb(205 205 210)
+        )
+      )
+    );
+    --os-shadow-knob:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 1), oklch(1 0 0 / 0.9)),
+      inset 0 -0.5px 0
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.07),
+          oklch(0 0 0 / 0.12)
+        ),
+      0 0 0 0.5px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.2),
+          oklch(0 0 0 / 0.42)
+        ),
+      0 0 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
+          oklch(0 0 0 / 0.15)
+        ),
+      0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1),
+          oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.26)
+        ),
+      0 2px 3px -1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.07),
+          oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.2)
+        ),
+      0 3px 6px -3px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05),
+          oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.14)
+        );
+    --os-knob-on: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 1), oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))),
+      light-dark(
+        color-mix(
+          in srgb,
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 2.5%,
+          oklch(1 0 0)
+        ),
+        oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))
+      )
+    );
+    --os-shadow-knob-on:
+      inset 0 1px 0 light-dark(oklch(1 0 0 / 1), oklch(1 0 0 / 0.1)),
+      inset 0 -0.5px 0
+        light-dark(oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.07), transparent),
+      0 0 0 0.5px light-dark(transparent, oklch(0 0 0 / 0.6)),
+      0 0 0 0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.2), transparent),
+      0 1px 2px light-dark(transparent, oklch(0 0 0 / 0.45)),
+      0 0 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06), transparent),
+      0 1px 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1), transparent),
+      0 2px 3px -1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.07), transparent),
+      0 3px 6px -3px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.05), transparent);
+    --os-key: linear-gradient(
+      180deg,
+      light-dark(
+        oklch(1 0 0 / 1),
+        color-mix(
+          in srgb,
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 10%,
+          oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))
+        )
+      ),
+      light-dark(
+        color-mix(in srgb, oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 3%, oklch(1 0 0)),
+        color-mix(
+          in srgb,
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 6.5%,
+          oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue))
+        )
+      )
+    );
+    --os-shadow-key:
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)),
+      inset 0 -1px 0
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06),
+          oklch(0 0 0 / 0.32)
+        ),
+      0 0 0 var(--os-hair)
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.13),
           oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.08)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1), transparent),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.36)),
+      0 1px 2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.34));
+    --os-shadow-pane:
+      0 0 0 var(--os-hair)
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.1),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      inset 0 1px 0
+        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.035)),
+      0 2px 2px -1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 1px 1px -0.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 4px 4px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.02), transparent),
+      0 2px 2px -1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.18));
+    --os-shadow-sheet:
+      0 0 0 var(--os-hair)
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.1),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
+        ),
+      0 1px 1px -0.5px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.035),
+          transparent
         ),
       inset 0 1px 0
         light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.04)),
-      0 1px 1px
+      0 2px 2px -1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 1px 1px -0.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 4px 4px -2px
         light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03),
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.025),
           transparent
-        );
-    --os-shadow-field: 0 0 0 1px var(--os-line-field);
-    --os-shadow-field-hover: 0 0 0 1px var(--os-line-field-hover);
-    --os-shadow-focus: 0 0 0 1px var(--os-focus), 0 0 0 3px var(--os-halo);
-    --os-shadow-invalid: 0 0 0 1px var(--os-bad);
-    --os-shadow-chip: 0 0 0 1px
-      light-dark(
-        oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.08),
-        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
-      );
-    --os-shadow-thumb:
-      0 0 0 1px
-        light-dark(oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.08), transparent),
-      inset 0 1px 0
-        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)),
-      0 1px 2px
-        light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06),
-          transparent
-        );
-    --os-shadow-knob: 0 1px 2px oklch(0 0 0 / 0.18), 0 0 0 0.5px oklch(0 0 0 / 0.06);
+        ),
+      0 2px 2px -1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.2)),
+      0 8px 8px -4px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.02), transparent),
+      0 4px 4px -2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.16)),
+      0 8px 8px -4px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.12));
     --os-shadow-float:
-      0 0 0 1px
+      0 0 0 var(--os-hair)
         light-dark(
-          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.08),
-          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.12),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
         ),
       inset 0 1px 0
-        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.05)),
-      0 1px 1px
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.07)),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.42)),
+      0 3px 3px -1.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 1px 1px -0.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.26)),
+      0 6px 6px -3px
         light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.02),
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.035),
           transparent
         ),
-      0 4px 8px -4px
+      0 3px 3px -1.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 12px 12px -6px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 6px 6px -3px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.2)),
+      0 24px 24px -12px
         light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04),
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.025),
           transparent
         ),
-      0 16px 24px -8px
-        light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08),
-          transparent
-        ),
-      0 4px 8px -2px light-dark(transparent, oklch(0 0 0 / 0.3)),
-      0 16px 32px -8px light-dark(transparent, oklch(0 0 0 / 0.5));
+      0 12px 12px -6px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.18)),
+      0 24px 24px -12px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.16));
     --os-shadow-modal:
-      0 0 0 1px
+      0 0 0 var(--os-hair)
         light-dark(
-          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.08),
-          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.12),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.12)
         ),
       inset 0 1px 0
-        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.05)),
-      0 1px 1px
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.07)),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.42)),
+      0 3px 3px -1.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 1px 1px -0.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.26)),
+      0 6px 6px -3px
         light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.02),
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.035),
           transparent
         ),
-      0 8px 16px -4px
+      0 3px 3px -1.5px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 12px 12px -6px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 6px 6px -3px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.2)),
+      0 24px 24px -12px
         light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04),
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.025),
           transparent
         ),
-      0 24px 32px -8px
-        light-dark(
-          oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08),
-          transparent
-        ),
-      0 24px 48px -12px light-dark(transparent, oklch(0 0 0 / 0.6));
+      0 12px 12px -6px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.18)),
+      0 32px 64px -24px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1), transparent),
+      0 24px 24px -12px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.16)),
+      0 32px 64px -24px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36));
+    --os-frame: light-dark(
+      color-mix(in srgb, oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue)) 2.8%, oklch(1 0 0)),
+      oklch(0 0 0 / 0.14)
+    );
+    --os-frame-ring: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06),
+      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.07)
+    );
+    --os-shadow-framed:
+      var(--os-shadow-sheet), 0 0 0 4px var(--os-frame),
+      0 0 0 calc(4px + var(--os-hair)) var(--os-frame-ring);
+    --os-tip: light-dark(var(--os-ink), var(--os-float));
+    --os-tip-light: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 0.07), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.045)),
+      transparent
+    );
     --os-shadow-tip:
-      0 0 0 1px light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)),
-      0 4px 12px light-dark(transparent, oklch(0 0 0 / 0.4));
-    --os-tip: light-dark(var(--os-text), var(--os-float));
-    --os-on-tip: light-dark(oklch(1 0 0), var(--os-text));
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 0.1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.08)),
+      0 0 0 1px
+        light-dark(
+          color-mix(
+            in srgb,
+            oklch(0 0 0) 40%,
+            oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue))
+          ),
+          transparent
+        ),
+      0 0 0 var(--os-hair)
+        light-dark(transparent, oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.1)),
+      0 1px 2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.14), transparent),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.42)),
+      0 4px 8px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.12), transparent),
+      0 4px 12px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.32));
+    --os-on-tip: light-dark(oklch(1 0 0), var(--os-ink));
+    --os-etch-top: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.07),
+      oklch(0 0 0 / 0.36)
+    );
+    --os-etch-bottom: light-dark(
+      oklch(1 0 0 / 1),
+      oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.05)
+    );
+    --os-nav-current: light-dark(
+      oklch(1 0 0),
+      color-mix(
+        in srgb,
+        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue)) 8%,
+        oklch(0.165 calc(var(--k-chroma) * 0.9) var(--k-hue))
+      )
+    );
+    --os-shadow-nav-current:
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 1), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.055)),
+      0 0 0 var(--os-hair)
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.09),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)
+        ),
+      0 1px 1px -0.5px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.08), transparent),
+      0 1px 2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.24)),
+      0 1px 2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent);
+    --os-avatar-light: linear-gradient(
+      180deg,
+      light-dark(
+        oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.02),
+        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.13)
+      ),
+      light-dark(
+        oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.07),
+        oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.08)
+      )
+    );
+    --os-shadow-avatar:
+      inset 0 0 0 0.5px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.1),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.14)
+        ),
+      inset 0 1px 0
+        light-dark(oklch(1 0 0 / 0.7), oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.09)),
+      inset 0 -1px 0 light-dark(transparent, oklch(0 0 0 / 0.15)),
+      0 0 0 1px light-dark(transparent, oklch(0 0 0 / 0.28)),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.18));
+    --os-shadow-meter:
+      inset 0 1px 1px
+        light-dark(
+          oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.1),
+          oklch(0 0 0 / 0.3)
+        ),
+      inset 0 0 0 0.5px
+        light-dark(
+          oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06),
+          oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.06)
+        );
+    --os-meter-light: linear-gradient(
+      180deg,
+      light-dark(oklch(1 0 0 / 0.18), oklch(1 0 0 / 0.16)),
+      transparent
+    );
+    --os-shadow-meter-fill: inset 0 -0.5px 0 oklch(0 0 0 / 0.2);
+    --os-badge: light-dark(
+      color-mix(in srgb, var(--os-text) 4%, transparent),
+      color-mix(in srgb, var(--os-text) 7%, transparent)
+    );
+    --os-badge-ring: light-dark(
+      color-mix(in srgb, var(--os-text) 7%, transparent),
+      color-mix(in srgb, var(--os-text) 9%, transparent)
+    );
     --os-scrim: light-dark(
       oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.16),
       oklch(0 0 0 / 0.55)
@@ -412,6 +999,11 @@
     --os-z-pop: 50;
     --os-z-modal: 100;
     --os-z-toast: 200;
+  }
+  @media (min-resolution: 2dppx) {
+    :root {
+      --os-hair: 0.5px;
+    }
   }
   :root[data-scheme='light'] {
     color-scheme: light;

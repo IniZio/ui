@@ -31,6 +31,8 @@
     line-height: var(--os-lh-title);
     font-weight: var(--os-weight-title);
     letter-spacing: var(--os-tracking-title);
+    position: relative;
+    top: var(--os-title-shift);
   }
   .root[data-align='center'] .title {
     font-size: var(--os-text-display);

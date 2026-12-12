@@ -19,7 +19,7 @@ export default {
       selector: '.os-list-title',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'List summary',

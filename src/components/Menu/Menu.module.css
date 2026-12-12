@@ -2,8 +2,8 @@
   .positioner {
     z-index: var(--os-z-pop);
   }
-  /* A menu floats: paper, the 8% ink ring, the layered float shadow and the card corner. Items take the
-     mark corner, so 4px of padding keeps the two corners concentric. It fades and grows from 0.98. */
+  /* A menu floats: paper, a hairline ring, a top highlight, five doubling drops and the card corner. Items
+     take the mark corner, so 4px of padding keeps the two corners concentric. Groups part on an etched line. */
   .popup {
     box-sizing: border-box;
     min-width: 208px;
@@ -114,10 +114,10 @@
     padding-inline-start: 24px;
   }
   .separator {
-    height: 1px;
+    height: 2px;
     margin: 4px -4px;
     border: 0;
-    background: var(--os-line);
+    background: linear-gradient(var(--os-etch-top) 50%, var(--os-etch-bottom) 50%);
   }
   .heading {
     padding: 6px 8px 4px;

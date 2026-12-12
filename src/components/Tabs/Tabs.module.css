@@ -1,6 +1,6 @@
 @layer os.components {
   /* Tabs are quiet text buttons on the page: muted at rest, ink on hover, and the current one ink on the
-     6.5% selected fill. The segmented variant is a 4% ink track whose current segment is a small lit sheet. */
+     6.5% selected fill. The segmented variant is a recessed well whose current segment is a raised thumb. */
   .root {
     min-width: 0;
     color: var(--os-text);
@@ -60,7 +60,8 @@
     height: var(--os-h-control);
     padding: 2px;
     border-radius: calc(var(--os-radius-control) + 2px);
-    background: var(--os-hover);
+    background: var(--os-well);
+    box-shadow: var(--os-shadow-well);
   }
   .root[data-variant='segmented'] .tab {
     transition:
@@ -76,7 +77,8 @@
   .root[data-variant='segmented'] .tab[aria-selected='true'] {
     background: var(--os-thumb);
     box-shadow: var(--os-shadow-thumb);
-    color: var(--os-text);
+    color: var(--os-ink);
+    transform: none;
   }
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;
