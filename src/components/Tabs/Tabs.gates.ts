@@ -43,6 +43,15 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Segment in a filled list',
+      selector: '.os-tabs[data-fill] .os-tabs-tab',
+      height: 24,
+      fontSize: 13,
+      lineHeight: 18,
+      radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
+    },
+    {
       name: 'Segment with a count',
       selector: '.os-tabs[data-variant="segmented"] .os-tabs-tab:has(.os-tabs-count)',
       height: 24,

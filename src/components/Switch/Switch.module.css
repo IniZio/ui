@@ -27,11 +27,14 @@
       transform: scale(var(--os-press));
     }
   }
-  .root[data-description] {
+  .root[data-description],
+  .root[data-track='end'] {
     flex-direction: row-reverse;
     justify-content: space-between;
     gap: 12px;
     display: flex;
+  }
+  .root[data-description] {
     align-items: flex-start;
     min-height: 0;
   }

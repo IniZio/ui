@@ -260,7 +260,7 @@ function Display({
     <Popover
       defaultOpen={defaultOpen}
       align="end"
-      title="Display options"
+      label="Display options"
       trigger={
         <Button>
           <Icon name="sliders" />
@@ -274,7 +274,7 @@ function Display({
       }
     >
       <PopoverSection>
-        <Tabs defaultValue="list" variant="segmented">
+        <Tabs defaultValue="list" variant="segmented" fill>
           <TabsList label="Layout">
             <TabsTab value="list">
               <Icon name="list" />
@@ -289,7 +289,6 @@ function Display({
         <div className="scr-between">
           <Text>Grouping</Text>
           <Select
-            size="sm"
             aria-label="Grouping"
             value={grouping}
             onChange={(event) => onGrouping(event.currentTarget.value as Grouping)}
@@ -303,24 +302,25 @@ function Display({
         <div className="scr-between">
           <Text>Ordering</Text>
           <span className="scr-cluster">
-            <Select size="sm" aria-label="Ordering" defaultValue="updated">
+            <Select aria-label="Ordering" defaultValue="updated">
               <option value="updated">Updated</option>
               <option value="priority">Priority</option>
               <option value="duration">Duration</option>
               <option value="coverage">Coverage</option>
             </Select>
-            <IconButton icon="arrow-down" label="Descending" size="sm" />
+            <IconButton icon="arrow-down" label="Descending" />
           </span>
         </div>
       </PopoverSection>
       <PopoverSection>
         <Switch
+          track="end"
           checked={showPassed}
           onChange={(event) => onShowPassed(event.currentTarget.checked)}
         >
           Show passed runs
         </Switch>
-        <Switch>Show empty groups</Switch>
+        <Switch track="end">Show empty groups</Switch>
       </PopoverSection>
       <PopoverSection>
         <Text tone="muted" size="small">

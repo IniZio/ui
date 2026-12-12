@@ -94,6 +94,14 @@
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;
   }
+  .root[data-fill] .list {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .root[data-fill] .tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
   @media (pointer: coarse) {
     .tab {
       position: relative;

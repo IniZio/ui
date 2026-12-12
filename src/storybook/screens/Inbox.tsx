@@ -192,7 +192,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
             <Popover
               defaultOpen={overlay === 'display'}
               align="end"
-              title="Inbox display options"
+              label="Inbox display options"
               trigger={
                 <Button size="sm" shortcut={['V']}>
                   <Icon name="sliders" />
@@ -216,7 +216,6 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                 <div className="scr-between">
                   <Text>Ordering</Text>
                   <Select
-                    size="sm"
                     aria-label="Ordering"
                     value={order}
                     onChange={(event) => setOrder(event.currentTarget.value as 'new' | 'old')}
@@ -228,6 +227,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
               </PopoverSection>
               <PopoverSection>
                 <Switch
+                  track="end"
                   checked={showRead}
                   onChange={(event) => setShowRead(event.currentTarget.checked)}
                 >
