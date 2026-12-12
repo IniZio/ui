@@ -18,8 +18,8 @@
   .track {
     display: inline-grid;
     flex: none;
-    width: 28px;
-    height: 16px;
+    width: var(--os-switch-w);
+    height: var(--os-switch-h);
     transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -79,8 +79,8 @@
   .thumb {
     align-self: center;
     justify-self: start;
-    width: 12px;
-    height: 12px;
+    width: var(--os-switch-knob);
+    height: var(--os-switch-knob);
     margin-inline-start: 2px;
     border-radius: var(--os-radius-full);
     background: var(--os-knob);
@@ -91,10 +91,10 @@
   .input:checked ~ .thumb {
     background: var(--os-knob-on);
     box-shadow: var(--os-shadow-knob-on);
-    transform: translateX(12px);
+    transform: translateX(var(--os-switch-travel));
   }
   .input:checked ~ .thumb:dir(rtl) {
-    transform: translateX(-12px);
+    transform: translateX(calc(-1 * var(--os-switch-travel)));
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {

@@ -221,12 +221,23 @@
     --os-gap-section: 8px;
     --os-glyph: 14px;
     --os-h-meter: 5px;
+    --os-size-check: 14px;
+    --os-switch-w: 28px;
+    --os-switch-h: 16px;
+    --os-switch-knob: 12px;
+    --os-switch-travel: 12px;
+    --os-hit: 44px;
+    --os-safe-top: env(safe-area-inset-top, 0px);
+    --os-safe-right: env(safe-area-inset-right, 0px);
+    --os-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --os-safe-left: env(safe-area-inset-left, 0px);
 
     /* ---- type: 13/20 at half weights; headings tracked tighter as they grow ---- */
     --os-font-text: var(--k-font-text);
     --os-font-title: var(--k-font-title);
     --os-font-mono: 'Geist Mono', ui-monospace, monospace;
     --os-text-body: 13px;
+    --os-text-field: var(--os-text-body);
     --os-lh-body: 20px;
     --os-text-small: 12px;
     --os-lh-small: 16px;
@@ -1003,6 +1014,37 @@
   @media (min-resolution: 2dppx) {
     :root {
       --os-hair: 0.5px;
+    }
+  }
+  /* A coarse pointer, a finger, gets touch sizes at any width. Controls stay 36 to the eye and reach 44 with a hit area. */
+  @media (pointer: coarse) {
+    :root {
+      --os-h-control: 36px;
+      --os-h-control-sm: 36px;
+      --os-h-field: 44px;
+      --os-pad-control: 12px;
+      --os-h-row: 44px;
+      --os-h-head: 44px;
+      --os-h-toolbar: 48px;
+      --os-h-nav: 40px;
+      --os-h-menu-item: 44px;
+      --os-h-badge: 22px;
+      --os-size-avatar-sm: 24px;
+      --os-size-avatar-md: 28px;
+      --os-glyph: 16px;
+      --os-size-check: 18px;
+      --os-switch-w: 36px;
+      --os-switch-h: 20px;
+      --os-switch-knob: 16px;
+      --os-switch-travel: 16px;
+      --os-text-body: 15px;
+      --os-text-field: 16px;
+      --os-lh-body: 20px;
+      --os-lh-row: 20px;
+      --os-text-label: 15px;
+      --os-text-section: 15px;
+      --os-text-small: 13px;
+      --os-lh-small: 18px;
     }
   }
   :root[data-scheme='light'] {

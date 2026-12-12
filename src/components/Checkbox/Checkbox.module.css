@@ -20,8 +20,8 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
+    width: var(--os-size-check);
+    height: var(--os-size-check);
   }
   .root[data-description] {
     align-items: flex-start;
@@ -29,7 +29,7 @@
     min-height: 0;
   }
   .root[data-description] .box {
-    margin-top: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
+    margin-top: calc((var(--os-lh-row) - var(--os-size-check)) / 2);
   }
   .text {
     display: grid;

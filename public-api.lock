@@ -298,6 +298,7 @@ os-workspace-switcher-name
 --os-h-toolbar
 --os-hair
 --os-halo
+--os-hit
 --os-hover
 --os-icon
 --os-info
@@ -356,6 +357,10 @@ os-workspace-switcher-name
 --os-radius-sheet
 --os-raised
 --os-ring
+--os-safe-bottom
+--os-safe-left
+--os-safe-right
+--os-safe-top
 --os-scrim
 --os-selected
 --os-selected-hover
@@ -400,6 +405,7 @@ os-workspace-switcher-name
 --os-size-avatar-lg
 --os-size-avatar-md
 --os-size-avatar-sm
+--os-size-check
 --os-space-1
 --os-space-2
 --os-space-3
@@ -409,9 +415,14 @@ os-workspace-switcher-name
 --os-space-7
 --os-space-8
 --os-sunken
+--os-switch-h
+--os-switch-knob
+--os-switch-travel
+--os-switch-w
 --os-text
 --os-text-body
 --os-text-display
+--os-text-field
 --os-text-heading
 --os-text-label
 --os-text-number

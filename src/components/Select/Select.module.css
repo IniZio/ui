@@ -15,7 +15,7 @@
     background-image: var(--os-control-light);
     box-shadow: var(--os-shadow-control);
     color: var(--os-text);
-    font-size: var(--os-text-body);
+    font-size: var(--os-text-field);
     line-height: var(--os-lh-row);
     transition: box-shadow var(--os-dur-state) var(--os-ease);
     height: var(--os-h-control);
