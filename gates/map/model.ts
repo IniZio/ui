@@ -1,5 +1,5 @@
 import { keyOf, type Check } from '../checks.ts';
-import type { DensityRow, GuestException, HitAreaException } from '../density.ts';
+import type { DensityRow, GuestException, HitAreaException, Sides } from '../density.ts';
 import type {
   AxeData,
   ParityData,
@@ -208,7 +208,7 @@ export type Model = {
 
 const gateId = (check: { gate: string }) => /^G\d+/.exec(check.gate)?.[0] ?? check.gate;
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
-const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+const same = <T>(a: T, b: T) => JSON.stringify(a) === JSON.stringify(b);
 
 /** Latest run wins, check by check. */
 function merge(runs: readonly RunSummary[]): Map<string, CheckRun> {
@@ -422,14 +422,31 @@ function gapsOf(c: ComponentIn, page: Pick<ComponentPage, 'hit'>): Gap[] {
   return gaps;
 }
 
+/** The sizes of a row, or of one of its overrides, that a token change has to touch. */
+type Stated = Pick<
+  DensityRow,
+  'height' | 'width' | 'fontSize' | 'lineHeight' | 'fontWeight' | 'bottom' | 'border' | 'padding'
+>;
+
+const SIZES = ['height', 'width', 'fontSize', 'lineHeight', 'fontWeight', 'bottom'] as const;
+const SIDED = ['border', 'padding'] as const;
+
+const isUniform = (sides: Sides): sides is number => Number.isFinite(sides);
+
 /** Numbers stated by more than two rows, so a token change has to touch each. */
 export function repeatedLiterals(components: readonly ComponentIn[]): Repeated[] {
   const found = new Map<
     string,
-    { property: string; value: number | string; rows: string[]; components: Set<string> }
+    { property: string; value: number; rows: string[]; components: Set<string> }
   >();
-  const add = (label: string, property: string, value: unknown, c: string, row: string) => {
-    if (typeof value !== 'number') return;
+  const add = (
+    label: string,
+    property: string,
+    value: number | undefined,
+    c: string,
+    row: string,
+  ) => {
+    if (value === undefined) return;
     const k = `${label}${property} ${value}`;
     const entry = found.get(k) ?? {
       property: label + property,
@@ -441,33 +458,28 @@ export function repeatedLiterals(components: readonly ComponentIn[]): Repeated[]
     entry.components.add(c);
     found.set(k, entry);
   };
-  const sizes = (label: string, c: string, row: string, set: Record<string, unknown>) => {
-    for (const p of ['height', 'width', 'fontSize', 'lineHeight', 'fontWeight', 'bottom']) {
-      add(label, p, set[p], c, row);
-    }
-    for (const p of ['border', 'padding']) {
-      const v = set[p];
-      if (typeof v === 'number') add(label, p, v, c, row);
-      else if (v && typeof v === 'object') {
-        for (const [side, n] of Object.entries(v)) add(label, `${p}-${side}`, n, c, row);
-      }
+  const sizes = (label: string, c: string, row: string, set: Stated) => {
+    for (const p of SIZES) add(label, p, set[p], c, row);
+    for (const p of SIDED) {
+      const sides = set[p];
+      if (sides === undefined) continue;
+      if (isUniform(sides)) add(label, p, sides, c, row);
+      else for (const [side, n] of Object.entries(sides)) add(label, `${p}-${side}`, n, c, row);
     }
   };
   for (const c of components) {
     for (const row of c.rows) {
-      sizes('', c.name, row.name, row as unknown as Record<string, unknown>);
+      sizes('', c.name, row.name, row);
       if (row.coarse) sizes('coarse ', c.name, row.name, row.coarse);
       if (row.phone) sizes('phone ', c.name, row.name, row.phone);
     }
   }
   return [...found.values()]
-    .filter((e) => e.rows.length > 2)
-    .map((e) => ({
-      property: e.property,
-      value: e.value,
-      rows: e.rows,
-      components: e.components.size,
-    }))
+    .flatMap((e) =>
+      e.rows.length > 2
+        ? [{ property: e.property, value: e.value, rows: e.rows, components: e.components.size }]
+        : [],
+    )
     .sort((a, b) => b.rows.length - a.rows.length || a.property.localeCompare(b.property));
 }
 
@@ -661,7 +673,7 @@ function pageOf(
     source: sourceOf(mine),
     pending: pendingOf(c, inputs, ran),
     seconds: secondsOf(mine),
-    failures: mine.filter((r) => r.state === 'fail').map((r) => ({ key: r.key, errors: r.errors })),
+    failures: mine.flatMap((r) => (r.state === 'fail' ? [{ key: r.key, errors: r.errors }] : [])),
     gaps: [],
   } satisfies ComponentPage;
   return { ...page, gaps: gapsOf(c, page) };

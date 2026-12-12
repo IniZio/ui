@@ -3,9 +3,10 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import type { DensityRow } from '../density.ts';
 import type { History, RowHistory } from './model.ts';
 
-type Row = { name: string; selector: string } & Record<string, unknown>;
+type Row = DensityRow;
 type PendingEntry = { gate: string; component: string; viewports: string[]; renderings?: string[] };
 type Commit = { hash: string; files: { status: string; path: string }[] };
 type Count = Pick<RowHistory, 'added' | 'edited' | 'fields'>;
@@ -23,7 +24,7 @@ function expectedOf(row: Row) {
   const out: Record<string, string> = {};
   for (const [k, v] of Object.entries(row)) {
     if (k === 'name' || k === 'selector') continue;
-    const inner = OVERRIDES.includes(k) ? Object.entries(Object(v) as object) : [];
+    const inner = OVERRIDES.includes(k) ? Object.entries(Object(v)) : [];
     if (inner.length === 0) out[k] = JSON.stringify(v);
     for (const [name, value] of inner) out[`${k}.${name}`] = JSON.stringify(value);
   }
@@ -32,12 +33,10 @@ function expectedOf(row: Row) {
 
 /** The fields, selector included, that differ between two versions of a row. */
 function changed(before: Row, after: Row): string[] {
-  const a = { ...expectedOf(before), selector: before.selector };
-  const b = { ...expectedOf(after), selector: after.selector };
+  const a = Object.assign(expectedOf(before), { selector: before.selector });
+  const b = Object.assign(expectedOf(after), { selector: after.selector });
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
-  return [...keys].filter(
-    (k) => (a as Record<string, string>)[k] !== (b as Record<string, string>)[k],
-  );
+  return [...keys].filter((k) => a[k] !== b[k]);
 }
 
 /** The commits that touched a gates file, oldest first, with the files each touched. */
@@ -113,13 +112,18 @@ function countPending(churn: Map<string, Churn>, before: PendingEntry[], next: P
 
 type Loaded = { density?: Row[]; pending?: PendingEntry[] };
 
+/** What the history reads from an imported gates file. */
+type GatesModule = { default?: { density?: Row[] }; PENDING?: PendingEntry[] };
+
+/** The boundary for an old version of a gates file: the rows or the pending list, whichever the file holds. */
+function parseGatesModule(mod: GatesModule, isPending: boolean): Loaded {
+  return isPending ? { pending: mod.PENDING ?? [] } : { density: mod.default?.density ?? [] };
+}
+
 /** Imports one version of a gates file, or says why it cannot be read. */
 async function load(file: string, isPending: boolean): Promise<Loaded> {
-  const mod = (await import(pathToFileURL(file).href)) as {
-    default?: { density?: Row[] };
-    PENDING?: PendingEntry[];
-  };
-  return isPending ? { pending: mod.PENDING ?? [] } : { density: mod.default?.density ?? [] };
+  const mod: GatesModule = await import(pathToFileURL(file).href);
+  return parseGatesModule(mod, isPending);
 }
 
 /** One version of a gates file, read from a commit. Null when it cannot be imported, with the reason pushed to unread. */

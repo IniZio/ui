@@ -3,7 +3,7 @@ import type { HitTarget, RowBoxes } from '../gate-data.ts';
 import type { Cell, ComponentPage, Model, ViewportId } from './model.ts';
 import { VIEWPORTS } from './model.ts';
 
-const esc = (s: unknown) =>
+const esc = (s: string | number) =>
   String(s)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -148,7 +148,7 @@ function sentenceOf(a: Action): string {
   if ('press' in a) return `press ${a.press}`;
   if ('type' in a) return `type "${a.type.replace(/\n/g, '⏎')}"`;
   if ('hover' in a)
-    return typeof a.hover === 'string'
+    return a.hover === 'outside' || a.hover === 'corner'
       ? `move the pointer to the page ${a.hover}`
       : `hover ${who(a.hover)}`;
   if ('wait' in a) return `wait ${a.wait} ms`;
@@ -219,7 +219,7 @@ function valuesHtml(
       const bad = got.filter((g) => String(g.values[k]) !== String(w));
       return bad.length === 0
         ? `<span class="ok">${esc(k)} ${esc(w)}</span>`
-        : `<span class="bad">${esc(k)} ${esc(w)}, measured ${bad.map((g) => `${esc(g.values[k])}${g.n > 1 ? ' ×' + g.n : ''}`).join(', ')}</span>`;
+        : `<span class="bad">${esc(k)} ${esc(w)}, measured ${bad.map((g) => `${esc(String(g.values[k]))}${g.n > 1 ? ' ×' + g.n : ''}`).join(', ')}</span>`;
     })
     .join('<br>');
 }
