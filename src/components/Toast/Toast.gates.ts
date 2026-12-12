@@ -40,11 +40,11 @@ export default {
       coarse: { height: 16 },
     },
     {
-      name: 'Toast stack spans the phone 8px in from the sides and the bottom',
+      name: 'Toast stack spans the phone 8px in from the sides and sits 8px above the save bar',
       selector: '.os-toast-viewport:not([popover]:not(:popover-open))',
       at: ['phone'],
       width: 374,
-      bottom: 8,
+      bottom: 64,
     },
   ],
   open: { activate: trigger, shows: viewLog },

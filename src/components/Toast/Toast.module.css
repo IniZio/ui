@@ -148,4 +148,12 @@
       width: auto;
     }
   }
+
+  /* A save bar docks to the bottom edge of a phone, so while one shows the stack sits 8px above it: the
+     bar's 56px and the safe area under it. */
+  @media (width < 640px) {
+    :root:has([class~='os-save-bar']:not([hidden])) .viewport {
+      bottom: calc(56px + var(--os-safe-bottom) + 8px);
+    }
+  }
 }
