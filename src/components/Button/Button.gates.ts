@@ -3,6 +3,14 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
+      name: 'Button collapsed to its glyph on a phone',
+      selector: '.os-button[data-collapse]',
+      width: 36,
+      height: 36,
+      padding: 0,
+      at: ['phone'],
+    },
+    {
       name: 'Button md',
       selector: '.os-button[data-variant="default"][data-size="md"][data-state="rest"]',
       height: 28,

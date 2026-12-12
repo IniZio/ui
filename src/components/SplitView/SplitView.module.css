@@ -1,0 +1,100 @@
+@layer os.components {
+  /* The main column is centred in its track, 720px at most. The side pane sticks under the pane's header
+     bar. The hairline between them is a gradient one hairline wide that runs the full height of the page,
+     drawn just inside the main track at the pane's edge. The tabs are for a phone only. */
+  .root {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 260px;
+    align-items: start;
+    min-height: calc(100% - var(--os-h-title-bar));
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .root::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 260px;
+    width: var(--os-hair);
+    background: linear-gradient(var(--os-line), var(--os-line));
+    pointer-events: none;
+  }
+  .main {
+    display: grid;
+    align-content: start;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 720px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 16px 24px 40px;
+  }
+  .head {
+    min-width: 0;
+  }
+  .tabs {
+    display: none;
+  }
+  .body {
+    display: grid;
+    align-content: start;
+    gap: var(--os-space-5);
+    min-width: 0;
+  }
+  .side {
+    position: sticky;
+    top: var(--os-h-title-bar);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: 0 16px 16px;
+  }
+
+  /* From 640 to 1023px wide the pane narrows to 240px and the column pads 20px at its sides. */
+  @media (640px <= width < 1024px) {
+    .root {
+      grid-template-columns: minmax(0, 1fr) 240px;
+    }
+    .root::before {
+      right: 240px;
+    }
+    .main {
+      padding: 16px 20px 40px;
+    }
+  }
+
+  /* Below 640px wide the two stack and the segmented tabs show one at a time, the main column first. The
+     selected tab decides, so the plain page and the React one switch the same way. */
+  @media (width < 640px) {
+    .root {
+      display: block;
+    }
+    .root::before {
+      display: none;
+    }
+    .main {
+      max-width: none;
+      padding: 12px 16px 16px;
+    }
+    .tabs {
+      display: block;
+      padding: 12px 0 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .body {
+      padding-top: 8px;
+    }
+    .side {
+      position: static;
+      display: none;
+    }
+    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .body {
+      display: none;
+    }
+    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .side {
+      display: block;
+    }
+  }
+}

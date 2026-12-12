@@ -14,8 +14,12 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'childre
   summary?: ReactNode;
   /** The end of the row: a time, a count or a Badge. */
   meta?: ReactNode;
-  /** row keeps one line. stacked puts the summary under the title, for comments. inbox is a 44px row of a title over a one-line preview, with the status mark and the time in fixed columns. */
-  layout?: 'row' | 'stacked' | 'inbox';
+  /** row keeps one line. stacked puts the summary under the title, for comments. inbox is a 44px row of a title over a one-line preview, with the status mark and the time in fixed columns. step is a row of a framed list of steps: the mark, a code, the title, the meta and a trailing avatar, split by hairlines; below 640px wide the title wraps and the meta moves under it. */
+  layout?: 'row' | 'stacked' | 'inbox' | 'step';
+  /** A step row only: a short reference before the title, such as a step number, in a 68px column. Below 640px wide it is left out. */
+  code?: ReactNode;
+  /** A step row only: what ends the row after the meta, such as an Avatar. */
+  trailing?: ReactNode;
   /** An inbox row only: a mark between the text and the time, such as a Status glyph. It has a 20px column so marks line up. */
   status?: ReactNode;
   /** An inbox row only: marks the row unread. A dot sits in the margin before it and the title takes the strong weight. */
@@ -44,6 +48,8 @@ export function ListItem({
   summary,
   meta,
   status,
+  code,
+  trailing,
   unread = false,
   actions,
   layout = 'row',
@@ -57,10 +63,12 @@ export function ListItem({
   const parts = (
     <>
       {leading ? <span className={s.leading}>{leading}</span> : null}
+      {code ? <span className={s.code}>{code}</span> : null}
       <span className={s.title}>{title}</span>
       {summary ? <span className={s.summary}>{summary}</span> : null}
       {status ? <span className={s.status}>{status}</span> : null}
       {meta ? <span className={s.meta}>{meta}</span> : null}
+      {trailing ? <span className={s.trailing}>{trailing}</span> : null}
     </>
   );
   const row = { ...rest, className: s.row, 'data-layout': layout };

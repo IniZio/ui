@@ -88,6 +88,7 @@ os-input-group-start
 os-kbd
 os-list
 os-list-actions
+os-list-code
 os-list-item
 os-list-leading
 os-list-meta
@@ -95,6 +96,7 @@ os-list-row
 os-list-status
 os-list-summary
 os-list-title
+os-list-trailing
 os-list-unread
 os-menu-backdrop
 os-menu-check
@@ -113,6 +115,7 @@ os-meter
 os-meter-bar
 os-meter-value
 os-page
+os-page-actions
 os-page-body
 os-page-foot
 os-page-foot-end
@@ -190,6 +193,12 @@ os-sidebar-person-name
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton
+os-split-view
+os-split-view-body
+os-split-view-head
+os-split-view-main
+os-split-view-side
+os-split-view-tabs
 os-stat
 os-stat-delta
 os-stat-figure

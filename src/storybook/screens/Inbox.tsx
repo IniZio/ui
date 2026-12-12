@@ -168,24 +168,26 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
           />
         </div>
         <div className="scr-ibar">
-          <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
-            <TabsList label="Inbox views">
-              <TabsTab value="all" count={count('all')}>
-                All
-              </TabsTab>
-              <TabsTab value="needs" count={count('needs')}>
-                Needs you
-              </TabsTab>
-              <TabsTab value="mentions" count={count('mentions')}>
-                Mentions
-              </TabsTab>
-              <TabsTab value="failures" count={count('failures')}>
-                Failures
-              </TabsTab>
-            </TabsList>
-          </Tabs>
-          <span className="scr-cluster">
-            <Button size="sm" shortcut={['F']}>
+          <div className="scr-scroll-x">
+            <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
+              <TabsList label="Inbox views">
+                <TabsTab value="all" count={count('all')}>
+                  All
+                </TabsTab>
+                <TabsTab value="needs" count={count('needs')}>
+                  Needs you
+                </TabsTab>
+                <TabsTab value="mentions" count={count('mentions')}>
+                  Mentions
+                </TabsTab>
+                <TabsTab value="failures" count={count('failures')}>
+                  Failures
+                </TabsTab>
+              </TabsList>
+            </Tabs>
+          </div>
+          <span className="scr-ibar-end">
+            <Button size="sm" shortcut={['F']} collapse>
               <Icon name="list-filter" />
               Filter
             </Button>
@@ -194,7 +196,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
               align="end"
               label="Inbox display options"
               trigger={
-                <Button size="sm" shortcut={['V']}>
+                <Button size="sm" shortcut={['V']} collapse>
                   <Icon name="sliders" />
                   Display
                 </Button>

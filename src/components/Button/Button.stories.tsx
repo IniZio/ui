@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Icon } from '../Icon';
 import { Button } from './Button';
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'] as const;
@@ -55,6 +56,16 @@ export const AllVariants: Story = {
           )),
         ]),
       )}
+      <span>collapse · sm</span>
+      <Button size="sm" collapse>
+        <Icon name="sliders" />
+        Display
+      </Button>
+      <span />
+      <span />
+      <span />
+      <span />
+      <span />
     </div>
   ),
   parameters: {

@@ -89,18 +89,27 @@
     width: auto;
   }
   @container (max-width: 448px) {
-    .root[data-layout='auto'] .row {
+    .root[data-layout='auto']:not(
+        :has(.control > :is([class~='os-switch'], [class~='os-checkbox']))
+      )
+      .row {
       flex-direction: column;
       align-items: stretch;
       justify-content: flex-start;
       gap: var(--os-space-2);
       min-height: 0;
     }
-    .root[data-layout='auto'] .control,
-    .root[data-layout='auto'][data-control='field'] .control {
+    .root[data-layout='auto']:not(
+        :has(.control > :is([class~='os-switch'], [class~='os-checkbox']))
+      )
+      .control {
+      align-items: stretch;
       justify-content: stretch;
       justify-items: stretch;
       width: auto;
+    }
+    .root[data-layout='auto'] .group {
+      justify-content: stretch;
     }
   }
   @media (pointer: coarse) {
