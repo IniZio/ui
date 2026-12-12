@@ -3,11 +3,13 @@ import { measure, tokensOf } from '../contrast.ts';
 import { PAIRS } from '../contrast-pairs.ts';
 import { MATRIX } from '../env.ts';
 import { openTokens } from '../pages.ts';
-import { record } from '../record.ts';
+import { attachData } from '../gate-data.ts';
+import { keyAt, record } from '../record.ts';
 
 for (const { theme, scheme } of MATRIX) {
   test(`G4 contrast: ${theme}/${scheme}`, async ({ page }, info) => {
-    record(info, { gate: 'G4 contrast', component: '-', rendering: '-', theme, scheme });
+    const check = { gate: 'G4 contrast', component: '-', rendering: '-', theme, scheme } as const;
+    record(info, check);
     await openTokens(page, theme, scheme);
     const resolved = await page.evaluate((names) => {
       const probe = document.createElement('i');
@@ -36,6 +38,14 @@ for (const { theme, scheme } of MATRIX) {
 
     const measured = measure(resolved);
     info.annotations.push({ type: 'pairs', description: String(measured.length) });
+    await attachData(info, keyAt(info, check), {
+      kind: 'contrast',
+      pairs: measured.map((m) => ({
+        pair: m.pair,
+        ratio: Math.round(m.ratio * 100) / 100,
+        min: m.min,
+      })),
+    });
     const failing = measured
       .filter((m) => m.ratio < m.min)
       .map((m) => `${m.pair} = ${m.ratio.toFixed(2)}, needs ${m.min}`);
