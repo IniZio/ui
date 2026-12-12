@@ -16,7 +16,7 @@ No theme changes these.
 - **Type is 13/18 in rows and 13/20 in prose.** The face is Inter. Size and weight carry rank, not colour. Weights are 400 for running text and controls, 480 on names, labels and buttons, and 560 on headings. Headings track tighter as they grow. See [Type](#type).
 - **One temperature.** Every neutral is one hue and one chroma, `--k-hue` and `--k-chroma`. Fills, rings and hairlines are the ink at an alpha, so they sit right on the page, a pane and a menu alike. Shadows take the hue at a higher chroma.
 - **The accent has one job.** It colours the focus ring and links. Checked boxes, switches, meters and the selected fill are ink (`--os-ink`, L 0.205). Status keeps its own fixed hues on the mark only, and the label stays in text colour.
-- **Control sizes and radius steps.** A control is 28px high, a small control 24px, and a text input in a form 32px. A control's side padding is 10px and its glyph 14px. Radius steps are 3, 4, 6, 8 and 12px. See [Shape and size](#shape-and-size).
+- **Control sizes and radius steps.** A control is 28px high, a small control 24px, and a text input in a form 32px. A control's side padding is 10px and its glyph 14px. Radius steps are 3, 4, 6, 8 and 12px. See [Shape and size](#shape-and-size). A finger gets larger sizes, in [Touch and width](#touch-and-width).
 - **Selection is a soft fill.** A selected row or tab is the ink at 6.5% behind it, with ink text. The current sidebar item is a raised white chip. Text, status marks and meter fills keep their colour.
 - **Dark is built, not inverted.** The page is L 0.165, a pane L 0.2 and a floating thing L 0.235, so a higher step is a lighter surface. Edges are drawn with light. Rings are white at 6 to 12%, and every raised surface gains a faint top highlight. Contact shadows deepen to 16 to 36% black. Status hues lift their lightness.
 - **State changes are quick.** Fills, colours and shadows change over 150ms on `cubic-bezier(0.4, 0, 0.2, 1)`. Movement uses the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. A ghost or icon press scales to 0.97 over 150ms and releases. A switch thumb slides over 150ms. Hover and the focus ring appear at once and fade out over 150ms. Overlays enter on the ease-out and leave faster. A menu grows from 0.96 at its trigger's side over 180ms and leaves over 120ms. A tooltip grows from 0.97 over 125ms and leaves over 90ms. The first tooltip waits 600ms, and the next one within 400ms shows at once. A dialog grows from 0.96 with its scrim over 260ms and leaves over 180ms. A side sheet slides over the same times. A toast rises from below over 400ms on `ease`. It leaves over 200ms, dropping 8px to 0.98. A menu, dialog or sheet opened or closed from the keyboard does not animate. Reduced motion keeps the fades and drops every movement. It removes the press scale, the growth and the slide. Only transform and opacity move on overlays, and nothing animates layout. A change is never delayed to animate it.
@@ -91,6 +91,40 @@ Never:
 A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
 
 Gaps sit on a 4px scale. Sizes are in the [token table](#tokens). The density gate checks the sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
+
+## Touch and width
+
+Two conditions adapt the look, and they are separate. A narrow desktop window gets the phone layout with mouse sizes. A tablet with a trackpad keeps mouse sizes.
+
+| Condition | Query                                                                     | Changes                                                        |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Width     | `@media (width < 640px)` phone, `@media (640px <= width < 1024px)` tablet | Layout: the drawer, the rail, list rows, bottom sheets.        |
+| Pointer   | `@media (pointer: coarse)`                                                | Sizes: the size and type tokens below take their touch values. |
+
+Under a coarse pointer the size tokens change in [tokens.css](../src/styles/tokens.css), so a component that reads them follows without a rule of its own.
+
+| Role                                       | Mouse                             | Touch            |
+| ------------------------------------------ | --------------------------------- | ---------------- |
+| Control, small control                     | 28, 24                            | 36, 36           |
+| Text input in a form                       | 32                                | 44               |
+| Table and list row, column head, menu item | 36, 28, 28                        | 44, 44, 44       |
+| Sidebar item                               | 28                                | 40               |
+| Toolbar row                                | 40                                | 48               |
+| Badge                                      | 20                                | 22               |
+| Avatar small, medium                       | 20, 24                            | 24, 28           |
+| Glyph                                      | 14                                | 16               |
+| Checkbox                                   | 14                                | 18               |
+| Switch track, knob, travel                 | 28 by 16, 12, 12                  | 36 by 20, 16, 16 |
+| Control side padding                       | 10                                | 12               |
+| Body, label and section text               | 13 / 18 in rows, 13 / 20 in prose | 15 / 20          |
+| Small text                                 | 12 / 16                           | 13 / 18          |
+| Text in an input, select or text area      | 13                                | 16               |
+
+- **Every target takes a 44 by 44 tap.** A control stays 36 to the eye. Its hit area reaches `--os-hit` (44px) on each axis, usually through a centred pseudo-element. A text input cannot grow its hit area that way, so a field is 44 high. A link inside a sentence is exempt, as WCAG 2.5.5 allows.
+- **Field text is 16px.** Safari on iOS zooms into a focused field whose text is under 16px. Inputs, selects and text areas read `--os-text-field`.
+- **Bars and sheets clear the safe area.** Anything pinned to a screen edge pads by `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom` or `--os-safe-left`. They read `env(safe-area-inset-*)` and are 0 without a notch. A product page sets `viewport-fit=cover` to receive them.
+
+The gates run every component at desktop, at a tablet of 820 by 1180 and at a phone of 390 by 844. The tablet and phone have a coarse pointer. The hit-area gate measures every target where a tap lands.
 
 ## Status marks
 
@@ -171,8 +205,11 @@ Components read only these. A theme never sets one.
 |           | `--os-h-pane-head`, `--os-h-title-bar`, `--os-w-sidebar`, `--os-h-nav`, `--os-pad-side`                                                          | Card head 48px, top bar 48px, sidebar 220px wide with 28px items and an 8px inset.                                    |
 |           | `--os-glyph`, `--os-h-meter`, `--os-h-menu-item`, `--os-h-badge`, `--os-h-key`                                                                   | Icon 14px, meter track 5px high, menu item 28px, badge 20px, key 18px.                                                |
 |           | `--os-size-avatar-sm`, `--os-size-avatar-md`, `--os-size-avatar-lg`                                                                              | Avatar 20px, 24px and 32px.                                                                                           |
+|           | `--os-size-check`, `--os-switch-w`, `--os-switch-h`, `--os-switch-knob`, `--os-switch-travel`                                                    | Checkbox 14px. Switch track 28 by 16px, knob 12px, travel 12px.                                                       |
+|           | `--os-hit`, `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom`, `--os-safe-left`                                                             | Touch hit area 44px. The screen's safe-area insets, 0 without a notch.                                                |
 |           | `--os-pad-pane`, `--os-pad-dialog`, `--os-gap-section`                                                                                           | Pane padding 16px, dialog and side sheet padding 20px, the gap under a section title 8px.                             |
 | Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text face and title face from the knobs. Mono is Geist Mono.                                                          |
+|           | `--os-text-field`                                                                                                                                | Text in an input, select or text area. Body size, 16px under a coarse pointer.                                        |
 |           | `--os-text-body`, `--os-lh-body`, `--os-lh-row`, `--os-weight-ui`                                                                                | Body 13 / 20 in prose and 13 / 18 in rows. Controls and nav at 400.                                                   |
 |           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 18 at 480.                                                                                                 |
 |           | `--os-text-small`, `--os-lh-small`                                                                                                               | Small 12 / 16.                                                                                                        |
