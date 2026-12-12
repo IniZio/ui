@@ -12,6 +12,9 @@
     gap: 2px;
   }
   .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     flex: none;
     height: var(--os-h-control);
     padding: 0 var(--os-pad-control);
@@ -49,6 +52,14 @@
   .tab[data-disabled] {
     background: transparent;
     color: var(--os-disabled);
+  }
+  .count {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .tab:where(:disabled, [aria-disabled='true'], [data-disabled]) .count {
+    color: inherit;
   }
   .panel {
     padding-top: 12px;

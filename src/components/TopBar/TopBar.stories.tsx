@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ReactElement } from 'react';
 import '../../storybook/specimen.css';
+import { Breadcrumb } from '../Breadcrumb';
+import { Button } from '../Button';
 import { IconButton } from '../IconButton';
-import { TopBar } from './TopBar';
+import { TopBar, type TopBarCanvasProps } from './TopBar';
 
 const meta = {
   title: 'Base Components/Navigation/TopBar',
-  component: TopBar,
+  component: TopBar as (props: TopBarCanvasProps) => ReactElement,
   parameters: { layout: 'fullscreen' },
   args: {
     brand: 'Console',
@@ -23,7 +26,7 @@ const meta = {
     links: { control: 'object' },
     end: { control: false },
   },
-} satisfies Meta<typeof TopBar>;
+} satisfies Meta<TopBarCanvasProps>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -31,25 +34,57 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** One bar with a link in each state: current, rest, hover, pressed and focus. */
-export const AllVariants: Story = {
-  render: (args) => (
+function PaneBar() {
+  return (
     <TopBar
-      {...args}
-      links={[
-        { label: 'Current', href: '#', current: true, 'data-state': 'current' },
-        { label: 'Rest', href: '#', 'data-state': 'rest' },
-        { label: 'Hover', href: '#', 'data-state': 'hover' },
-        { label: 'Pressed', href: '#', 'data-state': 'pressed' },
-        { label: 'Focus', href: '#', 'data-state': 'focus' },
-      ]}
+      variant="pane"
+      start={
+        <>
+          <IconButton label="Toggle sidebar" icon="panel-left" />
+          <Breadcrumb items={[{ label: 'Runs', href: '#' }]} current="#1505 Refund webhooks" />
+          <IconButton label="Favourite" icon="star-fill" aria-pressed />
+        </>
+      }
       end={
         <>
-          <IconButton label="Notifications" icon="bell" />
+          <Button size="md">Rerun</Button>
           <IconButton label="More" icon="dots" />
         </>
       }
     />
+  );
+}
+
+/** The same bar as a page header inside the pane: a sidebar toggle, the breadcrumb and a pressed favourite at the start, an action and a more button at the end. It sticks to the top of the pane that scrolls and draws its hairline once rows have moved under it. */
+export const Pane: Story = {
+  render: () => <PaneBar />,
+  parameters: { controls: { disable: true } },
+};
+
+/** One bar with a link in each state: current, rest, hover, pressed and focus, then the pane header bar. */
+export const AllVariants: Story = {
+  render: (args) => (
+    <>
+      <TopBar
+        {...args}
+        links={[
+          { label: 'Current', href: '#', current: true, 'data-state': 'current' },
+          { label: 'Rest', href: '#', 'data-state': 'rest' },
+          { label: 'Hover', href: '#', 'data-state': 'hover' },
+          { label: 'Pressed', href: '#', 'data-state': 'pressed' },
+          { label: 'Focus', href: '#', 'data-state': 'focus' },
+        ]}
+        end={
+          <>
+            <IconButton label="Notifications" icon="bell" />
+            <IconButton label="More" icon="dots" />
+          </>
+        }
+      />
+      <main>
+        <PaneBar />
+      </main>
+    </>
   ),
   parameters: {
     controls: { disable: true },

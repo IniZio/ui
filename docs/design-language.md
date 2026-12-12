@@ -29,24 +29,26 @@ The contrast gate holds every theme in light and dark.
 - Text holds 4.5:1 on the page, a pane, a float and the hover, pressed, selected and tone fills. It holds 4.5:1 on a field, a well, the frame, the current sidebar item and a badge. It holds 4.5:1 on a button, a key and the tooltip.
 - The focus ring and a field's invalid edge hold 3:1, on the page, a pane, a float and the recessed fills.
 - A field's resting ring is a faint 11% ring and is not held to 3:1. The label and its place identify the field.
-- A mark that alone carries meaning, such as the breadcrumb chevron, uses `--os-line-strong` and holds 3:1.
+- A mark that alone carries meaning, such as the breadcrumb slash, uses `--os-line-strong` and holds 3:1.
 - Top-bar steps hold 1.12:1 or more against the step under them.
 
 ## Building a screen
 
 Product code composes components. It writes no colour, font size, border or pixel gap of its own. It reads `--os-space-*` for a gap and `Text` for secondary text.
 
-| Rule                         | Detail                                                                                                                                  |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| Frame                        | The top bar and sidebar sit on the page with no edge. The main region is one pane, inset 8px from the window, and scrolls on its own.   |
-| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                      |
-| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                  |
-| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                      |
-| Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line. |
-| Page                         | Narrow 640, default 960, wide fills. Padding 16, children 20 apart. The foot bar is 48 high and sticks to the bottom.                   |
-| Dialog                       | Title, muted text, then the actions at the end of a footer row.                                                                         |
-| Form layout                  | A 96px label column, 12px gap, the control and its messages in the second column.                                                       |
-| Nesting                      | A table or list placed straight in a card gives up its own frame, so a sheet never sits in a sheet.                                     |
+| Rule                         | Detail                                                                                                                                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frame                        | The top bar and sidebar sit on the page with no edge. The main region is one pane, inset 8px from the window, and scrolls on its own.                                     |
+| Sidebar                      | 220px wide, or the 56px rail: glyphs alone, a tooltip on hover and focus, a count as a dot. Groups fold under a 28px heading. The foot holds the person.                  |
+| Pane header                  | A 48px bar that sticks to the top of the pane: sidebar toggle, breadcrumb and favourite at the start, actions at the end. Its hairline shows only after the pane scrolls. |
+| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                                                        |
+| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                                                    |
+| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                                                        |
+| Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line.                                   |
+| Page                         | Narrow 640, default 960, wide fills. Padding 16, children 20 apart. The foot bar is 48 high and sticks to the bottom.                                                     |
+| Dialog                       | Title, muted text, then the actions at the end of a footer row.                                                                                                           |
+| Form layout                  | A 96px label column, 12px gap, the control and its messages in the second column.                                                                                         |
+| Nesting                      | A table or list placed straight in a card gives up its own frame, so a sheet never sits in a sheet.                                                                       |
 
 Never:
 
@@ -127,7 +129,7 @@ Components read only these. A theme never sets one.
 |           | `--os-on-ink`                                                                                                                                    | The tick on a checked box.                                                                                                               |
 | Edges     | `--os-ring`, `--os-line`, `--os-line-row`                                                                                                        | Pane ring 8% (dark 10%), group hairline 7%, row hairline 5.5%.                                                                           |
 |           | `--os-line-field`, `--os-line-field-hover`                                                                                                       | Field ring 8%, 14% on hover.                                                                                                             |
-|           | `--os-line-strong`                                                                                                                               | A 3:1 mark that alone carries meaning, such as the breadcrumb chevron.                                                                   |
+|           | `--os-line-strong`                                                                                                                               | A 3:1 mark that alone carries meaning, such as the breadcrumb slash.                                                                     |
 |           | `--os-track`, `--os-meter`, `--os-meter-track`                                                                                                   | Switch track off, meter fill and meter track. The ink at 14, 55 and 8%.                                                                  |
 | Selection | `--os-selected`, `--os-selected-hover`, `--os-selected-pressed`                                                                                  | The ink at 6.5, 8 and 10% (dark 9, 11 and 13%).                                                                                          |
 |           | `--os-on-selected`, `--os-selected-line`                                                                                                         | Text on the selected fill, and the edge of a selected tile.                                                                              |

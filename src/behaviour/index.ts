@@ -6,6 +6,7 @@ import { groupHeader } from './group-header';
 import { menu } from './menu';
 import { motion } from './motion';
 import { popover } from './popover';
+import { sidebar } from './sidebar';
 import { tabs } from './tabs';
 import { toast } from './toast';
 import { tooltip } from './tooltip';
@@ -19,6 +20,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   groupHeader,
   menu,
   popover,
+  sidebar,
   tabs,
   toast,
   tooltip,

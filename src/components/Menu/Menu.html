@@ -6,6 +6,16 @@
   <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="default"><svg class="os-icon" aria-hidden="true" data-glyph="pause"><use href="/dist/icons.svg#pause"></use></svg><span class="os-menu-label">Pause</span></div>
   <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="default" aria-keyshortcuts="E"><svg class="os-icon" aria-hidden="true" data-glyph="upload"><use href="/dist/icons.svg#upload"></use></svg><span class="os-menu-label">Export logs</span><span class="os-menu-shortcut" aria-hidden="true"><kbd class="os-kbd" data-variant="auto">E</kbd></span></div>
   <div class="os-menu-separator" role="separator" aria-orientation="horizontal"></div>
+  <div class="os-menu-item" role="menuitem" tabindex="-1" id="os-menu-demo-assign" data-tone="default" aria-haspopup="menu" aria-expanded="false" aria-controls="os-menu-demo-assign-menu"><svg class="os-icon" aria-hidden="true" data-glyph="user"><use href="/dist/icons.svg#user"></use></svg><span class="os-menu-label">Assign to</span><svg class="os-icon os-menu-chevron" aria-hidden="true" data-glyph="chevron-right"><use href="/dist/icons.svg#chevron-right"></use></svg></div>
+  <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="default"><svg class="os-icon" aria-hidden="true" data-glyph="clock"><use href="/dist/icons.svg#clock"></use></svg><span class="os-menu-label">Timeout</span><span class="os-menu-value">10 min</span></div>
+  <div class="os-menu-item" role="menuitemcheckbox" tabindex="-1" aria-checked="true" data-tone="default"><span class="os-menu-label">Show passed</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+  <div class="os-menu-item" role="menuitemcheckbox" tabindex="-1" aria-checked="false" data-tone="default"><span class="os-menu-label">Show empty groups</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+  <div role="group" aria-labelledby="os-menu-demo-sort">
+    <div class="os-menu-heading" id="os-menu-demo-sort" aria-hidden="true">Sort by</div>
+    <div class="os-menu-item" role="menuitemradio" tabindex="-1" aria-checked="true" data-tone="default"><span class="os-menu-label">Updated</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+    <div class="os-menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-tone="default"><span class="os-menu-label">Priority</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+  </div>
+  <div class="os-menu-separator" role="separator" aria-orientation="horizontal"></div>
   <div role="group" aria-labelledby="os-menu-demo-move">
     <div class="os-menu-heading" id="os-menu-demo-move" aria-hidden="true">Move to</div>
     <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="default"><svg class="os-icon" aria-hidden="true" data-glyph="box"><use href="/dist/icons.svg#box"></use></svg><span class="os-menu-label">Archive</span></div>
@@ -13,4 +23,11 @@
   </div>
   <div class="os-menu-separator" role="separator" aria-orientation="horizontal"></div>
   <div class="os-menu-item" role="menuitem" tabindex="-1" data-tone="danger"><span class="os-menu-label">Delete run</span></div>
+</div>
+<div id="os-menu-demo-assign-menu" class="os-menu-popup" popover role="menu" tabindex="-1" aria-labelledby="os-menu-demo-assign" data-submenu="">
+  <div role="group">
+    <div class="os-menu-item" role="menuitemradio" tabindex="-1" aria-checked="true" data-tone="default"><span class="os-menu-label">Sam Kade</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+    <div class="os-menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-tone="default"><span class="os-menu-label">Ines Varga</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+    <div class="os-menu-item" role="menuitemradio" tabindex="-1" aria-checked="false" data-tone="default"><span class="os-menu-label">Dov Almeida</span><span class="os-menu-check"><svg class="os-icon" aria-hidden="true" data-glyph="tick"><use href="/dist/icons.svg#tick"></use></svg></span></div>
+  </div>
 </div>

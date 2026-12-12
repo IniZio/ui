@@ -11,28 +11,47 @@ export type TopBarLink = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> 
   current?: boolean;
 } & DataAttributes;
 
-export type TopBarProps = Omit<ComponentProps<'header'>, 'children'> & {
+type TopBarBase = Omit<ComponentProps<'header'>, 'children'> & {
+  /** Right-hand slot for glyph buttons and account controls. */
+  end?: ReactNode;
+};
+
+/** The title bar on the canvas: brand, main navigation with a current link, and a right-hand slot. */
+export type TopBarCanvasProps = TopBarBase & {
+  variant?: 'canvas';
   /** Product name or logo, set in the brand face. */
   brand: ReactNode;
   /** Main navigation links, in order. */
   links?: TopBarLink[];
   /** Accessible name of the navigation landmark. */
   navLabel?: string;
-  /** Right-hand slot for glyph buttons and account controls. */
-  end?: ReactNode;
 };
 
-/** The 52px title bar on the canvas: brand, main navigation with a current link, and a right-hand slot. */
-export function TopBar({
-  brand,
-  links = [],
-  navLabel = 'Main',
-  end,
-  className,
-  ...rest
-}: TopBarProps) {
+/** The header bar of a page inside the pane: it sticks to the top as the pane scrolls and draws its bottom hairline once content has moved under it. */
+export type TopBarPaneProps = TopBarBase & {
+  variant: 'pane';
+  /** Left-hand slot, such as a sidebar toggle, a Breadcrumb and a favourite button. */
+  start?: ReactNode;
+};
+
+export type TopBarProps = TopBarCanvasProps | TopBarPaneProps;
+
+/** A 48px bar. On the canvas it carries the brand and main navigation. In the pane it is the page's header: a start slot, an end slot and a hairline that shows only after the pane scrolls. */
+export function TopBar(props: TopBarProps) {
+  if (props.variant === 'pane') {
+    const { variant, start, end, className, ...rest } = props;
+    return (
+      <header {...rest} className={cx(s.root, className)} data-variant={variant}>
+        <div className={s.inner}>
+          {start && <div className={s.start}>{start}</div>}
+          {end && <div className={s.end}>{end}</div>}
+        </div>
+      </header>
+    );
+  }
+  const { brand, links = [], navLabel = 'Main', end, className, variant, ...rest } = props;
   return (
-    <header {...rest} className={cx(s.root, className)}>
+    <header {...rest} className={cx(s.root, className)} data-variant={variant}>
       <div className={s.inner}>
         <span className={s.brand}>{brand}</span>
         {links.length > 0 && (

@@ -1,1 +1,9 @@
-export { Sidebar, type SidebarProps } from './Sidebar';
+export {
+  Sidebar,
+  SidebarPerson,
+  type SidebarDot,
+  type SidebarGroup,
+  type SidebarLink,
+  type SidebarPersonProps,
+  type SidebarProps,
+} from './Sidebar';

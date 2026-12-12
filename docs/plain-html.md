@@ -199,6 +199,10 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - Enter, Space or a click runs an item, closes the menu and returns focus to the trigger. Tab does the same without running anything.
 - os.js keeps `aria-expanded` on the trigger in step with the menu.
 - An item can be any element with `role="menuitem"`, such as a `div` with `hx-post` or an `a` with `href`.
+- A submenu is a second `popover` with `role="menu"` and `data-submenu`. Its item carries `aria-haspopup="menu"`, `aria-expanded` and `aria-controls` naming it. ArrowRight, Enter, Space or hover opens it on the item beside it. ArrowLeft or Escape closes it and returns focus to the item.
+- A checkbox or radio item uses `role="menuitemcheckbox"` or `"menuitemradio"` with `aria-checked`, and keeps the menu open. A radio item clears the others in its `role="group"`.
+- A letter moves focus to the next item whose label starts with the letters typed in the last half second.
+- A sidebar group heading is a `button` with `aria-expanded` and `aria-controls` naming its list. os.js flips both and hides the list.
 
 ## Tabs
 
@@ -381,5 +385,5 @@ Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker command
 - A swap while a popup is open is untested.
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
 - There is no select-like popup. Use the native `<select>`.
-- A menu has no submenus, checkbox or radio items, or typeahead.
+- A submenu flips to the other side near the window edge through CSS alone. It has no hover grace area, so a pointer crossing from the item to the submenu can close it on the way.
 - An icon button's tooltip repeats its `aria-label` through `aria-describedby`. A screen reader may say the name twice.

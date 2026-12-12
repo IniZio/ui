@@ -1,7 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Button } from '../Button/Button';
-import { Menu, MenuGroup, MenuItem, MenuSeparator } from './Menu';
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+  MenuSubmenu,
+} from './Menu';
 
 const items = (
   <>
@@ -12,6 +21,23 @@ const items = (
     <MenuItem icon="upload" shortcut={['E']}>
       Export logs
     </MenuItem>
+    <MenuSeparator />
+    <MenuSubmenu label="Assign to" icon="user">
+      <MenuRadioGroup defaultValue="sam">
+        <MenuRadioItem value="sam">Sam Kade</MenuRadioItem>
+        <MenuRadioItem value="ines">Ines Varga</MenuRadioItem>
+        <MenuRadioItem value="dov">Dov Almeida</MenuRadioItem>
+      </MenuRadioGroup>
+    </MenuSubmenu>
+    <MenuItem icon="clock" value="10 min">
+      Timeout
+    </MenuItem>
+    <MenuCheckboxItem defaultChecked>Show passed</MenuCheckboxItem>
+    <MenuCheckboxItem>Show empty groups</MenuCheckboxItem>
+    <MenuRadioGroup label="Sort by" defaultValue="updated">
+      <MenuRadioItem value="updated">Updated</MenuRadioItem>
+      <MenuRadioItem value="priority">Priority</MenuRadioItem>
+    </MenuRadioGroup>
     <MenuSeparator />
     <MenuGroup label="Move to">
       <MenuItem icon="box">Archive</MenuItem>
