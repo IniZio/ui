@@ -46,6 +46,21 @@ export default {
       padding: 16,
       radius: 'sheet',
     },
+    {
+      name: 'Stat good delta mark',
+      selector: '.os-stat-delta[data-tone="good"] > svg',
+      color: 'ok',
+    },
+    {
+      name: 'Stat bad delta mark',
+      selector: '.os-stat-delta[data-tone="bad"] > svg',
+      color: 'bad',
+    },
+    {
+      name: 'Stat neutral delta mark',
+      selector: '.os-stat-delta[data-tone="neutral"] > svg',
+      color: 'muted',
+    },
   ],
   slots: ['.os-stat-label', '.os-stat-value', '.os-stat-unit'],
 } satisfies ComponentGates;

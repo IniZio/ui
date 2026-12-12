@@ -27,6 +27,16 @@ export default {
       lineHeight: 18,
       coarse: { fontSize: 16, lineHeight: 20 },
     },
+    {
+      name: 'InputGroup disabled',
+      selector: '.os-input-group[data-disabled]',
+      color: 'disabled',
+    },
+    {
+      name: 'InputGroup disabled control',
+      selector: '.os-input-group-control:disabled',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'focus'],
 } satisfies ComponentGates;

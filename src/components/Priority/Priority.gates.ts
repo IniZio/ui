@@ -25,6 +25,36 @@ export default {
       fontWeight: 400,
       coarse: { fontSize: 15, height: 20, lineHeight: 20 },
     },
+    {
+      name: 'Priority none',
+      selector: '.os-priority:not([data-text])[data-level="none"]',
+      color: 'faint',
+    },
+    {
+      name: 'Priority set',
+      selector: '.os-priority:not([data-text]):not([data-level="none"])',
+      color: 'muted',
+    },
+    {
+      name: 'Priority label',
+      selector: '.os-priority[data-text]:not([data-level="none"])',
+      color: 'text',
+    },
+    {
+      name: 'Priority label mark',
+      selector: '.os-priority[data-text]:not([data-level="none"]) > svg',
+      color: 'muted',
+    },
+    {
+      name: 'Priority none label',
+      selector: '.os-priority[data-text][data-level="none"]',
+      color: 'muted',
+    },
+    {
+      name: 'Priority none label mark',
+      selector: '.os-priority[data-text][data-level="none"] > svg',
+      color: 'faint',
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

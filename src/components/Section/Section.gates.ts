@@ -38,6 +38,16 @@ export default {
       radius: 'sheet',
       phone: { padding: { left: 12, right: 12 } },
     },
+    {
+      name: 'Section title',
+      selector: '.os-section[data-tone="default"] .os-section-title',
+      color: 'muted',
+    },
+    {
+      name: 'Section danger title',
+      selector: '.os-section[data-tone="danger"] .os-section-title',
+      color: 'bad',
+    },
   ],
   slots: ['.os-section-body', '.os-section-actions'],
 } satisfies ComponentGates;

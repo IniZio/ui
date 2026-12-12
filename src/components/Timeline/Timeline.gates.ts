@@ -59,6 +59,21 @@ export default {
       lineHeight: 20,
       coarse: { fontSize: 13 },
     },
+    {
+      name: 'Timeline bad glyph',
+      selector: '.os-timeline-glyph[data-tone="bad"]',
+      color: 'bad',
+    },
+    {
+      name: 'Timeline info glyph',
+      selector: '.os-timeline-glyph[data-tone="info"]',
+      color: 'info',
+    },
+    {
+      name: 'Timeline neutral glyph',
+      selector: '.os-timeline-glyph[data-tone="neutral"]',
+      color: 'icon',
+    },
   ],
   slots: ['.os-timeline-text'],
 } satisfies ComponentGates;
