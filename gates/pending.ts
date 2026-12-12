@@ -118,13 +118,6 @@ export const PENDING: readonly Pending[] = [
   },
   {
     gate: 'G1 parity',
-    component: 'Dialog',
-    viewports: ['phone'],
-    reason:
-      'the open dialog sits 2px apart in the two renderings at phone width; bottom sheets are a later slice',
-  },
-  {
-    gate: 'G1 parity',
     component: 'Tooltip',
     viewports: ['phone'],
     reason:

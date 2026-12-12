@@ -139,4 +139,13 @@
   .close:active {
     background: var(--os-pressed);
   }
+
+  /* Below 640px wide the stack spans the width, 8px in from both sides and above the safe area. */
+  @media (width < 640px) {
+    .viewport {
+      inset: auto calc(8px + var(--os-safe-right)) calc(8px + var(--os-safe-bottom))
+        calc(8px + var(--os-safe-left));
+      width: auto;
+    }
+  }
 }

@@ -95,6 +95,7 @@ os-list-status
 os-list-summary
 os-list-title
 os-list-unread
+os-menu-backdrop
 os-menu-check
 os-menu-chevron
 os-menu-description
@@ -127,6 +128,7 @@ os-panel-body
 os-panel-foot
 os-panel-head
 os-panel-title
+os-popover-backdrop
 os-popover-footer
 os-popover-popup
 os-popover-positioner
@@ -300,6 +302,9 @@ os-workspace-switcher-name
 --os-frame-ring
 --os-gap-section
 --os-glyph
+--os-grabber
+--os-grabber-h
+--os-grabber-w
 --os-h-badge
 --os-h-control
 --os-h-control-sm
@@ -429,6 +434,8 @@ os-workspace-switcher-name
 --os-shadow-track
 --os-shadow-track-on
 --os-shadow-well
+--os-sheet-gap
+--os-sheet-rise
 --os-size-avatar-lg
 --os-size-avatar-md
 --os-size-avatar-sm

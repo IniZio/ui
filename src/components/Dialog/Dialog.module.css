@@ -130,4 +130,67 @@
     margin: 16px calc(var(--os-pad-dialog) * -1) calc(var(--os-pad-dialog) * -1);
     padding: 0 16px 0 var(--os-pad-dialog);
   }
+
+  /* Below 640px wide the dialog is a bottom sheet: full width, on the bottom edge, the dialog corner on
+     top, the float shadow, and 48px short of the top. The grabber sits on the frame above the card; the
+     body scrolls inside; the actions share the row and clear the safe area. It rises 16px as it fades in. */
+  @media (width < 640px) {
+    .popup {
+      inset: auto 0 0;
+      display: flex;
+      flex-direction: column;
+      width: auto;
+      max-width: none;
+      max-height: calc(100dvh - var(--os-sheet-gap));
+      margin: 0;
+      padding-top: calc(var(--os-pad-dialog) + 12px);
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+      box-shadow: var(--os-shadow-float);
+      transform-origin: bottom center;
+    }
+    .popup::before {
+      inset: 16px 4px calc(22px + var(--os-h-control) + var(--os-safe-bottom));
+    }
+    .popup::after {
+      content: '';
+      position: absolute;
+      top: var(--os-space-2);
+      left: 50%;
+      width: var(--os-grabber-w);
+      height: var(--os-grabber-h);
+      margin-left: calc(var(--os-grabber-w) / -2);
+      border-radius: calc(var(--os-grabber-h) / 2);
+      background: var(--os-grabber);
+      pointer-events: none;
+    }
+    .title,
+    .text,
+    .actions {
+      flex: none;
+    }
+    .body {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+    .actions {
+      height: auto;
+      padding: 10px 16px calc(12px + var(--os-safe-bottom)) var(--os-pad-dialog);
+    }
+    .actions > button:where([class^='os-'], [class*=' os-']) {
+      flex: 1;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .popup[data-starting-style],
+      .popup[data-ending-style],
+      dialog.popup:not([open]) {
+        transform: translateY(var(--os-sheet-rise));
+      }
+      @starting-style {
+        dialog.popup[open] {
+          transform: translateY(var(--os-sheet-rise));
+        }
+      }
+    }
+  }
 }

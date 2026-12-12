@@ -91,11 +91,13 @@ function pairChecks(c: Exclude<Component, { kind: 'broken' }>, at: At): CheckAt[
   ];
 }
 
+/** The renderings the keyboard gate runs a table on: the story, and for a fixture the page and the page inserted after load. */
+const keyboardRenderings = (c: Exclude<Component, { kind: 'broken' }>): Rendering[] =>
+  c.kind === 'dual' ? ['react', 'html', 'html inserted'] : ['react'];
+
 function onceChecks(c: Exclude<Component, { kind: 'broken' }>): CheckAt[] {
   const dual = c.kind === 'dual';
-  const keyboard: Rendering[] = [];
-  if (c.gates.keyboard)
-    keyboard.push('react', ...(dual ? (['html', 'html inserted'] as const) : []));
+  const keyboard = c.gates.keyboard ? keyboardRenderings(c) : [];
   return [
     ...(dual
       ? [make('G3 csp-source', c.name, 'html', NONE), make('G3 csp-story', c.name, 'react', FIRST)]
@@ -108,7 +110,13 @@ function onceChecks(c: Exclude<Component, { kind: 'broken' }>): CheckAt[] {
 const hitAreaChecks = (c: Exclude<Component, { kind: 'broken' }>): CheckAt[] =>
   renderingsOf(c).map((r) => make('G9 hit-area', c.name, r, FIRST));
 
-/** Coverage, contrast, the source checks and the keyboard do not depend on the viewport: desktop runs them. */
+/** A table of keyboard rows for phone width runs at the phone viewport, where overlays are bottom sheets. */
+const phoneKeyboardChecks = (c: Exclude<Component, { kind: 'broken' }>): CheckAt[] =>
+  c.gates.phoneKeyboard
+    ? keyboardRenderings(c).map((r) => make('G7 keyboard', c.name, r, FIRST))
+    : [];
+
+/** Coverage, contrast, the source checks and the keyboard do not depend on the viewport: desktop runs them. Phone runs a phone keyboard table. */
 function forComponent(c: Component, viewport: Viewport): CheckAt[] {
   const desktop = viewport.name === 'desktop';
   const coverage = desktop ? [make('G5 coverage', c.name, '-', NONE)] : [];
@@ -116,6 +124,7 @@ function forComponent(c: Component, viewport: Viewport): CheckAt[] {
   return [
     ...coverage,
     ...(desktop ? onceChecks(c) : []),
+    ...(viewport.name === 'phone' ? phoneKeyboardChecks(c) : []),
     ...(viewport.coarse ? hitAreaChecks(c) : []),
     ...pairsAt(viewport).flatMap((at) => pairChecks(c, at)),
   ];

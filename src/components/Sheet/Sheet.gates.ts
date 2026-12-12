@@ -12,6 +12,13 @@ export default {
   density: [
     { name: 'Sheet popup', selector: '.os-sheet-popup', padding: 0, border: 0 },
     {
+      name: 'Sheet spans the phone with no corner',
+      selector: '.os-sheet-popup',
+      at: ['phone'],
+      width: 390,
+      radius: 'flat',
+    },
+    {
       name: 'Sheet head',
       selector: '.os-sheet-head',
       height: 56,

@@ -21,6 +21,9 @@ function triggerOf(target: EventTarget | null): HTMLElement | null {
   return tipOf(trigger) ? trigger : null;
 }
 
+/** A finger has no hover, so a coarse pointer shows a tooltip only on keyboard focus. */
+const COARSE = '(pointer: coarse)';
+
 const warm = () =>
   document.querySelector(`${TIP}:popover-open`) !== null || performance.now() - closedAt < WARM;
 
@@ -49,11 +52,11 @@ function hide(trigger: HTMLElement, now: boolean) {
 const within = (node: EventTarget | null, el: Element | null) =>
   node instanceof Node && el !== null && el.contains(node);
 
-/** A control with aria-describedby naming a role=tooltip popover: shown on hover and keyboard focus. */
+/** A control with aria-describedby naming a role=tooltip popover: shown on hover and keyboard focus. Under a coarse pointer, keyboard focus alone shows it. */
 export const tooltip: Behaviour = {
   mouseover(event) {
     const trigger = triggerOf(event.target);
-    if (!trigger || within(event.relatedTarget, trigger)) return;
+    if (!trigger || within(event.relatedTarget, trigger) || matchMedia(COARSE).matches) return;
     clearTimeout(pending);
     if (warm()) show(trigger, true);
     else pending = setTimeout(() => show(trigger, false), DELAY);

@@ -1,5 +1,5 @@
 import type { KeyStep, OpenStep } from './overlay.ts';
-import type { Theme } from './env.ts';
+import type { Theme, ViewportName } from './env.ts';
 import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
@@ -36,6 +36,11 @@ export type CoarseSizes = Partial<
   >
 >;
 
+/** The geometry a phone-width window measures instead of the row's own, where an overlay is a bottom sheet. */
+export type PhoneSizes = Partial<
+  Pick<DensityRow, 'height' | 'width' | 'border' | 'padding' | 'radius' | 'bottom'>
+>;
+
 /** The text sizes a theme may set differently from the row's own, such as a theme's title face. */
 export type ThemeSizes = Partial<
   Pick<DensityRow, 'height' | 'fontSize' | 'lineHeight' | 'fontWeight'>
@@ -53,6 +58,14 @@ export type DensityRow = {
   fontWeight?: number;
   /** Exact values a coarse pointer measures instead of the row's own, at every width. Sizes not named keep the row's values. */
   coarse?: CoarseSizes;
+  /** Exact values the phone viewport measures instead of the row's own and its coarse ones. */
+  phone?: PhoneSizes;
+  /** The viewports that measure the row. Leave out for every viewport. */
+  at?: readonly ViewportName[];
+  /** Measure this pseudo-element of each element, such as the grabber a sheet draws. */
+  pseudo?: '::before' | '::after';
+  /** Distance in px from the element's bottom edge to the bottom of the window. */
+  bottom?: number;
   /** Exact values a theme measures instead of the row's own. Themes not named keep the row's values. */
   themes?: { readonly [T in Theme]?: ThemeSizes };
   border?: Sides;
@@ -86,6 +99,8 @@ export type ComponentGates = {
   open?: OpenStep;
   /** Steps the keyboard gate runs on the story, the fixture, and the fixture inserted after load. */
   keyboard?: readonly KeyStep[];
+  /** Steps the keyboard gate runs the same way at phone width, where the overlay is a bottom sheet. */
+  phoneKeyboard?: readonly KeyStep[];
   /**
    * Selectors of the elements whose children the product passes in. Those children are the host's:
    * the guest gate skips them, and its slot check places host content in each slot and expects

@@ -150,4 +150,20 @@
     padding: 12px 20px;
     border-top: 1px solid var(--os-line);
   }
+
+  /* Below 640px wide the sheet takes the whole width at every size, with no corner, and its head and foot
+     clear the safe area. */
+  @media (width < 640px) {
+    .popup,
+    .popup[data-size] {
+      width: 100%;
+      border-radius: 0;
+    }
+    .head {
+      padding-top: var(--os-safe-top);
+    }
+    .foot {
+      padding-bottom: calc(12px + var(--os-safe-bottom));
+    }
+  }
 }
