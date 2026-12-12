@@ -1,0 +1,64 @@
+@layer os.components {
+  /* The frame is the card corner plus its own padding, so the card inside meets it concentrically. A
+     faint ink step with a hairline ring. The card is paper with the sheet shadow. */
+  .root {
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--os-space-1);
+    border-radius: calc(var(--os-radius-sheet) + var(--os-space-1));
+    background: var(--os-sunken);
+    box-shadow: 0 0 0 1px var(--os-line);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--os-space-3);
+    box-sizing: border-box;
+    min-height: var(--os-h-head);
+    padding: 0 var(--os-space-2);
+  }
+  .head:has(.description) {
+    padding-block: 6px;
+  }
+  .text {
+    min-width: 0;
+  }
+  .title {
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+  }
+  .description {
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--os-space-2);
+  }
+  .body {
+    box-sizing: border-box;
+    padding: 0 var(--os-pad-pane);
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
+  }
+  .root[data-tone='danger'] {
+    background: var(--os-bad-surface);
+    box-shadow: 0 0 0 1px var(--os-bad-line);
+  }
+  .root[data-tone='danger'] .title {
+    color: var(--os-bad);
+  }
+}
