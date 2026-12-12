@@ -9,16 +9,22 @@ const dist = fileURLToPath(new URL('../dist/', import.meta.url));
 
 const FACES = [
   {
-    family: 'Figtree',
-    pkg: '@fontsource-variable/figtree',
-    file: 'figtree-latin-wght-normal.woff2',
-    weight: '300 900',
+    family: 'Inter',
+    pkg: '@fontsource-variable/inter',
+    file: 'inter-latin-opsz-normal.woff2',
+    weight: '100 900',
   },
   {
-    family: 'JetBrains Mono',
-    pkg: '@fontsource/jetbrains-mono',
-    file: 'jetbrains-mono-latin-400-normal.woff2',
-    weight: '400',
+    family: 'Geist Mono',
+    pkg: '@fontsource-variable/geist-mono',
+    file: 'geist-mono-latin-wght-normal.woff2',
+    weight: '100 900',
+  },
+  {
+    family: 'Newsreader',
+    pkg: '@fontsource-variable/newsreader',
+    file: 'newsreader-latin-opsz-normal.woff2',
+    weight: '200 800',
   },
 ];
 

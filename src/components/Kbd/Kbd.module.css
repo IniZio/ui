@@ -1,45 +1,49 @@
 @layer os.components {
-  /* Standing alone, a key is a small chip: paper, a field hairline with a firmer lower edge, and the
-     checkbox corner. In a menu it is plain mono text that follows the item. */
+  /* A key is a small raised cap: paper lit from above, a hairline ring, a bottom edge and a contact
+     shadow, with 12px muted text. Inside a menu, and in the plain variant, it is bare text. */
   .root {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 20px;
-    height: 20px;
+    min-width: var(--os-h-key);
+    height: var(--os-h-key);
     padding: 0 5px;
-    border: 1px solid var(--os-line-field);
-    border-radius: var(--os-radius-check);
-    background: var(--os-raised);
-    box-shadow: inset 0 -1px 0 var(--os-line-field);
-    color: var(--os-text);
-    font-family: var(--os-font-mono);
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background-color: var(--os-chip);
+    background-image: var(--os-key);
+    box-shadow: var(--os-shadow-key);
+    color: var(--os-muted);
+    font-family: var(--os-font-text);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
-    font-weight: 400;
+    line-height: 1;
+    font-weight: var(--os-weight-ui);
     white-space: nowrap;
   }
-  .root[data-variant='plain'],
-  :where([role='menu'], [role='menuitem'], [data-menu]) .root {
+  .root[data-variant='plain'] {
     min-width: 0;
     height: auto;
     padding: 0;
-    border: 0;
     border-radius: 0;
     background: transparent;
     box-shadow: none;
     color: var(--os-muted);
   }
+  :where([aria-disabled='true'], [data-disabled]) .root {
+    color: var(--os-disabled);
+  }
+  :where([role='menu']) .root {
+    min-width: 0;
+    padding: 0 2px;
+    background: none;
+    box-shadow: none;
+    letter-spacing: 0.02em;
+  }
   .root + .root {
     margin-inline-start: 2px;
   }
-  :where([data-highlighted], [aria-selected='true']) .root[data-variant='plain'],
-  :where([data-highlighted], [aria-selected='true']) .root[data-variant='auto'] {
+  :where([data-highlighted], [aria-selected='true']) .root[data-variant='plain'] {
     color: inherit;
-  }
-  :where([aria-disabled='true'], [data-disabled]) .root[data-variant='plain'],
-  :where([aria-disabled='true'], [data-disabled]) .root[data-variant='auto'] {
-    color: var(--os-disabled);
   }
 }

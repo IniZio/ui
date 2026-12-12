@@ -1,9 +1,17 @@
 export {
   Menu,
+  MenuCheckboxItem,
   MenuGroup,
   MenuItem,
+  MenuRadioGroup,
+  MenuRadioItem,
   MenuSeparator,
+  MenuSubmenu,
+  type MenuCheckboxItemProps,
   type MenuGroupProps,
   type MenuItemProps,
   type MenuProps,
+  type MenuRadioGroupProps,
+  type MenuRadioItemProps,
+  type MenuSubmenuProps,
 } from './Menu';

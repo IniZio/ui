@@ -1,0 +1,11 @@
+@layer os.components {
+  /* Clipped to nothing and taken out of the flow. It stays in the accessibility tree and in find-in-page. */
+  .root {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

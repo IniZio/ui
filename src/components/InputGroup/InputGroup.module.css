@@ -1,0 +1,90 @@
+@layer os.components {
+  /* The wrapper is the field: the same recessed fill, inset stack, corner and focus ring as Input. The text input
+     inside it has no box of its own. */
+  .root {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    height: var(--os-h-field);
+    padding: 0 var(--os-pad-control) 0 8px;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-field);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .root[data-size='sm'] {
+    height: var(--os-h-control);
+  }
+  .root:is(:hover, :has(> .control:hover)) {
+    box-shadow: var(--os-shadow-field-hover);
+  }
+  .root[data-invalid] {
+    box-shadow: var(--os-shadow-invalid);
+  }
+  .root:has(> .control:focus-visible) {
+    box-shadow: var(--os-shadow-focus);
+    transition-duration: 0s;
+  }
+  .root[data-invalid]:has(> .control:focus-visible) {
+    box-shadow: var(--os-shadow-invalid-focus);
+  }
+  .root[data-disabled] {
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
+    color: var(--os-disabled);
+  }
+  .control {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    outline: 0;
+  }
+  .control::placeholder {
+    color: var(--os-icon);
+    opacity: 1;
+  }
+  .control:disabled {
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
+  }
+  .control:disabled::placeholder {
+    color: var(--os-disabled);
+    -webkit-text-fill-color: var(--os-disabled);
+  }
+  .start,
+  .end {
+    display: flex;
+    flex: none;
+    align-items: center;
+    color: var(--os-icon);
+  }
+  .start {
+    margin-inline-end: 6px;
+  }
+  .start[data-text] {
+    margin-inline-end: 1px;
+    color: var(--os-muted);
+  }
+  .root:has(> .start[data-text]) {
+    padding-inline-start: var(--os-pad-control);
+  }
+  .end {
+    margin-inline-start: 6px;
+  }
+  .start > svg,
+  .end > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+}

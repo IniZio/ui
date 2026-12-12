@@ -1,12 +1,34 @@
 import type { Behaviour } from './behaviour';
+import { composer } from './composer';
 import { dialog } from './dialog';
+import { filter } from './filter';
+import { groupHeader } from './group-header';
 import { menu } from './menu';
+import { motion } from './motion';
+import { popover } from './popover';
+import { sidebar } from './sidebar';
+import { tableSelect } from './table-select';
 import { tabs } from './tabs';
 import { toast } from './toast';
+import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
 
 /** One module per component. */
-const BEHAVIOURS: readonly Behaviour[] = [dialog, menu, tabs, toast, tooltip];
+const BEHAVIOURS: readonly Behaviour[] = [
+  motion,
+  composer,
+  dialog,
+  filter,
+  groupHeader,
+  menu,
+  popover,
+  sidebar,
+  tableSelect,
+  tabs,
+  toast,
+  toggleChip,
+  tooltip,
+];
 
 /** Events that do not bubble, so a listener on document sees them only while capturing. */
 const CAPTURED = new Set(['toggle']);

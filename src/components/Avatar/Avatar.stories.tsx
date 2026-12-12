@@ -1,24 +1,37 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import type { TagHue } from '../Tag';
 import { Avatar } from './Avatar';
 
 const SIZES = ['sm', 'md', 'lg'] as const;
 const PEOPLE = [
-  { label: 'two words', name: 'Newman Chan' },
+  { label: 'two words', name: 'Priya Nair' },
   { label: 'one word', name: 'Ada' },
   { label: 'three words', name: 'Clara Winifred Hutton' },
   { label: 'accented', name: 'Ünal Öz' },
   { label: 'explicit', name: 'Service account', initials: 'SA' },
 ] as const;
+const BADGES = [
+  { label: 'mention', glyph: 'at-sign', text: 'mentioned you' },
+  { label: 'failure', glyph: 'close', text: 'failed', tone: 'bad' },
+  { label: 'review', glyph: 'eye', text: 'wants a review' },
+  { label: 'question', glyph: 'circle-help', text: 'asks a question' },
+  { label: 'done', glyph: 'tick', text: 'finished' },
+] as const;
+const HUES: readonly TagHue[] = ['red', 'amber', 'green', 'blue', 'purple'];
 
 const meta = {
   title: 'Base Components/Data Display/Avatar',
   component: Avatar,
-  args: { name: 'Newman Chan', size: 'md' },
+  args: { name: 'Priya Nair', size: 'md' },
   argTypes: {
     name: { control: 'text', description: 'Who the avatar stands for.' },
     initials: { control: 'text', description: 'Letters to show. Defaults to the name initials.' },
     size: { control: 'inline-radio', options: SIZES },
+    hue: {
+      control: 'select',
+      options: ['neutral', 'red', 'amber', 'green', 'blue', 'purple', 'teal'],
+    },
   },
 } satisfies Meta<typeof Avatar>;
 
@@ -28,7 +41,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every size, with initials from one, two and three word names, accents and an explicit override. No interactive states. */
+/** Every size, with initials from one, two and three word names, accents and an explicit override, a row of corner badges and a row of person hues. No interactive states. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid">
@@ -44,6 +57,27 @@ export const AllVariants: Story = {
           </span>
         )),
       ])}
+      <span>badge</span>
+      {BADGES.map(({ label, glyph, text, ...badge }) => (
+        <span key={label} className="specimen-cell">
+          <Avatar name="Priya Nair" size="md" badge={{ glyph, label: text, ...badge }} />
+        </span>
+      ))}
+      <span>hue</span>
+      {HUES.map((hue) => (
+        <span key={hue} className="specimen-cell">
+          <Avatar name="Priya Nair" size="md" hue={hue} />
+        </span>
+      ))}
+      <span>teal</span>
+      <span className="specimen-cell">
+        <Avatar
+          name="Mateo Tran"
+          size="md"
+          hue="teal"
+          badge={{ glyph: 'at-sign', label: 'mentioned you' }}
+        />
+      </span>
     </div>
   ),
   parameters: { controls: { disable: true } },

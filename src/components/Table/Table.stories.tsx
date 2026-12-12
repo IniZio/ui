@@ -1,6 +1,187 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import '../../storybook/specimen.css';
+import { Avatar } from '../Avatar';
+import { Checkbox } from '../Checkbox';
+import { Button } from '../Button';
+import { IconButton } from '../IconButton';
+import { Meter } from '../Meter';
+import { Priority, type PriorityLevel } from '../Priority';
+import { SaveBar } from '../SaveBar';
+import { Status, type StatusTone } from '../Status';
+import { Tag, type TagHue } from '../Tag';
+import { VisuallyHidden } from '../VisuallyHidden';
 import { Table, TableCell, TableRow } from './Table';
+
+type RunPick = {
+  id: number;
+  name: string;
+  tone: StatusTone;
+  status: string;
+  priority: PriorityLevel;
+  tag: string;
+  hue: TagHue;
+  coverage: number | null;
+  who: string;
+  updated: string;
+};
+
+const PICKS: RunPick[] = [
+  {
+    id: 1504,
+    name: 'Ledger service contract tests',
+    tone: 'ok',
+    status: 'Passed',
+    priority: 'medium',
+    tag: 'flaky',
+    hue: 'amber',
+    coverage: 92.8,
+    who: 'Dov Almeida',
+    updated: '22m ago',
+  },
+  {
+    id: 1505,
+    name: 'Refund webhooks retry path',
+    tone: 'bad',
+    status: 'Failed',
+    priority: 'high',
+    tag: 'regression',
+    hue: 'red',
+    coverage: 71.4,
+    who: 'Sam Kade',
+    updated: '12m ago',
+  },
+  {
+    id: 1508,
+    name: 'Checkout flow regression',
+    tone: 'run',
+    status: 'Running',
+    priority: 'low',
+    tag: 'perf',
+    hue: 'blue',
+    coverage: null,
+    who: 'Ines Varga',
+    updated: 'Just now',
+  },
+];
+
+function SelectableRuns() {
+  const [picked, setPicked] = useState<ReadonlySet<number>>(new Set([1505]));
+  const toggle = (id: number, on: boolean) =>
+    setPicked((now) => {
+      const next = new Set(now);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  const some = picked.size > 0;
+  const every = picked.size === PICKS.length;
+  return (
+    <>
+      <Table
+        density="compact"
+        aria-label="Selectable runs"
+        data-selectable=""
+        data-selection-bar="table-selection-bar"
+      >
+        <thead>
+          <tr>
+            <TableCell header kind="select">
+              <Checkbox
+                aria-label="Select all runs"
+                data-select-all=""
+                checked={every}
+                indeterminate={some && !every}
+                onChange={(event) =>
+                  setPicked(
+                    event.currentTarget.checked ? new Set(PICKS.map((p) => p.id)) : new Set(),
+                  )
+                }
+              />
+            </TableCell>
+            <TableCell header kind="mark">
+              <VisuallyHidden>Status</VisuallyHidden>
+            </TableCell>
+            <TableCell header kind="mark">
+              <VisuallyHidden>Priority</VisuallyHidden>
+            </TableCell>
+            <TableCell header>Run</TableCell>
+            <TableCell header>Coverage</TableCell>
+            <TableCell header kind="mark">
+              <VisuallyHidden>Assignee</VisuallyHidden>
+            </TableCell>
+            <TableCell header align="end">
+              Updated
+            </TableCell>
+            <TableCell header kind="actions">
+              <VisuallyHidden>Actions</VisuallyHidden>
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {PICKS.map((run) => (
+            <TableRow key={run.id} interactive selected={picked.has(run.id)}>
+              <TableCell kind="select">
+                <Checkbox
+                  aria-label={`Select run ${run.id}`}
+                  data-select-row=""
+                  checked={picked.has(run.id)}
+                  onChange={(event) => toggle(run.id, event.currentTarget.checked)}
+                />
+              </TableCell>
+              <TableCell kind="mark">
+                <Status tone={run.tone}>
+                  <VisuallyHidden>{run.status}</VisuallyHidden>
+                </Status>
+              </TableCell>
+              <TableCell kind="mark">
+                <Priority level={run.priority} />
+              </TableCell>
+              <TableCell>
+                {run.name} <Tag hue={run.hue}>{run.tag}</Tag>
+              </TableCell>
+              <TableCell>
+                {run.coverage === null ? (
+                  '—'
+                ) : (
+                  <Meter
+                    kind="measure"
+                    value={run.coverage}
+                    label={`Coverage of run ${run.id}`}
+                    showValue
+                    valueText={`${run.coverage.toFixed(1)}%`}
+                  />
+                )}
+              </TableCell>
+              <TableCell kind="mark">
+                <Avatar name={run.who} size="sm" />
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {run.updated}
+              </TableCell>
+              <TableCell kind="actions">
+                <IconButton icon="dots" label={`More actions for run ${run.id}`} size="sm" />
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+      {some ? (
+        <SaveBar
+          id="table-selection-bar"
+          label="Selection"
+          glyph={null}
+          message={
+            <>
+              <span data-selection-count="">{picked.size}</span> selected
+            </>
+          }
+          actions={<Button onClick={() => setPicked(new Set())}>Clear</Button>}
+        />
+      ) : null}
+    </>
+  );
+}
 
 type Sample = {
   state: string;
@@ -177,10 +358,49 @@ export const Default: Story = {
   ),
 };
 
-/** Heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
+      <Table aria-label="Column widths">
+        <thead>
+          <tr>
+            <TableCell header width="hug">
+              Hug
+            </TableCell>
+            <TableCell header width="xs">
+              xs
+            </TableCell>
+            <TableCell header width="sm">
+              sm
+            </TableCell>
+            <TableCell header width="md">
+              md
+            </TableCell>
+            <TableCell header width="lg">
+              lg
+            </TableCell>
+            <TableCell header width="fill">
+              fill
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          <TableRow>
+            <TableCell>run_8f3a2c</TableCell>
+            <TableCell>12</TableCell>
+            <TableCell>Passed</TableCell>
+            <TableCell truncate>Nightly regression across all supported browsers</TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers and locales
+            </TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers, locales and screen sizes, then a
+              long second sentence that no column can fit
+            </TableCell>
+          </TableRow>
+        </tbody>
+      </Table>
       <Table {...args}>
         <Head />
         <tbody>
@@ -203,6 +423,7 @@ export const AllVariants: Story = {
           ))}
         </tbody>
       </Table>
+      <SelectableRuns />
     </div>
   ),
   parameters: {

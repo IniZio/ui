@@ -12,23 +12,23 @@ export default {
     {
       name: 'Skeleton control',
       selector: '.os-skeleton[data-variant="control"]',
-      height: 32,
+      height: 28,
       radius: 'control',
     },
     {
       name: 'Skeleton circle sm',
       selector: '.os-skeleton[data-variant="circle"][data-size="sm"]',
-      height: 24,
+      height: 20,
     },
     {
       name: 'Skeleton circle md',
       selector: '.os-skeleton[data-variant="circle"][data-size="md"]',
-      height: 28,
+      height: 24,
     },
     {
       name: 'Skeleton circle lg',
       selector: '.os-skeleton[data-variant="circle"][data-size="lg"]',
-      height: 36,
+      height: 32,
     },
   ],
   parityCells: '.specimen-cell',

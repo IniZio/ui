@@ -6,17 +6,58 @@ import './specimen.css';
 
 # Spacing
 
+Gaps and padding sit on a 4px scale. Product code reads `--os-space-1` to `--os-space-8` and never writes a pixel gap of its own.
+
+<TokenTable
+  tokens={[
+    '--os-space-1',
+    '--os-space-2',
+    '--os-space-3',
+    '--os-space-4',
+    '--os-space-5',
+    '--os-space-6',
+    '--os-space-7',
+    '--os-space-8',
+  ]}
+  sample={(t) => (
+    <span
+      style={{
+        display: 'inline-block',
+        width: `var(${t})`,
+        height: 12,
+        background: 'var(--os-line-strong)',
+      }}
+    />
+  )}
+/>
+
+## Sizes
+
 Sizes are fixed per role. A component keeps one height in every product. Every value below is read from the running stylesheet. Switch theme and scheme in the toolbar to see it change.
 
 <TokenTable
   tokens={[
     '--os-h-control',
     '--os-h-control-sm',
+    '--os-h-field',
+    '--os-pad-control',
     '--os-h-row',
     '--os-h-head',
+    '--os-h-toolbar',
     '--os-h-pane-head',
     '--os-h-title-bar',
     '--os-w-sidebar',
+    '--os-h-nav',
+    '--os-pad-side',
+    '--os-h-menu-item',
+    '--os-h-badge',
+    '--os-h-key',
+    '--os-size-avatar-sm',
+    '--os-size-avatar-md',
+    '--os-size-avatar-lg',
+    '--os-pad-pane',
+    '--os-pad-dialog',
+    '--os-gap-section',
     '--os-glyph',
     '--os-h-meter',
   ]}

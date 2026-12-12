@@ -1,14 +1,21 @@
 @layer os.components {
-  /* The scrim dims and lightly blurs the page. Base UI sets data-starting-style and data-ending-style on
+  /* The scrim dims the page and keeps it readable. Base UI sets data-starting-style and data-ending-style on
      the React parts; a native dialog gets the same from @starting-style and its closed state. */
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    backdrop-filter: blur(var(--os-scrim-blur));
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  .backdrop[data-open],
+  dialog.popup[open]::backdrop {
+    transition-duration: var(--os-dur-modal);
+  }
+  .backdrop[data-instant],
+  dialog.popup[data-instant]::backdrop {
+    transition-duration: 0s;
   }
   .backdrop {
     position: fixed;
@@ -16,7 +23,8 @@
     z-index: var(--os-z-modal);
   }
   .backdrop[data-starting-style],
-  .backdrop[data-ending-style] {
+  .backdrop[data-ending-style],
+  dialog.popup:not([open])::backdrop {
     opacity: 0;
   }
   @starting-style {
@@ -24,55 +32,102 @@
       opacity: 0;
     }
   }
-  /* A modal sheet: paper, a hairline edge, the modal shadow and the largest corner. The actions sit in a
-     footer row across the full width, split off by a hairline. */
+  /* A modal card held in a tinted frame: the text sits on a raised inner card 4px in from the edge, with
+     concentric corners, and the actions sit on the frame under it, at the end of the row. */
   .popup {
     position: fixed;
     inset: 0;
     z-index: var(--os-z-modal);
     margin: auto;
-    width: min(420px, calc(100vw - 32px));
+    width: min(440px, calc(100vw - 32px));
     height: fit-content;
-    padding: 20px;
-    border: 1px solid var(--os-line);
+    padding: var(--os-pad-dialog);
+    border: 0;
     border-radius: var(--os-radius-modal);
-    background: var(--os-float);
+    background: linear-gradient(var(--os-frame), var(--os-frame)), var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-modal);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    isolation: isolate;
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      transform var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  /* The card fades and grows from 0.96 over 260ms and leaves over 180ms, with its scrim. Opened or closed
+     from the keyboard it does not animate. */
+  .popup:is([data-open], [open]) {
+    transition-duration: var(--os-dur-modal);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
+  }
+  dialog.popup:not([open]) {
+    display: none;
   }
   .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .popup[data-ending-style],
+  dialog.popup:not([open]) {
     opacity: 0;
-    transform: scale(0.98);
   }
   @starting-style {
     dialog.popup[open] {
       opacity: 0;
-      transform: scale(0.98);
     }
   }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    dialog.popup:not([open]) {
+      transform: scale(0.96);
+    }
+    @starting-style {
+      dialog.popup[open] {
+        transform: scale(0.96);
+      }
+    }
+  }
+  .popup::before {
+    content: '';
+    position: absolute;
+    inset: 4px 4px 48px;
+    z-index: -1;
+    border-radius: calc(var(--os-radius-modal) - 4px);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-sheet);
+    pointer-events: none;
+  }
+  .popup:focus {
+    outline: none;
+  }
   .title {
-    font-size: var(--os-text-section);
-    line-height: var(--os-lh-section);
+    font-size: var(--os-text-heading);
+    line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-section);
   }
   .text {
-    margin-top: 6px;
+    margin-top: 4px;
     color: var(--os-muted);
+  }
+  .body {
+    display: grid;
+    gap: 6px;
+    margin-top: 16px;
+  }
+  .body > :where(label) {
+    margin-top: 8px;
   }
   .actions {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
     gap: 8px;
-    margin: 20px -20px -20px;
-    padding: 12px 20px;
-    border-top: 1px solid var(--os-line);
+    box-sizing: border-box;
+    height: 48px;
+    margin: 16px calc(var(--os-pad-dialog) * -1) calc(var(--os-pad-dialog) * -1);
+    padding: 0 16px 0 var(--os-pad-dialog);
   }
 }

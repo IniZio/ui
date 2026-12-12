@@ -1,56 +1,187 @@
-import type { ComponentProps } from 'react';
+import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
+import { Avatar } from '../Avatar';
+import { Icon, type GlyphName } from '../Icon';
+import { StatusDot, type StatusDotTone } from '../StatusDot';
+import { Tooltip } from '../Tooltip/Tooltip';
 import s from './Sidebar.module.css';
 
 type DataAttributes = { [attribute: `data-${string}`]: string | undefined };
+
+/** A status mark in place of a link's glyph, for a pinned run or project. */
+export type SidebarDot = {
+  /** The hue of the dot. */
+  tone: Exclude<StatusDotTone, 'unread'>;
+  /** What the hue means, such as "Failed". The dot is a colour, so it always needs this. */
+  label: string;
+};
 
 export type SidebarLink = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> & {
   /** Link text. */
   label: string;
   /** Marks the page the person is on. Renders aria-current="page". */
   current?: boolean;
+  /** A glyph before the label. In the rail it is all the link shows, so a link there needs a glyph or a dot. */
+  icon?: GlyphName;
+  /** A status dot before the label, in place of the glyph. */
+  dot?: SidebarDot;
+  /** A number at the end of the row, such as the runs in a list. Plain numerals, muted. */
+  count?: number | string;
+  /** The count is unread items. It is drawn as a badge, and as a dot in the rail. */
+  unread?: boolean;
 } & DataAttributes;
 
-export type SidebarGroup = {
-  /** Heading above the group. Leave it out for a group with no heading. */
-  label?: string;
+type GroupBase = {
   /** Links in the group, in order. */
   links: SidebarLink[];
+  /** Sits at the bottom of the sidebar, under the free space, as a settings link does. */
+  pinned?: boolean;
 };
+
+export type SidebarGroup =
+  | (GroupBase & {
+      /** Heading above the group. Leave it out for a group with no heading. */
+      label?: string;
+      collapsible?: false;
+    })
+  | (GroupBase & {
+      /** The heading. It names the toggle that folds the group. */
+      label: string;
+      /** The heading is a toggle with a chevron, and the group's links fold away under it. */
+      collapsible: true;
+      /** Whether the links are shown, when the caller holds the state. Pair it with onExpandedChange. */
+      expanded?: boolean;
+      /** Whether the links are shown at first, when the Sidebar holds the state. Defaults to true. */
+      defaultExpanded?: boolean;
+      /** Called with the next state when the toggle is pressed. */
+      onExpandedChange?: (expanded: boolean) => void;
+    });
 
 export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'> & {
   /** Groups of links, in order. */
   groups: SidebarGroup[];
   /** Accessible name of the navigation landmark. */
   label?: string;
+  /** Above the groups, such as a workspace switcher and a search field. */
+  head?: ReactNode;
+  /** Below the groups, such as a SidebarPerson. */
+  foot?: ReactNode;
+  /** The 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Group headings and the search field give way. */
+  rail?: boolean;
 };
 
-/** A vertical navigation list on the canvas, with a current link and optional group headings. */
-export function Sidebar({ groups, label = 'Sections', className, ...rest }: SidebarProps) {
-  return (
-    <nav {...rest} className={cx(s.root, className)} aria-label={label}>
-      {groups.map((group, index) => (
-        <div key={group.label ?? index} className={s.group}>
-          {group.label && (
-            <p className={s.label} aria-hidden="true">
-              {group.label}
-            </p>
+function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
+  const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
+  const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
+  const anchor = (
+    <a {...rest} className={cx(s.link, linkClass)} aria-current={current ? 'page' : undefined}>
+      {lead || count !== undefined || rail ? (
+        <>
+          {lead}
+          <span className={s.text}>{text}</span>
+          {count !== undefined && (
+            <span className={s.count} data-unread={unread ? '' : undefined}>
+              {count}
+            </span>
           )}
-          <ul className={s.list} aria-label={group.label}>
-            {group.links.map(({ label: text, current, className: linkClass, ...link }) => (
-              <li key={text}>
-                <a
-                  {...link}
-                  className={cx(s.link, linkClass)}
-                  aria-current={current ? 'page' : undefined}
-                >
-                  {text}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+        </>
+      ) : (
+        text
+      )}
+    </a>
+  );
+  return <li>{rail ? <Tooltip label={text}>{anchor}</Tooltip> : anchor}</li>;
+}
+
+function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
+  const id = useId();
+  const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
+  const expanded = group.collapsible ? (group.expanded ?? open) : true;
+  const toggle = () => {
+    if (!group.collapsible) return;
+    if (group.expanded === undefined) setOpen(!expanded);
+    group.onExpandedChange?.(!expanded);
+  };
+  return (
+    <div
+      className={s.group}
+      data-pinned={group.pinned ? '' : undefined}
+      data-collapsible={group.collapsible ? '' : undefined}
+    >
+      {group.collapsible ? (
+        <button
+          type="button"
+          className={s.toggle}
+          aria-expanded={expanded}
+          aria-controls={id}
+          onClick={toggle}
+        >
+          <Icon name="chevron-down" />
+          {group.label}
+        </button>
+      ) : (
+        group.label && (
+          <p className={s.label} aria-hidden="true">
+            {group.label}
+          </p>
+        )
+      )}
+      <ul
+        className={s.list}
+        id={group.collapsible ? id : undefined}
+        aria-label={group.label}
+        hidden={!expanded}
+      >
+        {group.links.map((link) => (
+          <LinkRow key={link.label} link={link} rail={rail} />
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. */
+export function Sidebar({
+  groups,
+  label = 'Sections',
+  head,
+  foot,
+  rail = false,
+  className,
+  ...rest
+}: SidebarProps) {
+  return (
+    <nav
+      {...rest}
+      className={cx(s.root, className)}
+      aria-label={label}
+      data-rail={rail ? '' : undefined}
+    >
+      {head ? <div className={s.head}>{head}</div> : null}
+      <div className={s.groups}>
+        {groups.map((group, index) => (
+          <Section key={group.label ?? index} group={group} rail={rail} />
+        ))}
+      </div>
+      {foot ? <div className={s.foot}>{foot}</div> : null}
     </nav>
+  );
+}
+
+export type SidebarPersonProps = Omit<ComponentProps<'div'>, 'children'> & {
+  /** The signed-in person. Set beside a 20px avatar, and as the avatar alone in the rail. */
+  name: string;
+  /** Icon buttons at the end of the row, such as settings and help. They give way in the rail. */
+  actions?: ReactNode;
+};
+
+/** The row for the signed-in person in the foot of a Sidebar: avatar, name and trailing icon buttons. */
+export function SidebarPerson({ name, actions, className, ...rest }: SidebarPersonProps) {
+  return (
+    <div {...rest} className={cx(s.person, className)}>
+      <Avatar name={name} size="sm" aria-hidden="true" />
+      <span className={s.personName}>{name}</span>
+      {actions && <span className={s.personActions}>{actions}</span>}
+    </div>
   );
 }

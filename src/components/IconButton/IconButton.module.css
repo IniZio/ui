@@ -1,6 +1,5 @@
 @layer os.components {
-  /* No boundary and no fill at rest. Hover and pressed mix the inherited text colour, so the same
-     button works on a sheet, on a selected row and on the canvas. */
+  /* No boundary and no fill at rest. Hover and pressed are the 4% and 9% ink fills. On is the selected fill. */
   .root {
     display: inline-grid;
     place-items: center;
@@ -11,23 +10,44 @@
     border: 0;
     border-radius: var(--os-radius-control);
     background: transparent;
-    color: inherit;
+    color: var(--os-muted);
     cursor: default;
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:where(:not(:disabled, [aria-disabled='true'], [data-disabled])):active {
+      transform: scale(var(--os-press));
+    }
   }
   .root[data-size='sm'] {
     width: var(--os-h-control-sm);
     height: var(--os-h-control-sm);
   }
-  .root:hover {
-    background: color-mix(in oklch, currentcolor 7%, transparent);
+  .root:where([aria-pressed='true'], [data-pressed]):not([data-popup-open]) {
+    background: var(--os-selected);
+    color: var(--os-on-selected);
   }
-  .root:active,
-  .root[aria-pressed='true'],
+  .root:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s, 0s, var(--os-dur-state);
+  }
   .root[aria-expanded='true'],
-  .root[data-popup-open],
-  .root[data-pressed] {
-    background: color-mix(in oklch, currentcolor 12%, transparent);
+  .root[data-popup-open] {
+    background: var(--os-hover);
+    color: var(--os-text);
+  }
+  .root:active {
+    background: var(--os-pressed);
+  }
+  .root:where([aria-pressed='true'], [data-pressed]):where(:not([data-popup-open])):hover {
+    background: var(--os-selected-hover);
+  }
+  .root:where([aria-pressed='true'], [data-pressed]):where(:not([data-popup-open])):active {
+    background: var(--os-selected-pressed);
   }
   .root:disabled,
   .root[aria-disabled='true'],

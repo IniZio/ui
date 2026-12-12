@@ -61,8 +61,8 @@ test('the README knob block changes the accent, the hue and the text face of the
   assert.equal(await read('--k-hue'), '160');
   assert.notEqual(before.hue, '160');
   assert.notEqual(await colorOf('--os-accent'), before.accent);
-  assert.match(await button('fontFamily'), /^Inter\b/);
-  assert.doesNotMatch(before.font, /^Inter\b/);
+  assert.match(await button('fontFamily'), /^"?IBM Plex Sans\b/);
+  assert.doesNotMatch(before.font, /^"?IBM Plex Sans\b/);
 });
 
 test('dark mode follows the product color-scheme', async () => {

@@ -115,7 +115,10 @@
   height: var(--os-h-row);
   padding: 0 12px;
   background: var(--os-selected);
-  color: var(--os-on-selected);
+}
+
+.specimen-narrow {
+  width: 420px;
 }
 
 .specimen-well {
@@ -151,7 +154,7 @@
 
 .specimen-tooltips {
   display: flex;
-  gap: 2px;
+  gap: 8px;
   padding: 48px;
 }
 
@@ -181,4 +184,111 @@
   line-height: 16px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.specimen-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 260px);
+  gap: 16px;
+  align-items: start;
+}
+
+.specimen-list {
+  width: 640px;
+}
+
+.specimen-composers {
+  display: grid;
+  gap: 16px;
+  width: 640px;
+}
+
+.specimen-text {
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  gap: 8px 24px;
+  align-items: baseline;
+  width: 720px;
+}
+
+.specimen-text > p {
+  grid-column: 2 / -1;
+}
+
+.specimen-sidebars {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.specimen-apps {
+  display: grid;
+  gap: 24px;
+  width: 960px;
+}
+
+.specimen-app {
+  height: 280px;
+}
+
+.specimen-text-block {
+  padding: 16px 24px;
+}
+
+.specimen-pages {
+  display: grid;
+  grid-template-columns: 96px 1120px;
+  gap: 12px 16px;
+  align-items: start;
+}
+
+.specimen-page {
+  outline: 1px dashed var(--os-line-strong);
+}
+
+.specimen-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.specimen-px-14 {
+  --os-glyph: 14px;
+}
+
+.specimen-px-16 {
+  --os-glyph: 16px;
+}
+
+.specimen-sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 12px 16px;
+}
+
+.specimen-grid[data-cols='3'] {
+  grid-template-columns: repeat(3, max-content);
+}
+
+.specimen-rows {
+  width: 520px;
+}
+
+.specimen-row-narrow {
+  width: 320px;
+}
+
+.specimen-section {
+  display: grid;
+  gap: 12px;
+  width: 560px;
+}
+
+.specimen-props {
+  width: 260px;
+}
+
+.specimen-timeline {
+  display: grid;
+  gap: 24px;
+  width: 520px;
 }

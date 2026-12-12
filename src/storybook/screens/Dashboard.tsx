@@ -2,19 +2,30 @@ import { Banner } from '../../components/Banner';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Button } from '../../components/Button';
 import { Icon } from '../../components/Icon';
-import { Meter, type MeterTone } from '../../components/Meter';
+import { Meter } from '../../components/Meter';
 import { PageHead } from '../../components/PageHead';
 import { Panel } from '../../components/Panel';
 import { Select } from '../../components/Select';
+import { Stat, type StatProps } from '../../components/Stat';
 import { Table, TableCell, TableRow } from '../../components/Table';
-import { AppShell } from './Shell';
+import { Workspace } from './Workspace';
 
-const STATS = [
-  ['Runs started', '1,284', 'runs, +12%'],
-  ['People who started one', '22', 'people'],
-  ['Failure rate', '14', '% of runs failed'],
-  ['Comments written', '231', 'comments, 48 still open'],
-] as const;
+const STATS: (Pick<StatProps, 'value' | 'unit' | 'delta'> & { label: string })[] = [
+  {
+    label: 'Runs started',
+    value: '1,284',
+    unit: 'runs',
+    delta: { text: '12%', direction: 'up', tone: 'good' },
+  },
+  { label: 'People who started one', value: '22', unit: 'people' },
+  {
+    label: 'Failure rate',
+    value: '14',
+    unit: '%',
+    delta: { text: '3 pts', direction: 'down', tone: 'good' },
+  },
+  { label: 'Comments written', value: '231', unit: '48 still open' },
+];
 
 const SLOWEST = [
   ['Nightly regression', 41, '38m 41s', 22],
@@ -37,99 +48,100 @@ const COVERAGE: [string, number][] = [
   ['legacy-admin', 41],
 ];
 
-const toneOf = (value: number): MeterTone => (value < 60 ? 'bad' : value < 80 ? 'warn' : 'default');
-
-function Stat({ label, value, unit }: { label: string; value: string; unit: string }) {
-  return (
-    <Panel variant="well" title={label}>
-      <PageHead title={value} subtitle={unit} />
-    </Panel>
-  );
-}
-
-/** Usage figures for the last 90 days: four numbers, a short table and a list of meters. */
+/** Usage figures for the last 90 days: four numbers, a short table and a table of meters. */
 export function Dashboard() {
   return (
-    <AppShell current="Dashboard">
-      <div className="scr-page">
-        <Breadcrumb
-          items={[{ label: 'Dashboards', href: '#dashboards' }]}
-          current="Guided reviews"
-        />
-        <PageHead
-          title="Guided reviews"
-          subtitle="Updated just now · last 90 days"
-          actions={
-            <>
-              <Select aria-label="Period" defaultValue="90">
-                <option value="30">Last 30 days</option>
-                <option value="90">Last 90 days</option>
-                <option value="365">Last 12 months</option>
-              </Select>
-              <Button>
-                <Icon name="refresh" />
-                Refresh
-              </Button>
-            </>
-          }
-        />
-        <Banner tone="info" action={<a href="#notes">Data notes</a>}>
-          The week of 2 Aug has no rows at all, so the weekly figures skip it. Figures refresh every
-          night at 02:00.
-        </Banner>
-        <div className="scr-grid-4">
-          {STATS.map(([label, value, unit]) => (
-            <Stat key={label} label={label} value={value} unit={unit} />
-          ))}
-        </div>
-        <div className="scr-split">
-          <Panel variant="well" title="Slowest recipes" headingLevel={2}>
-            <Table>
-              <thead>
-                <TableRow>
-                  <TableCell header>Recipe</TableCell>
-                  <TableCell header align="end">
-                    Runs
-                  </TableCell>
-                  <TableCell header align="end">
-                    Median
-                  </TableCell>
-                  <TableCell header align="end">
-                    Failed
+    <Workspace>
+      <Breadcrumb items={[{ label: 'Dashboards', href: '#dashboards' }]} current="Guided reviews" />
+      <PageHead
+        title="Guided reviews"
+        subtitle="Updated just now"
+        description="Runs started from a guided review in the last 90 days. A run is one recipe on one project; a comment is a note a reviewer left on its result."
+        actions={
+          <>
+            <Select aria-label="Period" defaultValue="90">
+              <option value="30">Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="365">Last 12 months</option>
+            </Select>
+            <Button>
+              <Icon name="refresh" />
+              Refresh
+            </Button>
+          </>
+        }
+      />
+      <Banner tone="info" action={<a href="#notes">Data notes</a>}>
+        The week of 2 Aug has no rows at all, so the weekly figures skip it. Figures refresh every
+        night at 02:00.
+      </Banner>
+      <div className="scr-grid-4">
+        {STATS.map((stat) => (
+          <Stat key={stat.label} sheet {...stat} />
+        ))}
+      </div>
+      <div className="scr-split">
+        <Panel variant="well" title="Slowest recipes" headingLevel={2}>
+          <Table>
+            <thead>
+              <TableRow>
+                <TableCell header width="fill">
+                  Recipe
+                </TableCell>
+                <TableCell header align="end" width="xs">
+                  Runs
+                </TableCell>
+                <TableCell header align="end" width="sm">
+                  Median
+                </TableCell>
+                <TableCell header align="end" width="xs">
+                  Failed
+                </TableCell>
+              </TableRow>
+            </thead>
+            <tbody>
+              {SLOWEST.map(([name, runs, median, failed]) => (
+                <TableRow key={name}>
+                  <TableCell truncate>{name}</TableCell>
+                  <TableCell align="end">{runs}</TableCell>
+                  <TableCell align="end">{median}</TableCell>
+                  <TableCell align="end">{failed}</TableCell>
+                </TableRow>
+              ))}
+            </tbody>
+          </Table>
+        </Panel>
+        <Panel variant="well" title="Coverage by project" headingLevel={2}>
+          <Table>
+            <thead>
+              <TableRow>
+                <TableCell header width="fill">
+                  Project
+                </TableCell>
+                <TableCell header width="md">
+                  Coverage
+                </TableCell>
+              </TableRow>
+            </thead>
+            <tbody>
+              {COVERAGE.map(([name, value]) => (
+                <TableRow key={name}>
+                  <TableCell truncate>{name}</TableCell>
+                  <TableCell>
+                    <Meter
+                      kind="measure"
+                      value={value}
+                      label={`Coverage of ${name}`}
+                      showValue
+                      valueText={`${value}%`}
+                    />
                   </TableCell>
                 </TableRow>
-              </thead>
-              <tbody>
-                {SLOWEST.map(([name, runs, median, failed]) => (
-                  <TableRow key={name}>
-                    <TableCell>{name}</TableCell>
-                    <TableCell align="end">{runs}</TableCell>
-                    <TableCell align="end">{median}</TableCell>
-                    <TableCell align="end">{failed}</TableCell>
-                  </TableRow>
-                ))}
-              </tbody>
-            </Table>
-          </Panel>
-          <Panel variant="well" title="Coverage by project" headingLevel={2}>
-            <ul className="scr-stack-3">
-              {COVERAGE.map(([name, value]) => (
-                <li key={name} className="scr-meter-row">
-                  <span className="scr-clip">{name}</span>
-                  <Meter
-                    kind="measure"
-                    value={value}
-                    tone={toneOf(value)}
-                    label={`Coverage of ${name}`}
-                    showValue
-                    valueText={`${value}%`}
-                  />
-                </li>
               ))}
-            </ul>
-          </Panel>
-        </div>
+            </tbody>
+          </Table>
+        </Panel>
       </div>
-    </AppShell>
+    </Workspace>
   );
 }

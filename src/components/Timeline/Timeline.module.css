@@ -1,0 +1,87 @@
+@layer os.components {
+  .root {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  /* The lead column is the sm avatar. The rail runs from 2px under one lead to 2px over the next. */
+  .item {
+    position: relative;
+    display: grid;
+    grid-template-columns: var(--os-size-avatar-sm) minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 10px;
+    padding: 6px 0;
+  }
+  .item:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: calc(6px + var(--os-size-avatar-sm) + 2px);
+    bottom: -4px;
+    left: calc(var(--os-size-avatar-sm) / 2 - 0.5px);
+    width: 1px;
+    background: linear-gradient(
+      180deg,
+      var(--os-line),
+      color-mix(in srgb, var(--os-text) 4%, transparent)
+    );
+  }
+  .root[data-density='compact'] .item {
+    gap: var(--os-space-2);
+    padding: 4px 0;
+  }
+  .root[data-density='compact'] .item:not(:last-child)::before {
+    top: calc(4px + var(--os-size-avatar-sm) + 2px);
+    bottom: -2px;
+  }
+  .lead {
+    display: grid;
+    place-items: center;
+    height: var(--os-size-avatar-sm);
+  }
+  .glyph {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: var(--os-size-avatar-sm);
+    height: var(--os-size-avatar-sm);
+    border-radius: var(--os-radius-full);
+    background-color: var(--os-float);
+    background-image: var(--os-control-light);
+    box-shadow:
+      inset 0 0 0 1px var(--os-ring),
+      inset 0 1px 0 var(--os-highlight);
+    color: var(--os-icon);
+  }
+  .glyph[data-tone='ok'] {
+    color: var(--os-ok);
+  }
+  .glyph[data-tone='bad'] {
+    color: var(--os-bad);
+  }
+  .glyph[data-tone='warn'] {
+    color: var(--os-warn);
+  }
+  .glyph[data-tone='info'] {
+    color: var(--os-info);
+  }
+  .text {
+    min-width: 0;
+    text-wrap: pretty;
+  }
+  .root[data-density='compact'] .text {
+    line-height: var(--os-lh-row);
+  }
+  .time {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-body);
+    white-space: nowrap;
+  }
+  .root[data-density='compact'] .time {
+    line-height: var(--os-lh-row);
+  }
+}

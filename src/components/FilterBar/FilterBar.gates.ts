@@ -1,0 +1,103 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const button = (name: string): ByRole => ({ role: 'button', name });
+const status = button('Status');
+const branch = button('Branch');
+const author = button('Author');
+const add = button('Add filter');
+const mode: ByRole = { role: 'combobox', name: 'Match filters' };
+const wide: ByRole = { role: 'toolbar', name: 'Filters' };
+const narrow: ByRole = { role: 'toolbar', name: 'Filters, narrow' };
+
+export default {
+  density: [
+    { name: 'FilterBar wide row', selector: '.specimen-stack > .os-filter-bar', height: 40 },
+    {
+      name: 'FilterBar row',
+      selector: '.os-filter-bar',
+      padding: { left: 16, right: 16, top: 8, bottom: 8 },
+      border: 0,
+      fontSize: 12,
+      lineHeight: 18,
+    },
+    { name: 'FilterBar count', selector: '.os-filter-bar-count', fontSize: 12, lineHeight: 18 },
+    {
+      name: 'FilterBar count figure',
+      selector: '.os-filter-bar-figure',
+      fontWeight: 480,
+    },
+    { name: 'FilterBar add action', selector: '.os-filter-bar-add .os-button', height: 24 },
+    {
+      name: 'FilterBar match mode',
+      selector: '.os-filter-bar-mode .os-select-control',
+      height: 24,
+    },
+  ],
+  keyboard: [
+    {
+      name: 'the bar is a toolbar',
+      expect: { shown: wide },
+    },
+    {
+      name: 'a wide bar stays one 40px row',
+      expect: { height: { of: wide, min: 40, max: 40 } },
+    },
+    {
+      name: 'a narrow bar wraps onto more rows',
+      expect: { height: { of: narrow, min: 70 } },
+    },
+    {
+      name: 'ArrowRight moves from one chip to the next',
+      do: [{ focus: status }, { press: 'ArrowRight' }],
+      expect: { focused: branch },
+    },
+    {
+      name: 'ArrowRight moves to the last chip',
+      do: [{ press: 'ArrowRight' }],
+      expect: { focused: author },
+    },
+    {
+      name: 'ArrowRight moves from the last chip to the add action',
+      do: [{ press: 'ArrowRight' }],
+      expect: { focused: add },
+    },
+    {
+      name: 'ArrowRight moves on to the match mode',
+      do: [{ press: 'ArrowRight' }],
+      expect: { focused: mode },
+    },
+    {
+      name: 'ArrowLeft from the add action returns to the last chip',
+      do: [{ focus: add }, { press: 'ArrowLeft' }],
+      expect: { focused: author },
+    },
+    {
+      name: 'Home moves to the first chip',
+      do: [{ press: 'Home' }],
+      expect: { focused: status },
+    },
+    {
+      name: 'End moves to the last control',
+      do: [{ press: 'End' }],
+      expect: { focused: mode },
+    },
+    {
+      name: 'Backspace on a chip removes it',
+      do: [{ focus: branch }, { press: 'Backspace' }],
+      expect: { hidden: branch },
+    },
+    {
+      name: 'focus moves to the next chip',
+      expect: { focused: author },
+    },
+  ],
+  guestExceptions: [
+    {
+      selector: '.os-select-control option',
+      props: ['box-sizing'],
+      reason:
+        "Options are the product's children and the package sets nothing on them. Only base.css on the fixture page makes them border-box; Chrome draws the open list natively either way.",
+    },
+  ],
+} satisfies ComponentGates;

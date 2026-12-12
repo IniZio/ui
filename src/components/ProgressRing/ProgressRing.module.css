@@ -1,0 +1,50 @@
+@layer os.components {
+  /* A ring drawn at 18 units: a 2 unit track and an arc of the meter ink. Both are scaled to the size,
+     so the 14px ring has a 1.6px line and the 20px ring a 2.2px line. */
+  .root {
+    display: inline-flex;
+    flex: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    vertical-align: middle;
+  }
+  .root[data-size='md'] {
+    width: 20px;
+    height: 20px;
+  }
+  .svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+  }
+  .track,
+  .arc {
+    fill: none;
+    stroke-width: 2px;
+  }
+  .track {
+    stroke: var(--os-meter-track);
+  }
+  .arc {
+    stroke: var(--os-meter);
+    stroke-linecap: round;
+    transition: stroke-dasharray var(--os-dur-state) var(--os-ease);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arc {
+      transition: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-indeterminate] .svg {
+      animation: turn 900ms linear infinite;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}

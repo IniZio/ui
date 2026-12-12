@@ -1,0 +1,38 @@
+@layer os.components {
+  /* A 7px disc with a 2px halo of its own hue, in a 14px slot so it lines up with a glyph. The hue is
+     the text colour of the element, so the halo and the fill always agree. */
+  .root {
+    display: inline-block;
+    flex: none;
+    box-sizing: border-box;
+    width: 7px;
+    height: 7px;
+    margin-inline: 3.5px;
+    border-radius: var(--os-radius-full);
+    background: currentcolor;
+    box-shadow: 0 0 0 2px color-mix(in srgb, currentcolor 16%, transparent);
+    color: var(--os-muted);
+    vertical-align: middle;
+  }
+  .root[data-tone='ok'] {
+    color: var(--os-ok);
+  }
+  .root[data-tone='bad'] {
+    color: var(--os-bad);
+  }
+  .root[data-tone='warn'] {
+    color: var(--os-warn);
+  }
+  .root[data-tone='info'],
+  .root[data-tone='run'] {
+    color: var(--os-info);
+  }
+  /* Unread is a 6px disc of ink with no halo, in the same 14px slot. */
+  .root[data-tone='unread'] {
+    width: 6px;
+    height: 6px;
+    margin-inline: 4px;
+    box-shadow: none;
+    color: var(--os-text);
+  }
+}

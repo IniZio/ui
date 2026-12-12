@@ -1,0 +1,42 @@
+@layer os.components {
+  /* A float sheet that sticks to the bottom of the scrolling region: paper, a hairline edge, the float
+     shadow and the sheet corner. */
+  .root {
+    position: sticky;
+    bottom: var(--os-space-3);
+    z-index: var(--os-z-sticky);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 8px 8px 8px var(--os-pad-pane);
+    border: 0;
+    border-radius: var(--os-radius-pane);
+    background: var(--os-float);
+    color: var(--os-text);
+    box-shadow: var(--os-shadow-float);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  .root[hidden] {
+    display: none;
+  }
+  .message {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--os-muted);
+  }
+  .message > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-warn);
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

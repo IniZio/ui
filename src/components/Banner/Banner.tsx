@@ -6,9 +6,9 @@ import s from './Banner.module.css';
 export type BannerTone = 'warn' | 'bad' | 'info' | 'ok';
 
 const GLYPH = {
-  warn: 'status-warn',
+  warn: 'circle-alert',
   bad: 'status-bad',
-  info: 'status-info',
+  info: 'circle-dot',
   ok: 'status-ok',
 } as const satisfies Record<BannerTone, GlyphName>;
 

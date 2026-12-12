@@ -1,0 +1,84 @@
+import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const box: ByRole = { role: 'textbox', name: 'Message' };
+const repo: ByRole = { role: 'combobox', name: 'Repository' };
+const start: ByRole = { role: 'button', name: 'Start' };
+
+export default {
+  density: [
+    {
+      name: 'Composer sheet',
+      selector: '.os-composer',
+      border: 0,
+      radius: 'sheet',
+    },
+    {
+      name: 'Composer text area',
+      selector: '.os-composer-input',
+      fontSize: 13,
+      lineHeight: 20,
+      fontWeight: 400,
+      border: 0,
+      padding: { top: 12, right: 12, left: 12 },
+    },
+    {
+      name: 'Composer foot',
+      selector: '.os-composer-foot',
+      padding: { top: 2, right: 6, bottom: 6, left: 6 },
+    },
+  ],
+  keyboard: [
+    {
+      name: 'the empty box is two lines',
+      do: [{ focus: box }],
+      expect: { height: { of: box, max: 72 } },
+    },
+    {
+      name: 'a new line is only a new line',
+      do: [{ type: 'one' }, { press: 'Enter' }, { type: 'two' }, { press: 'Enter' }],
+      expect: { submits: 0 },
+    },
+    {
+      name: 'typing more lines grows the box',
+      do: [
+        { type: 'three' },
+        { press: 'Enter' },
+        { type: 'four' },
+        { press: 'Enter' },
+        { type: 'five' },
+      ],
+      expect: { height: { of: box, min: 120 } },
+    },
+    {
+      name: 'a long text stops growing at the limit',
+      do: [{ type: '\n1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12' }],
+      expect: { height: { of: box, max: 240 } },
+    },
+    {
+      name: 'Ctrl+Enter submits the form once',
+      do: [{ press: 'Control+Enter' }],
+      expect: { submits: 1 },
+    },
+    {
+      name: 'Tab reaches the first footer control',
+      do: [{ press: 'Tab' }],
+      expect: { focused: repo },
+    },
+    {
+      name: 'Tab reaches the end control next',
+      do: [{ press: 'Tab' }],
+      expect: { focused: start },
+    },
+  ],
+  states: ['hover', 'focus'],
+  slots: ['.os-composer-start', '.os-composer-end'],
+  guestExceptions: [
+    {
+      selector: '.os-select-control option',
+      props: ['box-sizing'],
+      reason:
+        "Options are the product's children and the package sets nothing on them. Only base.css on the fixture page makes them border-box; Chrome draws the open list natively either way.",
+    },
+  ],
+} satisfies ComponentGates;

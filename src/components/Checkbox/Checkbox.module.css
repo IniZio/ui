@@ -1,15 +1,14 @@
 @layer os.components {
-  /* The input is the box: a 4px-cornered square with a 3:1 edge, filled with the accent when on.
+  /* The input is the box. Off, it is recessed like a field; on, it is a raised ink square lit from above.
      Glyphs sit over it in the same grid cell and never take a click.
-     Hover and press read from the input or from its label, so the label text is a target too. */
+     Hover reads from the input or from its label, so the label text is a target too. */
   .root {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: var(--os-h-control);
+    gap: 12px;
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     font-weight: 400;
     cursor: default;
     user-select: none;
@@ -24,6 +23,29 @@
     width: var(--os-glyph);
     height: var(--os-glyph);
   }
+  .root[data-description] {
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 0;
+  }
+  .root[data-description] .box {
+    margin-top: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
+  }
+  .text {
+    display: grid;
+    gap: 2px;
+  }
+  .root[data-description] .text > :first-child {
+    font-weight: var(--os-weight-ui);
+  }
+  .description {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
+    color: var(--os-disabled);
+  }
   .input,
   .tick,
   .dash {
@@ -32,60 +54,43 @@
   .input {
     width: 100%;
     height: 100%;
-    border: 1px solid var(--os-line-strong);
+    margin: 0;
+    border: 0;
     border-radius: var(--os-radius-check);
     appearance: none;
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-check);
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      border-color var(--os-dur-fast) var(--os-ease);
-  }
-  .input:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--os-hover);
-  }
-  .input:where(:active, .root:active *):where(:enabled) {
-    background: var(--os-pressed);
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
   }
   .input:where(:checked, :indeterminate, [data-indeterminate]) {
-    border-color: var(--os-accent-fill);
-    background: var(--os-accent-fill);
-  }
-  .input:where(:checked, :indeterminate, [data-indeterminate]):where(:hover, .root:hover *):where(
-      :enabled
-    ) {
-    border-color: var(--os-accent-fill-hover);
-    background: var(--os-accent-fill-hover);
-  }
-  .input:where(:checked, :indeterminate, [data-indeterminate]):where(:active, .root:active *):where(
-      :enabled
-    ) {
-    border-color: var(--os-accent-fill-pressed);
-    background: var(--os-accent-fill-pressed);
+    background-color: var(--os-ink);
+    background-image: var(--os-check-light);
+    box-shadow: var(--os-shadow-check-on);
   }
   .input[aria-invalid='true'] {
-    border-color: var(--os-bad);
+    box-shadow: var(--os-shadow-invalid);
   }
   .input:disabled,
   .input[aria-disabled='true'],
   .input[data-disabled] {
-    border-color: var(--os-line-field);
-    background: var(--os-sunken);
-    box-shadow: none;
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
   }
   .input:is(:checked, :indeterminate, [data-indeterminate]):is(
       :disabled,
       [aria-disabled='true'],
       [data-disabled]
     ) {
-    border-color: var(--os-line-field);
-    background: var(--os-line-field);
+    background: var(--os-pressed);
+    box-shadow: none;
   }
   .tick,
   .dash {
-    --os-glyph: 12px;
+    --os-glyph: 10px;
     display: flex;
-    color: var(--os-on-accent);
+    color: var(--os-on-ink);
     visibility: hidden;
     pointer-events: none;
   }

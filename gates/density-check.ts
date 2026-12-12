@@ -2,7 +2,7 @@ import type { Locator, Page } from '@playwright/test';
 import { CONTROL_RADIUS, RADIUS_ROLE, type DensityRow, type Side, type Sides } from './density.ts';
 import type { Theme } from './env.ts';
 
-type Sizes = Record<string, number>;
+type Sizes = Record<string, number | string>;
 
 /** A row whose selector matches nothing fails after this, so the pairs after it still run. */
 const MISSING_ROW_MS = 5_000;
@@ -19,6 +19,7 @@ async function measure(target: Locator): Promise<Sizes[]> {
       const px = (v: string) => Number.parseFloat(v);
       return {
         height: el.getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
         fontSize: px(s.fontSize),
         lineHeight: px(s.lineHeight),
         fontWeight: Number(s.fontWeight),
@@ -31,6 +32,7 @@ async function measure(target: Locator): Promise<Sizes[]> {
         paddingBottom: px(s.paddingBottom),
         paddingLeft: px(s.paddingLeft),
         radius: px(s.borderTopLeftRadius),
+        color: s.color,
       };
     }),
   );
@@ -52,9 +54,11 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
   return out;
 }
 
-function expected(row: DensityRow, theme: Theme): Sizes {
+function expected(base: DensityRow, theme: Theme): Sizes {
+  const row = { ...base, ...base.themes?.[theme] };
   const sizes = {
     height: row.height,
+    width: row.width,
     fontSize: row.fontSize,
     lineHeight: row.lineHeight,
     fontWeight: row.fontWeight,
@@ -69,9 +73,20 @@ function expected(row: DensityRow, theme: Theme): Sizes {
 }
 
 const pick = (all: Sizes, keys: Sizes): Sizes =>
-  Object.fromEntries(Object.keys(keys).map((k) => [k, all[k] as number]));
+  Object.fromEntries(Object.keys(keys).map((k) => [k, all[k] as number | string]));
 
 export type Measured = { row: DensityRow; index: number; count: number; got: Sizes; want: Sizes };
+
+/** The colour the page computes for a token, as getComputedStyle reports an element's color. */
+const tokenColor = (page: Page, token: string) =>
+  page.evaluate((name) => {
+    const probe = document.createElement('i');
+    probe.style.setProperty('color', `var(--os-${name})`);
+    document.body.append(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
 
 /** One entry per fixed size a component names and per element: what the page computes against what the design says. */
 export async function measureRows(
@@ -82,6 +97,7 @@ export async function measureRows(
   const out: Measured[] = [];
   for (const row of rows) {
     const want = expected(row, theme);
+    if (row.color !== undefined) want.color = await tokenColor(page, row.color);
     const found = await measure(page.locator(row.selector));
     found.forEach((all, index) => {
       out.push({ row, index, count: found.length, got: pick(all, want), want });

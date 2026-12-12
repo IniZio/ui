@@ -1,5 +1,6 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import type { ComponentProps, ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode } from 'react';
+import { useInstant } from '../../motion';
 import s from './Dialog.module.css';
 
 export type DialogProps = {
@@ -11,6 +12,8 @@ export type DialogProps = {
   title: ReactNode;
   /** Supporting text under the title. */
   text: ReactNode;
+  /** What the dialog asks for, such as fields, between the text and the buttons. */
+  children?: ReactNode;
   /** Buttons shown at the bottom, right aligned. */
   actions: ReactNode;
   /** A DialogTrigger that opens the dialog and gets focus back when it closes. */
@@ -18,15 +21,31 @@ export type DialogProps = {
 };
 
 /** Modal dialog with a title, text and an action row. Built on Base UI. */
-export function Dialog({ open, onOpenChange, title, text, actions, trigger }: DialogProps) {
+export function Dialog({
+  open,
+  onOpenChange,
+  title,
+  text,
+  children,
+  actions,
+  trigger,
+}: DialogProps) {
+  const popup = useRef<HTMLDivElement>(null);
+  const instant = useInstant(open) ? '' : undefined;
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger}
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={s.backdrop} />
-        <BaseDialog.Popup className={s.popup}>
+        <BaseDialog.Backdrop className={s.backdrop} data-instant={instant} />
+        <BaseDialog.Popup
+          ref={popup}
+          className={s.popup}
+          data-instant={instant}
+          initialFocus={(openType) => (openType === 'keyboard' ? true : popup.current)}
+        >
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
+          {children ? <div className={s.body}>{children}</div> : null}
           <div className={s.actions}>{actions}</div>
         </BaseDialog.Popup>
       </BaseDialog.Portal>

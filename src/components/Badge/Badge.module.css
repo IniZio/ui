@@ -1,17 +1,18 @@
 @layer os.components {
-  /* A chip: the mark corner, a hairline, a soft tint of its tone, and 12px medium text in the text
-     colour. A status tone colours only the glyph, as Status does. Accent takes the selection tint and
+  /* A chip: the control corner, a soft tint of its tone with an inset ring in the same hue, and 12px medium
+     text in the text colour. A status tone colours only the glyph, as Status does. Accent takes the selection tint and
      its accent-coloured text. */
   .root {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     box-sizing: border-box;
-    height: 20px;
-    padding: 0 7px;
-    border: 1px solid var(--os-line);
-    border-radius: var(--os-radius-mark);
-    background: var(--os-sunken);
+    height: var(--os-h-badge);
+    padding: 0 6px;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: var(--os-badge);
+    box-shadow: inset 0 0 0 1px var(--os-badge-ring);
     color: var(--os-text);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
@@ -28,37 +29,37 @@
     color: var(--os-muted);
   }
   .root[data-tone='accent'] {
-    border-color: color-mix(in oklch, var(--os-selected-line) 30%, var(--os-selected));
     background: var(--os-selected);
+    box-shadow: none;
     color: var(--os-on-selected);
   }
   .root[data-tone='accent'] > svg {
     color: inherit;
   }
   .root[data-tone='ok'] {
-    border-color: var(--os-ok-line);
     background: var(--os-ok-surface);
+    box-shadow: inset 0 0 0 1px var(--os-ok-line);
   }
   .root[data-tone='ok'] > svg {
     color: var(--os-ok);
   }
   .root[data-tone='warn'] {
-    border-color: var(--os-warn-line);
     background: var(--os-warn-surface);
+    box-shadow: inset 0 0 0 1px var(--os-warn-line);
   }
   .root[data-tone='warn'] > svg {
     color: var(--os-warn);
   }
   .root[data-tone='bad'] {
-    border-color: var(--os-bad-line);
     background: var(--os-bad-surface);
+    box-shadow: inset 0 0 0 1px var(--os-bad-line);
   }
   .root[data-tone='bad'] > svg {
     color: var(--os-bad);
   }
   .root[data-tone='info'] {
-    border-color: var(--os-info-line);
     background: var(--os-info-surface);
+    box-shadow: inset 0 0 0 1px var(--os-info-line);
   }
   .root[data-tone='info'] > svg {
     color: var(--os-info);

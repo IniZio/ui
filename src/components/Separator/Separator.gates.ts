@@ -15,12 +15,12 @@ export default {
     {
       name: 'Separator rule',
       selector: '.os-separator[data-orientation="horizontal"][data-rank="rule"]',
-      height: 2,
+      height: 1,
     },
     {
       name: 'Separator vertical',
       selector: '.os-separator[data-orientation="vertical"][data-rank="line"]',
-      height: 32,
+      height: 28,
     },
   ],
   parityCells: '.specimen-cell',

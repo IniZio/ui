@@ -71,9 +71,9 @@ test('a subtitle shares the title baseline', async () => {
   assert.ok(m.subtitle.top < m.titleBottom, 'subtitle sits beside the title');
 });
 
-test('a long subtitle stays on the title line and is cut with an ellipsis', async () => {
+test('a long subtitle drops under the title and is cut with an ellipsis', async () => {
   const m = await measure('.os-page-head[data-example="long"]');
-  assert.ok(Math.abs(m.titleBaseline - m.subtitle.baseline) <= 1, JSON.stringify(m));
+  assert.ok(m.subtitle.top >= m.titleBottom, JSON.stringify(m));
   assert.ok(m.subtitle.height <= 20.5, 'subtitle keeps one line');
   assert.ok(m.subtitle.clipped, 'subtitle is cut');
 });

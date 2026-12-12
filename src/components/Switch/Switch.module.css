@@ -1,6 +1,5 @@
 @layer os.components {
-  /* A pill track and a round thumb. Off, the track is the 3:1 boundary colour, so it reads as a control on
-     any surface; on, it takes the accent fill. The thumb is paper with the sheet shadow in both states. */
+  /* A recessed pill track and a raised round knob. Off, the track is a 10% ink well; on, it is ink. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -8,7 +7,7 @@
     min-height: var(--os-h-control);
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     font-weight: 400;
     cursor: default;
     user-select: none;
@@ -19,8 +18,39 @@
   .track {
     display: inline-grid;
     flex: none;
-    width: 32px;
-    height: 18px;
+    width: 28px;
+    height: 16px;
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .track:has(.input:active:enabled:not([aria-disabled='true'], [data-disabled])) {
+      transform: scale(var(--os-press));
+    }
+  }
+  .root[data-description] {
+    flex-direction: row-reverse;
+    justify-content: space-between;
+    gap: 12px;
+    display: flex;
+    align-items: flex-start;
+    min-height: 0;
+  }
+  .root[data-description] .track {
+    margin-top: 1px;
+  }
+  .text {
+    display: grid;
+    gap: 2px;
+    font-weight: var(--os-weight-ui);
+  }
+  .description {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: 400;
+  }
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
+    color: var(--os-disabled);
   }
   .input,
   .thumb {
@@ -32,58 +62,39 @@
     border: 0;
     border-radius: var(--os-radius-full);
     appearance: none;
-    background: var(--os-line-strong);
-    transition: background-color var(--os-dur-fast) var(--os-ease);
-  }
-  .input:where(:hover, .root:hover *):where(:enabled) {
-    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 15%);
-  }
-  .input:where(:active, .root:active *):where(:enabled) {
-    background: color-mix(in oklch, var(--os-line-strong), var(--os-text) 28%);
+    background: var(--os-track);
+    box-shadow: var(--os-shadow-track);
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .input:checked {
-    background: var(--os-accent-fill);
-  }
-  .input:checked:where(:hover, .root:hover *):where(:enabled) {
-    background: var(--os-accent-fill-hover);
-  }
-  .input:checked:where(:active, .root:active *):where(:enabled) {
-    background: var(--os-accent-fill-pressed);
+    background: var(--os-ink);
+    box-shadow: var(--os-shadow-track-on);
   }
   .input:focus-visible {
     outline-offset: 2px;
   }
-  .input:disabled,
-  .input[aria-disabled='true'],
-  .input[data-disabled] {
-    background: var(--os-line);
-  }
-  .input:checked:is(:disabled, [aria-disabled='true'], [data-disabled]) {
-    background: var(--os-line-field);
+  .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .track {
+    opacity: 0.5;
   }
   .thumb {
     align-self: center;
     justify-self: start;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     margin-inline-start: 2px;
     border-radius: var(--os-radius-full);
-    background: var(--os-thumb);
-    box-shadow: var(--os-shadow-sheet);
+    background: var(--os-knob);
+    box-shadow: var(--os-shadow-knob);
     pointer-events: none;
-    transition: transform var(--os-dur-fast) var(--os-ease);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   .input:checked ~ .thumb {
-    transform: translateX(14px);
-  }
-  .input:disabled ~ .thumb,
-  .input[aria-disabled='true'] ~ .thumb,
-  .input[data-disabled] ~ .thumb {
-    background: color-mix(in oklab, var(--os-thumb) 70%, var(--os-line-field));
-    box-shadow: none;
+    background: var(--os-knob-on);
+    box-shadow: var(--os-shadow-knob-on);
+    transform: translateX(12px);
   }
   .input:checked ~ .thumb:dir(rtl) {
-    transform: translateX(-14px);
+    transform: translateX(-12px);
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {

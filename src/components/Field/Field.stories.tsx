@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Checkbox } from '../Checkbox';
 import { Input } from '../Input';
 import { Textarea } from '../Textarea';
 import { Field } from './Field';
@@ -20,6 +21,7 @@ const meta = {
     error: { description: 'Error message. Marks the control invalid.' },
     disabled: { control: 'boolean', description: 'Disables the control and dims the label.' },
     children: { control: false, description: 'The one control to label.' },
+    group: { control: false, description: 'Labels several controls as a fieldset.' },
   },
 } satisfies Meta<typeof Field>;
 
@@ -29,7 +31,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** A form of four fields: rest, with help, invalid with an error, and disabled. */
+/** A form of five fields: rest, with help, invalid with an error, disabled, and a group of checkboxes under one legend. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-form">
@@ -44,6 +46,11 @@ export const AllVariants: Story = {
       </Field>
       <Field label="Runner" disabled>
         <Input defaultValue="linux-x64" />
+      </Field>
+      <Field group label="Notify when" help="Sent to the address on your account.">
+        <Checkbox defaultChecked>A run fails</Checkbox>
+        <Checkbox defaultChecked>A run needs review</Checkbox>
+        <Checkbox>Someone mentions me</Checkbox>
       </Field>
     </div>
   ),

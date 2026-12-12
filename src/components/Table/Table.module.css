@@ -1,16 +1,13 @@
 @layer os.components {
-  /* A table is a sheet: paper, a hairline edge, the sheet shadow and the sheet corner. Column heads are
-     small muted labels on a faint band. Rows are split by hairlines; the last row has none. Selection is a
-     soft accent tint with accent-coloured text. The sheet clips its rows to its corner. */
+  /* A table sits on its pane with no frame of its own. Column heads are small muted labels over one
+     hairline. Rows are 36px on a 36px pitch, with rounded ends. Hover and selection are
+     soft ink fills behind the row; text, marks and meters keep their own colour. */
   .root {
     width: 100%;
-    border: 1px solid var(--os-line);
+    border: 0;
     border-collapse: separate;
     border-spacing: 0;
-    border-radius: var(--os-radius-sheet);
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
-    overflow: hidden;
+    background: transparent;
     text-align: left;
   }
   .root th,
@@ -21,48 +18,125 @@
     text-align: left;
     vertical-align: middle;
   }
-  .root tr {
-    transition: background-color var(--os-dur-fast) var(--os-ease);
+  .root tbody tr {
+    border-radius: var(--os-radius-control);
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .root th {
     height: var(--os-h-head);
-    border-bottom: 1px solid var(--os-line);
-    background: var(--os-sunken);
+    background: transparent;
+    box-shadow: inset 0 -1px 0 var(--os-line);
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
-  }
-  .root td {
-    border-top: 1px solid var(--os-line);
-    font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
     white-space: nowrap;
   }
-  .root tbody tr:first-child > td {
-    border-top: 0;
+  .sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 -4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-text);
+    font: inherit;
+    cursor: default;
+  }
+  .sort:hover {
+    background: var(--os-hover);
+  }
+  .sort > svg {
+    flex: none;
+    width: 12px;
+    height: 12px;
+    color: var(--os-muted);
+  }
+  .root td {
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    white-space: nowrap;
   }
   .root :is(th, td)[data-align='end'] {
     text-align: right;
   }
   .root :is(th, td)[data-align='end'],
-  .root td[data-kind='numeric'] {
+  .root td:is([data-kind='numeric'], [data-kind='id']) {
     font-variant-numeric: tabular-nums;
   }
-  .root td[data-kind='id'] {
-    color: var(--os-muted);
-    font-family: var(--os-font-mono);
-    font-size: var(--os-text-small);
-    line-height: var(--os-lh-small);
-  }
+  .root td[data-kind='id'],
   .root td[data-kind='muted'] {
     color: var(--os-muted);
   }
+  .root :is(th, td)[data-width='hug'] {
+    width: 1%;
+    white-space: nowrap;
+  }
+  .root :is(th, td)[data-width='xs'] {
+    box-sizing: border-box;
+    width: 64px;
+    min-width: 64px;
+  }
+  .root :is(th, td)[data-width='sm'] {
+    box-sizing: border-box;
+    width: 96px;
+    min-width: 96px;
+  }
+  .root :is(th, td)[data-width='md'] {
+    box-sizing: border-box;
+    width: 144px;
+    min-width: 144px;
+  }
+  .root :is(th, td)[data-width='lg'] {
+    box-sizing: border-box;
+    width: 224px;
+    min-width: 224px;
+  }
+  .root :is(th, td)[data-width='fill'] {
+    width: 100%;
+  }
+  .root :is(th, td)[data-truncate] {
+    max-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .root :is(th, td)[data-kind='select'] {
+    width: 42px;
+    padding: 0 4px 0 var(--os-pad-pane);
+  }
+  .root :is(th, td)[data-kind='mark'] {
+    width: 28px;
+    padding: 0 4px;
+    text-align: center;
+  }
+  .root :is(th, td)[data-kind='actions'] {
+    width: 48px;
+    padding: 0 var(--os-pad-pane) 0 4px;
+    text-align: right;
+  }
+  .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
+    opacity: 0;
+    transition: opacity var(--os-dur-state) var(--os-ease);
+  }
+  .root tbody tr:hover td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
+  .root tbody tr:focus-within td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
+  .root td[data-kind='actions'] > :where([aria-expanded='true'], [data-popup-open]) {
+    opacity: 1;
+  }
+  @media (pointer: coarse) {
+    .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
+      opacity: 1;
+    }
+  }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):hover {
-    background: var(--os-sunken);
+    background-color: var(--os-hover);
+    transition-duration: 0s;
   }
   .root tbody tr[data-interactive]:not([aria-disabled='true'], [data-disabled]):active {
-    background: var(--os-hover);
+    background-color: var(--os-pressed);
   }
   .root tbody tr:focus-visible {
     outline: 2px solid var(--os-focus);
@@ -77,16 +151,18 @@
     color: inherit;
   }
   .root tbody tr:is([aria-selected='true'], [data-selected]) {
-    background: var(--os-selected);
-    color: var(--os-on-selected);
-  }
-  .root tbody tr:is([aria-selected='true'], [data-selected]) > td {
-    color: inherit;
+    background-color: var(--os-selected);
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):hover {
-    background: var(--os-selected-hover);
+    background-color: var(--os-selected-hover);
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
-    background: var(--os-selected-pressed);
+    background-color: var(--os-selected-pressed);
+  }
+  .root[data-density='compact'] :is(th, td):not([data-kind='select'], [data-kind='actions']) {
+    padding: 0 4px;
+  }
+  .root[data-density='compact'] :is(th, td)[data-align='end'] {
+    padding-right: 12px;
   }
 }

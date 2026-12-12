@@ -16,12 +16,6 @@
     background: var(--os-line-strong);
   }
   .root[data-rank='rule'] {
-    background: var(--os-rule);
-  }
-  .root[data-rank='rule'][data-orientation='horizontal'] {
-    height: var(--os-rule-heavy);
-  }
-  .root[data-rank='rule'][data-orientation='vertical'] {
-    width: var(--os-rule-heavy);
+    background: var(--os-ring);
   }
 }

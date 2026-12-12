@@ -1,20 +1,21 @@
 @layer os.components {
   /* A small tone mark (dot, check, warning, cross, turning ring) and the label in the text colour.
-     On a selected row both take the on-selected colour. */
+     On a selected row both keep their colour. */
   .root {
     display: inline-flex;
     align-items: baseline;
     gap: 6px;
     color: var(--os-text);
     white-space: nowrap;
+    font-weight: var(--os-weight-ui);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .root > svg {
     align-self: center;
-    width: calc(var(--os-glyph) - 2px);
-    height: calc(var(--os-glyph) - 2px);
-    color: var(--os-muted);
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-icon);
   }
   .root[data-tone='ok'] > svg {
     color: var(--os-ok);
@@ -33,12 +34,6 @@
     .root[data-tone='run'] > svg {
       animation: turn 1.2s linear infinite;
     }
-  }
-  :is([data-selected], [aria-selected='true']) .root {
-    color: var(--os-on-selected);
-  }
-  :is([data-selected], [aria-selected='true']) .root[data-tone] > svg {
-    color: var(--os-on-selected);
   }
   @keyframes turn {
     to {

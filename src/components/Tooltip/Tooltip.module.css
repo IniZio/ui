@@ -3,43 +3,68 @@
   .positioner {
     z-index: var(--os-z-toast);
   }
-  /* A small float sheet: paper, a hairline edge, the float shadow, and the control corner, since a 12px
-     corner on one line of small type reads as a pill. Small type, one line when it fits. */
+  /* A small ink label lit from the top: ink fill and paper text in light, a lifted surface with a light
+     edge in dark. The control corner, 12px type, one line when it fits. */
   .popup {
     box-sizing: border-box;
     max-width: 240px;
-    padding: 6px 10px;
-    border: 1px solid var(--os-line);
+    padding: 4px 8px;
+    border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-float);
-    color: var(--os-text);
-    box-shadow: var(--os-shadow-float);
+    background-color: var(--os-tip);
+    background-image: var(--os-tip-light);
+    color: var(--os-on-tip);
+    box-shadow: var(--os-shadow-tip);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-ui);
     overflow-wrap: break-word;
-    transform-origin: bottom;
+    transform-origin: bottom center;
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-tip-exit) var(--os-ease-out),
+      transform var(--os-dur-tip-exit) var(--os-ease-out),
+      overlay var(--os-dur-tip-exit) allow-discrete,
+      display var(--os-dur-tip-exit) allow-discrete;
+  }
+  /* It grows from its control's side over 125ms and leaves over 90ms. The next tooltip while one shows,
+     and one opened by focus, appear at once. */
+  .popup[data-side='bottom'] {
+    transform-origin: top center;
+  }
+  .popup:is([data-open], :popover-open) {
+    transition-duration: var(--os-dur-tip);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
   }
   .popup[data-starting-style],
-  .popup[data-ending-style] {
+  .popup[data-ending-style],
+  .popup[popover]:not(:popover-open) {
     opacity: 0;
-    transform: scale(0.98);
   }
   @starting-style {
     .popup:popover-open {
       opacity: 0;
-      transform: scale(0.98);
     }
   }
-  /* Plain HTML: the popover sits above its control through CSS anchor positioning. */
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    .popup[popover]:not(:popover-open) {
+      transform: scale(0.97);
+    }
+    @starting-style {
+      .popup:popover-open {
+        transform: scale(0.97);
+      }
+    }
+  }
+  /* Plain HTML: the popover sits above its control through CSS anchor positioning, and keeps 5px from
+     the viewport edge as the React positioner does. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
-    margin: 0 0 8px;
+    margin: 0 5px 6px;
     position-area: top;
     position-try-fallbacks: flip-block;
   }

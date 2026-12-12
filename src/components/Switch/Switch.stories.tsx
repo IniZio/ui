@@ -5,6 +5,7 @@ import { Switch } from './Switch';
 const ROWS = [
   { label: 'off', checked: false },
   { label: 'on', checked: true },
+  { label: 'description', checked: false, note: true },
 ] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
@@ -27,7 +28,7 @@ export const Default: Story = {
   render: (args) => <Switch key={String(args.defaultChecked)} {...args} />,
 };
 
-/** Off and on in rest, hover, pressed, focus and disabled states. */
+/** Off and on, and one with a description under the label, in rest, hover, pressed, focus and disabled states. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid">
@@ -35,7 +36,7 @@ export const AllVariants: Story = {
       {STATES.map((state) => (
         <span key={state}>{state}</span>
       ))}
-      {ROWS.flatMap(({ label, checked }) => [
+      {ROWS.flatMap(({ label, checked, ...more }) => [
         <span key={label}>{label}</span>,
         ...STATES.map((state) => (
           <Switch
@@ -43,6 +44,7 @@ export const AllVariants: Story = {
             {...args}
             defaultChecked={checked}
             disabled={state === 'disabled'}
+            description={'note' in more ? 'Shown under the label.' : undefined}
             data-state={state}
           >
             Label

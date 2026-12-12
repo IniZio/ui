@@ -1,6 +1,7 @@
 @layer os.components {
-  /* A default button is a small sheet: paper, a field hairline and the sheet shadow, the same height and
-     corner as an input. Primary and destructive are solid fills. Quiet and danger have no box at rest. */
+  /* A default button is raised: paper lit from above, a top highlight, a bottom shade, a ring and two tucked
+     drops. Hover brightens the light; a press deepens the inset and drops the label 1px, with no scale.
+     Primary and destructive are the same recipe on their own fill. Quiet has no box and keeps the scale. */
   .root {
     display: inline-flex;
     align-items: center;
@@ -8,11 +9,12 @@
     gap: 6px;
     height: var(--os-h-control);
     min-width: 64px;
-    padding: 0 12px;
-    border: 1px solid var(--os-line-field);
+    padding: 0 var(--os-pad-control);
+    border: 0 solid transparent;
     border-radius: var(--os-radius-control);
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light);
+    box-shadow: var(--os-shadow-control);
     color: var(--os-text);
     font-size: var(--os-text-label);
     line-height: var(--os-lh-label);
@@ -21,94 +23,121 @@
     cursor: default;
     position: relative;
     transition:
-      background-color var(--os-dur-fast) var(--os-ease),
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
   }
-  .root:where(:not([aria-busy='true'])):hover {
-    background: var(--os-hover);
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-variant='quiet']:where(
+        :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+      ):active {
+      transform: scale(var(--os-press));
+    }
   }
-  .root:where(:not([aria-busy='true'])):active {
-    background: var(--os-pressed);
-    box-shadow: none;
+  .root:where(:not([aria-busy='true'], :disabled, [aria-disabled='true'])):hover {
+    background-image: var(--os-control-light-hover);
+    box-shadow: var(--os-shadow-control-hover);
   }
-  .root[data-variant='quiet'],
-  .root[data-variant='danger'],
-  :where([data-toolbar]) .root[data-variant='default'] {
+  .root:where(:not([aria-busy='true'], :disabled, [aria-disabled='true'])):active {
+    padding-top: var(--os-press-drop);
+    background-image: var(--os-control-light-pressed);
+    box-shadow: var(--os-shadow-control-pressed);
+  }
+  .root > svg:not(.glyph) {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .root[data-variant='quiet'] {
+    gap: 4px;
     min-width: 0;
-    padding-inline: 10px;
-    border-color: transparent;
+    padding-inline: var(--os-pad-control);
     background: transparent;
     box-shadow: none;
+    color: var(--os-muted);
+    font-weight: var(--os-weight-ui);
   }
   .root[data-variant='danger'] {
     color: var(--os-bad);
   }
-  .root[data-variant='quiet']:where(:not([aria-busy='true'])):hover,
-  .root[data-variant='danger']:where(:not([aria-busy='true'])):hover,
-  :where([data-toolbar]) .root[data-variant='default']:where(:not([aria-busy='true'])):hover {
-    background: var(--os-hover);
+  .root[data-variant='danger']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):hover {
+    background-color: color-mix(in srgb, var(--os-bad) 4%, var(--os-control));
   }
-  .root[data-variant='quiet']:where(:not([aria-busy='true'])):active,
-  .root[data-variant='danger']:where(:not([aria-busy='true'])):active,
-  :where([data-toolbar]) .root[data-variant='default']:where(:not([aria-busy='true'])):active {
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):hover {
+    padding-top: 0;
+    background: var(--os-hover);
+    box-shadow: none;
+    color: var(--os-text);
+  }
+  .root[data-variant='quiet']:where(:not([aria-busy='true'])):active {
+    padding-top: 0;
     background: var(--os-pressed);
+    box-shadow: none;
+    color: var(--os-text);
   }
   .root[data-variant='primary'] {
-    border-color: var(--os-primary-edge);
-    background: var(--os-primary);
-    box-shadow:
-      var(--os-shadow-sheet),
-      inset 0 1px 0 color-mix(in oklch, var(--os-on-primary) 16%, transparent);
+    background-color: var(--os-primary);
+    background-image: var(--os-primary-light);
+    box-shadow: var(--os-shadow-primary);
     color: var(--os-on-primary);
-    font-weight: var(--os-weight-head);
   }
-  .root[data-variant='primary']:where(:not([aria-busy='true'])):hover {
-    background: var(--os-primary-hover);
+  .root[data-variant='primary']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):hover {
+    background-color: var(--os-primary-hover);
+    background-image: var(--os-primary-light-hover);
+    box-shadow: var(--os-shadow-primary-hover);
   }
-  .root[data-variant='primary']:where(:not([aria-busy='true'])):active {
-    background: var(--os-primary-pressed);
-    box-shadow: none;
+  .root[data-variant='primary']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):active {
+    background-image: var(--os-primary-light-pressed);
+    box-shadow: var(--os-shadow-primary-pressed);
   }
   .root[data-variant='destructive'] {
-    border-color: var(--os-bad-fill-hover);
-    background: var(--os-bad-fill);
-    box-shadow:
-      var(--os-shadow-sheet),
-      inset 0 1px 0 color-mix(in oklch, var(--os-on-bad) 16%, transparent);
+    background-color: var(--os-bad-fill);
+    background-image: var(--os-bad-light);
+    box-shadow: var(--os-shadow-bad);
     color: var(--os-on-bad);
-    font-weight: var(--os-weight-head);
   }
-  .root[data-variant='destructive']:where(:not([aria-busy='true'])):hover {
-    background: var(--os-bad-fill-hover);
+  .root[data-variant='destructive']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):hover {
+    background-image: var(--os-bad-light-hover);
+    box-shadow: var(--os-shadow-bad-hover);
   }
-  .root[data-variant='destructive']:where(:not([aria-busy='true'])):active {
-    background: var(--os-bad-fill-pressed);
-    box-shadow: none;
+  .root[data-variant='destructive']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):active {
+    background-image: var(--os-bad-light-pressed);
+    box-shadow: var(--os-shadow-bad-pressed);
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
-    padding-inline: 10px;
+    padding-inline: 8px;
   }
-  .root[data-size='sm']:is([data-variant='quiet'], [data-variant='danger']) {
+  .root[data-size='sm'][data-variant='quiet'] {
     padding-inline: 8px;
   }
   .root:disabled,
   .root[aria-disabled='true']:where(:not([aria-busy='true'])) {
-    border-color: var(--os-line);
-    background: var(--os-sunken);
-    box-shadow: none;
+    background: transparent;
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
-  :where([data-toolbar]) .root:disabled,
-  .root:is([data-variant='quiet'], [data-variant='danger']):disabled {
-    border-color: transparent;
+  .root[data-variant='quiet']:disabled {
     background: transparent;
+    box-shadow: none;
   }
-  .root > svg {
-    flex: none;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
+  .root:is([data-variant='primary'], [data-variant='destructive']):is(
+      :disabled,
+      [aria-disabled='true']:where(:not([aria-busy='true']))
+    ) {
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
   }
   .root[aria-busy='true'] {
     cursor: progress;
@@ -125,6 +154,9 @@
     left: calc(50% - var(--os-glyph) / 2);
     color: var(--os-text);
   }
+  .root[data-variant='quiet'] > .glyph {
+    color: var(--os-muted);
+  }
   .root[data-variant='danger'] > .glyph {
     color: var(--os-bad);
   }
@@ -135,7 +167,27 @@
     color: var(--os-on-bad);
   }
   .root:has(> svg:first-child:not(.glyph)) > .glyph {
-    left: 9px;
+    left: var(--os-pad-control);
+  }
+  .keys {
+    display: inline-flex;
+    margin-inline-end: -6px;
+  }
+  .keys > kbd {
+    min-width: var(--os-h-key);
+    height: var(--os-h-key);
+    background: color-mix(in srgb, currentcolor 14%, transparent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 16%, transparent);
+    color: inherit;
+    font-size: 11px;
+  }
+  .root[data-icon-only][data-size] {
+    width: var(--os-h-control);
+    min-width: 0;
+    padding: 0;
+  }
+  .root[data-icon-only][data-size='sm'] {
+    width: var(--os-h-control-sm);
   }
   @media (prefers-reduced-motion: no-preference) {
     .glyph {
@@ -147,10 +199,10 @@
       transform: rotate(1turn);
     }
   }
-  .root:has(> svg:first-child:not(.glyph)) {
-    padding-left: 9px;
+  .root:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
+    padding-left: var(--os-pad-control);
   }
-  .root[data-size='sm']:has(> svg:first-child:not(.glyph)) {
+  .root[data-size='sm']:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
     padding-left: 8px;
   }
   .root[data-size='sm']:has(> svg:first-child:not(.glyph)) > .glyph {

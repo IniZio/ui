@@ -1,5 +1,6 @@
 @layer os.components {
-  /* An input-shaped control. The glyph is drawn over the end padding and never takes a click. */
+  /* A raised trigger, lit like a default button. The glyph is drawn over the end padding and never takes
+     a click. */
   .root {
     position: relative;
     display: inline-block;
@@ -8,20 +9,19 @@
     display: block;
     width: 100%;
     min-width: 0;
-    border: 1px solid var(--os-line-field);
+    border: 0;
     border-radius: var(--os-radius-control);
-    background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light);
+    box-shadow: var(--os-shadow-control);
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
-    transition:
-      border-color var(--os-dur-fast) var(--os-ease),
-      box-shadow var(--os-dur-fast) var(--os-ease);
+    line-height: var(--os-lh-row);
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
     height: var(--os-h-control);
-    padding: 0 32px 0 10px;
+    padding: 0 28px 0 var(--os-pad-control);
     appearance: none;
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
     text-overflow: ellipsis;
     cursor: default;
   }
@@ -29,34 +29,50 @@
     height: var(--os-h-control-sm);
   }
   .control:hover {
-    border-color: color-mix(in oklch, var(--os-line-field), var(--os-line-strong) 35%);
+    background-image: var(--os-control-light-hover);
+    box-shadow: var(--os-shadow-control-hover);
   }
-  .control:focus-visible {
-    outline: 2px solid var(--os-focus);
-    outline-offset: 0;
-    box-shadow: 0 0 0 5px var(--os-halo);
+  .control:active {
+    background-image: var(--os-control-light-pressed);
+    box-shadow: var(--os-shadow-control-pressed);
   }
   .control[aria-invalid='true'],
   .control[data-invalid] {
-    border-color: var(--os-bad);
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      var(--os-shadow-control);
+  }
+  .control:focus-visible {
+    outline: none;
+    box-shadow: var(--os-shadow-control-focus);
+    transition-duration: 0s;
   }
   .control:disabled,
   .control[aria-disabled='true'],
   .control[data-disabled] {
-    border-color: var(--os-line);
-    background: var(--os-sunken);
-    box-shadow: none;
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
   .glyph {
     position: absolute;
-    inset: 0 9px 0 auto;
+    inset: 0 8px 0 auto;
     display: flex;
     align-items: center;
-    color: var(--os-muted);
+    color: var(--os-icon);
     pointer-events: none;
+  }
+  .glyph > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
   }
   .root:has(.control:disabled, .control[aria-disabled='true'], .control[data-disabled]) .glyph {
     color: var(--os-disabled);
+  }
+  .control:is([aria-invalid='true'], [data-invalid]):focus-visible {
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      0 0 0 3px var(--os-bad-surface),
+      var(--os-shadow-control);
   }
 }

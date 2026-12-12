@@ -6,13 +6,18 @@ export default {
       name: 'Field label',
       selector: '.os-field-label',
       fontSize: 13,
-      lineHeight: 32,
-      fontWeight: 500,
+      lineHeight: 18,
+      fontWeight: 480,
     },
     {
       name: 'Field label beside a one-line control',
-      selector: '.os-field:not(:has(.os-textarea)) .os-field-label',
+      selector: '.os-field:not([data-group], :has(.os-textarea)) .os-field-label',
       height: 32,
+    },
+    {
+      name: 'Field group label on the line of its first option',
+      selector: '.os-field[data-group] > .os-field-label',
+      height: 18,
     },
     {
       name: 'Field help',

@@ -1,44 +1,67 @@
 @layer os.components {
-  /* The text block is a grid. Row one holds the title and a short subtitle on the title's baseline; the
-     subtitle stays on one line and truncates. Row two holds the description, a muted paragraph under the
-     title that breaks at 72ch. Actions stay at the right of the title line. */
+  /* The text block is a wrapping row. The subtitle sits on the title's baseline while it fits whole;
+     otherwise it drops to its own line under the title, where it stays on one line and truncates. The
+     description always takes a line of its own and breaks at 72ch. Actions stay at the right of the
+     title line. */
   .root {
     display: flex;
     align-items: flex-start;
     gap: 16px;
   }
   .root > :first-child {
-    display: grid;
+    display: flex;
     flex: 1 1 auto;
-    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    flex-wrap: wrap;
     align-items: baseline;
-    column-gap: 12px;
+    column-gap: 8px;
     min-width: 0;
   }
+  .root[data-align='center'] {
+    justify-content: center;
+    text-align: center;
+  }
+  .root[data-align='center'] > :first-child {
+    justify-content: center;
+  }
   .title {
-    grid-column: 1;
+    flex: 0 1 auto;
+    min-width: 0;
+    font-family: var(--os-font-title);
     font-size: var(--os-text-title);
     line-height: var(--os-lh-title);
     font-weight: var(--os-weight-title);
     letter-spacing: var(--os-tracking-title);
+    position: relative;
+    top: var(--os-title-shift);
+  }
+  .root[data-align='center'] .title {
+    font-size: var(--os-text-display);
+    line-height: 1.25;
+    letter-spacing: var(--os-tracking-display);
   }
   .title:focus:not(:focus-visible) {
     outline: none;
   }
   .subtitle {
-    grid-column: 2;
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 100%;
     overflow: hidden;
     color: var(--os-muted);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .root > :first-child::after {
+    content: '';
+    flex-basis: 100%;
+    order: 1;
+  }
   .description {
-    grid-column: 1 / -1;
+    order: 2;
     max-width: 72ch;
-    margin-top: 6px;
+    margin-top: var(--os-gap-section);
     color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -47,7 +70,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 4px;
+    gap: 8px;
     margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
   }

@@ -1,0 +1,61 @@
+@layer os.components {
+  /* A label over a figure. The figure is the big-number style with tabular numerals. The unit is muted
+     text on its baseline. The change keeps its text colour and puts the tone on the arrow only. */
+  .root {
+    display: grid;
+    gap: var(--os-space-1);
+    min-width: 0;
+    color: var(--os-text);
+  }
+  .root[data-sheet] {
+    padding: var(--os-pad-pane);
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-framed);
+  }
+  .label {
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-label);
+    line-height: var(--os-lh-label);
+    font-weight: var(--os-weight-strong);
+  }
+  .figure {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--os-space-1) var(--os-space-2);
+    margin: 0;
+  }
+  .value {
+    font-size: var(--os-text-number);
+    line-height: var(--os-lh-number);
+    font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-display);
+    font-variant-numeric: tabular-nums;
+  }
+  .unit {
+    color: var(--os-muted);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .delta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--os-space-1);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .delta > svg {
+    --os-glyph: 12px;
+    color: var(--os-muted);
+  }
+  .delta[data-tone='good'] > svg {
+    color: var(--os-ok);
+  }
+  .delta[data-tone='bad'] > svg {
+    color: var(--os-bad);
+  }
+}

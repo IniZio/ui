@@ -1,0 +1,98 @@
+@layer os.components {
+  .root {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  /* A 72px label column and the value, in a 32px row. The 28px value button and its 2px spare make up the row. */
+  .row {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: var(--os-space-2);
+    min-height: calc(var(--os-h-control) + 4px);
+  }
+  .term {
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .value {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: var(--os-h-control);
+    margin: 0;
+  }
+  .row[data-kind='plain'] .value {
+    box-sizing: border-box;
+    padding: 0 6px;
+  }
+  /* A quiet button: no fill at rest, the hover step on hover, the pressed step while pressed. */
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-sizing: border-box;
+    max-width: 100%;
+    height: var(--os-h-control);
+    padding: 0 4px 0 6px;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: transparent;
+    color: var(--os-text);
+    font: inherit;
+    font-weight: var(--os-weight-ui);
+    text-align: start;
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .trigger:hover,
+  .trigger:focus-visible,
+  .trigger[aria-expanded='true'] {
+    background-color: var(--os-control);
+    background-image: var(--os-control-light-hover);
+    box-shadow: var(--os-shadow-control-hover);
+    transition-duration: 0s;
+  }
+  .trigger:active {
+    padding-top: var(--os-press-drop);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light-pressed);
+    box-shadow: var(--os-shadow-control-pressed);
+  }
+  /* The caret holds its space at rest, so the value never moves when it shows. */
+  .caret {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 12px;
+    margin-inline-start: -2px;
+    color: var(--os-faint);
+    opacity: 0;
+    transition: opacity var(--os-dur-state) var(--os-ease);
+  }
+  .caret > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .trigger:hover .caret,
+  .trigger:focus-visible .caret,
+  .trigger[aria-expanded='true'] .caret {
+    opacity: 1;
+    transition-duration: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .caret,
+    .trigger {
+      transition: none;
+    }
+  }
+}

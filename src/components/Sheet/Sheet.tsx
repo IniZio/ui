@@ -1,6 +1,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { IconButton } from '../IconButton/IconButton';
+import { useInstant } from '../../motion';
 import s from './Sheet.module.css';
 
 export type SheetProps = {
@@ -34,12 +35,18 @@ export function Sheet({
   trigger,
 }: SheetProps) {
   const body = useRef<HTMLDivElement>(null);
+  const instant = useInstant(open) ? '' : undefined;
   return (
     <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
       {trigger}
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className={s.backdrop} />
-        <BaseDialog.Popup initialFocus={body} className={s.popup} data-size={size}>
+        <BaseDialog.Backdrop className={s.backdrop} data-instant={instant} />
+        <BaseDialog.Popup
+          initialFocus={body}
+          className={s.popup}
+          data-size={size}
+          data-instant={instant}
+        >
           <div className={s.head}>
             <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
             <BaseDialog.Close render={<IconButton icon="close" label={closeLabel} />} />

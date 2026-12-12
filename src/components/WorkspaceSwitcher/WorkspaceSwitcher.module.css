@@ -1,0 +1,65 @@
+@layer os.components {
+  /* A row at the top of the sidebar: a ink mark, the workspace name and an up-down glyph. It fills the
+     sidebar's width, and takes the sidebar's own hover and current steps. */
+  .root {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    height: var(--os-h-control);
+    padding: 0 6px 0 4px;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: transparent;
+    color: var(--os-on-chrome);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    font-weight: var(--os-weight-strong);
+    text-align: left;
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .root:hover {
+    background: var(--os-hover);
+    transition-duration: 0s, var(--os-dur-state);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:active {
+      transform: scale(var(--os-press));
+    }
+  }
+  .root:active,
+  .root[aria-expanded='true'] {
+    background: var(--os-pressed);
+  }
+  .mark {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--os-size-avatar-sm);
+    height: var(--os-size-avatar-sm);
+    border-radius: 5px;
+    background: var(--os-text);
+    box-shadow: var(--os-shadow-mark);
+    color: var(--os-on-ink);
+    font-size: 11px;
+    line-height: 1;
+    font-weight: var(--os-weight-head);
+  }
+  .name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .root > svg {
+    flex: none;
+    margin-left: auto;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-icon);
+  }
+}

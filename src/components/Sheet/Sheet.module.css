@@ -4,11 +4,18 @@
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    backdrop-filter: blur(var(--os-scrim-blur));
     transition:
-      opacity var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  .backdrop[data-open],
+  dialog.popup[open]::backdrop {
+    transition-duration: var(--os-dur-modal);
+  }
+  .backdrop[data-instant],
+  dialog.popup[data-instant]::backdrop {
+    transition-duration: 0s;
   }
   .backdrop {
     position: fixed;
@@ -51,9 +58,18 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     transition:
-      transform var(--os-dur-overlay) var(--os-ease),
-      overlay var(--os-dur-overlay) allow-discrete,
-      display var(--os-dur-overlay) allow-discrete;
+      transform var(--os-dur-modal-exit) var(--os-ease-out),
+      opacity var(--os-dur-modal-exit) var(--os-ease-out),
+      overlay var(--os-dur-modal-exit) allow-discrete,
+      display var(--os-dur-modal-exit) allow-discrete;
+  }
+  /* It slides in from the end edge over 260ms and leaves over 180ms. Opened or closed from the keyboard it
+     does not animate; with reduced motion it fades instead of sliding. */
+  .popup:is([data-open], [open]) {
+    transition-duration: var(--os-dur-modal);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
   }
   .popup[data-size='sm'] {
     width: min(360px, calc(100vw - 32px));
@@ -64,22 +80,36 @@
   dialog.popup:not([open]) {
     display: none;
   }
-  .popup[data-starting-style],
-  .popup[data-ending-style],
-  dialog.popup:not([open]) {
-    transform: translateX(100%);
-  }
-  .popup[data-starting-style]:dir(rtl),
-  .popup[data-ending-style]:dir(rtl),
-  dialog.popup:not([open]):dir(rtl) {
-    transform: translateX(-100%);
-  }
-  @starting-style {
-    dialog.popup[open] {
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    dialog.popup:not([open]) {
       transform: translateX(100%);
     }
-    dialog.popup[open]:dir(rtl) {
+    .popup[data-starting-style]:dir(rtl),
+    .popup[data-ending-style]:dir(rtl),
+    dialog.popup:not([open]):dir(rtl) {
       transform: translateX(-100%);
+    }
+    @starting-style {
+      dialog.popup[open] {
+        transform: translateX(100%);
+      }
+      dialog.popup[open]:dir(rtl) {
+        transform: translateX(-100%);
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    dialog.popup:not([open]) {
+      opacity: 0;
+    }
+    @starting-style {
+      dialog.popup[open] {
+        opacity: 0;
+      }
     }
   }
 
@@ -96,14 +126,15 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--os-text-section);
-    line-height: var(--os-lh-section);
+    font-size: var(--os-text-heading);
+    line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
+    letter-spacing: var(--os-tracking-section);
   }
   .body {
     flex: 1;
     min-height: 0;
-    padding: 20px;
+    padding: var(--os-pad-dialog);
     overflow-y: auto;
     overscroll-behavior: contain;
   }

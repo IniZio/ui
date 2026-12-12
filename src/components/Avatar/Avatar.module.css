@@ -1,16 +1,18 @@
 @layer os.components {
-  /* Round, on a soft accent tint with accent-coloured initials, like a selected item. */
+  /* Round, on a soft ink tint with a faint light from the top and a hairline edge. */
   .root {
     display: inline-grid;
     flex: none;
     place-items: center;
     box-sizing: border-box;
-    width: 28px;
-    height: 28px;
+    width: var(--os-size-avatar-md);
+    height: var(--os-size-avatar-md);
     border-radius: var(--os-radius-full);
-    background: var(--os-selected-hover);
-    color: var(--os-on-selected);
-    font-size: var(--os-text-small);
+    background-color: var(--os-avatar);
+    background-image: var(--os-avatar-light);
+    box-shadow: var(--os-shadow-avatar);
+    color: var(--os-text);
+    font-size: 11px;
     line-height: 1;
     font-weight: var(--os-weight-head);
     white-space: nowrap;
@@ -18,13 +20,64 @@
     user-select: none;
   }
   .root[data-size='sm'] {
-    width: 24px;
-    height: 24px;
-    font-size: 11px;
+    width: var(--os-size-avatar-sm);
+    height: var(--os-size-avatar-sm);
+    font-size: 10px;
   }
   .root[data-size='lg'] {
-    width: 36px;
-    height: 36px;
-    font-size: var(--os-text-body);
+    width: var(--os-size-avatar-lg);
+    height: var(--os-size-avatar-lg);
+    font-size: var(--os-text-small);
+  }
+  .root[data-hue='red'] {
+    background-color: var(--os-avatar-red);
+    color: var(--os-on-avatar-red);
+  }
+  .root[data-hue='amber'] {
+    background-color: var(--os-avatar-amber);
+    color: var(--os-on-avatar-amber);
+  }
+  .root[data-hue='green'] {
+    background-color: var(--os-avatar-green);
+    color: var(--os-on-avatar-green);
+  }
+  .root[data-hue='blue'] {
+    background-color: var(--os-avatar-blue);
+    color: var(--os-on-avatar-blue);
+  }
+  .root[data-hue='purple'] {
+    background-color: var(--os-avatar-purple);
+    color: var(--os-on-avatar-purple);
+  }
+  .root[data-hue='teal'] {
+    background-color: var(--os-avatar-teal);
+    color: var(--os-on-avatar-teal);
+  }
+  .wrap {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+  }
+  .badge {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 12px;
+    height: 12px;
+    border-radius: var(--os-radius-full);
+    background: var(--os-muted);
+    box-shadow: 0 0 0 2px var(--os-bg);
+    color: var(--os-bg);
+  }
+  .badge > svg {
+    width: 8px;
+    height: 8px;
+  }
+  .badge[data-tone='bad'] {
+    background: var(--os-bad);
+    color: var(--os-on-bad);
   }
 }

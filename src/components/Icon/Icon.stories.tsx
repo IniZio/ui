@@ -36,3 +36,29 @@ export const AllVariants: Story = {
   ),
   parameters: { controls: { disable: true } },
 };
+
+const sheet = (
+  <div className="specimen-sheet">
+    {GLYPH_NAMES.map((name) => (
+      <span key={name} className="specimen-cell">
+        <Icon name={name} className="specimen-px-14" />
+        <Icon name={name} className="specimen-px-16" />
+        {name}
+      </span>
+    ))}
+  </div>
+);
+
+/** Every glyph at 14 and 16 px in the light scheme. Not part of the parity grid. */
+export const SheetLight: Story = {
+  render: () => sheet,
+  globals: { scheme: 'light' },
+  parameters: { controls: { disable: true }, layout: 'padded' },
+};
+
+/** Every glyph at 14 and 16 px in the dark scheme. Not part of the parity grid. */
+export const SheetDark: Story = {
+  render: () => sheet,
+  globals: { scheme: 'dark' },
+  parameters: { controls: { disable: true }, layout: 'padded' },
+};

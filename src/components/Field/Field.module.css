@@ -1,10 +1,10 @@
 @layer os.components {
-  /* Settings layout: a 96px label column, 12px gap, the control and its messages in the second column. */
+  /* Settings layout: a 150px label column, 16px gap, the control and its messages in the second column. */
   .root {
     display: grid;
-    grid-template-columns: 96px minmax(0, 1fr);
-    column-gap: 12px;
-    row-gap: 4px;
+    grid-template-columns: 150px minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 6px;
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -14,12 +14,36 @@
   }
   .label {
     grid-row: 1;
+    padding-top: calc((var(--os-h-field) - var(--os-lh-label)) / 2);
     font-size: var(--os-text-label);
-    line-height: var(--os-h-control);
+    line-height: var(--os-lh-label);
     font-weight: var(--os-weight-strong);
+  }
+  .root[data-group] {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .root[data-group] > .label {
+    float: left;
+    width: 150px;
+    margin-right: 16px;
+    padding: 0;
+  }
+  .group {
+    display: grid;
+    align-content: start;
+    overflow: hidden;
+  }
+  .root[data-group] > :is(.help, .error) {
+    margin-top: 6px;
+    margin-left: 166px;
   }
   .help,
   .error {
+    margin: 0;
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
   }
@@ -27,7 +51,24 @@
     color: var(--os-muted);
   }
   .error {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--os-bad);
+  }
+  .error > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) > :not(.label) {
+    grid-column: 1;
+  }
+  :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) > .label {
+    padding-top: 4px;
   }
   .root[data-disabled] .label {
     color: var(--os-disabled);

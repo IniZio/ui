@@ -1,11 +1,5 @@
 @layer os.tokens {
   :root[data-theme='host'] {
-    --k-accent: #3857f7;
-    --k-hue: 255;
-    --k-chroma: 0.002;
-    --k-canvas: oklch(0.968 0 0);
-    --k-radius: 6px;
-    --k-primary: var(--os-ink);
-    --k-on-primary: var(--os-on-ink);
+    --k-accent-hue: 268;
   }
 }

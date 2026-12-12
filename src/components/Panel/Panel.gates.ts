@@ -5,7 +5,7 @@ export default {
     {
       name: 'Panel well sheet',
       selector: '.os-panel[data-variant="well"]',
-      border: 1,
+      border: 0,
       radius: 'sheet',
     },
     {
@@ -15,20 +15,37 @@ export default {
     },
     {
       name: 'Panel head',
-      selector: '.os-panel[data-variant="section"] .os-panel-head',
-      height: 32,
+      selector: '.os-panel[data-variant="section"] .os-panel-head:not(:has(.os-panel-actions))',
+      height: 28,
+    },
+    {
+      name: 'Panel head with actions',
+      selector: '.os-panel[data-variant="section"] .os-panel-head:has(.os-panel-actions)',
+      height: 28,
     },
     {
       name: 'Panel title',
-      selector: '.os-panel-title',
-      fontSize: 16,
-      lineHeight: 22,
-      fontWeight: 600,
+      selector: '.os-panel[data-variant="section"] .os-panel-title',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 480,
+    },
+    {
+      name: 'Panel well title',
+      selector: '.os-panel[data-variant="well"] .os-panel-title',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 480,
     },
     {
       name: 'Panel well head',
-      selector: '.os-panel[data-variant="well"] .os-panel-head',
-      height: 48,
+      selector: '.os-panel[data-variant="well"] .os-panel-head:not(:has(.os-panel-actions))',
+      height: 34,
+    },
+    {
+      name: 'Panel well head with actions',
+      selector: '.os-panel[data-variant="well"] .os-panel-head:has(.os-panel-actions)',
+      height: 44,
     },
     {
       name: 'Panel well body',
@@ -38,9 +55,20 @@ export default {
     {
       name: 'Panel well foot',
       selector: '.os-panel[data-variant="well"] .os-panel-foot',
-      height: 48,
+      height: 40,
     },
-    { name: 'Panel foot label', selector: '.os-panel-foot > span', fontSize: 12, lineHeight: 16 },
+    {
+      name: 'Panel foot label',
+      selector: '.os-panel[data-variant="section"] .os-panel-foot > span',
+      fontSize: 12,
+      lineHeight: 16,
+    },
+    {
+      name: 'Panel well foot label',
+      selector: '.os-panel[data-variant="well"] .os-panel-foot > span',
+      fontSize: 12,
+      lineHeight: 16,
+    },
   ],
   slots: ['.os-panel-body', '.os-panel-actions', '.os-panel-foot'],
 } satisfies ComponentGates;

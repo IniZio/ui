@@ -1,13 +1,13 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Icon } from '../components/Icon';
-import { GLYPHS, GLYPH_NAMES } from '../icons/glyphs';
+import { GLYPHS, GLYPH_NAMES, GRID, STROKE } from '../icons/glyphs';
 import './specimen.css';
 
 <Meta title="Foundations/Icons" />
 
 # Icons
 
-Every glyph is drawn on a 16 grid and shown at `--os-glyph`. One table in `src/icons/glyphs.ts` feeds the React `Icon` and the `icons.svg` sprite. Status shapes are filled so they read without colour.
+Every glyph is drawn on a {GRID} grid, stroked {STROKE} wide with round caps and joins, and shown at `--os-glyph`. One table in `src/icons/glyphs.ts` feeds the React `Icon` and the `icons.svg` sprite. A filled mark fills with `currentColor`. `make check-glyphs` fails a glyph that sets its own stroke width, fills with another colour, leaves the grid, or sits more than 0.6 grid units off centre.
 
 React products use `<Icon name="bell" />`. Pass `label` when the icon is the only name a control has.
 
@@ -17,12 +17,18 @@ Plain HTML products use the sprite.
 <svg class="os-icon" aria-hidden="true"><use href="/assets/icons.svg#bell"></use></svg>
 ```
 
+## Source
+
+{GLYPH_NAMES.filter((name) => GLYPHS[name].source === 'lucide').length} of the {GLYPH_NAMES.length} glyphs are path data from [Lucide](https://lucide.dev), under the ISC License, some of it adjusted to this grid. The rest are drawn here: the status marks, the priority bars and the filled star. The licence text is in `THIRD-PARTY-NOTICES.md`, and the sprite names it in its first line. Lucide is not a dependency.
+
+The Source column marks each glyph. The Sheet Light and Sheet Dark stories under Base Components show all of them at 14 and 16 px.
+
 <table className="token-table">
   <thead>
     <tr>
       <th scope="col">Glyph</th>
       <th scope="col">Name</th>
-      <th scope="col">Paint</th>
+      <th scope="col">Source</th>
     </tr>
   </thead>
   <tbody>
@@ -34,7 +40,7 @@ Plain HTML products use the sprite.
         <td>
           <code>{name}</code>
         </td>
-        <td>{GLYPHS[name].filled ? 'fill' : 'stroke'}</td>
+        <td>{GLYPHS[name].source === 'lucide' ? 'Lucide' : 'Drawn here'}</td>
       </tr>
     ))}
   </tbody>

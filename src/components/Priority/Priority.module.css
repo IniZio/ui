@@ -1,0 +1,33 @@
+@layer os.components {
+  /* The bars glyph in the muted ink, or the faint ink for none. With text the label follows in the text
+     colour at the row's size. */
+  .root {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    color: var(--os-muted);
+    line-height: var(--os-lh-row);
+    vertical-align: middle;
+  }
+  .root[data-level='none'] {
+    color: var(--os-faint);
+  }
+  .root[data-text] {
+    display: inline-flex;
+    gap: 6px;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    font-weight: var(--os-weight-ui);
+    white-space: nowrap;
+  }
+  .root[data-text] > svg {
+    color: var(--os-muted);
+  }
+  .root[data-text][data-level='none'] {
+    color: var(--os-muted);
+  }
+  .root[data-text][data-level='none'] > svg {
+    color: var(--os-faint);
+  }
+}

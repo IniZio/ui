@@ -1,9 +1,18 @@
 import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
-import { cloneElement, useId, useRef, useState, type ReactElement } from 'react';
+import { cloneElement, useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import s from './Tooltip.module.css';
 
-/** How long the pointer rests on the control before the tooltip shows, in ms. os.js uses the same. */
-const DELAY = 400;
+/** How long the pointer rests on the control before the first tooltip shows, in ms. os.js uses the same. */
+const DELAY = 600;
+/** For this long after a tooltip closes, the next one shows at once, in ms. os.js uses the same. */
+const WARM = 400;
+
+/** Tooltips on the page, shared so the next one can skip the delay and cut the last one's exit short. */
+const shown = new Set<HTMLElement | null>();
+let closedAt = -Infinity;
+const popups = new Set<{ current: HTMLDivElement | null }>();
+
+const warm = () => shown.size > 0 || performance.now() - closedAt < WARM;
 
 export type TooltipProps = {
   /** Short plain text that names or explains the control. */
@@ -15,28 +24,70 @@ export type TooltipProps = {
 /** A short label above a control, shown on hover after a delay and on keyboard focus. Built on Base UI. */
 export function Tooltip({ label, children }: TooltipProps) {
   const [open, setOpen] = useState(false);
+  const [instant, setInstant] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
+
+  useEffect(() => {
+    popups.add(popup);
+    return () => {
+      popups.delete(popup);
+      clearTimeout(pending.current);
+    };
+  }, []);
+
+  const show = (now: boolean) => {
+    if (now) {
+      for (const other of popups) {
+        if (other !== popup) other.current?.getAnimations().forEach((a) => a.finish());
+      }
+    }
+    shown.add(trigger.current);
+    setInstant(now);
+    setOpen(true);
+  };
+  const hide = (now: boolean) => {
+    if (shown.delete(trigger.current)) closedAt = performance.now();
+    setInstant(now);
+    setOpen(false);
+  };
+
   return (
     <BaseTooltip.Root
       open={open}
       onOpenChange={(next, details) => {
+        clearTimeout(pending.current);
+        const hover = details.reason === 'trigger-hover';
+        if (next) {
+          if (hover && !warm()) pending.current = setTimeout(() => show(false), DELAY);
+          else show(true);
+          return;
+        }
         // The pointer left, but the control still has focus: keep the label, as os.js does.
         const focused = trigger.current !== null && trigger.current === document.activeElement;
-        if (!next && details.reason === 'trigger-hover' && focused) return;
-        setOpen(next);
+        if (hover && focused) return;
+        hide(!hover);
       }}
     >
       <BaseTooltip.Trigger
         ref={trigger}
         render={cloneElement(children, { 'data-popup-open': children.props['data-popup-open'] })}
-        delay={DELAY}
+        delay={0}
+        closeDelay={0}
         closeOnClick={false}
         aria-describedby={open ? id : undefined}
       />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner className={s.positioner} side="top" align="center" sideOffset={8}>
-          <BaseTooltip.Popup className={s.popup} id={id} role="tooltip">
+        <BaseTooltip.Positioner className={s.positioner} side="top" align="center" sideOffset={6}>
+          <BaseTooltip.Popup
+            ref={popup}
+            className={s.popup}
+            id={id}
+            role="tooltip"
+            data-instant={instant ? '' : undefined}
+          >
             {label}
           </BaseTooltip.Popup>
         </BaseTooltip.Positioner>
