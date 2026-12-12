@@ -2,7 +2,7 @@ import type { Behaviour } from './behaviour';
 
 const TABBABLE = 'a[href],button,input,select,textarea,summary,[tabindex]';
 
-function tabbables(dialog: Element): HTMLElement[] {
+export function tabbables(dialog: Element): HTMLElement[] {
   return [...dialog.querySelectorAll<HTMLElement>(TABBABLE)].filter(
     (el) => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length > 0,
   );

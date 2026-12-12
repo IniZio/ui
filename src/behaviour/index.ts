@@ -6,6 +6,7 @@ import { groupHeader } from './group-header';
 import { menu } from './menu';
 import { motion } from './motion';
 import { popover } from './popover';
+import { sheet } from './sheet';
 import { sidebar } from './sidebar';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
@@ -22,6 +23,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   groupHeader,
   menu,
   popover,
+  sheet,
   sidebar,
   tableSelect,
   tabs,
