@@ -19,6 +19,7 @@ export default {
       lineHeight: 16,
       radius: 'control',
       coarse: { fontSize: 13, height: 36, lineHeight: 18 },
+      phone: { height: 44 },
     },
     {
       name: 'FilterChip segment',
@@ -28,6 +29,7 @@ export default {
       lineHeight: 16,
       border: 0,
       coarse: { fontSize: 13, height: 36, lineHeight: 18 },
+      phone: { height: 44 },
     },
     {
       name: 'FilterChip property',
@@ -53,6 +55,7 @@ export default {
       height: 24,
       padding: { left: 5, right: 5 },
       coarse: { height: 36, width: 44 },
+      phone: { height: 44, width: 44 },
     },
     {
       name: 'FilterChip property glyph',

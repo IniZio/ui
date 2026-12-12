@@ -31,7 +31,7 @@ import { Select } from '../../components/Select';
 import { Skeleton } from '../../components/Skeleton';
 import { Status, type StatusTone } from '../../components/Status';
 import { Switch } from '../../components/Switch';
-import { Table, TableCell, TableRow } from '../../components/Table';
+import { Table, TableCell, TableRow, TableTitle, type TableColumn } from '../../components/Table';
 import { Tabs, TabsList, TabsTab } from '../../components/Tabs';
 import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
@@ -51,6 +51,7 @@ import {
   type RunStatus,
   type SampleRun,
 } from './sample';
+import { useNarrow } from '../../narrow';
 import { Shell } from './Shell';
 
 /** Which overlay a story opens on load. */
@@ -64,6 +65,21 @@ export const TONE: Record<RunStatus, StatusTone> = {
   canceled: 'neutral',
   waiting: 'wait',
 };
+
+/** Select, priority, id, status, title, branch, coverage, duration, assignee, updated, actions: priority, coverage and duration give way at tablet width. */
+const COLUMNS: readonly TableColumn[] = [
+  {},
+  { hide: 'tablet' },
+  {},
+  {},
+  {},
+  {},
+  { hide: 'tablet' },
+  { hide: 'tablet' },
+  {},
+  {},
+  {},
+];
 
 const PRIORITY_GLYPH = ['pr-0', 'pr-1', 'pr-2', 'pr-3'] as const;
 const PRIORITY_NAME = ['No priority', 'Low', 'Medium', 'High'] as const;
@@ -204,25 +220,28 @@ function RunRow({ run, picked, onPick, id, hidden, menuOpen }: RowProps) {
       <TableCell kind="mark">
         <Priority level={PRIORITIES[run.priority] ?? 'none'} />
       </TableCell>
-      <TableCell kind="id">#{run.id}</TableCell>
-      <TableCell kind="mark">
+      <TableCell kind="id" part="meta">
+        #{run.id}
+      </TableCell>
+      <TableCell kind="mark" part="lead">
         <Status tone={TONE[run.status]}>
           <VisuallyHidden>{STATUS_TEXT[run.status]}</VisuallyHidden>
         </Status>
       </TableCell>
-      <TableCell>
-        <span className="scr-title">
-          <a className="scr-link" href={`#run-${run.id}`}>
-            {run.name}
-          </a>
-          {run.labels.map((label) => (
+      <TableCell part="title">
+        <TableTitle
+          labels={run.labels.map((label) => (
             <Tag key={label} hue={LABEL_HUE[label]}>
               {label}
             </Tag>
           ))}
-        </span>
+        >
+          <a className="scr-link" href={`#run-${run.id}`}>
+            {run.name}
+          </a>
+        </TableTitle>
       </TableCell>
-      <TableCell>
+      <TableCell part="meta" truncate>
         <Tag glyph="git-branch">{run.branch}</Tag>
       </TableCell>
       <TableCell align="end">
@@ -238,13 +257,13 @@ function RunRow({ run, picked, onPick, id, hidden, menuOpen }: RowProps) {
           />
         )}
       </TableCell>
-      <TableCell kind="muted" align="end">
+      <TableCell kind="muted" align="end" part="meta">
         {duration(run.seconds)}
       </TableCell>
-      <TableCell kind="mark" className="scr-c-who">
+      <TableCell kind="mark" part="trailing">
         <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
       </TableCell>
-      <TableCell kind="muted" align="end">
+      <TableCell kind="muted" align="end" part="meta">
         <time>{ago(run.minutes)}</time>
       </TableCell>
       <TableCell kind="actions">
@@ -461,6 +480,8 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
   const [showPassed, setShowPassed] = useState(true);
   const [folded, setFolded] = useState<ReadonlySet<string>>(new Set());
   const [picked, setPicked] = useState<ReadonlySet<number>>(new Set());
+  const [selecting, setSelecting] = useState(false);
+  const narrow = useNarrow();
 
   const base = useMemo(
     () =>
@@ -515,6 +536,13 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
 
   return (
     <Shell
+      menu={
+        narrow && (
+          <MenuItem icon="circle-check" onClick={() => setSelecting(true)}>
+            Select runs
+          </MenuItem>
+        )
+      }
       current="Runs"
       trail={[{ label: 'Northwind', href: '#northwind' }]}
       page="Runs"
@@ -598,7 +626,14 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
           />
         </div>
       ) : (
-        <Table density="compact" className="scr-fixed" aria-label="Runs, grouped by status">
+        <Table
+          density="compact"
+          className="scr-fixed"
+          aria-label="Runs, grouped by status"
+          columns={COLUMNS}
+          phone="list"
+          selecting={selecting}
+        >
           <thead>
             <tr>
               <TableCell header kind="select">
@@ -696,9 +731,9 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
           Export CSV
         </Button>
       </div>
-      {picked.size > 0 && (
+      {(picked.size > 0 || selecting) && (
         <SaveBar
-          className="scr-selection"
+          variant="selection"
           label="Selection"
           glyph={null}
           message={
@@ -720,7 +755,10 @@ export function RunsScreen({ overlay, state }: RunsScreenProps) {
                 icon="close"
                 label="Clear selection"
                 size="sm"
-                onClick={() => setPicked(new Set())}
+                onClick={() => {
+                  setPicked(new Set());
+                  setSelecting(false);
+                }}
               />
             </>
           }

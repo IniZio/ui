@@ -57,12 +57,14 @@ export type ShellProps = {
   page: string;
   /** The end of the header bar. */
   actions?: ReactNode;
+  /** Items the page adds at the end of the header's more menu. */
+  menu?: ReactNode;
   /** The pane's content under the header bar. */
   children: ReactNode;
 };
 
 /** The product frame the screens share: a sidebar with a workspace switcher, search, counts, pinned runs and projects, and the pane with its header bar. */
-export function Shell({ current, trail, page, actions, children }: ShellProps) {
+export function Shell({ current, trail, page, actions, menu, children }: ShellProps) {
   const [rail, setRail] = useState(false);
   const [favourite, setFavourite] = useState(false);
   const head = (
@@ -123,6 +125,7 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
             <MenuItem icon="trash" tone="danger">
               Delete view
             </MenuItem>
+            {menu}
           </Menu>
         </>
       }

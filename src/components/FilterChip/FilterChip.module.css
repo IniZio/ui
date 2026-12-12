@@ -147,4 +147,16 @@
       transform: translate(-50%, -50%);
     }
   }
+
+  /* Below 640px wide a chip sits on its own line in the filter sheet: 44px high, the value taking the
+     width between the operator and the remove segment. */
+  @media (width < 640px) {
+    .root {
+      height: var(--os-hit);
+    }
+    .value {
+      flex: 1;
+      justify-content: flex-start;
+    }
+  }
 }

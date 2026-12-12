@@ -13,6 +13,12 @@ export default {
       phone: { width: 390, height: 56, padding: { top: 8, bottom: 8 }, radius: 'modal' },
     },
     {
+      name: 'SaveBar selection fits its content, 360 wide at least, and spans the width on a phone',
+      selector: '.os-save-bar[data-variant="selection"]',
+      width: 360,
+      phone: { width: 560 },
+    },
+    {
       name: 'SaveBar message',
       selector: '.os-save-bar-message',
       fontSize: 13,

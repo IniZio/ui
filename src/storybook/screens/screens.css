@@ -268,20 +268,6 @@
 .scr-c-upd {
   width: 92px;
 }
-.scr-title {
-  display: flex;
-  align-items: center;
-  gap: var(--os-space-2);
-  min-width: 0;
-}
-.scr-title > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.scr-title > :not(:first-child) {
-  flex: none;
-}
 .scr-link {
   color: var(--os-text);
   text-decoration: none;
@@ -291,11 +277,6 @@
   align-items: center;
   justify-content: space-between;
   padding: var(--os-space-2) var(--os-pad-pane);
-}
-.scr-selection {
-  width: fit-content;
-  min-width: 360px;
-  margin-inline: auto;
 }
 .scr-dov {
   display: grid;
