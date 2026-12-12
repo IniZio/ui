@@ -204,6 +204,15 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - A letter moves focus to the next item whose label starts with the letters typed in the last half second.
 - A sidebar group heading is a `button` with `aria-expanded` and `aria-controls` naming its list. os.js flips both and hides the list.
 
+### On a phone
+
+Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bottom sheets over a scrim. The CSS does the layout. os.js does the rest.
+
+- A tap on the scrim closes the top sheet only. A submenu sheet closes and the menu under it stays, with focus on the item that opened the submenu. The tap never clicks the page under the scrim.
+- Escape closes the top sheet only, and focus returns to what opened it.
+- Tab wraps inside a popover panel. In a menu, Tab closes the menu and focus returns to its button.
+- Hover neither opens nor closes a submenu. A tap or ArrowRight opens it.
+
 ## Tabs
 
 ```html
@@ -368,6 +377,7 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 ```
 
 - os.js shows the tooltip when the pointer rests on the control for 400 ms, and at once on keyboard focus.
+- Under a coarse pointer, `(pointer: coarse)`, hover shows nothing, since a finger has no hover. Keyboard focus still shows the tooltip.
 - It hides when both the pointer and focus have left the control, and on Escape.
 - A tooltip sits above its control and flips below when the space above runs out.
 - Keep the text short and plain. Rich content belongs in a dialog.
