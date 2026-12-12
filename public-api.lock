@@ -88,6 +88,7 @@ os-input-group-start
 os-kbd
 os-list
 os-list-actions
+os-list-code
 os-list-item
 os-list-leading
 os-list-meta
@@ -95,6 +96,7 @@ os-list-row
 os-list-status
 os-list-summary
 os-list-title
+os-list-trailing
 os-list-unread
 os-menu-backdrop
 os-menu-check

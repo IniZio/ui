@@ -22,7 +22,7 @@ export default {
     { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
     {
       name: 'List title',
-      selector: '.os-list-item:not([data-layout="inbox"]) .os-list-title',
+      selector: '.os-list-item:not([data-layout="inbox"], [data-layout="step"]) .os-list-title',
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
@@ -95,6 +95,30 @@ export default {
       fontWeight: 400,
       coarse: { fontSize: 13, lineHeight: 18 },
     },
+    {
+      name: 'List step row',
+      selector: '.os-list-row[data-layout="step"]',
+      height: 36,
+      border: 0,
+      padding: { top: 0, right: 12, bottom: 0, left: 12 },
+      coarse: { height: 48 },
+      phone: { height: 70, padding: { top: 10, right: 12, bottom: 10, left: 12 } },
+    },
+    {
+      name: 'List step title',
+      selector: '[data-layout="step"] .os-list-title',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'List step code column',
+      selector: '.os-list-code',
+      width: 68,
+      at: ['desktop', 'tablet'],
+    },
+    { name: 'List step hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
   ],
   keyboard: [
     {
@@ -134,5 +158,12 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
-  slots: ['.os-list-leading', '.os-list-title', '.os-list-summary', '.os-list-meta'],
+  slots: [
+    '.os-list-leading',
+    '.os-list-code',
+    '.os-list-title',
+    '.os-list-summary',
+    '.os-list-meta',
+    '.os-list-trailing',
+  ],
 } satisfies ComponentGates;

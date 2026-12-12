@@ -311,17 +311,6 @@
   min-height: var(--os-h-head);
   margin: 0;
 }
-.scr-c-step {
-  width: 68px;
-}
-.scr-c-chips {
-  width: 280px;
-}
-.scr-chips {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--os-space-1);
-}
 .scr-stack-avatars {
   display: inline-flex;
 }

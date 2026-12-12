@@ -178,6 +178,39 @@ export const AllVariants: Story = {
           }
         />
       </List>
+      <List aria-label="Steps">
+        <ListItem
+          href="#step-1"
+          layout="step"
+          leading={
+            <Status tone="ok">
+              <VisuallyHidden>Passed</VisuallyHidden>
+            </Status>
+          }
+          code="#1508.1"
+          title="Install dependencies and build"
+          meta={
+            <>
+              <Badge glyph="clock">48s</Badge>
+              <Badge>cache hit</Badge>
+            </>
+          }
+          trailing={<Avatar name="Review agent" initials="AG" size="sm" />}
+        />
+        <ListItem
+          href="#step-2"
+          layout="step"
+          leading={
+            <Status tone="bad">
+              <VisuallyHidden>Failed</VisuallyHidden>
+            </Status>
+          }
+          code="#1508.2"
+          title="Contract tests, ledger-service"
+          meta={<Badge glyph="rotate-ccw">2 retries</Badge>}
+          trailing={<Avatar name="Dov Almeida" initials="DA" size="sm" />}
+        />
+      </List>
     </div>
   ),
   parameters: {
