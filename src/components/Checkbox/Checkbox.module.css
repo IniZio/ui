@@ -86,9 +86,11 @@
     background: var(--os-pressed);
     box-shadow: none;
   }
+  /* Positioned, so they paint over the input, which a coarse pointer positions for its hit area. */
   .tick,
   .dash {
     --os-glyph: 10px;
+    position: relative;
     display: flex;
     color: var(--os-on-ink);
     visibility: hidden;

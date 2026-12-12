@@ -11,11 +11,27 @@ const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 /** Every element the selector finds, measured one by one. */
-async function measure(target: Locator, pseudo: DensityRow['pseudo']): Promise<Sizes[]> {
+async function measure(
+  target: Locator,
+  pseudo: DensityRow['pseudo'],
+  onTop: boolean,
+): Promise<Sizes[]> {
   await target.first().waitFor({ state: 'attached', timeout: MISSING_ROW_MS });
   return target.evaluateAll(
-    (els, pseudo) =>
-      els.map((el) => {
+    (els, [pseudo, onTop]) => {
+      const scroll = [scrollX, scrollY] as const;
+      /* A hit test finds what is painted on top. The element takes hits for the test, since a glyph over a control usually lets them through. */
+      const topAt = (el: Element) => {
+        el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const box = el.getBoundingClientRect();
+        const style = (el as HTMLElement).style;
+        const before = style.pointerEvents;
+        style.pointerEvents = 'auto';
+        const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+        style.pointerEvents = before;
+        return hit !== null && el.contains(hit) ? 1 : 0;
+      };
+      const sizes = els.map((el) => {
         const s = getComputedStyle(el, pseudo);
         const px = (v: string) => Number.parseFloat(v);
         const box = el.getBoundingClientRect();
@@ -36,9 +52,13 @@ async function measure(target: Locator, pseudo: DensityRow['pseudo']): Promise<S
           paddingLeft: px(s.paddingLeft),
           radius: px(s.borderTopLeftRadius),
           color: s.color,
+          onTop: onTop ? topAt(el) : 0,
         };
-      }),
-    pseudo,
+      });
+      scrollTo(...scroll);
+      return sizes;
+    },
+    [pseudo, onTop] as const,
   );
 }
 
@@ -74,6 +94,7 @@ function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
     fontWeight: row.fontWeight,
     radius: radiusOf(row, theme),
     bottom: row.bottom,
+    onTop: row.onTop ? 1 : undefined,
   };
   const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [string, number][];
   return {
@@ -115,7 +136,7 @@ export async function measureRows(
       reads === 'geometry' || row.color === undefined
         ? expected(row, theme, viewport)
         : { color: await tokenColor(page, row.color) };
-    const found = await measure(page.locator(row.selector), row.pseudo);
+    const found = await measure(page.locator(row.selector), row.pseudo, want.onTop === 1);
     found.forEach((all, index) => {
       out.push({ row, index, count: found.length, got: pick(all, want), want });
     });
