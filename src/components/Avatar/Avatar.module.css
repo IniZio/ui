@@ -69,16 +69,16 @@
     height: 12px;
     border-radius: var(--os-radius-full);
     background: var(--os-muted);
-    box-shadow: 0 0 0 2px var(--os-bg);
-    color: var(--os-bg);
+    box-shadow: 0 0 0 2px var(--os-raised);
+    color: var(--os-raised);
   }
   .badge > svg {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
+    stroke-width: calc(1.5 * 24 / 10);
   }
   .badge[data-tone='bad'] {
     background: var(--os-bad);
-    color: var(--os-on-bad);
   }
   @media (pointer: coarse) {
     .root,

@@ -33,6 +33,14 @@ export default {
       width: 12,
       coarse: { height: 12, width: 12 },
     },
+    {
+      name: 'Avatar badge glyph',
+      selector: '.os-avatar-badge > .os-icon',
+      height: 10,
+      width: 10,
+      color: 'raised',
+      coarse: { height: 10, width: 10 },
+    },
     { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
     {
       name: 'Avatar amber initials',

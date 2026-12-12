@@ -268,7 +268,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                       name={who.name}
                       initials={who.initials}
                       hue={who.hue}
-                      size="sm"
+                      size="md"
                       badge={WHY[item.kind]}
                     />
                   }
