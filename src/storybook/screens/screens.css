@@ -296,25 +296,6 @@
   min-width: 360px;
   margin-inline: auto;
 }
-.scr-dbody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-}
-.scr-dcol {
-  display: grid;
-  align-content: start;
-  gap: var(--os-space-5);
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--os-pad-pane) var(--os-space-5) var(--os-space-8);
-}
-.scr-props-pane {
-  position: sticky;
-  top: var(--os-h-title-bar);
-  padding-inline: var(--os-pad-pane);
-}
 .scr-dov {
   display: grid;
   align-content: start;
@@ -324,9 +305,10 @@
 }
 .scr-parent {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--os-space-2);
-  height: var(--os-h-head);
+  min-height: var(--os-h-head);
   margin: 0;
 }
 .scr-c-step {

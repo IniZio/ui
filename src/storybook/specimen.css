@@ -315,3 +315,9 @@
     min-height: var(--os-hit);
   }
 }
+
+.specimen-split {
+  height: 360px;
+  overflow: auto;
+  outline: 1px dashed var(--os-line-strong);
+}

@@ -190,6 +190,12 @@ os-sidebar-person-name
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton
+os-split-view
+os-split-view-body
+os-split-view-head
+os-split-view-main
+os-split-view-side
+os-split-view-tabs
 os-stat
 os-stat-delta
 os-stat-figure

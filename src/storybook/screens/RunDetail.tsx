@@ -12,6 +12,7 @@ import { Panel } from '../../components/Panel';
 import { Priority } from '../../components/Priority';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Property, PropertyList } from '../../components/PropertyList';
+import { SplitView } from '../../components/SplitView';
 import { Status } from '../../components/Status';
 import { Table, TableCell, TableRow } from '../../components/Table';
 import { Tag } from '../../components/Tag';
@@ -328,37 +329,38 @@ export function RunDetailScreen() {
         </>
       }
     >
-      <div className="scr-dbody">
-        <div className="scr-dcol">
-          <div className="scr-dov">
-            <PageHead title={RUN.name} />
-            <p className="scr-parent">
-              <ProgressRing label="Runs passed" value={3} max={5} />
-              <Text>Part of</Text>
-              <a className="scr-link" href="#ring">
-                Release 4.2 smoke ring
-              </a>
-              <Text tone="muted">3 of 5 runs passed</Text>
-            </p>
-            <div className="scr-stack-2">
-              <Text as="p">
-                Full purchase path on <Text as="code">main</Text> after the cart service split: add
-                to cart, apply a coupon, pay with a stored card, receive the receipt. Fails fast on
-                the first payment error and attaches a trace.
-              </Text>
-              <Text as="p">
-                Triggered by the merge of #3187. Watch the contract step; it failed twice on the
-                same fixture last night.
-              </Text>
+      <SplitView
+        head={<PageHead title={RUN.name} />}
+        main={
+          <>
+            <div className="scr-dov">
+              <p className="scr-parent">
+                <ProgressRing label="Runs passed" value={3} max={5} />
+                <Text>Part of</Text>
+                <a className="scr-link" href="#ring">
+                  Release 4.2 smoke ring
+                </a>
+                <Text tone="muted">3 of 5 runs passed</Text>
+              </p>
+              <div className="scr-stack-2">
+                <Text as="p">
+                  Full purchase path on <Text as="code">main</Text> after the cart service split:
+                  add to cart, apply a coupon, pay with a stored card, receive the receipt. Fails
+                  fast on the first payment error and attaches a trace.
+                </Text>
+                <Text as="p">
+                  Triggered by the merge of #3187. Watch the contract step; it failed twice on the
+                  same fixture last night.
+                </Text>
+              </div>
             </div>
-          </div>
-          <Steps />
-          <Activity />
-        </div>
-        <div className="scr-props-pane">
-          <Properties />
-        </div>
-      </div>
+            <Steps />
+            <Activity />
+          </>
+        }
+        side={<Properties />}
+        sideLabel="Properties"
+      />
     </Shell>
   );
 }
