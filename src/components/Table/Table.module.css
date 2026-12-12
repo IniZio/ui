@@ -104,8 +104,8 @@
     white-space: nowrap;
   }
   .root :is(th, td)[data-kind='select'] {
-    width: 44px;
-    padding: 0 0 0 var(--os-pad-pane);
+    width: 42px;
+    padding: 0 4px 0 var(--os-pad-pane);
   }
   .root :is(th, td)[data-kind='mark'] {
     width: 28px;
@@ -158,5 +158,11 @@
   }
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background-color: var(--os-selected-pressed);
+  }
+  .root[data-density='compact'] :is(th, td):not([data-kind='select'], [data-kind='actions']) {
+    padding: 0 4px;
+  }
+  .root[data-density='compact'] :is(th, td)[data-align='end'] {
+    padding-right: 12px;
   }
 }

@@ -79,6 +79,7 @@ function SelectableRuns() {
   return (
     <>
       <Table
+        density="compact"
         aria-label="Selectable runs"
         data-selectable=""
         data-selection-bar="table-selection-bar"

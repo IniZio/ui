@@ -3,7 +3,10 @@ import { cx } from '../../cx';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
 
-export type TableProps = ComponentProps<'table'>;
+export type TableProps = ComponentProps<'table'> & {
+  /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, for a dense list of runs or issues whose first column is a select column. */
+  density?: 'default' | 'compact';
+};
 
 export type TableRowProps = ComponentProps<'tr'> & {
   /** Marks the row as the selected one, drawn as a single solid fill. */
@@ -19,7 +22,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   align?: 'start' | 'end';
   /**
    * An id is set in mono. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
-   * select is the 44px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark.
+   * select is the 42px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark.
    * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer.
    */
   kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'actions';
@@ -36,8 +39,14 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
 };
 
 /** A data table with a heavy rule under the column heads and a hairline between rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
-export function Table({ className, ...rest }: TableProps) {
-  return <table {...rest} className={cx(s.root, className)} />;
+export function Table({ density = 'default', className, ...rest }: TableProps) {
+  return (
+    <table
+      {...rest}
+      className={cx(s.root, className)}
+      data-density={density === 'compact' ? density : undefined}
+    />
+  );
 }
 
 /** A table row. The selected row takes a soft accent tint; its cells keep their colours. */

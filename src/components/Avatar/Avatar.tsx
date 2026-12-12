@@ -1,6 +1,7 @@
 import type { ComponentProps } from 'react';
 import { cx } from '../../cx';
 import { renderGlyph, type GlyphSlot } from '../../glyph-slot';
+import type { TagHue } from '../Tag';
 import s from './Avatar.module.css';
 
 /** A small mark on the avatar's corner that says why the person is shown, such as a mention or a failure. */
@@ -22,6 +23,8 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   size?: 'sm' | 'md' | 'lg';
   /** A mark on the lower end corner. It sits in a ring of the page colour. */
   badge?: AvatarBadge;
+  /** The hue of a person, from the names a Tag takes: a soft tint of it with initials in a deep shade of it. Neutral is the ink tint. */
+  hue?: TagHue;
 };
 
 function initialsOf(name: string): string {
@@ -34,12 +37,13 @@ function initialsOf(name: string): string {
     .toLocaleUpperCase();
 }
 
-/** A round person mark with initials. Neutral fill, no accent. */
+/** A round person mark with initials, on the ink tint or on a person's hue. No accent. */
 export function Avatar({
   name,
   initials,
   size = 'md',
   badge,
+  hue = 'neutral',
   className,
   'aria-label': label,
   ...rest
@@ -52,6 +56,7 @@ export function Avatar({
         role="img"
         aria-label={label ?? name}
         data-size={size}
+        data-hue={hue === 'neutral' ? undefined : hue}
       >
         {initials ?? initialsOf(name)}
       </span>
@@ -65,6 +70,7 @@ export function Avatar({
         role="img"
         aria-label={label ?? `${name}, ${badge.label}`}
         data-size={size}
+        data-hue={hue === 'neutral' ? undefined : hue}
       >
         {initials ?? initialsOf(name)}
       </span>

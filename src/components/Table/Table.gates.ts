@@ -5,13 +5,15 @@ const box = (name: string): ByRole => ({ role: 'checkbox', name });
 const selection: ByRole = { role: 'region', name: 'Selection' };
 
 const CELL_PADDING = { top: 0, right: 12, bottom: 0, left: 12 } as const;
+const COMPACT_PADDING = { top: 0, right: 4, bottom: 0, left: 4 } as const;
 
 export default {
   density: [
     { name: 'Table sheet', selector: '.os-table', border: 0, radius: 'flat' },
     {
       name: 'Table head cell',
-      selector: '.os-table th:not([data-kind="select"], [data-kind="mark"], [data-kind="actions"])',
+      selector:
+        '.os-table:not([data-density]) th:not([data-kind="select"], [data-kind="mark"], [data-kind="actions"])',
       height: 28,
       fontSize: 12,
       lineHeight: 16,
@@ -21,7 +23,8 @@ export default {
     { name: 'Table head rule', selector: '.os-table th', border: { bottom: 0 } },
     {
       name: 'Table cell',
-      selector: '.os-table tbody tr:nth-child(2) td:nth-child(3):not([data-kind])',
+      selector:
+        '.os-table:not([data-density]) tbody tr:nth-child(2) td:nth-child(3):not([data-kind])',
       height: 36,
       fontSize: 13,
       lineHeight: 18,
@@ -45,7 +48,7 @@ export default {
     },
     {
       name: 'Table id cell',
-      selector: '.os-table tbody tr:not(:first-child) td[data-kind="id"]',
+      selector: '.os-table:not([data-density]) tbody tr:not(:first-child) td[data-kind="id"]',
       height: 36,
       fontSize: 13,
       lineHeight: 18,
@@ -64,8 +67,29 @@ export default {
     {
       name: 'Table select column',
       selector: '.os-table th[data-kind="select"]',
-      width: 44,
-      padding: { top: 0, right: 0, bottom: 0, left: 16 },
+      width: 42,
+      padding: { top: 0, right: 4, bottom: 0, left: 16 },
+    },
+    {
+      name: 'Table compact cell has 4px sides',
+      selector:
+        '.os-table[data-density="compact"] tbody td:is([data-kind="id"], :not([data-kind]):not([data-align="end"]))',
+      height: 36,
+      fontSize: 13,
+      lineHeight: 18,
+      padding: COMPACT_PADDING,
+    },
+    {
+      name: 'Table compact head has 4px sides',
+      selector:
+        '.os-table[data-density="compact"] th:not([data-kind="select"], [data-kind="actions"], [data-align="end"])',
+      height: 28,
+      padding: COMPACT_PADDING,
+    },
+    {
+      name: 'Table compact figure at the end keeps 12px after it',
+      selector: '.os-table[data-density="compact"] :is(th, td)[data-align="end"]',
+      padding: { top: 0, right: 12, bottom: 0, left: 4 },
     },
     { name: 'Table mark column', selector: '.os-table th[data-kind="mark"]', width: 28 },
     { name: 'Table actions column', selector: '.os-table th[data-kind="actions"]', width: 48 },

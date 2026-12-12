@@ -106,6 +106,27 @@ export const PAIRS: readonly Pair[] = [
   { group: 'focus ring on raised ground', fg: 'focus', on: RAISED, min: BOUNDARY_MIN },
   { group: 'tag hue dot', fg: 'purple', on: ['badge', 'raised'], min: BOUNDARY_MIN },
   { group: 'tag hue dot', fg: 'teal', on: ['badge', 'raised'], min: BOUNDARY_MIN },
+  { group: 'avatar initials on its hue', fg: 'on-avatar-red', on: ['avatar-red'], min: TEXT_MIN },
+  {
+    group: 'avatar initials on its hue',
+    fg: 'on-avatar-amber',
+    on: ['avatar-amber'],
+    min: TEXT_MIN,
+  },
+  {
+    group: 'avatar initials on its hue',
+    fg: 'on-avatar-green',
+    on: ['avatar-green'],
+    min: TEXT_MIN,
+  },
+  { group: 'avatar initials on its hue', fg: 'on-avatar-blue', on: ['avatar-blue'], min: TEXT_MIN },
+  {
+    group: 'avatar initials on its hue',
+    fg: 'on-avatar-purple',
+    on: ['avatar-purple'],
+    min: TEXT_MIN,
+  },
+  { group: 'avatar initials on its hue', fg: 'on-avatar-teal', on: ['avatar-teal'], min: TEXT_MIN },
   { group: 'text on tooltip', fg: 'on-tip', on: ['tip'], min: TEXT_MIN },
   { group: 'text on ink fill', fg: 'on-ink', on: ['ink'], min: TEXT_MIN },
 ];

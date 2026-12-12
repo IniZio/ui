@@ -1,0 +1,58 @@
+@layer os.components {
+  /* A recessed well of chips in three equal columns. A chip that is on takes the flat selected tint
+     with ink text and no drop; a chip that is off is muted text on the well and fills on hover. */
+  .root {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-well);
+    box-shadow: var(--os-shadow-well);
+  }
+  .chip {
+    box-sizing: border-box;
+    min-width: 0;
+    height: var(--os-h-control-sm);
+    margin: 0;
+    padding: 0 8px;
+    overflow: hidden;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: transparent;
+    color: var(--os-muted);
+    font: inherit;
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
+  }
+  .chip:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .chip:active {
+    background: var(--os-pressed);
+    color: var(--os-text);
+  }
+  .chip[aria-pressed='true'] {
+    background: var(--os-selected);
+    color: var(--os-on-selected);
+  }
+  .chip[aria-pressed='true']:hover {
+    background: var(--os-selected-hover);
+  }
+  .chip[aria-pressed='true']:active {
+    background: var(--os-selected-pressed);
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+}

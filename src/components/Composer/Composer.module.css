@@ -83,4 +83,7 @@
     color: var(--os-muted);
     font-size: var(--os-text-small);
   }
+  .send {
+    margin-inline-start: 2px;
+  }
 }

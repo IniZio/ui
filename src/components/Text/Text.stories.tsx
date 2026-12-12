@@ -53,6 +53,11 @@ export const AllVariants: Story = {
         the refund can go out.
       </Text>
       <span />
+      <span>code</span>
+      <Text>
+        Started on <Text as="code">main</Text> at commit 4f2a9c1
+      </Text>
+      <span />
     </div>
   ),
   parameters: { controls: { disable: true } },

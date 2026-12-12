@@ -21,6 +21,7 @@ os-breadcrumb-current
 os-breadcrumb-item
 os-breadcrumb-link
 os-breadcrumb-list
+os-breadcrumb-os-top-bar
 os-button
 os-button-glyph
 os-button-keys
@@ -36,6 +37,7 @@ os-composer-end
 os-composer-foot
 os-composer-hint
 os-composer-input
+os-composer-send
 os-composer-start
 os-dialog-actions
 os-dialog-backdrop
@@ -96,6 +98,7 @@ os-list-title
 os-list-unread
 os-menu-check
 os-menu-chevron
+os-menu-description
 os-menu-heading
 os-menu-item
 os-menu-label
@@ -224,6 +227,8 @@ os-toast-close
 os-toast-detail
 os-toast-text
 os-toast-viewport
+os-toggle-chips
+os-toggle-chips-chip
 os-tooltip-popup
 os-tooltip-positioner
 os-top-bar
@@ -242,7 +247,13 @@ os-workspace-switcher-name
 --os-accent
 --os-accent-fill
 --os-avatar
+--os-avatar-amber
+--os-avatar-blue
+--os-avatar-green
 --os-avatar-light
+--os-avatar-purple
+--os-avatar-red
+--os-avatar-teal
 --os-bad
 --os-bad-fill
 --os-bad-frame
@@ -337,6 +348,12 @@ os-workspace-switcher-name
 --os-ok-line
 --os-ok-surface
 --os-on-accent
+--os-on-avatar-amber
+--os-on-avatar-blue
+--os-on-avatar-green
+--os-on-avatar-purple
+--os-on-avatar-red
+--os-on-avatar-teal
 --os-on-bad
 --os-on-chrome
 --os-on-ink

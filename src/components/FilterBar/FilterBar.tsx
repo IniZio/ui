@@ -50,7 +50,7 @@ export function FilterBar({
       {add && <span className={s.add}>{add}</span>}
       {mode && <span className={s.mode}>{mode}</span>}
       {count !== undefined && (
-        <span className={s.count} aria-live="polite">
+        <span className={s.count} role="status">
           <span className={s.figure}>{count}</span> {countLabel}
         </span>
       )}

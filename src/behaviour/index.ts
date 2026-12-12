@@ -10,6 +10,7 @@ import { sidebar } from './sidebar';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
 import { toast } from './toast';
+import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
 
 /** One module per component. */
@@ -25,6 +26,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   tableSelect,
   tabs,
   toast,
+  toggleChip,
   tooltip,
 ];
 
