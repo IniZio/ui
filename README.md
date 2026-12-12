@@ -1,8 +1,49 @@
 # @inizio/ui
 
-One package for React products and plain HTML products. It ships one stylesheet and a typed React layer on Base UI.
+One design system for several products. It ships tokens, one stylesheet, React components on Base UI and plain HTML renderings of the same components.
 
-The package holds tokens, layers, Base UI components, the same stylesheet for React and plain HTML, and browser gates. Every component follows the [design language](docs/design-language.md). A product screen is composed from the components below, so product code writes business logic and layout, and no colour, font size or border.
+Every component follows the [design language](docs/design-language.md). A product screen is composed from the components, so product code writes business logic and layout, and no colour, font size or border.
+
+Run `make storybook` to browse every component. The docs are in [docs/](docs/). Start with the [charter](docs/charter.md).
+
+## Install
+
+The package publishes to GitHub Packages. Point the `@inizio` scope at it in the product's `.npmrc`.
+
+```ini
+@inizio:registry=https://npm.pkg.github.com
+//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+```
+
+GitHub Packages asks for a token with `read:packages`, even for a public package. Then install the package with its peers.
+
+```sh
+pnpm add @inizio/ui @base-ui/react react react-dom
+```
+
+## Quick start
+
+React.
+
+```tsx
+import '@inizio/ui/fonts.css';
+import '@inizio/ui/base.css';
+import '@inizio/ui/os.css';
+import { Button, PageHead } from '@inizio/ui';
+
+export function Runs() {
+  return <PageHead title="Runs" actions={<Button variant="primary">New run</Button>} />;
+}
+```
+
+Plain HTML. Copy os.css and base.css from `dist/` and serve them from the product's own origin.
+
+```html
+<link rel="stylesheet" href="/static/os/base.css" />
+<link rel="stylesheet" href="/static/os/os.css" />
+
+<button class="os-button" type="button" data-variant="primary" data-size="md">New run</button>
+```
 
 ## Use it
 
@@ -42,7 +83,7 @@ Plain HTML products load the same files and use the `os-*` class names directly.
 
 Overlays also load os.js. See [docs/plain-html.md](docs/plain-html.md).
 
-The package is private and not published. React 19 is a peer dependency.
+React 19 and Base UI are peer dependencies.
 
 ## Components
 
@@ -79,7 +120,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 | `make setup`           | Installs from the lockfile with pnpm.                                          |
 | `make build`           | Writes `dist/os.css`, `dist/base.css`, `dist/fonts.css`, the fonts and the JS. |
 | `make test`            | Builds, then tests the built package through its exports map.                  |
-| `make lint`            | Runs `tsc --noEmit`, eslint and stylelint.                                     |
+| `make lint`            | Runs `tsc --noEmit`, eslint, stylelint and the name audit.                     |
 | `make format`          | Formats with prettier.                                                         |
 | `make check-format`    | Fails when a file needs formatting.                                            |
 | `make storybook`       | Starts Storybook on port 6006.                                                 |
