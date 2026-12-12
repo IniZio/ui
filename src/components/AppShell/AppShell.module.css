@@ -47,4 +47,106 @@
   .root[data-sidebar] .main {
     margin-left: 0;
   }
+
+  /* Below 1024px wide the sidebar is a drawer that the header's toggle opens: the sidebar on the canvas
+     paper with the float shadow and the dialog corner at its free edge, over a scrim. It slides in from
+     the start edge on the overlay's own timing, and shows at once from the keyboard or under reduced motion. */
+  @media (width < 1024px) {
+    .root[data-sidebar]::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: var(--os-z-modal);
+      background: var(--os-scrim);
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--os-dur-modal-exit) var(--os-ease-out),
+        visibility 0s linear var(--os-dur-modal-exit);
+    }
+    .root[data-drawer]::after {
+      opacity: 1;
+      visibility: visible;
+      transition-duration: var(--os-dur-modal), 0s;
+      transition-delay: 0s;
+    }
+    .root[data-drawer] .side {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: calc(var(--os-z-modal) + 1);
+      width: 280px;
+      padding-block: var(--os-safe-top) var(--os-safe-bottom);
+      border-start-end-radius: var(--os-radius-modal);
+      border-end-end-radius: var(--os-radius-modal);
+      background: var(--os-bg);
+      box-shadow: var(--os-shadow-float);
+    }
+    .root[data-drawer] .side > [class~='os-sidebar'] {
+      width: auto;
+    }
+  }
+  /* On a tablet the rail keeps its column while the drawer is out over it. */
+  @media (640px <= width < 1024px) {
+    .root[data-drawer] .body {
+      grid-template-columns: 56px minmax(0, 1fr);
+    }
+  }
+  /* On a phone the drawer waits off the canvas, and the pane is the whole window: no inset, corner or shadow. */
+  @media (width < 640px) {
+    .root[data-sidebar] .body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .root .side {
+      position: fixed;
+      inset-block: 0;
+      inset-inline-start: 0;
+      z-index: calc(var(--os-z-modal) + 1);
+      width: min(300px, calc(100vw - 56px));
+      padding-block: var(--os-safe-top) var(--os-safe-bottom);
+      border-start-end-radius: var(--os-radius-modal);
+      border-end-end-radius: var(--os-radius-modal);
+      background: var(--os-bg);
+      box-shadow: var(--os-shadow-float);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform var(--os-dur-modal-exit) var(--os-ease-out),
+        visibility 0s linear var(--os-dur-modal-exit);
+    }
+    .root .side:dir(rtl) {
+      transform: translateX(100%);
+    }
+    .root[data-drawer] .side {
+      width: min(300px, calc(100vw - 56px));
+      transform: none;
+      visibility: visible;
+      transition-duration: var(--os-dur-modal), 0s;
+      transition-delay: 0s;
+    }
+    .root .side > [class~='os-sidebar'] {
+      width: auto;
+    }
+    /* Each selector matches the specificity of the inset rules above, so it wins by coming later. */
+    .root:is(*, [data-sidebar]) .main {
+      margin: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+  /* Opened or closed from the keyboard, or under reduced motion, the drawer and scrim show at once. */
+  @media (width < 1024px) {
+    .root[data-instant]::after,
+    .root[data-instant] .side {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+  @media (width < 1024px) and (prefers-reduced-motion: reduce) {
+    .root:is([data-sidebar], [data-drawer])::after,
+    .root:is([data-sidebar], [data-drawer]) .side {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
 }

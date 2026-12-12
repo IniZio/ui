@@ -1,7 +1,12 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /** An element found by its ARIA role and accessible name, so one query fits both renderings. */
-export type ByRole = { role: Parameters<Page['getByRole']>[0]; name?: string };
+export type ByRole = {
+  role: Parameters<Page['getByRole']>[0];
+  name?: string;
+  /** Only an element whose aria-expanded is this, such as a toggle that states it is open. */
+  expanded?: boolean;
+};
 
 /** How the gates open an overlay before parity, axe and density measure it. */
 export type OpenStep = {
@@ -47,8 +52,12 @@ export type Expectation =
 /** One row of a keyboard table: actions in order, then one expected state. */
 export type KeyStep = { name: string; do?: readonly Action[]; expect: Expectation };
 
-export const find = (page: Page, q: ByRole): Locator =>
-  page.getByRole(q.role, q.name === undefined ? {} : { name: q.name, exact: true });
+export const find = (page: Page, q: ByRole): Locator => {
+  const options: Parameters<Page['getByRole']>[1] = {};
+  if (q.name !== undefined) Object.assign(options, { name: q.name, exact: true });
+  if (q.expanded !== undefined) options.expanded = q.expanded;
+  return page.getByRole(q.role, options);
+};
 
 /** Clicks the trigger, waits for the overlay, and parks the pointer so no hover state remains. */
 export async function openOverlay(page: Page, step: OpenStep) {
