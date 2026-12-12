@@ -101,4 +101,26 @@
       transition: none;
     }
   }
+  @media (pointer: coarse) {
+    .input {
+      position: relative;
+    }
+    .input::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  @media (pointer: coarse) {
+    .root {
+      margin-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
+    }
+    .root[data-description] {
+      margin-block: calc((var(--os-hit) - 2 * var(--os-lh-row)) / 2);
+    }
+  }
 }

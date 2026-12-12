@@ -87,4 +87,9 @@
     width: var(--os-glyph);
     height: var(--os-glyph);
   }
+  @media (pointer: coarse) {
+    .root[data-size='sm'] {
+      height: var(--os-h-field);
+    }
+  }
 }
