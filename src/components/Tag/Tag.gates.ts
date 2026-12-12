@@ -11,6 +11,7 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { fontSize: 13, height: 22, lineHeight: 18 },
     },
     {
       name: 'Tag glyph chip',
@@ -22,6 +23,7 @@ export default {
       padding: { left: 5, right: 6 },
       border: 0,
       radius: 'control',
+      coarse: { fontSize: 13, height: 22, lineHeight: 18 },
     },
     {
       name: 'Tag glyph chip with remove',
@@ -29,6 +31,7 @@ export default {
       height: 20,
       padding: { left: 5, right: 2 },
       radius: 'control',
+      coarse: { height: 22 },
     },
     { name: 'Tag glyph', selector: '.os-tag[data-form="glyph"] > .os-icon', height: 12, width: 12 },
     { name: 'Tag dot', selector: '.os-tag-dot', height: 6, width: 6 },

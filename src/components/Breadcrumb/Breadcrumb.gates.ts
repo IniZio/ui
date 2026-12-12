@@ -22,7 +22,7 @@ export default {
       fontWeight: 400,
       border: 0,
       padding: 0,
-      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
+      coarse: { height: 44, fontSize: 15, lineHeight: 20, padding: { top: 12, bottom: 12 } },
     },
     {
       name: 'Breadcrumb current page',

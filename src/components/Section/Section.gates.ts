@@ -14,18 +14,21 @@ export default {
       selector: '.os-section-head:not(:has(.os-section-description))',
       height: 28,
       padding: { left: 8, right: 8 },
+      coarse: { height: 44 },
     },
     {
       name: 'Section title',
       selector: '.os-section-title',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Section description',
       selector: '.os-section-description',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Section card',

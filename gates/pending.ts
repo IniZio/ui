@@ -17,43 +17,7 @@ export type Pending = {
 
 const COARSE = ['tablet', 'phone'] as const;
 
-/** Targets under 44 by 44 on a coarse pointer, measured 2026-12-12. Touch hit areas are the next slice. */
-const SMALL_TARGETS = [
-] as const;
-
-/** Folders another open branch holds, so their rows do not state coarse sizes yet. */
-const COARSE_ROWS_HELD = [
-  'FilterBar',
-  'FilterChip',
-  'GroupHeader',
-  'Popover',
-  'Priority',
-  'PropertyList',
-  'Section',
-  'SettingRow',
-  'Tag',
-  'Timeline',
-] as const;
-
 export const PENDING: readonly Pending[] = [
-  ...SMALL_TARGETS.map((component) => ({
-    gate: 'G9 hit-area' as const,
-    component,
-    viewports: COARSE,
-    reason: 'touch hit areas are the next slice',
-  })),
-  ...COARSE_ROWS_HELD.map((component) => ({
-    gate: 'G6 density' as const,
-    component,
-    viewports: COARSE,
-    reason: 'its rows state no coarse sizes while another branch holds the folder',
-  })),
-  {
-    gate: 'G6 density',
-    component: 'Tabs',
-    viewports: COARSE,
-    reason: 'a segment is 40 in a 44 track under touch; the tabs read the 36 control height',
-  },
   {
     gate: 'G6 density',
     component: 'Sidebar',
@@ -67,27 +31,21 @@ export const PENDING: readonly Pending[] = [
     component: 'Dialog',
     viewports: ['phone'],
     reason:
-      'the open dialog sits 2px apart in the two renderings at phone width; bottom sheets are a later slice',
+      'the open dialog differs in 1.0 to 1.2% of its pixels between the renderings at phone width; the bottom sheet that replaces the centred dialog is a later slice',
   },
   {
     gate: 'G1 parity',
     component: 'Tooltip',
     viewports: ['phone'],
     reason:
-      'near the phone screen edge the two renderings place the tooltip a subpixel apart; touch hides tooltips in a later slice',
-  },
-  {
-    gate: 'G1 parity',
-    component: 'Toast',
-    viewports: COARSE,
-    reason: 'the story and fixture space their two trigger buttons 4px apart at touch text sizes',
+      'the open tooltips differ in 0.2% of their pixels at phone width, placed against the screen edge; touch hides tooltips in a later slice',
   },
   {
     gate: 'G1 parity',
     component: 'ProgressRing',
     viewports: COARSE,
     reason:
-      'the specimen column labels sit a pixel apart at touch text sizes; another branch holds the folder',
+      'the 15px column labels measure 1/64px wider in the story than in the fixture with equal computed styles and fonts, so 0.45% of pixels differ; the cause is not found',
   },
 ];
 

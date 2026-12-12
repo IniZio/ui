@@ -18,6 +18,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       radius: 'control',
+      coarse: { fontSize: 13, height: 36, lineHeight: 18 },
     },
     {
       name: 'FilterChip segment',
@@ -26,6 +27,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       border: 0,
+      coarse: { fontSize: 13, height: 36, lineHeight: 18 },
     },
     {
       name: 'FilterChip property',
@@ -50,12 +52,14 @@ export default {
       width: 22,
       height: 24,
       padding: { left: 5, right: 5 },
+      coarse: { height: 36, width: 44 },
     },
     {
       name: 'FilterChip property glyph',
       selector: '.os-filter-chip-property > svg',
       height: 14,
       width: 14,
+      coarse: { height: 16, width: 16 },
     },
     {
       name: 'FilterChip remove glyph',
