@@ -24,6 +24,19 @@ const keyboard: readonly KeyStep[] = [
   },
 ];
 
+const pause: ByRole = { role: 'button', name: 'Pause' };
+
+/** A finger has no hover: under a coarse pointer the label shows on keyboard focus only. */
+const phoneKeyboard: readonly KeyStep[] = [
+  { name: 'shows on keyboard focus', do: [{ focus: rerun }], expect: { shown: rerunTip } },
+  { name: 'Escape hides', do: [{ press: 'Escape' }], expect: { hidden: rerunTip } },
+  {
+    name: 'hover shows nothing under a finger',
+    do: [{ hover: 'outside' }, { hover: pause }, { wait: 900 }],
+    expect: { hidden: pauseTip },
+  },
+];
+
 export default {
   density: [
     {
@@ -37,6 +50,7 @@ export default {
       coarse: { fontSize: 13, lineHeight: 18 },
     },
   ],
-  open: { activate: rerun, shows: rerunTip },
+  open: { activate: rerun, shows: rerunTip, focus: true },
   keyboard,
+  phoneKeyboard,
 } satisfies ComponentGates;

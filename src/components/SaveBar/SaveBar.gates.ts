@@ -10,6 +10,7 @@ export default {
       padding: { top: 8, bottom: 8 },
       radius: 'pane',
       coarse: { height: 52 },
+      phone: { height: 56, padding: { top: 8, bottom: 8 }, radius: 'modal' },
     },
     {
       name: 'SaveBar message',

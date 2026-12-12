@@ -39,6 +39,13 @@ export default {
       height: 14,
       coarse: { height: 16 },
     },
+    {
+      name: 'Toast stack spans the phone 8px in from the sides and the bottom',
+      selector: '.os-toast-viewport:not([popover]:not(:popover-open))',
+      at: ['phone'],
+      width: 374,
+      bottom: 8,
+    },
   ],
   open: { activate: trigger, shows: viewLog },
   keyboard: [

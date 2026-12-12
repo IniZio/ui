@@ -7,6 +7,9 @@ const DELAY = 600;
 /** For this long after a tooltip closes, the next one shows at once, in ms. os.js uses the same. */
 const WARM = 400;
 
+/** A finger has no hover, so a coarse pointer shows the label only on keyboard focus. os.js reads the same query. */
+const COARSE = '(pointer: coarse)';
+
 /** Tooltips on the page, shared so the next one can skip the delay and cut the last one's exit short. */
 const shown = new Set<HTMLElement | null>();
 let closedAt = -Infinity;
@@ -21,7 +24,7 @@ export type TooltipProps = {
   children: ReactElement<{ 'data-popup-open'?: string }>;
 };
 
-/** A short label above a control, shown on hover after a delay and on keyboard focus. Built on Base UI. */
+/** A short label above a control, shown on hover after a delay and on keyboard focus; under a coarse pointer, on keyboard focus only. Built on Base UI. */
 export function Tooltip({ label, children }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
@@ -60,6 +63,7 @@ export function Tooltip({ label, children }: TooltipProps) {
       onOpenChange={(next, details) => {
         clearTimeout(pending.current);
         const hover = details.reason === 'trigger-hover';
+        if (next && hover && matchMedia(COARSE).matches) return;
         if (next) {
           if (hover && !warm()) pending.current = setTimeout(() => show(false), DELAY);
           else show(true);

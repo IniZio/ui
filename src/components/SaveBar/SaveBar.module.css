@@ -39,4 +39,15 @@
     align-items: center;
     gap: 8px;
   }
+
+  /* Below 640px wide the bar docks to the bottom edge across the full width: the dialog corner on top,
+     56px high, and its padding clears the safe area. */
+  @media (width < 640px) {
+    .root {
+      bottom: 0;
+      min-height: 56px;
+      padding: 8px 8px calc(8px + var(--os-safe-bottom)) var(--os-pad-pane);
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    }
+  }
 }
