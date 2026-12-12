@@ -24,6 +24,7 @@ export * from './components/List';
 export * from './components/Menu';
 export * from './components/Meter';
 export * from './components/Page';
+export * from './components/PageActions';
 export * from './components/PageHead';
 export * from './components/Pager';
 export * from './components/Panel';

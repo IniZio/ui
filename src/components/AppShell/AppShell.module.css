@@ -149,4 +149,13 @@
       transition-delay: 0s;
     }
   }
+
+  /* On a phone the page actions are a 52px bar on the bottom edge, so the pane keeps that much room under
+     its last row, and scrolling to a focused field clears the bar. */
+  @media (width < 640px) {
+    .main:has([class~='os-page-actions']) {
+      padding-bottom: calc(52px + var(--os-safe-bottom));
+      scroll-padding-bottom: calc(52px + var(--os-safe-bottom));
+    }
+  }
 }

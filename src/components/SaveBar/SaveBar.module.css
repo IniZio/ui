@@ -50,4 +50,13 @@
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
     }
   }
+
+  /* Over page actions on a phone the bar sits on top of their bar, which clears the safe area. */
+  @media (width < 640px) {
+    :root:has([class~='os-page-actions']) .root {
+      bottom: calc(52px + var(--os-safe-bottom));
+      padding-bottom: 8px;
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    }
+  }
 }

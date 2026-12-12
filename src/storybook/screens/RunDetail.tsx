@@ -5,6 +5,7 @@ import { Button } from '../../components/Button';
 import { Composer } from '../../components/Composer';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
+import { PageActions } from '../../components/PageActions';
 import { PageHead } from '../../components/PageHead';
 import { List, ListItem } from '../../components/List';
 import { MenuItem } from '../../components/Menu';
@@ -313,14 +314,16 @@ export function RunDetailScreen() {
       current="Runs"
       actions={
         <>
-          <Button shortcut={['R']}>
-            <Icon name="refresh" />
-            Re-run
-          </Button>
-          <Button>
-            <Icon name="close" />
-            Cancel
-          </Button>
+          <PageActions label="Run actions">
+            <Button shortcut={['R']}>
+              <Icon name="refresh" />
+              Re-run
+            </Button>
+            <Button>
+              <Icon name="close" />
+              Cancel
+            </Button>
+          </PageActions>
           <IconButton
             icon="bell"
             label="Subscribe to this run"
