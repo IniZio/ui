@@ -1,0 +1,48 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { PageHead } from '../PageHead';
+import { Text } from '../Text';
+import { SplitView } from './SplitView';
+
+const head = <PageHead title="Checkout flow regression" />;
+const main = (
+  <>
+    <Text as="p">
+      Full purchase path after the cart service split: add to cart, apply a coupon, pay with a
+      stored card, receive the receipt.
+    </Text>
+    <Text as="p">Triggered by the merge of #3187.</Text>
+  </>
+);
+const side = <Text as="p">Status, priority, assignee and branch.</Text>;
+
+const meta = {
+  title: 'Base Components/Navigation/SplitView',
+  component: SplitView,
+  args: { head, main, side, mainLabel: 'Overview', sideLabel: 'Properties' },
+  argTypes: {
+    head: { control: false },
+    main: { control: false },
+    side: { control: false },
+    mainLabel: { control: 'text' },
+    sideLabel: { control: 'text' },
+    tabsLabel: { control: 'text' },
+  },
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof SplitView>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+/** Play with every prop via controls. */
+export const Default: Story = {};
+
+/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. It has no states of its own. */
+export const AllVariants: Story = {
+  render: () => (
+    <div className="specimen-split">
+      <SplitView head={head} main={main} side={side} sideLabel="Properties" />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};

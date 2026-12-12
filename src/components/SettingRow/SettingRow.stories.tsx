@@ -112,6 +112,9 @@ export const AllVariants: Story = {
         <SettingRow label="Name" description="Stacks below 448px." controlSize="field">
           <Input defaultValue="Northwind" />
         </SettingRow>
+        <SettingRow label="Weekly summary" description="Keeps its switch inline.">
+          <Switch />
+        </SettingRow>
       </div>
     </>
   ),

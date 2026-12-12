@@ -10,7 +10,7 @@ export default {
       padding: { top: 8, bottom: 8 },
       radius: 'pane',
       coarse: { height: 56 },
-      phone: { height: 56, padding: { top: 8, bottom: 8 }, radius: 'modal' },
+      phone: { width: 390, height: 56, padding: { top: 8, bottom: 8 }, radius: 'modal' },
     },
     {
       name: 'SaveBar selection fits its content, 360 wide at least, and spans the width on a phone',

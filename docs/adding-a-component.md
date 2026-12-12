@@ -85,7 +85,7 @@ Overlays declare an `open` step and a `keyboard` table in `<Name>.gates.ts`. See
 
 In a `keyboard` table, a key that opens or closes the overlay ends its row. The next row expects the state the next key needs, such as focus on the first item or back on the trigger. A React overlay moves focus a few milliseconds after the key. A second key in the same row can land on the old element. The table then fails only under load.
 
-Add a row to `<Name>.gates.ts` for every fixed size the [design language](design-language.md) names, such as height, padding, radius or type size. The density gate measures each row in every theme and scheme, in both renderings.
+Add a row to `<Name>.gates.ts` for every fixed size the [design language](design-language.md) names, such as height, padding, radius or type size. The density gate measures each row on the geometry pairs, in both renderings. A row with `color` also has its colour read on every pair, by the colour check of the same gate (see Pairs).
 
 - A row measures every element its selector finds. One element that differs fails the row, and the message says which one.
 - `border` and `padding` take one number for all four sides. They also take an object that names only the sides that matter, such as `border: { bottom: 2 }` for the rule under table column heads.
@@ -116,6 +116,7 @@ A coarse pointer re-values the size tokens. See [Touch and width](design-languag
 | Run them beside another tree    | `GATES_PORT=4841 make gates`                                                                           |
 | Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)                                                 |
 | List every check the suite runs | `make list-checks`                                                                                     |
+| See what the gates check        | `make gate-map` after a run, then open `gates/.out/map/index.html`                                     |
 | See where the gate time goes    | `node gates/profile.ts` after a run; `make ci SHELL=$PWD/scripts/timed-shell.sh` adds the build phases |
 | After a class or token change   | `make update-public-api`, then commit `public-api.lock`                                                |
 | Check the glyph rule            | `make check-glyphs`                                                                                    |
@@ -123,10 +124,46 @@ A coarse pointer re-values the size tokens. See [Touch and width](design-languag
 
 While you work on a component, run `make gates G=Name`. To name several, join the names with a bar, as in `make gates G='Table|List'`. It builds, then runs every gate at every viewport for the named components only, with the same `GATES_WORKERS` and `GATES_PORT`. Run `make ci` once before you hand the work over, since only it checks every component, the contrast gate and the screens. Add `V=phone` (or `tablet`, `desktop`) to run one viewport only, as in `make gates G=Dialog V=phone`, when a change can only show there.
 
-The gates run as three Playwright projects, one per viewport in [`gates/env.ts`](../gates/env.ts). Desktop is 1280 by 900 with a mouse. Tablet is 820 by 1180 and phone 390 by 844, both with a finger. A test proves each page sees its width and pointer. Per viewport, the gates run one test per component on one story page and one fixture page. After the first pair, the gates change the theme and scheme of the open pages. They do not load the pages again. A component with an open overlay loads each pair fresh. On desktop it walks all twelve theme and scheme pairs. On tablet and phone it walks the default theme in light and dark. Contrast, coverage and the source checks run on desktop only. The keyboard runs on desktop, and a `phoneKeyboard` table on phone. The hit-area gate runs on tablet and phone only. Every gate on a pair is a named step. A red line names the gate, component, rendering, pair and viewport, for example `G2 axe | IconButton | html | review/dark | desktop`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme, scheme and viewport the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
+The gates run as three Playwright projects, one per viewport in [`gates/env.ts`](../gates/env.ts). Desktop is 1280 by 900 with a mouse. Tablet is 820 by 1180 and phone 390 by 844, both with a finger. A test proves each page sees its width and pointer. Per viewport, the gates run one test per component on one story page and one fixture page. After the first pair, the gates change the theme and scheme of the open pages. They do not load the pages again. A component with an open overlay loads each pair fresh. On desktop it walks twelve theme and scheme pairs, and each gate runs on the pairs its kind needs (see Pairs). On tablet and phone it walks the default theme in light and dark for every gate. Contrast, coverage and the source checks run on desktop only. The keyboard runs on desktop, and a `phoneKeyboard` table on phone. The hit-area gate runs on tablet and phone only. Every gate on a pair is a named step. A red line names the gate, component, rendering, pair and viewport, for example `G2 axe | IconButton | html | review/dark | desktop`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme, scheme and viewport the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
+
+### Pairs
+
+Geometry does not change with the theme, so the gates that measure it do not repeat on every theme. `PAIR_SCOPE` in [`gates/checks.ts`](../gates/checks.ts) names the pairs each gate kind walks. The plan and the specs both read it, so `make list-checks` and the gate map show the counts with no special case.
+
+- Geometry gates run on `GEOMETRY_PAIRS` in [`gates/env.ts`](../gates/env.ts) on desktop. The pairs are default light, moor light and moor dark, 3 of the 12. The gates are G1 parity, G3 csp-load and G6 density.
+- Colour gates run on all twelve pairs. They are G2 axe, G4 contrast and G6 colour. G6 colour reads the colour of every density row that names a token, such as `color: 'muted'`. A row with `color` is measured for its sizes on the geometry pairs and for its colour on every pair.
+- A pair earns its place by a knob. Only moor sets geometry knobs, `--k-font-title` and `--k-title-serif`, which change the title face and the title and display sizes. So moor runs in light and dark, and the default theme stands for every theme that sets colour knobs only. Light and dark differ in colour only.
+- A test fails when a theme sets a geometry knob without both its schemes in `GEOMETRY_PAIRS`. It also fails when a knob in the lock is in neither list in `KNOBS`. A new knob is classed there first.
 
 The guest gate, G8, loads every fixture in a hostile host page without base.css, in both load orders. It reads the registry, so a new component with a fixture is covered when it lands. It compares the computed values of every package element with the plain fixture page. For a component with `slots`, it also puts a paragraph, heading, list, link, button and text input in each slot. It puts the same content in a plain host element outside the package, which inherits what the slot hands down. Every non-inherited property of the two copies must match, focus ring included. A difference the design intends goes under `guestExceptions` in `<Name>.gates.ts`, with the selector, the properties and the reason.
 
 `make check-public-api` fails when the built stylesheet adds or removes a class or a custom property without a matching lock.
 
 A component timer, such as the toast dismiss timer, keeps running while the runner sits between rows. No action can make sure the runner reaches the overlay in time. Run the rows that are not about the timer against an overlay with no timer, such as a toast stack with `data-timeout="0"`. Check the timer with a `timedOut` row. The page records when the overlay opened, when it hid, and how long the pointer or focus held it. A slow runner then makes the row slower, never red. `GATES_STEP_DELAY=1500` holds the runner before each row, and `GATES_CHECK_DELAY=5200` holds it between a row's actions and its check, as a loaded host does. Run the table with both to find rows that race a timer.
+
+## The gate map
+
+A run tells you pass or fail. `make gate-map` shows what each gate looked at. You can then judge whether a gate earns its time, and see what nothing checks.
+
+It reads the last run, `gates/.out/results.json`, and writes a static site to `gates/.out/map/`. Open `gates/.out/map/index.html` from the file system, or serve the folder from any static host.
+
+```sh
+make gates G='Button|Dialog' V=desktop
+make gate-map
+make gates G='Button|Dialog' V=phone
+make gate-map
+```
+
+The map keeps each run it is given, with its pictures, because the next run clears `gates/.out/results`. Run `make gate-map` right after each run. Runs at different viewports join into one map, and a later run replaces an earlier one check by check. `make gate-map FRESH=1` forgets the kept runs first.
+
+A partial run is fine. The overview says which part of the plan it covered. Components it did not touch read as planned and grey.
+
+How to read it:
+
+- **Overview.** One card per gate kind, G1 to G9. Each has one sentence on what it asserts and what it stands on. Each also has the checks in the plan, how many passed, failed and sit on the pending list, and the seconds in this run.
+- **Matrix.** Components run down and gate kinds across, split into desktop, tablet and phone. A cell shows checks run and seconds, coloured by result, and links to the component page. A hatched cell marked _gap_ is a place a gate could apply and nothing is checked. Hover it for the reason. A dot is not applicable by design, because the plan puts that gate at other viewports.
+- **Where nothing is checked.** Every gap is derived from the code, never from a hand-kept list. A matrix cell is a gap when the plan has no check for a component that could have one. Examples are no density row, no keyboard table on a fixture with interactive elements, and no phone table on an overlay. A component page lists more. One is a class the stylesheet defines that no density row selects. Another is a `data-*` attribute or value in the fixture that no row names. A third is a fixture with interactive elements where the hit-area gate found no target. The page says how each was derived.
+- **Component page.** It shows the story and the fixture at each viewport, with every density row drawn on the picture and numbered. The elements no row touches stand out. Below it are the row table with expected and measured values at three viewports and the keyboard rows as sentences. It also draws the hit-area targets with their 44 by 44 areas. It also has the parity ratio, the axe scope with the rules switched off, the pending entries with their reasons, and the time by gate.
+- **Cost of change.** This comes from the git history of the gates files. It shows how often each row's expected value was edited as against added, and the rows edited most. It also lists the numbers many rows state, since a token change has to touch each of them.
+
+Each gate attaches what it looked at to its test, as JSON, and as screenshots for the default theme in light and dark. [gates/gate-data.ts](../gates/gate-data.ts) defines the shape. [gates/map/model.ts](../gates/map/model.ts) turns a report and the plan into the page model. [test/gate-map.test.mjs](../test/gate-map.test.mjs) covers that step.

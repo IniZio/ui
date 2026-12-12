@@ -62,4 +62,11 @@
   .root[data-tone='danger'] .title {
     color: var(--os-bad);
   }
+
+  /* Below 640px wide the card pads 12px at its sides, so rows keep their width on a narrow window. */
+  @media (width < 640px) {
+    .body {
+      padding-inline: 12px;
+    }
+  }
 }

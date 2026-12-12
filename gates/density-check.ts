@@ -58,6 +58,9 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
   return out;
 }
 
+/** What a density check reads: the sizes, or the colour of the rows that name a token. */
+export type Reads = 'geometry' | 'colour';
+
 function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
   const row: DensityRow = { ...base };
   if (viewport.coarse) Object.assign(row, base.coarse);
@@ -102,12 +105,16 @@ export async function measureRows(
   rows: readonly DensityRow[],
   theme: Theme,
   viewport: Viewport,
+  reads: Reads,
 ): Promise<Measured[]> {
   const out: Measured[] = [];
   for (const row of rows) {
     if (row.at && !row.at.includes(viewport.name)) continue;
-    const want = expected(row, theme, viewport);
-    if (row.color !== undefined) want.color = await tokenColor(page, row.color);
+    if (reads === 'colour' && row.color === undefined) continue;
+    const want: Sizes =
+      reads === 'geometry' || row.color === undefined
+        ? expected(row, theme, viewport)
+        : { color: await tokenColor(page, row.color) };
     const found = await measure(page.locator(row.selector), row.pseudo);
     found.forEach((all, index) => {
       out.push({ row, index, count: found.length, got: pick(all, want), want });

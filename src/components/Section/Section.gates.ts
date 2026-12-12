@@ -36,6 +36,7 @@ export default {
       padding: { left: 16, right: 16 },
       border: 0,
       radius: 'sheet',
+      phone: { padding: { left: 12, right: 12 } },
     },
   ],
   slots: ['.os-section-body', '.os-section-actions'],

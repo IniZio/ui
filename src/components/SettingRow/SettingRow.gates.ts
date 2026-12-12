@@ -23,9 +23,15 @@ export default {
     },
     {
       name: 'SettingRow stacked by width',
-      selector: '.specimen-row-narrow .os-setting-row',
+      selector: '.specimen-row-narrow .os-setting-row:not(:has(.os-switch))',
       height: 84,
       coarse: { height: 100 },
+    },
+    {
+      name: 'SettingRow with a switch stays on one line when narrow',
+      selector: '.specimen-row-narrow .os-setting-row:has(.os-switch)',
+      height: 52,
+      coarse: { height: 60 },
     },
     {
       name: 'SettingRow row padding',

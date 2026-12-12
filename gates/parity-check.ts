@@ -6,7 +6,7 @@ import type { Mismatch } from './record.ts';
 export const shot = { animations: 'disabled' } as const;
 
 /** One screenshot of what a rendering shows, decoded once, and the parts of it the component's parity cells cover. */
-export type Captured = { image: PNG; cells: PNG[] };
+export type Captured = { image: PNG; cells: PNG[]; png: Buffer };
 
 type Box = { left: number; top: number; right: number; bottom: number };
 
@@ -49,9 +49,10 @@ export async function capture(
   root: Locator | null,
   cells: string | undefined,
 ): Promise<Captured> {
-  const image = PNG.sync.read(await (root ?? page).screenshot(shot));
+  const png = await (root ?? page).screenshot(shot);
+  const image = PNG.sync.read(png);
   const boxes = cells ? await boxesOf(root, page, cells) : [];
-  return { image, cells: boxes.map((box, n) => crop(image, box, n)) };
+  return { image, cells: boxes.map((box, n) => crop(image, box, n)), png };
 }
 
 /** What a screenshot comparison found, and the ratio of differing pixels when the sizes match. */

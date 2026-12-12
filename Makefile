@@ -1,5 +1,5 @@
 .PHONY: setup audit lint format check-format build test storybook storybook-build gates ci
-.PHONY: check-public-api update-public-api check-themes check-glyphs list-checks screens
+.PHONY: check-public-api update-public-api check-themes check-glyphs list-checks screens gate-map
 
 setup:
 	pnpm install --frozen-lockfile
@@ -46,6 +46,9 @@ gates: build storybook-build
 
 list-checks: storybook-build
 	pnpm list-checks
+
+gate-map: storybook-build
+	node gates/map/build.ts $(if $(FRESH),--fresh)
 
 screens: storybook-build
 	node scripts/shoot-screens.mjs

@@ -160,6 +160,7 @@
 
 .scr-inbox {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   padding-top: var(--os-pad-pane);
 }
@@ -277,25 +278,6 @@
   justify-content: space-between;
   padding: var(--os-space-2) var(--os-pad-pane);
 }
-.scr-dbody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-}
-.scr-dcol {
-  display: grid;
-  align-content: start;
-  gap: var(--os-space-5);
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--os-pad-pane) var(--os-space-5) var(--os-space-8);
-}
-.scr-props-pane {
-  position: sticky;
-  top: var(--os-h-title-bar);
-  padding-inline: var(--os-pad-pane);
-}
 .scr-dov {
   display: grid;
   align-content: start;
@@ -305,21 +287,11 @@
 }
 .scr-parent {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--os-space-2);
-  height: var(--os-h-head);
+  min-height: var(--os-h-head);
   margin: 0;
-}
-.scr-c-step {
-  width: 68px;
-}
-.scr-c-chips {
-  width: 280px;
-}
-.scr-chips {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--os-space-1);
 }
 .scr-stack-avatars {
   display: inline-flex;
@@ -329,6 +301,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--os-space-2);
   margin-top: var(--os-space-4);
   padding: 0 var(--os-pad-pane) var(--os-space-2);
 }
@@ -352,4 +325,17 @@
 }
 .scr-block-title {
   gap: var(--os-space-1);
+}
+
+/* A row of tabs that may be wider than the window scrolls sideways inside its slot. */
+.scr-scroll-x {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scr-ibar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--os-space-2);
 }

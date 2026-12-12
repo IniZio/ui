@@ -134,6 +134,12 @@
     .root[data-variant='pane'] .end {
       gap: var(--os-space-2);
     }
+    /* Page actions dock to the bottom edge, so the bar drops the blur that would hold them inside it and
+       takes the pane's paper. */
+    .root[data-variant='pane']:has([class~='os-page-actions']) {
+      background: var(--os-raised);
+      backdrop-filter: none;
+    }
     /* A button with a glyph shows the glyph alone, in a control square. Its text stays its name. */
     .root .inner > .end > [class~='os-button']:has(> svg:first-child) {
       justify-content: center;

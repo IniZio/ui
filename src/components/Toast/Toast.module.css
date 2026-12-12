@@ -172,4 +172,15 @@
       bottom: calc(56px + var(--os-safe-bottom) + 8px);
     }
   }
+
+  /* Page actions dock to the bottom edge of a phone too, 52px over the safe area. The stack sits 8px above
+     them, and above a save bar that shows over them. */
+  @media (width < 640px) {
+    :root:has([class~='os-page-actions']) .viewport {
+      bottom: calc(52px + var(--os-safe-bottom) + 8px);
+    }
+    :root:has([class~='os-page-actions']):has([class~='os-save-bar']:not([hidden])) .viewport {
+      bottom: calc(52px + 56px + var(--os-safe-bottom) + 8px);
+    }
+  }
 }
