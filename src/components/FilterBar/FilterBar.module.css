@@ -31,4 +31,9 @@
     color: var(--os-text);
     font-weight: var(--os-weight-strong);
   }
+  @media (pointer: coarse) {
+    .root {
+      gap: 8px;
+    }
+  }
 }
