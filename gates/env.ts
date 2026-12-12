@@ -36,7 +36,32 @@ export const SCHEMES = ['light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
 export type Scheme = (typeof SCHEMES)[number];
 
-export const MATRIX = THEMES.flatMap((theme) => SCHEMES.map((scheme) => ({ theme, scheme })));
+export type ThemePair = { theme: Theme; scheme: Scheme };
+
+export const MATRIX: readonly ThemePair[] = THEMES.flatMap((theme) =>
+  SCHEMES.map((scheme) => ({ theme, scheme })),
+);
+
+/**
+ * The knobs a theme sets, by what they can move. A geometry knob changes a font family or a type
+ * size, so it can move a measured size. A colour knob changes colours only. Every knob in
+ * public-api.lock is in one list, and test/geometry-pairs.test.mjs fails for one in neither.
+ */
+export const KNOBS = {
+  geometry: ['--k-font-text', '--k-font-title', '--k-title-serif'],
+  colour: ['--k-hue', '--k-chroma', '--k-accent-hue', '--k-primary'],
+} as const;
+
+/**
+ * The pairs that measure geometry. Only moor sets geometry knobs, the title face and the serif
+ * title scale, so moor runs in both schemes. The default theme leaves every knob at its default
+ * and is the reference the density rows are written against. Light and dark differ only in colour.
+ */
+export const GEOMETRY_PAIRS = [
+  { theme: 'default', scheme: 'light' },
+  { theme: 'moor', scheme: 'light' },
+  { theme: 'moor', scheme: 'dark' },
+] as const satisfies readonly ThemePair[];
 
 /**
  * The viewports the gates run at. Desktop takes a mouse and the full theme matrix. Tablet and phone
