@@ -9,7 +9,9 @@
     line-height: var(--os-lh-row);
   }
   .root + .root {
-    box-shadow: inset 0 1px 0 var(--os-line-row);
+    box-shadow:
+      inset 0 var(--os-hair) 0 var(--os-etch-top),
+      inset 0 calc(var(--os-hair) * 2) 0 var(--os-etch-bottom);
   }
   .row {
     display: flex;

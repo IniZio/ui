@@ -23,14 +23,14 @@ export default {
       selector: '.os-group-header-name',
       fontSize: 13,
       lineHeight: 18,
-      fontWeight: 510,
+      fontWeight: 480,
     },
     {
       name: 'GroupHeader count',
       selector: '.os-group-header-count',
       fontSize: 12,
       lineHeight: 18,
-      fontWeight: 450,
+      fontWeight: 400,
     },
     {
       name: 'GroupHeader glyph',

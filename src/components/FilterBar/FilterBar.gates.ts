@@ -25,7 +25,7 @@ export default {
     {
       name: 'FilterBar count figure',
       selector: '.os-filter-bar-figure',
-      fontWeight: 510,
+      fontWeight: 480,
     },
     { name: 'FilterBar add action', selector: '.os-filter-bar-add .os-button', height: 24 },
     {
