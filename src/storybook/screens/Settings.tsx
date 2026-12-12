@@ -125,7 +125,7 @@ export function SettingsScreen({
             </Tabs>
           </SettingRow>
         </Section>
-        <Section level={2} title="Alerts">
+        <Section level={2} title="Notifications">
           <SettingRow
             label="Email me when a run fails"
             description="One email per failed run, with the first failing test."
@@ -208,7 +208,7 @@ export function SettingsScreen({
     </Shell>
   );
   return saved ? (
-    <ToastProvider>
+    <ToastProvider label="Messages">
       {page}
       <SavedToast />
     </ToastProvider>

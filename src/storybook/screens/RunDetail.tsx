@@ -14,7 +14,6 @@ import { ProgressRing } from '../../components/ProgressRing';
 import { Property, PropertyList } from '../../components/PropertyList';
 import { Status } from '../../components/Status';
 import { Table, TableCell, TableRow } from '../../components/Table';
-import { Section } from '../../components/Section';
 import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
 import { Timeline, TimelineItem } from '../../components/Timeline';
@@ -50,20 +49,9 @@ const DONE = STEP_FLOW.filter((status) => status === 'passed').length;
 function Steps() {
   const [open, setOpen] = useState(true);
   return (
-    <Section
-      level={2}
-      title={
-        <>
-          Steps{' '}
-          <Text tone="muted">
-            {DONE} of {STEPS.length}
-          </Text>
-        </>
-      }
-      actions={
-        <>
-          <IconButton icon="plus" label="Add step" size="sm" />
-          <IconButton icon="dots" label="Step options" size="sm" />
+    <section className="scr-block" aria-labelledby="run-steps-title">
+      <div className="scr-block-head">
+        <div className="scr-block-title">
           <IconButton
             icon="chevron-down"
             label="Collapse steps"
@@ -72,9 +60,18 @@ function Steps() {
             aria-controls="run-steps"
             onClick={() => setOpen(!open)}
           />
-        </>
-      }
-    >
+          <Text as="h2" weight="strong" id="run-steps-title">
+            Steps{' '}
+            <Text tone="muted">
+              {DONE} of {STEPS.length}
+            </Text>
+          </Text>
+        </div>
+        <span className="scr-block-actions">
+          <IconButton icon="plus" label="Add step" size="sm" />
+          <IconButton icon="dots" label="Step options" size="sm" />
+        </span>
+      </div>
       <Panel variant="well" aria-label="Steps" id="run-steps" hidden={!open}>
         <Table density="compact" className="scr-fixed" aria-label="Steps of run 1508">
           <tbody>
@@ -116,7 +113,7 @@ function Steps() {
           </tbody>
         </Table>
       </Panel>
-    </Section>
+    </section>
   );
 }
 

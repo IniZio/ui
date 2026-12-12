@@ -31,7 +31,7 @@
     flex: 1 1 0;
     min-width: 12ch;
   }
-  :where(.os-top-bar[data-variant='pane']) .item:last-child {
+  :where([class~='os-top-bar'][data-variant='pane']) .item:last-child {
     flex: 0 1 auto;
     min-width: 0;
   }

@@ -167,7 +167,7 @@
   .unread {
     position: absolute;
     top: 50%;
-    left: 5px;
+    left: 1px;
     translate: 0 -50%;
     pointer-events: none;
   }

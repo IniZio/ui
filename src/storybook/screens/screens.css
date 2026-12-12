@@ -339,3 +339,20 @@
   padding: var(--os-space-6) 0;
   text-align: center;
 }
+
+.scr-block {
+  display: grid;
+  gap: var(--os-space-2);
+}
+.scr-block-head,
+.scr-block-title,
+.scr-block-actions {
+  display: flex;
+  align-items: center;
+}
+.scr-block-head {
+  justify-content: space-between;
+}
+.scr-block-title {
+  gap: var(--os-space-1);
+}
