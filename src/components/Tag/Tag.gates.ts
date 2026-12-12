@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'Tag chip',
-      selector: '.os-tag',
+      selector: '.os-tag:not([data-form="glyph"])',
       height: 20,
       fontSize: 12,
       lineHeight: 16,
@@ -12,6 +12,25 @@ export default {
       border: 0,
       radius: 'control',
     },
+    {
+      name: 'Tag glyph chip',
+      selector: '.os-tag[data-form="glyph"]:not(:has(.os-tag-remove))',
+      height: 20,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: 400,
+      padding: { left: 5, right: 6 },
+      border: 0,
+      radius: 'control',
+    },
+    {
+      name: 'Tag glyph chip with remove',
+      selector: '.os-tag[data-form="glyph"]:has(.os-tag-remove)',
+      height: 20,
+      padding: { left: 5, right: 2 },
+      radius: 'control',
+    },
+    { name: 'Tag glyph', selector: '.os-tag[data-form="glyph"] > .os-icon', height: 12, width: 12 },
     { name: 'Tag dot', selector: '.os-tag-dot', height: 6, width: 6 },
     {
       name: 'Tag remove',
