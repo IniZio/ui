@@ -17,7 +17,12 @@ export default {
       lineHeight: 20,
       coarse: { fontSize: 15 },
     },
-    { name: 'EmptyState glyph', selector: '.os-empty-state > svg', height: 20 },
+    {
+      name: 'EmptyState glyph',
+      selector: '.os-empty-state > svg',
+      height: 20,
+      coarse: { height: 22 },
+    },
   ],
   slots: ['.os-empty-state-text', '.os-empty-state-action'],
 } satisfies ComponentGates;

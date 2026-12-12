@@ -45,6 +45,7 @@ export default {
       at: ['phone'],
       width: 173,
     },
+    { name: 'Dialog foot', selector: '.os-dialog-actions', height: 48, coarse: { height: 56 } },
   ],
   open: { activate: trigger, shows: dialog },
   keyboard: [

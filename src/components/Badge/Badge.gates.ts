@@ -13,7 +13,7 @@ export default {
       radius: 'control',
       coarse: { height: 22, fontSize: 13, lineHeight: 18 },
     },
-    { name: 'Badge glyph', selector: '.os-badge > svg', height: 12 },
+    { name: 'Badge glyph', selector: '.os-badge > svg', height: 12, coarse: { height: 14 } },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

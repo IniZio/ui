@@ -139,6 +139,22 @@
   .close:active {
     background: var(--os-pressed);
   }
+  @media (pointer: coarse) {
+    .action,
+    .close {
+      position: relative;
+    }
+    .action::before,
+    .close::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
 
   /* Below 640px wide the stack spans the width, 8px in from both sides and above the safe area. */
   @media (width < 640px) {

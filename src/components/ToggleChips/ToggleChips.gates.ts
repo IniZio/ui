@@ -22,6 +22,7 @@ export default {
       border: 0,
       padding: { top: 0, right: 8, bottom: 0, left: 8 },
       radius: 'control',
+      coarse: { height: 40, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'ToggleChips chip that is on has ink text',

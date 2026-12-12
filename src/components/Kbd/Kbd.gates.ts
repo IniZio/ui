@@ -30,7 +30,7 @@ export default {
       border: 0,
       padding: { top: 0, right: 2, bottom: 0, left: 2 },
       height: 18,
-      coarse: { fontSize: 13, lineHeight: 13 },
+      coarse: { height: 0, fontSize: 13, lineHeight: 13 },
     },
   ],
   parityCells: '.specimen-cell',

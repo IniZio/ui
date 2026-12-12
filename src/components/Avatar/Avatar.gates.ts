@@ -8,7 +8,7 @@ export default {
       height: 20,
       fontSize: 10,
       fontWeight: 560,
-      coarse: { height: 24 },
+      coarse: { height: 24, fontSize: 12 },
     },
     {
       name: 'Avatar md',
@@ -16,7 +16,7 @@ export default {
       height: 24,
       fontSize: 11,
       fontWeight: 560,
-      coarse: { height: 28 },
+      coarse: { height: 28, fontSize: 12 },
     },
     {
       name: 'Avatar lg',
@@ -31,6 +31,7 @@ export default {
       selector: '.os-avatar-badge',
       height: 12,
       width: 12,
+      coarse: { height: 12, width: 12 },
     },
     { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
     {

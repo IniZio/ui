@@ -70,4 +70,16 @@
     color: var(--os-text);
     font-weight: var(--os-weight-strong);
   }
+  @media (pointer: coarse) {
+    .item:has(> .link) {
+      min-width: var(--os-hit);
+    }
+    .link {
+      box-sizing: border-box;
+      margin-block: calc((var(--os-lh-row) - var(--os-hit)) / 2);
+      padding-block: calc((var(--os-hit) - var(--os-lh-row)) / 2);
+      min-width: var(--os-hit);
+      text-align: center;
+    }
+  }
 }

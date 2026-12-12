@@ -245,4 +245,38 @@
     justify-content: center;
     margin-inline-end: 0;
   }
+  @media (pointer: coarse) {
+    .link,
+    .toggle {
+      position: relative;
+    }
+    .link::before,
+    .toggle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .list {
+      gap: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .toggle {
+      margin-bottom: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .head [class~='os-input-group'] {
+      height: var(--os-h-field);
+    }
+    .personActions {
+      gap: 8px;
+    }
+  }
+  @media (pointer: coarse) {
+    .link > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
 }

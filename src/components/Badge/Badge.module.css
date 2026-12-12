@@ -24,8 +24,8 @@
     padding-inline-start: 5px;
   }
   .root > svg {
-    width: 12px;
-    height: 12px;
+    width: calc(var(--os-glyph) - 2px);
+    height: calc(var(--os-glyph) - 2px);
     color: var(--os-muted);
   }
   .root[data-tone='accent'] {

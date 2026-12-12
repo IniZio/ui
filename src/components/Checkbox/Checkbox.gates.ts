@@ -26,6 +26,12 @@ export default {
       coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
+      name: 'Checkbox tick',
+      selector: '.os-checkbox-tick > svg',
+      height: 10,
+      coarse: { height: 12 },
+    },
+    {
       name: 'Checkbox box',
       selector: 'input.os-checkbox-input[data-state="rest"]',
       height: 14,

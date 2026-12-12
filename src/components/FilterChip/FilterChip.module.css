@@ -121,4 +121,30 @@
   .root > :first-child:last-child {
     border-radius: var(--os-radius-control);
   }
+  @media (pointer: coarse) {
+    .root,
+    .root:focus-within {
+      overflow: visible;
+    }
+    .property,
+    .operator,
+    .value,
+    .remove {
+      position: relative;
+      justify-content: center;
+      min-width: var(--os-hit);
+    }
+    .property::before,
+    .operator::before,
+    .value::before,
+    .remove::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 100%;
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
 }

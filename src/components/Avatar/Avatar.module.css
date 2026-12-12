@@ -80,4 +80,10 @@
     background: var(--os-bad);
     color: var(--os-on-bad);
   }
+  @media (pointer: coarse) {
+    .root,
+    .root[data-size='sm'] {
+      font-size: 12px;
+    }
+  }
 }

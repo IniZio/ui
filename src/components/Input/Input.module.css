@@ -52,4 +52,9 @@
   .root:is([aria-invalid='true'], [data-invalid]):focus-visible {
     box-shadow: var(--os-shadow-invalid-focus);
   }
+  @media (pointer: coarse) {
+    .root[data-size='sm'] {
+      height: var(--os-h-field);
+    }
+  }
 }

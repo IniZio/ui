@@ -9,7 +9,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 48px;
+    min-height: calc(var(--os-h-control) + 20px);
     padding: 8px 8px 8px var(--os-pad-pane);
     border: 0;
     border-radius: var(--os-radius-pane);

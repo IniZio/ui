@@ -16,6 +16,7 @@ export default {
       height: 48,
       border: { top: 1, right: 0, bottom: 0, left: 0 },
       padding: { right: 16, left: 16 },
+      coarse: { height: 56 },
     },
   ],
   slots: ['.os-page-body', '.os-page-foot-start', '.os-page-foot-end'],

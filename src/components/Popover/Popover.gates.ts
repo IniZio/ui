@@ -87,6 +87,7 @@ export default {
       selector: '.os-popover-title',
       fontSize: 13,
       lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Popover section',

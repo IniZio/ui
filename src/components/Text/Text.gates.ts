@@ -8,6 +8,7 @@ export default {
       fontSize: 12,
       padding: { top: 0, right: 4, bottom: 0, left: 4 },
       radius: 'mark',
+      coarse: { fontSize: 13 },
     },
     {
       name: 'Text body',

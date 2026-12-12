@@ -267,6 +267,7 @@ export default {
       selector: '.os-menu-item:has(.os-menu-description)',
       height: 44,
       padding: { top: 5, right: 8, bottom: 5, left: 8 },
+      coarse: { height: 48 },
     },
     {
       name: 'Menu item description',
@@ -274,6 +275,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Menu trailing value',
@@ -290,7 +292,7 @@ export default {
       fontSize: 12,
       padding: { left: 2, right: 2 },
       border: 0,
-      coarse: { fontSize: 13 },
+      coarse: { height: 0, fontSize: 13 },
     },
     {
       name: 'Menu tick',

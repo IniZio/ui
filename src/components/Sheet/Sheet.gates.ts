@@ -23,6 +23,7 @@ export default {
       selector: '.os-sheet-head',
       height: 56,
       padding: { top: 0, right: 12, bottom: 0, left: 20 },
+      coarse: { height: 64 },
     },
     {
       name: 'Sheet title',
