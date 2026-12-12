@@ -74,6 +74,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 17 | 2026-12-12. Flat rings are replaced by two families of layered texture, raised and recessed, at a lower amplitude. | Flat rings read as unfinished on dense screens, and a softer texture tells a control from its ground without noise. |
 | 18 | 2026-12-12. Type moved to Inter at lighter weights: 400 for text and controls, 480 for labels, 560 for headings. | The lighter, softer face reads calmer at 13px and pairs with the softer texture. |
 | 19 | 2026-12-12. Phone and tablet are in scope. Layout follows the width: phone under 640px, tablet from 640 to 1023px. Sizes follow the pointer: a coarse pointer gets touch sizes and 44px hit areas at any width. | The owner asked how the look adapts on mobile and accepted the adapted layouts. |
+| 20 | 2026-12-12. The package publishes to GitHub Packages first, under the owner's scope. npm comes later with the same name. | A product can install it as soon as the repository exists. Moving to npm later changes one registry line. |
 
 ## Prototype comparison
 
@@ -149,5 +150,4 @@ A guest-mode gate now loads the package beside a hostile host stylesheet in both
 
 ## Open questions
 
-- Package registry home. The repository is public `IniZio/design-system` for now. The pilot cannot merge in its product until the package installs from a registry.
 - Three plain HTML overlay cases are unsolved. A toast pushed by the server has nothing to show it. A swap while a popup is open is untested. A popup near a screen edge is not shifted back into view.
