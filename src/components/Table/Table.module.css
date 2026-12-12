@@ -311,6 +311,10 @@
       padding: 0;
       text-align: left;
     }
+    /* Compact density pads its cells with a selector that outranks the reset above. */
+    .root[data-phone='list'][data-density] > tbody > tr > td {
+      padding: 0;
+    }
     .root[data-phone='list'] > tbody > tr > td:is([data-part], [data-kind='actions']) {
       display: block;
     }

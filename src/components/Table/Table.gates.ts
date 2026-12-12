@@ -168,6 +168,12 @@ export default {
       at: ['phone'],
     },
     {
+      name: 'Table list meta: 8px before and none after, in a compact table too',
+      selector: ".os-table[data-phone='list'] tbody td[data-part='meta']",
+      padding: { left: 8, right: 0 },
+      at: ['phone'],
+    },
+    {
       name: 'Table list labels: one badge line on the third line of a list row',
       selector: ".os-table[data-phone='list'] .os-table-labels",
       height: 22,
