@@ -128,6 +128,10 @@
   line-height: var(--os-lh-body);
 }
 
+.scr-frame-tabs {
+  padding: var(--os-space-3) var(--os-space-4) 0;
+}
+
 .scr-head {
   min-height: var(--os-h-control);
   align-items: center;
