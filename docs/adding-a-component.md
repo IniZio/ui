@@ -105,19 +105,23 @@ A coarse pointer re-values the size tokens. See [Touch and width](design-languag
 
 ## Gates
 
-| Task                            | Command                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------- |
-| Run the gates                   | `make gates`                                                              |
-| Run one component               | `pnpm exec playwright test -c gates/playwright.config.ts -g Input`        |
-| Run one viewport                | `pnpm exec playwright test -c gates/playwright.config.ts --project phone` |
-| Run them beside another tree    | `GATES_PORT=4841 make gates`                                              |
-| Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)                    |
-| List every check the suite runs | `make list-checks`                                                        |
-| After a class or token change   | `make update-public-api`, then commit `public-api.lock`                   |
-| Check the glyph rule            | `make check-glyphs`                                                       |
-| After a merge                   | `make update-public-api`                                                  |
+| Task                            | Command                                                                                                |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Run the gates                   | `make gates`                                                                                           |
+| Run the gates for one component | `make gates G=Input`                                                                                   |
+| Run one component, one gate     | `pnpm exec playwright test -c gates/playwright.config.ts -g Input`                                     |
+| Run one viewport                | `pnpm exec playwright test -c gates/playwright.config.ts --project phone`                              |
+| Run them beside another tree    | `GATES_PORT=4841 make gates`                                                                           |
+| Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)                                                 |
+| List every check the suite runs | `make list-checks`                                                                                     |
+| See where the gate time goes    | `node gates/profile.ts` after a run; `make ci SHELL=$PWD/scripts/timed-shell.sh` adds the build phases |
+| After a class or token change   | `make update-public-api`, then commit `public-api.lock`                                                |
+| Check the glyph rule            | `make check-glyphs`                                                                                    |
+| After a merge                   | `make update-public-api`                                                                               |
 
-The gates run as three Playwright projects, one per viewport in [`gates/env.ts`](../gates/env.ts). Desktop is 1280 by 900 with a mouse. Tablet is 820 by 1180 and phone 390 by 844, both with a finger. A test proves each page sees its width and pointer. Per viewport, the gates run one test per component on one story page and one fixture page. On desktop it walks all twelve theme and scheme pairs. On tablet and phone it walks the default theme in light and dark. Contrast, coverage, the source checks and the keyboard run on desktop only, and the hit-area gate on tablet and phone only. Every gate on a pair is a named step. A red line names the gate, component, rendering, pair and viewport, for example `G2 axe | IconButton | html | review/dark | desktop`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme, scheme and viewport the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
+While you work on a component, run `make gates G=Name`. To name several, join the names with a bar, as in `make gates G='Table|List'`. It builds, then runs every gate at every viewport for the named components only, with the same `GATES_WORKERS` and `GATES_PORT`. Run `make ci` once before you hand the work over, since only it checks every component, the contrast gate and the screens.
+
+The gates run as three Playwright projects, one per viewport in [`gates/env.ts`](../gates/env.ts). Desktop is 1280 by 900 with a mouse. Tablet is 820 by 1180 and phone 390 by 844, both with a finger. A test proves each page sees its width and pointer. Per viewport, the gates run one test per component on one story page and one fixture page. After the first pair, the gates change the theme and scheme of the open pages. They do not load the pages again. A component with an open overlay loads each pair fresh. On desktop it walks all twelve theme and scheme pairs. On tablet and phone it walks the default theme in light and dark. Contrast, coverage, the source checks and the keyboard run on desktop only, and the hit-area gate on tablet and phone only. Every gate on a pair is a named step. A red line names the gate, component, rendering, pair and viewport, for example `G2 axe | IconButton | html | review/dark | desktop`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme, scheme and viewport the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
 
 The guest gate, G8, loads every fixture in a hostile host page without base.css, in both load orders. It reads the registry, so a new component with a fixture is covered when it lands. It compares the computed values of every package element with the plain fixture page. For a component with `slots`, it also puts a paragraph, heading, list, link, button and text input in each slot. It puts the same content in a plain host element outside the package, which inherits what the slot hands down. Every non-inherited property of the two copies must match, focus ring included. A difference the design intends goes under `guestExceptions` in `<Name>.gates.ts`, with the selector, the properties and the reason.
 

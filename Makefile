@@ -42,7 +42,7 @@ check-glyphs: build
 	node scripts/check-glyphs.mjs
 
 gates: build storybook-build
-	pnpm gates
+	pnpm gates $(if $(G),-g '(^| )($(G))(:| |$$)')
 
 list-checks: storybook-build
 	pnpm list-checks
