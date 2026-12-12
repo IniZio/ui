@@ -5,11 +5,11 @@ export default {
     {
       name: 'Status text',
       selector: '.os-status[data-tone="ok"]',
-      height: 20,
+      height: 18,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
     },
-    { name: 'Status glyph', selector: '.os-status[data-tone="ok"] > svg', height: 15 },
+    { name: 'Status glyph', selector: '.os-status[data-tone="ok"] > svg', height: 14 },
     {
       name: 'Status bad mark on a selected row keeps its tone',
       selector: '[data-selected] .os-status[data-tone="bad"] > svg',

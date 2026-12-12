@@ -8,10 +8,10 @@
     align-items: center;
     gap: 8px;
     min-width: 0;
-    min-height: var(--os-lh-body);
+    min-height: var(--os-lh-small);
     color: var(--os-muted);
-    font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
   }
   .bar {
     display: block;

@@ -9,12 +9,12 @@
     white-space: nowrap;
     font-weight: var(--os-weight-ui);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .root > svg {
     align-self: center;
-    width: calc(var(--os-glyph) - 1px);
-    height: calc(var(--os-glyph) - 1px);
+    width: var(--os-glyph);
+    height: var(--os-glyph);
     color: var(--os-icon);
   }
   .root[data-tone='ok'] > svg {

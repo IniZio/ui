@@ -5,7 +5,7 @@
     min-width: 0;
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .list {
     display: flex;
@@ -13,8 +13,8 @@
   }
   .tab {
     flex: none;
-    height: var(--os-h-control-sm);
-    padding: 0 10px;
+    height: var(--os-h-control);
+    padding: 0 var(--os-pad-control);
     border: 0;
     border-radius: var(--os-radius-control);
     background: transparent;
@@ -67,7 +67,7 @@
       color var(--os-dur-state) var(--os-ease),
       transform var(--os-dur-state) var(--os-ease-out);
     height: 100%;
-    padding: 0 10px;
+    padding: 0 var(--os-pad-control);
     border-radius: var(--os-radius-control);
   }
   .root[data-variant='segmented'] .tab:active {

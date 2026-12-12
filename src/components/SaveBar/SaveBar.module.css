@@ -9,14 +9,15 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 8px 8px 8px 16px;
+    min-height: 48px;
+    padding: 8px 8px 8px var(--os-pad-pane);
     border: 0;
     border-radius: var(--os-radius-pane);
     background: var(--os-float);
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .message {
     display: flex;
@@ -26,8 +27,8 @@
   }
   .message > svg {
     flex: none;
-    width: 14px;
-    height: 14px;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
     color: var(--os-warn);
   }
   .actions {

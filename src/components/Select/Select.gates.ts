@@ -5,9 +5,9 @@ export default {
     {
       name: 'Select md',
       selector: '.os-select-control[data-size="md"][data-state="rest"]',
-      height: 32,
+      height: 28,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       fontWeight: 450,
       border: 0,
       padding: { top: 0, bottom: 0 },
@@ -16,9 +16,9 @@ export default {
     {
       name: 'Select sm',
       selector: '.os-select-control[data-size="sm"][data-state="rest"]',
-      height: 28,
+      height: 24,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       fontWeight: 450,
       border: 0,
       padding: { top: 0, bottom: 0 },

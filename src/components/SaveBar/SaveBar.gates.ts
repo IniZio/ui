@@ -14,7 +14,7 @@ export default {
       name: 'SaveBar message',
       selector: '.os-save-bar-message',
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
     },
   ],
 } satisfies ComponentGates;

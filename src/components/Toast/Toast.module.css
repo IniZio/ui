@@ -31,7 +31,7 @@
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     transition:
       transform var(--os-dur-toast) var(--os-ease-toast),
       opacity var(--os-dur-toast) var(--os-ease-toast),
@@ -104,7 +104,7 @@
     margin: 0;
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-small);
   }
   .action,
   .close {
@@ -119,7 +119,7 @@
     cursor: default;
   }
   .action {
-    padding: 0 10px;
+    padding: 0 var(--os-pad-control);
     font-weight: var(--os-weight-strong);
   }
   .close {

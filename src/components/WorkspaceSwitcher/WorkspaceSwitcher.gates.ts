@@ -5,10 +5,10 @@ export default {
     {
       name: 'WorkspaceSwitcher row',
       selector: '.os-workspace-switcher[data-state="rest"]',
-      height: 32,
+      height: 28,
       fontSize: 13,
-      lineHeight: 20,
-      fontWeight: 500,
+      lineHeight: 18,
+      fontWeight: 510,
       border: 0,
       radius: 'control',
     },

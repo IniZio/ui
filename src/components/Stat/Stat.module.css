@@ -8,7 +8,7 @@
     color: var(--os-text);
   }
   .root[data-sheet] {
-    padding: var(--os-space-5);
+    padding: var(--os-pad-pane);
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);

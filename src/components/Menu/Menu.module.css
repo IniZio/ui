@@ -14,7 +14,7 @@
     color: var(--os-text);
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     outline: none;
     transform-origin: top left;
     transition:
@@ -70,7 +70,7 @@
     gap: 8px;
     box-sizing: border-box;
     width: 100%;
-    height: var(--os-h-control);
+    height: var(--os-h-menu-item);
     padding: 0 8px;
     border: 0;
     border-radius: var(--os-radius-mark);
@@ -84,8 +84,8 @@
     user-select: none;
   }
   .item > svg {
-    width: 15px;
-    height: 15px;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
     color: var(--os-muted);
   }
   .item[data-tone='danger'] {

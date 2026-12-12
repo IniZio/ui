@@ -22,7 +22,7 @@ export default {
       name: 'InputGroup text',
       selector: '.os-input-group-control[data-state="rest"]',
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
     },
   ],
   states: ['hover', 'focus'],

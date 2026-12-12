@@ -9,7 +9,7 @@
     gap: 6px;
     height: var(--os-h-control);
     min-width: 64px;
-    padding: 0 12px;
+    padding: 0 var(--os-pad-control);
     border: 0 solid transparent;
     border-radius: var(--os-radius-control);
     background: var(--os-control);
@@ -37,21 +37,17 @@
   }
   .root > svg:not(.glyph) {
     flex: none;
-    width: calc(var(--os-glyph) - 1px);
-    height: calc(var(--os-glyph) - 1px);
+    width: var(--os-glyph);
+    height: var(--os-glyph);
   }
   .root[data-variant='quiet'] {
     gap: 4px;
     min-width: 0;
-    padding-inline: 10px;
+    padding-inline: var(--os-pad-control);
     background: transparent;
     box-shadow: none;
     color: var(--os-muted);
     font-weight: var(--os-weight-ui);
-  }
-  .root[data-variant='quiet'] > svg:not(.glyph) {
-    width: 14px;
-    height: 14px;
   }
   .root[data-variant='danger'] {
     color: var(--os-bad);
@@ -83,7 +79,7 @@
   }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
-    padding-inline: 10px;
+    padding-inline: 8px;
   }
   .root[data-size='sm'][data-variant='quiet'] {
     padding-inline: 8px;
@@ -133,15 +129,15 @@
     color: var(--os-on-bad);
   }
   .root:has(> svg:first-child:not(.glyph)) > .glyph {
-    left: 10px;
+    left: var(--os-pad-control);
   }
   .keys {
     display: inline-flex;
     margin-inline-end: -6px;
   }
   .keys > kbd {
-    min-width: 18px;
-    height: 18px;
+    min-width: var(--os-h-key);
+    height: var(--os-h-key);
     background: color-mix(in srgb, currentcolor 14%, transparent);
     box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 16%, transparent);
     color: inherit;
@@ -166,7 +162,7 @@
     }
   }
   .root:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
-    padding-left: 10px;
+    padding-left: var(--os-pad-control);
   }
   .root[data-size='sm']:not([data-icon-only]):has(> svg:first-child:not(.glyph)) {
     padding-left: 8px;

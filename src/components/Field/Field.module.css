@@ -14,7 +14,7 @@
   }
   .label {
     grid-row: 1;
-    padding-top: calc((var(--os-h-control) - var(--os-lh-label)) / 2);
+    padding-top: calc((var(--os-h-field) - var(--os-lh-label)) / 2);
     font-size: var(--os-text-label);
     line-height: var(--os-lh-label);
     font-weight: var(--os-weight-strong);
@@ -45,7 +45,7 @@
   .error {
     margin: 0;
     font-size: var(--os-text-small);
-    line-height: 18px;
+    line-height: var(--os-lh-small);
   }
   .help {
     color: var(--os-muted);
@@ -58,8 +58,8 @@
   }
   .error > svg {
     flex: none;
-    width: 14px;
-    height: 14px;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
   }
   :where(dialog, [role='dialog'], [role='alertdialog']) .root:not([data-group]) {
     grid-template-columns: minmax(0, 1fr);

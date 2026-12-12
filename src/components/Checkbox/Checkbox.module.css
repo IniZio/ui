@@ -8,7 +8,7 @@
     gap: 12px;
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     font-weight: 400;
     cursor: default;
     user-select: none;
@@ -29,7 +29,7 @@
     min-height: 0;
   }
   .root[data-description] .box {
-    margin-top: calc((var(--os-lh-body) - var(--os-glyph)) / 2);
+    margin-top: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
   }
   .text {
     display: grid;
@@ -41,7 +41,7 @@
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: 18px;
+    line-height: var(--os-lh-small);
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
     color: var(--os-disabled);
@@ -90,7 +90,7 @@
   }
   .tick,
   .dash {
-    --os-glyph: 12px;
+    --os-glyph: 10px;
     display: flex;
     color: var(--os-on-ink);
     visibility: hidden;

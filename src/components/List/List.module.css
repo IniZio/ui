@@ -1,12 +1,12 @@
 @layer os.components {
-  /* A list sits on its pane with no frame and no row rules: rows are split by 2px of space, take the card
+  /* A list sits on its pane with no frame and no row rules: rows sit on a 36px pitch, take the card
      corner, and fill with the 4% ink on hover. An interactive row fills the whole width. */
   .root {
     display: grid;
-    gap: 2px;
+    gap: 0;
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     overflow: hidden;
   }
   .item {
@@ -59,7 +59,7 @@
     flex: 0 1 auto;
     min-width: 0;
     overflow: hidden;
-    font-weight: var(--os-weight-ui);
+    font-weight: var(--os-weight-strong);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -90,7 +90,7 @@
     align-items: start;
     column-gap: 10px;
     row-gap: 0;
-    padding-block: 9px;
+    padding-block: 5px;
   }
   .row[data-layout='stacked'] .leading {
     grid-area: lead;
@@ -107,14 +107,13 @@
   .row[data-layout='stacked'] .summary {
     grid-area: summary;
     font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
     overflow: visible;
     white-space: normal;
   }
   .row[data-layout='stacked'] .meta {
     grid-area: meta;
-    position: relative;
-    top: 1px;
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .row[data-layout='stacked']:not(:has(> .leading)) {
     grid-template-columns: minmax(0, 1fr) auto;

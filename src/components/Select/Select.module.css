@@ -14,10 +14,10 @@
     box-shadow: var(--os-shadow-field);
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     transition: box-shadow var(--os-dur-state) var(--os-ease);
     height: var(--os-h-control);
-    padding: 0 30px 0 10px;
+    padding: 0 28px 0 var(--os-pad-control);
     appearance: none;
     font-weight: var(--os-weight-ui);
     text-overflow: ellipsis;
@@ -54,8 +54,8 @@
     pointer-events: none;
   }
   .glyph > svg {
-    width: 14px;
-    height: 14px;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
   }
   .root:has(.control:disabled, .control[aria-disabled='true'], .control[data-disabled]) .glyph {
     color: var(--os-disabled);

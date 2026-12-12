@@ -47,7 +47,7 @@
     overflow: hidden;
     color: var(--os-muted);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -59,7 +59,7 @@
   .description {
     order: 2;
     max-width: 72ch;
-    margin-top: 6px;
+    margin-top: var(--os-gap-section);
     color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);

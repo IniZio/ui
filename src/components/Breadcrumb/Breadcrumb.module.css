@@ -9,7 +9,7 @@
     min-width: 0;
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
   }
   .list {
     display: flex;
@@ -58,6 +58,7 @@
   .link {
     border-radius: var(--os-radius-check);
     color: var(--os-muted);
+    font-weight: var(--os-weight-ui);
     text-decoration: none;
     transition: color var(--os-dur-state) var(--os-ease);
   }

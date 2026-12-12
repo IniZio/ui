@@ -8,14 +8,14 @@ export default {
     {
       name: 'Page body padding',
       selector: '.os-page-body',
-      padding: 24,
+      padding: 16,
     },
     {
       name: 'Page foot bar',
       selector: '.os-page-foot',
-      height: 56,
+      height: 48,
       border: { top: 1, right: 0, bottom: 0, left: 0 },
-      padding: { right: 24, left: 24 },
+      padding: { right: 16, left: 16 },
     },
   ],
   slots: ['.os-page-body', '.os-page-foot-start', '.os-page-foot-end'],

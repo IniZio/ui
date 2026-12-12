@@ -5,13 +5,13 @@ export default {
     {
       name: 'AppShell top bar region',
       selector: '.os-app-shell-top',
-      height: 52,
+      height: 48,
       border: 0,
     },
     {
       name: 'AppShell sidebar region',
       selector: '.os-app-shell-side',
-      width: 232,
+      width: 220,
       border: 0,
     },
     {
