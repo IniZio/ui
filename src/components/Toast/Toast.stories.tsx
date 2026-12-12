@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Button } from '../Button/Button';
+import { SaveBar } from '../SaveBar/SaveBar';
 import { ToastProvider, useToast, type ToastTone } from './Toast';
 
 const TONES = ['ok', 'info', 'warn', 'bad'] as const satisfies readonly ToastTone[];
@@ -66,24 +67,35 @@ const ALL = [
 function AllToasts() {
   const toast = useToast();
   return (
-    <div className="specimen-buttons">
-      <Button
-        onClick={() => {
-          for (const { tone, text, action } of ALL) {
-            toast.add({ text, tone, action: action ? { label: action } : undefined, timeout: 0 });
-          }
-        }}
-      >
-        Show notifications
-      </Button>
-      <Button onClick={() => toast.add({ text: 'Settings saved.', tone: 'ok', timeout: 5000 })}>
-        Show timed notification
-      </Button>
-    </div>
+    <>
+      <SaveBar
+        message="Unsaved changes"
+        actions={
+          <>
+            <Button>Discard</Button>
+            <Button variant="primary">Save changes</Button>
+          </>
+        }
+      />
+      <div className="specimen-buttons">
+        <Button
+          onClick={() => {
+            for (const { tone, text, action } of ALL) {
+              toast.add({ text, tone, action: action ? { label: action } : undefined, timeout: 0 });
+            }
+          }}
+        >
+          Show notifications
+        </Button>
+        <Button onClick={() => toast.add({ text: 'Settings saved.', tone: 'ok', timeout: 5000 })}>
+          Show timed notification
+        </Button>
+      </div>
+    </>
   );
 }
 
-/** The first button opens one toast of every tone, with no timer, as a stack. The gates open it, then measure and drive it. The second opens one toast that dismisses itself after 5 s, for the timer rows of the keyboard table. */
+/** A save bar shows, so on a phone the stack sits above it. The first button opens one toast of every tone, with no timer, as a stack. The gates open it, then measure and drive it. The second opens one toast that dismisses itself after 5 s, for the timer rows of the keyboard table. */
 export const AllVariants: Story = {
   render: () => <AllToasts />,
   parameters: { controls: { disable: true } },

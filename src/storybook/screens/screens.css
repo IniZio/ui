@@ -235,8 +235,16 @@
   height: var(--os-h-field);
   padding: 0 var(--os-pad-pane);
 }
-.scr-hsearch {
-  width: 200px;
+@media (width >= 640px) {
+  .scr-hsearch {
+    width: 200px;
+  }
+}
+/* A phone's header bar has room for the page and its actions, not the favourite. */
+@media (width < 640px) {
+  .scr-fav {
+    display: none;
+  }
 }
 .scr-fixed {
   table-layout: fixed;

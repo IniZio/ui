@@ -82,4 +82,18 @@
       text-align: center;
     }
   }
+
+  /* Below 640px wide the pane's header keeps the current page alone, in the heading size. */
+  @media (width < 640px) {
+    :where([class~='os-top-bar'][data-variant='pane']) .item:not(:last-child) {
+      display: none;
+    }
+    :where([class~='os-top-bar'][data-variant='pane']) .item + .item::before {
+      display: none;
+    }
+    :where([class~='os-top-bar'][data-variant='pane']) .current {
+      font-size: var(--os-text-heading);
+      line-height: var(--os-lh-heading);
+    }
+  }
 }

@@ -1,5 +1,5 @@
 import type { Behaviour } from './behaviour';
-import { tabbables } from './dialog';
+import { wrapTab } from './dialog';
 
 /** The width below which menus and popover panels are bottom sheets over a scrim, as in the React components. */
 export const NARROW = '(width < 640px)';
@@ -66,18 +66,8 @@ export const sheet: Behaviour = {
     (top ? invokerOf(top) : invokerOf(closed))?.focus();
   },
   keydown(event) {
-    if (event.key !== 'Tab' || event.defaultPrevented || !narrow()) return;
+    if (!narrow()) return;
     const panel = event.target instanceof Element ? event.target.closest(PANEL) : null;
-    if (!panel) return;
-    const items = tabbables(panel);
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (!first || !last) return;
-    const leaving = event.shiftKey
-      ? event.target === first || event.target === panel
-      : event.target === last;
-    if (!leaving) return;
-    event.preventDefault();
-    (event.shiftKey ? last : first).focus();
+    if (panel) wrapTab(event, panel);
   },
 };

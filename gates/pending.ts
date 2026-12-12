@@ -19,14 +19,6 @@ const COARSE = ['tablet', 'phone'] as const;
 
 export const PENDING: readonly Pending[] = [
   {
-    gate: 'G6 density',
-    component: 'Sidebar',
-    viewports: ['phone'],
-    renderings: ['html'],
-    reason:
-      'at phone width the fixture squeezes the sidebar and the rail; the drawer is a later slice',
-  },
-  {
     gate: 'G1 parity',
     component: 'Tooltip',
     viewports: ['phone'],

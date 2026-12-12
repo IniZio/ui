@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AppShell } from '../../components/AppShell';
+import { AppShell, AppShellToggle } from '../../components/AppShell';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
@@ -101,14 +101,10 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
       variant="pane"
       start={
         <>
-          <IconButton
-            label="Toggle sidebar"
-            icon="panel-left"
-            aria-pressed={!rail}
-            onClick={() => setRail(!rail)}
-          />
+          <AppShellToggle aria-pressed={!rail} onClick={() => setRail(!rail)} />
           <Breadcrumb items={trail} current={page} />
           <IconButton
+            className="scr-fav"
             label={favourite ? 'Remove from favourites' : 'Add to favourites'}
             icon={favourite ? 'star-fill' : 'star'}
             aria-pressed={favourite}
@@ -134,7 +130,11 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
     />
   );
   return (
-    <AppShell sidebar={<Sidebar rail={rail} groups={groups(current)} head={head} foot={foot} />}>
+    <AppShell
+      sidebar={
+        <Sidebar rail={rail || undefined} groups={groups(current)} head={head} foot={foot} />
+      }
+    >
       {bar}
       {children}
     </AppShell>

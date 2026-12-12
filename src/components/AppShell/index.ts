@@ -1,1 +1,1 @@
-export { AppShell, type AppShellProps } from './AppShell';
+export { AppShell, AppShellToggle, type AppShellProps, type AppShellToggleProps } from './AppShell';

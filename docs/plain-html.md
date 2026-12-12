@@ -143,6 +143,45 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - Keep `tabindex="-1" autofocus` on the body. Focus then starts in the sheet and not on the close button, so its tooltip does not open with the sheet.
 - Put the close tooltip inside the dialog. The rest of the page is inert while the sheet is open.
 
+## App shell
+
+```html
+<div class="os-app-shell" data-sidebar="">
+  <div class="os-app-shell-body">
+    <div class="os-app-shell-side" id="app-side">
+      <nav class="os-sidebar" aria-label="Sections">…</nav>
+    </div>
+    <main class="os-app-shell-main">
+      <header class="os-top-bar" data-variant="pane">
+        <div class="os-top-bar-inner">
+          <div class="os-top-bar-start">
+            <button
+              type="button"
+              class="os-icon-button"
+              data-size="md"
+              aria-label="Toggle sidebar"
+              aria-controls="app-side"
+            >
+              <svg class="os-icon" aria-hidden="true">
+                <use href="/static/os/icons.svg#panel-left"></use>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </header>
+    </main>
+  </div>
+</div>
+```
+
+- Below 1024px wide the sidebar is a drawer. On a phone it waits off the canvas and the pane is the whole window. On a tablet the sidebar is the rail, and the drawer opens over it.
+- The toggle names the sidebar region with `aria-controls`. Below 1024px wide a press on it opens the drawer. Then os.js sets `aria-expanded` and makes the top bar and the pane inert. Focus moves to the current link.
+- Tab stays in the drawer. Escape, a tap on the scrim and a link in the drawer close it, and focus returns to the toggle.
+- Wider, os.js leaves the toggle to the page, which may fold the sidebar to its rail with `data-rail`.
+- Opened from the keyboard the drawer shows at once. Reduced motion drops the slide.
+- `data-rail` on the sidebar fixes the rail and `data-full` the full sidebar. With neither, the width decides. The sidebar is the rail from 640 to 1023px wide. Give each link a glyph, its label in `os-sidebar-text`, and a tooltip through `aria-describedby`. The tooltip shows only while the rail does.
+- On a phone the header keeps the current page of the breadcrumb alone. A button with a glyph in the end slot shows the glyph alone. A search field there folds to its glyph and opens across the bar with focus.
+
 ## Menu
 
 ```html

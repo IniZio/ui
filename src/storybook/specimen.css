@@ -217,6 +217,7 @@
 
 .specimen-sidebars {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
 }
@@ -229,6 +230,16 @@
 
 .specimen-app {
   height: 280px;
+}
+
+/* Below 1024px wide a frame specimen is the window, as a product's frame is. */
+@media (width < 1024px) {
+  .specimen-apps {
+    width: auto;
+  }
+  .specimen-app {
+    height: 100dvh;
+  }
 }
 
 .specimen-text-block {

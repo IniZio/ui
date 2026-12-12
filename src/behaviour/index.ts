@@ -1,3 +1,4 @@
+import { appShell } from './app-shell';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
@@ -17,6 +18,7 @@ import { tooltip } from './tooltip';
 /** One module per component. */
 const BEHAVIOURS: readonly Behaviour[] = [
   motion,
+  appShell,
   composer,
   dialog,
   filter,

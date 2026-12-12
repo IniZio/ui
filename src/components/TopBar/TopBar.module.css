@@ -115,4 +115,71 @@
       gap: 8px;
     }
   }
+
+  /* Below 640px wide the bar clears the safe area at the top of the window, unless a canvas bar above it
+     already does. The pane's header pads 8px at both ends and spaces its items 8px apart. */
+  @media (width < 640px) {
+    .root {
+      padding-top: var(--os-safe-top);
+    }
+    :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+      .root[data-variant='pane'] {
+      padding-top: 0;
+    }
+    .root[data-variant='pane'] .inner {
+      position: relative;
+      gap: var(--os-space-2);
+      padding-inline: var(--os-space-2);
+    }
+    .root[data-variant='pane'] .end {
+      gap: var(--os-space-2);
+    }
+    /* A button with a glyph shows the glyph alone, in a control square. Its text stays its name. */
+    .root .inner > .end > [class~='os-button']:has(> svg:first-child) {
+      justify-content: center;
+      width: var(--os-h-control);
+      min-width: 0;
+      padding: 0;
+      font-size: 0;
+    }
+    .end > [class~='os-button']:has(> svg:first-child) > :not(svg) {
+      display: none;
+    }
+    /* A search field folds to its glyph. The field covers the glyph, so a tap puts the caret in it, and
+       with focus it opens across the bar over the other items. */
+    .end > [class~='os-input-group']:has(> input[type='search']):not(:focus-within) {
+      position: relative;
+      justify-content: center;
+      width: var(--os-h-control);
+      height: var(--os-h-control);
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+    }
+    .end > [class~='os-input-group']:has(> input[type='search']):not(:focus-within) > input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      opacity: 0;
+    }
+    .end
+      > [class~='os-input-group']:has(> input[type='search']):not(:focus-within)
+      > :not(input, :first-child) {
+      display: none;
+    }
+    .end > [class~='os-input-group']:has(> input[type='search']):focus-within {
+      position: absolute;
+      inset-inline: var(--os-space-2);
+      top: 50%;
+      translate: 0 -50%;
+      z-index: 1;
+      width: auto;
+    }
+    .inner:has(> .end > [class~='os-input-group'] > input[type='search']:focus) > .start,
+    .inner:has(> .end > [class~='os-input-group'] > input[type='search']:focus)
+      > .end
+      > :not([class~='os-input-group']) {
+      visibility: hidden;
+    }
+  }
 }
