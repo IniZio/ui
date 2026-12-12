@@ -292,3 +292,11 @@
   gap: 24px;
   width: 520px;
 }
+
+@media (pointer: coarse) {
+  .specimen-text-block a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--os-hit);
+  }
+}

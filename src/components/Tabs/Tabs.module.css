@@ -94,4 +94,25 @@
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;
   }
+  @media (pointer: coarse) {
+    .tab {
+      position: relative;
+    }
+    .tab::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .root[data-variant='segmented'] .list {
+      height: var(--os-hit);
+    }
+    .panel {
+      min-height: var(--os-hit);
+      margin-top: calc((var(--os-hit) - var(--os-h-control)) / 2);
+    }
+  }
 }

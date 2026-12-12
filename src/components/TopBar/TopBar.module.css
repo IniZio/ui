@@ -96,4 +96,23 @@
       animation-range: 0 12px;
     }
   }
+  @media (pointer: coarse) {
+    .link {
+      position: relative;
+    }
+    .link::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .end,
+    .start,
+    .root[data-variant='pane'] .start {
+      gap: 8px;
+    }
+  }
 }

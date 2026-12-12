@@ -62,4 +62,18 @@
     height: var(--os-glyph);
     color: var(--os-icon);
   }
+  @media (pointer: coarse) {
+    .root {
+      position: relative;
+    }
+    .root::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
 }
