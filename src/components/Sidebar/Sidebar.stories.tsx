@@ -112,6 +112,7 @@ export const AllVariants: Story = {
     <div className="specimen-sidebars">
       <Sidebar
         {...args}
+        rail={false}
         groups={[
           {
             links: [

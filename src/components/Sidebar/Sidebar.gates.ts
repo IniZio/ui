@@ -62,7 +62,7 @@ export default {
     },
     {
       name: 'Sidebar rail link',
-      selector: '.os-sidebar[data-rail] .os-sidebar-link',
+      selector: '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
       height: 28,
       width: 40,
       coarse: { height: 40 },
@@ -96,7 +96,7 @@ export default {
     },
     {
       name: 'Sidebar pinned dot',
-      selector: '.os-sidebar-link .os-status-dot',
+      selector: '.os-sidebar:not([data-rail]) .os-sidebar-link .os-status-dot',
       width: 7,
       height: 7,
     },

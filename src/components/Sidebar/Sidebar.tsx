@@ -1,5 +1,7 @@
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
+import { TABLET, useMedia } from '../../narrow';
+import { useDrawerOpen } from '../AppShell/AppShell';
 import { Avatar } from '../Avatar';
 import { Icon, type GlyphName } from '../Icon';
 import { StatusDot, type StatusDotTone } from '../StatusDot';
@@ -66,16 +68,17 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   head?: ReactNode;
   /** Below the groups, such as a SidebarPerson. */
   foot?: ReactNode;
-  /** The 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Group headings and the search field give way. */
+  /** True fixes the 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Groups with a heading and the search field give way. False fixes the full sidebar. Leave it out and the width decides: the rail from 640 to 1023px wide, else the full sidebar, as it is in an AppShell drawer. */
   rail?: boolean;
 };
 
-function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
+/** `rail`: the rail shows now, so the link carries its label as a tooltip. `wrap`: the rail can show, so the label sits in a span it can hide. */
+function LinkRow({ link, rail, wrap }: { link: SidebarLink; rail: boolean; wrap: boolean }) {
   const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
   const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
   const anchor = (
     <a {...rest} className={cx(s.link, linkClass)} aria-current={current ? 'page' : undefined}>
-      {lead || count !== undefined || rail ? (
+      {lead || count !== undefined || wrap ? (
         <>
           {lead}
           <span className={s.text}>{text}</span>
@@ -93,7 +96,7 @@ function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
   return <li>{rail ? <Tooltip label={text}>{anchor}</Tooltip> : anchor}</li>;
 }
 
-function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
+function Section({ group, rail, wrap }: { group: SidebarGroup; rail: boolean; wrap: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
   const expanded = group.collapsible ? (group.expanded ?? open) : true;
@@ -133,7 +136,7 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
         hidden={!expanded}
       >
         {group.links.map((link) => (
-          <LinkRow key={link.label} link={link} rail={rail} />
+          <LinkRow key={link.label} link={link} rail={rail} wrap={wrap} />
         ))}
       </ul>
     </div>
@@ -146,21 +149,30 @@ export function Sidebar({
   label = 'Sections',
   head,
   foot,
-  rail = false,
+  rail,
   className,
   ...rest
 }: SidebarProps) {
+  const tablet = useMedia(TABLET);
+  const drawer = useDrawerOpen();
+  const shown = rail ?? (tablet && !drawer);
   return (
     <nav
       {...rest}
       className={cx(s.root, className)}
       aria-label={label}
       data-rail={rail ? '' : undefined}
+      data-full={rail === false ? '' : undefined}
     >
       {head ? <div className={s.head}>{head}</div> : null}
       <div className={s.groups}>
         {groups.map((group, index) => (
-          <Section key={group.label ?? index} group={group} rail={rail} />
+          <Section
+            key={group.label ?? index}
+            group={group}
+            rail={shown}
+            wrap={rail !== false}
+          />
         ))}
       </div>
       {foot ? <div className={s.foot}>{foot}</div> : null}

@@ -24,6 +24,20 @@ export default {
       border: 0,
     },
     {
+      name: 'AppShell sidebar region is the rail on a tablet',
+      selector: '.os-app-shell-side',
+      at: ['tablet'],
+      width: 56,
+      border: 0,
+    },
+    {
+      name: 'AppShell rail link on a tablet: the glyph alone in a 40 square',
+      selector: '.os-app-shell-side .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
+      at: ['tablet'],
+      width: 40,
+      height: 40,
+    },
+    {
       name: 'AppShell drawer on a phone: 300 wide, the window high, off the canvas until opened',
       selector: '.os-app-shell-side',
       at: ['phone'],

@@ -22,15 +22,15 @@ const sidebar = (
     groups={[
       {
         links: [
-          { label: 'Runs', href: '#runs', current: true },
-          { label: 'Dashboard', href: '#dashboard' },
+          { label: 'Runs', href: '#runs', icon: 'play', current: true },
+          { label: 'Dashboard', href: '#dashboard', icon: 'layout-dashboard' },
         ],
       },
       {
         label: 'Workspace',
         links: [
-          { label: 'Members', href: '#members' },
-          { label: 'Settings', href: '#settings' },
+          { label: 'Members', href: '#members', icon: 'users' },
+          { label: 'Settings', href: '#settings', icon: 'settings' },
         ],
       },
     ]}
