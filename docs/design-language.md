@@ -12,14 +12,14 @@ No theme changes these.
 - **Hairlines mark groups.** A group hairline is the ink at 7%. A table row line is 5.5%. A column head row and a card foot get a hairline. A card head, the sidebar and the top bar get none.
 - **Depth is shadow stacks.** A floating thing stacks faint layers under its ring. Each layer is 8% or fainter in light. A menu or toast takes 1px at 2%, `0 4px 8px -4px` at 4% and `0 16px 24px -8px` at 8%. A dialog or side sheet takes 1px at 2%, `0 8px 16px -4px` at 4% and `0 24px 32px -8px` at 8%, over a scrim. A pane or card has the ring only.
 - **Buttons are lit.** A default button is paper with a 10% ring and a 1px contact shadow at 3%. The primary is a solid fill with a light from the top, a top highlight, a bottom shade and a two-layer contact shadow. The fill is ink unless the theme sets `--k-primary`. The destructive button is lit the same way in red.
-- **Type is 13/20.** Size and weight carry rank, not colour. Weights are 400 for running text, 450 on controls and nav, 500 on labels and buttons, and 600 on headings. Headings track tighter as they grow. See [Type](#type).
+- **Type is 13/18 in rows and 13/20 in prose.** Size and weight carry rank, not colour. Weights are 400 for running text, 450 on controls and nav, 510 on names, labels and buttons, and 600 on headings. Headings track tighter as they grow. See [Type](#type).
 - **One temperature.** Every neutral is one hue and one chroma, `--k-hue` and `--k-chroma`. Fills, rings and hairlines are the ink at an alpha, so they sit right on the page, a pane and a menu alike.
 - **The accent has one job.** It colours the focus ring and links. Checked boxes, switches, meters, avatars and the selected fill are ink. Status keeps its own fixed hues on the mark only, and the label stays in text colour.
-- **Control sizes and radius steps.** A control is 32px high, a small control 28px. Radius steps are 4, 6, 8, 12 and 14px. See [Shape and size](#shape-and-size).
+- **Control sizes and radius steps.** A control is 28px high, a small control 24px, and a text input in a form 32px. A control's side padding is 10px and its glyph 14px. Radius steps are 3, 4, 6, 8 and 12px. See [Shape and size](#shape-and-size).
 - **Selection is a soft fill.** A selected row, nav item or tab is the ink at 6.5% behind it, with ink text. Text, status marks and meter fills keep their colour. No solid fill marks a selection.
 - **Dark is built, not inverted.** The page is L 0.165, a pane L 0.2 and a floating thing L 0.235, so a higher step is a lighter surface. Rings turn white at 8 to 14%. A pane, button and float gain a faint top highlight. Shadows sit only under floating things. Status hues lift their lightness.
 - **State changes are quick.** Fills, colours and a field's ring change over 150ms on `cubic-bezier(0.4, 0, 0.2, 1)`. Movement uses the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. A press scales the control to 0.97 over 150ms and releases. A switch thumb slides over 150ms. Hover and the focus ring appear at once and fade out over 150ms. Overlays enter on the ease-out and leave faster. A menu grows from 0.96 at its trigger's side over 180ms and leaves over 120ms. A tooltip grows from 0.97 over 125ms and leaves over 90ms. The first tooltip waits 600ms, and the next one within 400ms shows at once. A dialog grows from 0.96 with its scrim over 260ms and leaves over 180ms. A side sheet slides over the same times. A toast rises from below over 400ms on `ease`. It leaves over 200ms, dropping 8px to 0.98. A menu, dialog or sheet opened or closed from the keyboard does not animate. Reduced motion keeps the fades and drops every movement. It removes the press scale, the growth and the slide. Only transform and opacity move on overlays, and nothing animates layout. A change is never delayed to animate it.
-- **Keys are quiet chips.** A key is 20px high, at least 20px wide, with 5px side padding and the 4px mark corner. It is paper with an 8% ring, and 12px muted text at 450. Keys in a row sit 2px apart. The plain variant is bare text in the parent's colour.
+- **Keys are quiet chips.** A key is 18px high, at least 18px wide, with 5px side padding (4px in a menu) and the 4px mark corner. It is paper with an 8% ring, and 12px muted text at 450 (11px in a menu). Keys in a row sit 2px apart. The plain variant is bare text in the parent's colour.
 
 ### Contrast
 
@@ -42,7 +42,7 @@ Product code composes components. It writes no colour, font size, border or pixe
 | Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                  |
 | Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                      |
 | Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line. |
-| Page                         | Narrow 640, default 960, wide fills. Padding 24, children 20 apart. The foot bar is 56 high and sticks to the bottom.                   |
+| Page                         | Narrow 640, default 960, wide fills. Padding 16, children 20 apart. The foot bar is 48 high and sticks to the bottom.                   |
 | Dialog                       | Title, muted text, then the actions at the end of a footer row.                                                                         |
 | Form layout                  | A 96px label column, 12px gap, the control and its messages in the second column.                                                       |
 | Nesting                      | A table or list placed straight in a card gives up its own frame, so a sheet never sits in a sheet.                                     |
@@ -57,33 +57,33 @@ Never:
 
 ## Type
 
-| Role         | Size / line | Weight                       | Use                                       |
-| ------------ | ----------- | ---------------------------- | ----------------------------------------- |
-| Display      | 28          | 600, tracking -0.03em        | The one greeting on a home screen.        |
-| Page title   | 20 / 28     | 600, tracking -0.02em        | One per page, in the title face.          |
-| Big number   | 28 / 32     | 600, tabular                 | The figure on a stat card.                |
-| Heading      | 16 / 24     | 600                          | Dialog and side sheet titles.             |
-| Section head | 14 / 20     | 600, tracking -0.01em        | Card and panel titles, the brand.         |
-| Body         | 13 / 20     | 400, 450 on controls and nav | Everything else, fields and cells too.    |
-| Label        | 13 / 20     | 500                          | Buttons, field labels, stat labels.       |
-| Small        | 12 / 16     | 400, 500 on heads and badges | Help, errors, column heads, badges, keys. |
+| Role         | Size / line                       | Weight                       | Use                                       |
+| ------------ | --------------------------------- | ---------------------------- | ----------------------------------------- |
+| Display      | 28                                | 600, tracking -0.03em        | The one greeting on a home screen.        |
+| Page title   | 18 / 28                           | 600, tracking -0.02em        | One per page, in the title face.          |
+| Big number   | 28 / 32                           | 600, tabular                 | The figure on a stat card.                |
+| Heading      | 16 / 24                           | 600                          | Dialog and side sheet titles.             |
+| Section head | 13 / 18                           | 510, tracking -0.01em        | Card and panel titles, the brand.         |
+| Body         | 13 / 18 in rows, 13 / 20 in prose | 400, 450 on controls and nav | Everything else, fields and cells too.    |
+| Label        | 13 / 18                           | 510                          | Buttons, field labels, stat labels.       |
+| Small        | 12 / 16                           | 400, 510 on heads and badges | Help, errors, column heads, badges, keys. |
 
 - Faces are Geist for text, Geist Mono for code and Newsreader for a serif title. The optional fonts stylesheet ships all three, one variable file each, latin subset, under the SIL Open Font License. The main stylesheet ships no font files.
-- A serif title face sets `--k-title-serif: 1`. The page title becomes 24px at 500 and the greeting 34px, with less negative tracking, because a serif reads smaller.
+- A serif title face sets `--k-title-serif: 1`. The page title becomes 22px at 500 and the greeting 34px, with less negative tracking, because a serif reads smaller.
 - Ids and numbers use the text face with tabular numerals. Mono is only for code and log lines.
 - Muted and faint text hold 4.5:1. Names and values stay in text colour.
 
 ## Shape and size
 
-| Role                                             | Radius | Token                 |
-| ------------------------------------------------ | ------ | --------------------- |
-| Checkbox                                         | 4      | `--os-radius-check`   |
-| Key, badge, menu item, skeleton line             | 4      | `--os-radius-mark`    |
-| Button, field, tab, nav item, table row, tooltip | 6      | `--os-radius-control` |
-| Card, menu, toast, banner, composer, list row    | 8      | `--os-radius-sheet`   |
-| The main pane                                    | 12     | `--os-radius-pane`    |
-| Dialog, side sheet's inner corners               | 14     | `--os-radius-modal`   |
-| Switch track and knob, avatar, meter             | full   | `--os-radius-full`    |
+| Role                                                    | Radius | Token                 |
+| ------------------------------------------------------- | ------ | --------------------- |
+| Checkbox                                                | 3      | `--os-radius-check`   |
+| Key, menu item, skeleton line                           | 4      | `--os-radius-mark`    |
+| Button, field, tab, nav item, badge, table row, tooltip | 6      | `--os-radius-control` |
+| Card, menu, toast, banner, composer, list row           | 8      | `--os-radius-sheet`   |
+| The main pane                                           | 12     | `--os-radius-pane`    |
+| Dialog, side sheet's inner corners                      | 12     | `--os-radius-modal`   |
+| Switch track and knob, avatar, meter                    | full   | `--os-radius-full`    |
 
 A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
 
@@ -102,7 +102,7 @@ A small tone mark, then the label in text colour. Each mark reads without colour
 | `status-run`     | Turning ring              | `--os-info`  |
 | `status-neutral` | Dot                       | `--os-muted` |
 
-A badge is a 20px chip with the mark corner, a hairline and 12px text at 500 in text colour. A tone badge takes its tone's tint and line, and colours only its glyph. The accent badge takes the selected fill. A banner is a card in the same tint with its tone glyph.
+A badge is a 20px chip with the control corner, a hairline and 12px text at 510 in text colour. A tone badge takes its tone's tint and line, and colours only its glyph. The accent badge takes the selected fill. A banner is a card in the same tint with its tone glyph.
 
 ## Tokens
 
@@ -143,19 +143,21 @@ Components read only these. A theme never sets one.
 |           | `--os-shadow-modal`                                                                                                                              | Dialog and side sheet. The ring and three deeper layers.                                                       |
 |           | `--os-tip`, `--os-on-tip`, `--os-shadow-tip`                                                                                                     | Tooltip. Ink in light, a float in dark.                                                                        |
 |           | `--os-scrim`                                                                                                                                     | Behind a dialog or side sheet. Ink at 16%, dark black at 55%.                                                  |
-| Radius    | `--os-radius-check`, `--os-radius-mark`, `--os-radius-control`, `--os-radius-sheet`, `--os-radius-pane`, `--os-radius-modal`, `--os-radius-full` | 4px, 4px, 6px, 8px, 12px, 14px, 999px. See [Shape and size](#shape-and-size).                                  |
+| Radius    | `--os-radius-check`, `--os-radius-mark`, `--os-radius-control`, `--os-radius-sheet`, `--os-radius-pane`, `--os-radius-modal`, `--os-radius-full` | 3px, 4px, 6px, 8px, 12px, 12px, 999px. See [Shape and size](#shape-and-size).                                  |
 | Space     | `--os-space-1`, `--os-space-2`, `--os-space-3`, `--os-space-4`, `--os-space-5`, `--os-space-6`, `--os-space-7`, `--os-space-8`                   | 4px, 8px, 12px, 16px, 20px, 24px, 32px, 40px.                                                                  |
-| Size      | `--os-h-control`, `--os-h-control-sm`                                                                                                            | Control 32px, small control 28px.                                                                              |
-|           | `--os-h-row`, `--os-h-head`                                                                                                                      | Table and list row 36px, column head row 32px.                                                                 |
-|           | `--os-h-pane-head`, `--os-h-title-bar`, `--os-w-sidebar`                                                                                         | Card head and foot 48px, top bar 52px, sidebar 232px wide.                                                     |
-|           | `--os-glyph`, `--os-h-meter`                                                                                                                     | Icon 16px, meter track 4px high.                                                                               |
+| Size      | `--os-h-control`, `--os-h-control-sm`, `--os-h-field`, `--os-pad-control`                                                                        | Control 28px, small control 24px, a text input in a form 32px. A control pads its sides 10px.                  |
+|           | `--os-h-row`, `--os-h-head`, `--os-h-toolbar`                                                                                                    | Table and list row 36px on a 36px pitch, column head row 28px, toolbar row 40px.                               |
+|           | `--os-h-pane-head`, `--os-h-title-bar`, `--os-w-sidebar`, `--os-h-nav`, `--os-pad-side`                                                          | Card head 48px, top bar 48px, sidebar 220px wide with 28px items and an 8px inset.                             |
+|           | `--os-glyph`, `--os-h-meter`, `--os-h-menu-item`, `--os-h-badge`, `--os-h-key`                                                                   | Icon 14px, meter track 5px high, menu item 28px, badge 20px, key 18px.                                         |
+|           | `--os-size-avatar-sm`, `--os-size-avatar-md`, `--os-size-avatar-lg`                                                                              | Avatar 20px, 24px and 32px.                                                                                    |
+|           | `--os-pad-pane`, `--os-pad-dialog`, `--os-gap-section`                                                                                           | Pane padding 16px, dialog and side sheet padding 20px, the gap under a section title 8px.                      |
 | Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text face and title face from the knobs. Mono is Geist Mono.                                                   |
-|           | `--os-text-body`, `--os-lh-body`, `--os-weight-ui`                                                                                               | Body 13 / 20. Controls and nav at 450.                                                                         |
-|           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 20 at 500.                                                                                          |
+|           | `--os-text-body`, `--os-lh-body`, `--os-lh-row`, `--os-weight-ui`                                                                                | Body 13 / 20 in prose and 13 / 18 in rows. Controls and nav at 450.                                            |
+|           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 18 at 510.                                                                                          |
 |           | `--os-text-small`, `--os-lh-small`                                                                                                               | Small 12 / 16.                                                                                                 |
-|           | `--os-text-section`, `--os-lh-section`, `--os-tracking-section`                                                                                  | Section head 14 / 20, -0.01em.                                                                                 |
+|           | `--os-text-section`, `--os-lh-section`, `--os-tracking-section`                                                                                  | Section head 13 / 18, -0.01em.                                                                                 |
 |           | `--os-text-heading`, `--os-lh-heading`, `--os-weight-head`                                                                                       | Heading 16 / 24 at 600.                                                                                        |
-|           | `--os-text-title`, `--os-lh-title`, `--os-tracking-title`, `--os-weight-title`                                                                   | Page title 20 / 28 at 600, -0.02em. A serif title is 24 at 500.                                                |
+|           | `--os-text-title`, `--os-lh-title`, `--os-tracking-title`, `--os-weight-title`                                                                   | Page title 18 / 28 at 600, -0.02em. A serif title is 22 at 500.                                                |
 |           | `--os-text-display`, `--os-tracking-display`                                                                                                     | Greeting 28, -0.03em. A serif greeting is 34.                                                                  |
 |           | `--os-text-number`, `--os-lh-number`                                                                                                             | Stat figure 28 / 32.                                                                                           |
 | Motion    | `--os-ease`, `--os-ease-out`, `--os-ease-toast`                                                                                                  | `cubic-bezier(0.4, 0, 0.2, 1)` for colour, `(0.23, 1, 0.32, 1)` to move, `ease` for a toast.                   |

@@ -61,7 +61,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
-| 7 | Compact defaults. Text is 13/20 in Geist. Controls are 32px, small controls 28px, rows 36px. Radius steps are 4, 6, 8, 12 and 14px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
+| 7 | Compact defaults. Text is 13/18 in rows and 13/20 in prose, in Geist. Controls are 28px, small controls 24px, text inputs in a form 32px, rows 36px. Radius steps are 3, 4, 6, 8 and 12px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
