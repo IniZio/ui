@@ -39,6 +39,16 @@ export default {
       selector: '.os-text:not(code)[data-truncate]',
       height: 20,
     },
+    {
+      name: 'Text muted',
+      selector: '.os-text[data-tone="muted"]',
+      color: 'muted',
+    },
+    {
+      name: 'Text faint',
+      selector: '.os-text[data-tone="faint"]',
+      color: 'faint',
+    },
   ],
   slots: ['.os-text'],
 } satisfies ComponentGates;

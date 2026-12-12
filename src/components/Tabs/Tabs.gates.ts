@@ -84,6 +84,26 @@ export default {
       radius: 'control',
       coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
+    {
+      name: 'Tab rest colour',
+      selector: '.os-tabs-tab[data-state="rest"]',
+      color: 'muted',
+    },
+    {
+      name: 'Tab selected colour',
+      selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[aria-selected="true"]',
+      color: 'text',
+    },
+    {
+      name: 'Segment selected colour',
+      selector: '.os-tabs[data-variant="segmented"] .os-tabs-tab[aria-selected="true"]',
+      color: 'ink',
+    },
+    {
+      name: 'Tab disabled',
+      selector: '.os-tabs-tab[data-state="disabled"]',
+      color: 'disabled',
+    },
   ],
   keyboard: [
     {

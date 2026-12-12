@@ -32,6 +32,16 @@ export default {
       height: 14,
       coarse: { height: 16 },
     },
+    {
+      name: 'Select disabled',
+      selector: '.os-select-control[data-state="disabled"]',
+      color: 'disabled',
+    },
+    {
+      name: 'Select disabled glyph',
+      selector: '.os-select:has(.os-select-control[data-state="disabled"]) .os-select-glyph',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'focus'],
   guestExceptions: [

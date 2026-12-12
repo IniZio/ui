@@ -12,6 +12,11 @@ export default {
       radius: 'control',
       coarse: { fontSize: 16 },
     },
+    {
+      name: 'Textarea disabled',
+      selector: '.os-textarea[data-state="disabled"]',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'focus'],
 } satisfies ComponentGates;

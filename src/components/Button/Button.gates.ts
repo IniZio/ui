@@ -40,6 +40,37 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Button default',
+      selector: '.os-button[data-variant="default"][data-state="rest"]',
+      color: 'text',
+    },
+    {
+      name: 'Button quiet',
+      selector: '.os-button[data-variant="quiet"][data-state="rest"]',
+      fontWeight: 400,
+      color: 'muted',
+    },
+    {
+      name: 'Button primary',
+      selector: '.os-button[data-variant="primary"][data-state="rest"]',
+      color: 'on-primary',
+    },
+    {
+      name: 'Button danger',
+      selector: '.os-button[data-variant="danger"][data-state="rest"]',
+      color: 'bad',
+    },
+    {
+      name: 'Button destructive',
+      selector: '.os-button[data-variant="destructive"][data-state="rest"]',
+      color: 'on-bad',
+    },
+    {
+      name: 'Button disabled',
+      selector: '.os-button[data-state="disabled"]',
+      color: 'disabled',
+    },
+    {
       name: 'Button busy',
       selector: '.os-button[data-variant="default"][data-size="md"][data-state="busy"]',
       height: 28,

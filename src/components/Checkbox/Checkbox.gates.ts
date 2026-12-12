@@ -39,6 +39,32 @@ export default {
       radius: 'check',
       coarse: { height: 18 },
     },
+    {
+      name: 'Checkbox tick on a checked box',
+      selector: '.os-checkbox-input[data-state="rest"]:checked ~ .os-checkbox-tick',
+      color: 'on-ink',
+    },
+    {
+      name: 'Checkbox dash on a mixed box',
+      selector: '.os-checkbox-input[data-state="rest"][data-indeterminate] ~ .os-checkbox-dash',
+      color: 'on-ink',
+    },
+    {
+      name: 'Checkbox disabled label',
+      selector: 'label.os-checkbox:has([data-state="disabled"])',
+      color: 'disabled',
+    },
+    {
+      name: 'Checkbox disabled description',
+      selector: 'label.os-checkbox:has([data-state="disabled"]) .os-checkbox-description',
+      color: 'disabled',
+    },
+    {
+      name: 'Checkbox disabled mark',
+      selector:
+        '.os-checkbox-input[data-state="disabled"] ~ :is(.os-checkbox-tick, .os-checkbox-dash)',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

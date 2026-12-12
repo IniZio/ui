@@ -24,6 +24,11 @@ export default {
       radius: 'control',
       coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
+    {
+      name: 'Input disabled',
+      selector: '.os-input[data-state="disabled"]',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'focus'],
 } satisfies ComponentGates;

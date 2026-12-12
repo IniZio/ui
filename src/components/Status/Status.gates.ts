@@ -31,6 +31,36 @@ export default {
       selector: '[data-selected] .os-status[data-tone="bad"]',
       color: 'text',
     },
+    {
+      name: 'Status ok mark',
+      selector: '.os-status[data-tone="ok"] > svg',
+      color: 'ok',
+    },
+    {
+      name: 'Status bad mark',
+      selector: '.os-status[data-tone="bad"] > svg',
+      color: 'bad',
+    },
+    {
+      name: 'Status run mark',
+      selector: '.os-status[data-tone="run"] > svg',
+      color: 'info',
+    },
+    {
+      name: 'Status warn mark',
+      selector: '.os-status[data-tone="warn"] > svg',
+      color: 'warn',
+    },
+    {
+      name: 'Status info mark',
+      selector: '.os-status[data-tone="info"] > svg',
+      color: 'info',
+    },
+    {
+      name: 'Status neutral mark',
+      selector: '.os-status[data-tone="neutral"] > svg',
+      color: 'icon',
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;
