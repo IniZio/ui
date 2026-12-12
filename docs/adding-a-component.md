@@ -102,6 +102,7 @@ Add a row to `<Name>.gates.ts` for every fixed size the [design language](design
 | Set the worker count            | `GATES_WORKERS=2 make gates` (default: half the cores)             |
 | List every check the suite runs | `make list-checks`                                                 |
 | After a class or token change   | `make update-public-api`, then commit `public-api.lock`            |
+| Check the glyph rule            | `make check-glyphs`                                                |
 | After a merge                   | `make update-public-api`                                           |
 
 The gates run one test per component. It walks all twelve theme and scheme pairs on one story page and one fixture page. Every gate on a pair is a named step. A red line names the gate, component, rendering and pair, for example `G2 axe | IconButton | html | review/dark`, and one failing pair does not hide the others. `make list-checks` prints every gate, component, rendering, theme and scheme the suite checks. After a run, `node gates/list-checks.ts --verify gates/.out/results.json` fails when a planned check did not run.
