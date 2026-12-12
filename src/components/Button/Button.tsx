@@ -13,6 +13,8 @@ export type ButtonProps = ComponentProps<'button'> & {
   shortcut?: readonly string[];
   /** An action is running. The button keeps its look and size, shows a turning glyph, ignores presses, and keeps focus. */
   busy?: boolean;
+  /** Below 640px wide a button that leads with a glyph shows the glyph alone, in a control square. Its text stays its name. */
+  collapse?: boolean;
 };
 
 /**
@@ -25,6 +27,7 @@ export function Button({
   size = 'md',
   type = 'button',
   busy = false,
+  collapse = false,
   shortcut,
   className,
   onClick,
@@ -41,6 +44,7 @@ export function Button({
       data-variant={variant}
       data-size={size}
       data-icon-only={iconOnly ? '' : undefined}
+      data-collapse={collapse ? '' : undefined}
       aria-keyshortcuts={shortcut?.join('+')}
       aria-busy={busy ? true : undefined}
       aria-disabled={busy ? true : rest['aria-disabled']}

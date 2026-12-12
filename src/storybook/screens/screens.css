@@ -160,6 +160,7 @@
 
 .scr-inbox {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   padding-top: var(--os-pad-pane);
 }
@@ -319,6 +320,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--os-space-2);
   margin-top: var(--os-space-4);
   padding: 0 var(--os-pad-pane) var(--os-space-2);
 }
@@ -342,4 +344,17 @@
 }
 .scr-block-title {
   gap: var(--os-space-1);
+}
+
+/* A row of tabs that may be wider than the window scrolls sideways inside its slot. */
+.scr-scroll-x {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scr-ibar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--os-space-2);
 }

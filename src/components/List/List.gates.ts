@@ -70,6 +70,7 @@ export default {
       border: 0,
       padding: { top: 0, right: 16, bottom: 0, left: 16 },
       coarse: { height: 60, padding: { right: 96 } },
+      phone: { height: 76, padding: { top: 12, right: 16, bottom: 12, left: 16 } },
     },
     {
       name: 'List inbox read title',

@@ -4,6 +4,7 @@
      focus the field shows the inset accent ring and its soft halo. The foot row holds the start and end slots; the end slot is pushed to the far edge. */
   .root {
     display: grid;
+    min-width: 0;
     border: 0;
     border-radius: var(--os-radius-sheet);
     background: var(--os-field);
@@ -85,5 +86,19 @@
   }
   .send {
     margin-inline-start: 2px;
+  }
+
+  /* A finger has no keys to hint at. */
+  @media (pointer: coarse) {
+    .hint {
+      display: none;
+    }
+  }
+
+  /* Below 640px wide the start controls wrap rather than push the box past the window. */
+  @media (width < 640px) {
+    .start {
+      flex-wrap: wrap;
+    }
   }
 }
