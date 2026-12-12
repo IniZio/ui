@@ -187,7 +187,7 @@ export const menu: Behaviour = {
       if (!active || active === document.body || menu.contains(active)) invoker?.focus();
     }
     if (!opened || submenu) return;
-    if (!menu.contains(document.activeElement)) menu.focus();
+    if (menu.matches(':popover-open') && !menuOf(document.activeElement)) menu.focus();
   },
   click(event) {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null;
