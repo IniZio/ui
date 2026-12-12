@@ -43,6 +43,9 @@ const CASES = {
   EmptyState: { props: { title: 'Nothing here' } },
   ErrorState: { props: { title: 'Failed' } },
   Field: { props: { label: 'Name', children: h(design.Input) } },
+  FilterBar: { props: { label: 'Filters' } },
+  FilterChip: { props: { property: 'Status' } },
+  GroupHeader: { props: { name: 'Failed', expanded: true, controls: 'rows' } },
   Icon: { props: { name: 'bell' } },
   IconButton: { props: { label: 'Search', icon: 'search' } },
   Input: { props: {} },
@@ -59,6 +62,15 @@ const CASES = {
   Pager: { props: { label: '1-6 of 24' } },
   Meter: { props: { kind: 'measure', value: 50, label: 'Coverage' }, control: 'meter' },
   Panel: { props: { title: 'Section', children: 'Body' } },
+  Priority: { props: { level: 'low' } },
+  ProgressRing: { props: { label: 'Steps done', value: 50 } },
+  PropertyList: { props: {} },
+  Property: {
+    props: { label: 'Status', children: 'Running' },
+    wrap: (el) => h(design.PropertyList, null, el),
+  },
+  Section: { props: { title: 'Workspace', children: 'Body' } },
+  SettingRow: { props: { label: 'Name', children: h(design.Input) } },
   Select: { props: { children: h('option', null, 'One') }, control: 'select' },
   Separator: { props: {} },
   SheetTrigger: { props: { children: 'Open' }, wrap: (el) => sheet(el), bare: true },
@@ -68,6 +80,7 @@ const CASES = {
   Status: { props: { children: 'Passed' } },
   Switch: { props: { children: 'On' }, control: 'input' },
   Table: { props: {} },
+  Tag: { props: { children: 'flaky' } },
   TableCell: { props: { children: 'x' }, wrap: (el) => rows(h('tr', null, el)), bare: true },
   TableRow: { props: { children: h('td') }, wrap: rows, bare: true },
   Tabs: { props: { defaultValue: 'a' } },
@@ -78,6 +91,11 @@ const CASES = {
     wrap: (el) => tabs(h(design.TabsList, { label: 'v' }, el)),
   },
   Textarea: { props: {} },
+  Timeline: { props: {} },
+  TimelineItem: {
+    props: { glyph: 'status-ok', children: 'Passed' },
+    wrap: (el) => h(design.Timeline, null, el),
+  },
   TopBar: { props: { brand: 'Brand' } },
   WorkspaceSwitcher: { props: { name: 'Northwind' } },
 };
@@ -92,6 +110,9 @@ const EXCEPTIONS = {
   MenuGroup: 'Renders only inside the open Menu popup.',
   MenuItem: 'Renders only inside the open Menu popup.',
   MenuSeparator: 'Renders only inside the open Menu popup.',
+  Popover:
+    'Renders its trigger and a portal popup. The popup mounts only when open, so there is no root.',
+  PopoverSection: 'Renders only inside the open Popover panel.',
   Sheet:
     'Renders a trigger slot and a portal popup. The popup mounts only when open, so there is no root.',
   SheetClose:

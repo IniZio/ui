@@ -1,0 +1,110 @@
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import '../../storybook/specimen.css';
+import { Icon } from '../Icon';
+import { MenuItem } from '../Menu';
+import { Status } from '../Status';
+import { Property, PropertyList } from './PropertyList';
+
+const meta = {
+  title: 'Base Components/Data Display/PropertyList',
+  component: PropertyList,
+  args: { 'aria-label': 'Properties' },
+  argTypes: { children: { control: false } },
+} satisfies Meta<typeof PropertyList>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const status = (
+  <>
+    <MenuItem>Queued</MenuItem>
+    <MenuItem>Running</MenuItem>
+    <MenuItem>Passed</MenuItem>
+  </>
+);
+
+/** Play with the list via controls. */
+export const Default: Story = {
+  render: (args) => (
+    <div className="specimen-props">
+      <PropertyList {...args}>
+        <Property label="Status" menu={status}>
+          <Icon name="status-run" />
+          Running
+        </Property>
+        <Property label="Branch">
+          <Icon name="git-branch" />
+          main
+        </Property>
+      </PropertyList>
+    </div>
+  ),
+};
+
+/** Four values that open a menu, at rest, hover, pressed and focus, then plain values. The caret shows on hover, focus and while the menu is open. */
+export const AllVariants: Story = {
+  render: () => (
+    <div className="specimen-props">
+      <PropertyList aria-label="Run properties">
+        <Property label="Status" menu={status}>
+          <Icon name="status-run" />
+          Running
+        </Property>
+        <Property
+          label="Priority"
+          menu={
+            <>
+              <MenuItem>Low</MenuItem>
+              <MenuItem>High</MenuItem>
+            </>
+          }
+          triggerProps={{ 'data-state': 'hover' }}
+        >
+          <Icon name="pr-3" />
+          High
+        </Property>
+        <Property
+          label="Assignee"
+          menu={
+            <>
+              <MenuItem>Sam Kade</MenuItem>
+              <MenuItem>Ines Varga</MenuItem>
+            </>
+          }
+          triggerProps={{ 'data-state': 'pressed' }}
+        >
+          <Icon name="user" />
+          Sam Kade
+        </Property>
+        <Property
+          label="Branch"
+          menu={
+            <>
+              <MenuItem>main</MenuItem>
+              <MenuItem>release</MenuItem>
+            </>
+          }
+          triggerProps={{ 'data-state': 'focus' }}
+        >
+          <Icon name="git-branch" />
+          main
+        </Property>
+        <Property label="Trigger">
+          <Icon name="zap" />
+          Push to main
+        </Property>
+        <Property label="Result">
+          <Status tone="ok">Passed</Status>
+        </Property>
+      </PropertyList>
+    </div>
+  ),
+  parameters: {
+    controls: { disable: true },
+    pseudo: {
+      hover: '[data-state="hover"]',
+      active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
+    },
+  },
+};

@@ -20,7 +20,7 @@ type WorkspaceProps = {
 
 const PROJECTS = ['payments-api', 'web-checkout', 'ledger-service'];
 
-/** The product frame of the three reference screens: a sidebar with a workspace switcher, search, navigation, projects and the person, and no top bar. */
+/** The product frame the screens share: a sidebar with a workspace switcher, search, navigation, projects and the person, and no top bar. */
 export function Workspace({ current, width = 'default', children }: WorkspaceProps) {
   const link = (
     label: string,

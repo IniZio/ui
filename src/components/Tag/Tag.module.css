@@ -1,0 +1,87 @@
+@layer os.components {
+  /* A 20px chip in the control corner: a hairline ring on a faint neutral fill, a small dot in the tag's
+     hue, and a 12px label in muted text. Only the dot carries colour. The remove button is a 16px square
+     that tucks into the chip's end padding. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    box-sizing: border-box;
+    max-width: 12rem;
+    height: var(--os-h-badge);
+    padding: 0 7px 0 6px;
+    border-radius: var(--os-radius-control);
+    background: var(--os-sunken);
+    box-shadow: inset 0 0 0 1px var(--os-line);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .root:has(.remove) {
+    padding-inline-end: 2px;
+  }
+  .dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--os-radius-full);
+    background: var(--os-faint);
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .root[data-hue='red'] .dot {
+    background: var(--os-bad);
+  }
+  .root[data-hue='amber'] .dot {
+    background: var(--os-warn);
+  }
+  .root[data-hue='green'] .dot {
+    background: var(--os-ok);
+  }
+  .root[data-hue='blue'] .dot {
+    background: var(--os-info);
+  }
+  .root[data-hue='purple'] .dot {
+    background: oklch(from var(--os-info) l c 305);
+  }
+  .root[data-hue='teal'] .dot {
+    background: oklch(from var(--os-info) l calc(c * 0.65) 200);
+  }
+  .remove {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-faint);
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
+  }
+  .remove > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .remove:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .remove:active {
+    background: var(--os-pressed);
+  }
+  .remove:focus-visible {
+    outline-offset: 0;
+  }
+}

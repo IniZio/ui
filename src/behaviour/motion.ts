@@ -1,10 +1,11 @@
 import type { Behaviour } from './behaviour';
 
-/** Menus and dialogs. Tooltips and toast stacks time their own motion. */
-const MOVES = '[role="menu"][popover], dialog';
+/** Menus, popover panels and dialogs. Tooltips and toast stacks time their own motion. */
+const MOVES = '[role="menu"][popover], [role="dialog"][popover], dialog';
 /** Popovers that grow from their trigger, with the trigger that names them. */
 const ANCHORED = [
   ['[role="menu"][popover]', (id: string) => `[popovertarget="${id}"]`],
+  ['[role="dialog"][popover]', (id: string) => `[popovertarget="${id}"]`],
   ['[role="tooltip"][popover]', (id: string) => `[aria-describedby~="${id}"]`],
 ] as const;
 
