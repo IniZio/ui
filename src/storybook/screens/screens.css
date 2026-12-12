@@ -293,8 +293,8 @@
   grid-template-columns: minmax(0, 1fr) 260px;
   align-items: start;
   min-height: calc(100% - var(--os-h-title-bar));
-  background: linear-gradient(var(--os-line), var(--os-line)) no-repeat right 260px top / var(--os-hair)
-    100%;
+  background: linear-gradient(var(--os-line), var(--os-line)) no-repeat right 260px top /
+    var(--os-hair) 100%;
 }
 .scr-dcol {
   display: grid;

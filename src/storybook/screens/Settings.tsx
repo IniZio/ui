@@ -205,12 +205,7 @@ export function SettingsScreen({
             actions={
               <>
                 <Button onClick={settle}>Discard</Button>
-                <Button
-                  variant="primary"
-                  shortcut={['⌘', 'S']}
-                  disabled={invalid}
-                  onClick={settle}
-                >
+                <Button variant="primary" shortcut={['⌘', 'S']} disabled={invalid} onClick={settle}>
                   Save changes
                 </Button>
               </>
