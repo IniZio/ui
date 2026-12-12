@@ -89,6 +89,8 @@ os-list-meta
 os-list-row
 os-list-summary
 os-list-title
+os-menu-check
+os-menu-chevron
 os-menu-heading
 os-menu-item
 os-menu-label
@@ -96,6 +98,7 @@ os-menu-popup
 os-menu-positioner
 os-menu-separator
 os-menu-shortcut
+os-menu-value
 os-meter
 os-meter-bar
 os-meter-value
@@ -170,7 +173,11 @@ os-sidebar-head
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-sidebar-person
+os-sidebar-person-actions
+os-sidebar-person-name
 os-sidebar-text
+os-sidebar-toggle
 os-skeleton
 os-stat
 os-stat-delta
@@ -189,6 +196,7 @@ os-switch-track
 os-table
 os-table-sort
 os-tabs
+os-tabs-count
 os-tabs-list
 os-tabs-panel
 os-tabs-tab
@@ -219,6 +227,7 @@ os-top-bar-end
 os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
+os-top-bar-start
 os-visually-hidden
 os-workspace-switcher
 os-workspace-switcher-mark
