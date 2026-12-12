@@ -1,6 +1,6 @@
 @layer os.components {
   /* Ancestors are muted links with no underline that darken on hover; the current page is ink in the
-     strong weight. A chevron drawn by CSS
+     strong weight. A slash drawn by CSS
      sits between items, so it is neither markup nor read aloud. An item never wraps: a long label
      is cut with an ellipsis, and its full text stays in the DOM as the accessible name. The current page
      gives up width first, so the ancestors stay readable. */
@@ -32,18 +32,10 @@
     min-width: 12ch;
   }
   .item + .item::before {
-    content: '';
+    content: '/' / '';
     flex: none;
-    box-sizing: border-box;
-    width: 6px;
-    height: 6px;
-    margin-inline: 8px 11px;
-    border-top: 1px solid var(--os-line-strong);
-    border-right: 1px solid var(--os-line-strong);
-    transform: rotate(45deg);
-  }
-  .item + .item:dir(rtl)::before {
-    transform: rotate(-135deg);
+    padding-inline: 6px;
+    color: var(--os-line-strong);
   }
   .link,
   .current {
