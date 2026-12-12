@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { axeFailures } from '../axe-scan.ts';
 import { PATHS, SCHEMES } from '../env.ts';
-import { openStory } from '../pages.ts';
+import { openStory, switchStory } from '../pages.ts';
 
 type Entry = { id: string; type: string; title: string; tags?: string[] };
 
@@ -18,12 +18,19 @@ test('Screens: the Storybook index lists the screen stories', () => {
   expect(screens.length).toBeGreaterThan(0);
 });
 
+// One page per screen: the first scheme loads the story and the next switches it, as the component gates do.
 for (const screen of screens) {
   const overlay = screen.tags?.includes('overlay') ?? false;
-  for (const scheme of SCHEMES) {
-    test(`Screens axe: ${screen.id} default/${scheme}`, async ({ page }) => {
-      await openStory(page, screen.id, 'default', scheme);
-      expect(await axeFailures(page, 'react', overlay, overlay)).toEqual([]);
-    });
-  }
+  test(`Screens axe: ${screen.id} default`, async ({ page }) => {
+    for (const [i, scheme] of SCHEMES.entries()) {
+      if (i === 0) await openStory(page, screen.id, 'default', scheme);
+      else await switchStory(page, 'default', scheme);
+      expect
+        .soft(
+          await axeFailures(page, 'react', overlay, overlay),
+          `Screens axe | ${screen.id} | default/${scheme}`,
+        )
+        .toEqual([]);
+    }
+  });
 }

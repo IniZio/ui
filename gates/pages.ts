@@ -10,6 +10,7 @@ type StorybookWindow = {
 
 async function settle(page: Page) {
   await page.evaluate(async () => {
+    void document.body.offsetHeight;
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   });
@@ -38,8 +39,27 @@ async function storyError(page: Page, url: string): Promise<string | null> {
   });
 }
 
+const asTestRunner = new WeakSet<Page>();
+
+/**
+ * After every render Storybook waits 100 ms twice for animations to end, which is most of what a
+ * render costs here. A page whose user agent names the Storybook test runner gets its animations
+ * paused at their end instead, which is the state the gates measure.
+ */
+async function announceTestRunner(page: Page) {
+  if (asTestRunner.has(page)) return;
+  asTestRunner.add(page);
+  await page.addInitScript(() => {
+    const agent = navigator.userAgent;
+    Object.defineProperty(Navigator.prototype, 'userAgent', {
+      get: () => `${agent} StorybookTestRunner`,
+    });
+  });
+}
+
 /** Opens a story and waits until Storybook has rendered it with the requested globals. */
 export async function openStory(page: Page, id: string, theme: Theme, scheme: Scheme) {
+  await announceTestRunner(page);
   for (let reloads = 0; ; reloads += 1) {
     const failed: string[] = [];
     const record = (r: Request) => failed.push(`${r.url()} ${r.failure()?.errorText ?? ''}`.trim());
@@ -108,6 +128,22 @@ export async function placeStoryAtOrigin(page: Page) {
 
 export async function openFixture(page: Page, name: string, theme: Theme, scheme: Scheme) {
   await page.goto(fixtureUrl(name, theme, scheme), { waitUntil: 'load' });
+  await settle(page);
+}
+
+/**
+ * Gives a fixture that is already open another theme and scheme, as the stylesheets of the page
+ * answer them, without loading it again. The fonts the pair asks for are loaded before it returns.
+ */
+export async function switchFixture(page: Page, theme: Theme, scheme: Scheme) {
+  await page.evaluate(
+    ({ t, s }) => {
+      const root = document.documentElement;
+      root.dataset.theme = t;
+      root.dataset.scheme = s;
+    },
+    { t: theme, s: scheme },
+  );
   await settle(page);
 }
 

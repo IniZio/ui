@@ -12,10 +12,11 @@ import {
   openStory,
   placeStoryAtOrigin,
   storyRoot,
+  switchFixture,
   switchStory,
 } from '../pages.ts';
-import { cellShots, differences, shot } from '../parity-check.ts';
-import { forceStates, stateProblems } from '../pseudo.ts';
+import { capture, differences, type Captured } from '../parity-check.ts';
+import { forceStates, releaseStates, stateProblems } from '../pseudo.ts';
 import { checked, checkedList, type Mismatch } from '../record.ts';
 import { discover, gated, type Gated } from '../registry.ts';
 
@@ -150,8 +151,13 @@ function fixtureSide(
     page.on('response', (r) => r.status() >= 400 && loading?.push(`${r.status()}: ${r.url()}`));
   };
 
-  /** G3 load and G6 html on the fixture as it loads, before any state is forced. */
-  async function checks({ theme, scheme }: Pair) {
+  /**
+   * G3 load and G6 html on the fixture as it loads, before any state is forced. The first pair
+   * loads the page. Later pairs give it the pair's attributes, since the page is the same for
+   * every pair, unless an open overlay needs a clean page. Whatever the page logs while the pair
+   * applies, and every request it makes, counts as the pair's load.
+   */
+  async function checks({ i, theme, scheme }: Pair) {
     const problems: string[] = [];
     const loaded = once(async () => {
       await page.bringToFront();
@@ -159,7 +165,12 @@ function fixtureSide(
         problems.length = 0;
         loading = problems;
         try {
-          await openFixture(page, c.name, theme, scheme);
+          if (i > 0 && reloads === 0 && !open) {
+            if (forces) await releaseStates(context, page, states);
+            await switchFixture(page, theme, scheme);
+          } else {
+            await openFixture(page, c.name, theme, scheme);
+          }
         } finally {
           loading = null;
         }
@@ -234,11 +245,9 @@ for (const c of gated(await discover()).sort(
           if (problems.length > 0) found.push({ label: `${side} states`, got: problems, want: [] });
         };
         const restore = await story.forParity(pair);
-        let storyShot: Buffer;
-        let storyCells: Buffer[];
+        let storyShot: Captured;
         try {
-          storyShot = await (open ? page : storyRoot(page)).screenshot(shot);
-          storyCells = await cellShots(page, cells);
+          storyShot = await capture(page, open ? null : storyRoot(page), cells);
           await noteStates(page, 'story');
         } finally {
           await restore();
@@ -246,10 +255,13 @@ for (const c of gated(await discover()).sort(
         await plain();
         await noteStates(fixturePage, 'fixture');
         await forced();
-        const fixtureShot = await (open ? fixturePage : fixtureRoot(fixturePage)).screenshot(shot);
-        const fixtureCells = await cellShots(fixturePage, cells);
+        const fixtureShot = await capture(
+          fixturePage,
+          open ? null : fixtureRoot(fixturePage),
+          cells,
+        );
         const label = `${c.name}__${theme}__${scheme}__${viewport.name}`;
-        const whole = differences('', label, storyShot, fixtureShot);
+        const whole = differences('', label, storyShot.image, fixtureShot.image);
         found.push(...whole.found);
         if (whole.ratio !== null) {
           info.annotations.push({
@@ -257,15 +269,15 @@ for (const c of gated(await discover()).sort(
             description: `${label} ${(whole.ratio * 100).toFixed(4)}%`,
           });
         }
-        if (fixtureCells.length !== storyCells.length) {
+        if (fixtureShot.cells.length !== storyShot.cells.length) {
           found.push({
             label: `${cells} count`,
-            got: fixtureCells.length,
-            want: storyCells.length,
+            got: fixtureShot.cells.length,
+            want: storyShot.cells.length,
           });
         }
-        storyCells.forEach((cell, n) => {
-          const other = fixtureCells[n];
+        storyShot.cells.forEach((cell, n) => {
+          const other = fixtureShot.cells[n];
           if (other)
             found.push(...differences(`cell ${n}: `, `${label}__cell${n}`, cell, other).found);
         });

@@ -9,11 +9,10 @@ const PIXELMATCH_THRESHOLD = 0.1;
 
 export type Comparison =
   | { sameSize: false; story: [number, number]; fixture: [number, number] }
-  | { sameSize: true; ratio: number; diff: Buffer };
+  | { sameSize: true; ratio: number; diff: PNG };
 
-export function compare(story: Buffer, fixture: Buffer): Comparison {
-  const a = PNG.sync.read(story);
-  const b = PNG.sync.read(fixture);
+/** Compares two decoded screenshots. */
+export function compare(a: PNG, b: PNG): Comparison {
   if (a.width !== b.width || a.height !== b.height) {
     return { sameSize: false, story: [a.width, a.height], fixture: [b.width, b.height] };
   }
@@ -21,15 +20,15 @@ export function compare(story: Buffer, fixture: Buffer): Comparison {
   const pixels = pixelmatch(a.data, b.data, diff.data, a.width, a.height, {
     threshold: PIXELMATCH_THRESHOLD,
   });
-  return { sameSize: true, ratio: pixels / (a.width * a.height), diff: PNG.sync.write(diff) };
+  return { sameSize: true, ratio: pixels / (a.width * a.height), diff };
 }
 
 /** Writes both screenshots, and the diff when there is one, under gates/.out/parity. */
-export function writeEvidence(label: string, story: Buffer, fixture: Buffer, diff?: Buffer) {
+export function writeEvidence(label: string, story: PNG, fixture: PNG, diff?: PNG) {
   const dir = join(PATHS.out, 'parity');
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${label}.story.png`), story);
-  writeFileSync(join(dir, `${label}.fixture.png`), fixture);
-  if (diff) writeFileSync(join(dir, `${label}.diff.png`), diff);
+  writeFileSync(join(dir, `${label}.story.png`), PNG.sync.write(story));
+  writeFileSync(join(dir, `${label}.fixture.png`), PNG.sync.write(fixture));
+  if (diff) writeFileSync(join(dir, `${label}.diff.png`), PNG.sync.write(diff));
   return dir;
 }

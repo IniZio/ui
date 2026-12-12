@@ -217,14 +217,18 @@ function named(checks: CheckAt[], component: string, rendering: string) {
   return checks.find((c) => c.component === component && c.rendering === rendering)!;
 }
 
-for (const order of GUEST_ORDERS) {
-  const checks = guestChecks(order, all);
-  for (const c of duals(all)) {
-    test(`G8 guest: ${c.name} ${order}`, async ({ page }, info) => {
-      const slots = c.gates.slots ?? [];
+// One test per component walks both load orders, so the fixture is measured once.
+for (const c of duals(all)) {
+  test(`G8 guest: ${c.name}`, async ({ page }, info) => {
+    const slots = c.gates.slots ?? [];
+    let want: Measured[] | undefined;
+    for (const order of GUEST_ORDERS) {
+      const checks = guestChecks(order, all);
       await checked(info, named(checks, c.name, `guest ${order}`), async (tag) => {
-        await openFixture(page, c.name, 'default', 'light');
-        const want = await owned(page, c.gates, GUEST_PROPS);
+        if (!want) {
+          await openFixture(page, c.name, 'default', 'light');
+          want = await owned(page, c.gates, GUEST_PROPS);
+        }
         expect(want.length, `${tag}: no package element`).toBeGreaterThan(0);
         await openGuest(page, order, c.name);
         expect.soft(differences(want, await owned(page, c.gates, GUEST_PROPS)), tag).toEqual([]);
@@ -234,13 +238,20 @@ for (const order of GUEST_ORDERS) {
           slotCheck(page, c, order, tag),
         );
       }
-    });
-  }
-  test(`G8 guest: host and layers ${order}`, async ({ page }, info) => {
-    const name = duals(all)[0]!.name;
+    }
+  });
+}
+
+test('G8 guest: host and layers', async ({ page }, info) => {
+  const name = duals(all)[0]!.name;
+  let want: Awaited<ReturnType<typeof computed>>[] | undefined;
+  for (const order of GUEST_ORDERS) {
+    const checks = guestChecks(order, all);
     await checked(info, named(checks, 'host', `guest ${order}`), async (tag) => {
-      await openGuest(page, HOST_ONLY, name);
-      const want = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
+      if (!want) {
+        await openGuest(page, HOST_ONLY, name);
+        want = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
+      }
       await openGuest(page, order, name);
       const got = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
       expect.soft(got, tag).toEqual(want);
@@ -249,8 +260,8 @@ for (const order of GUEST_ORDERS) {
       await openGuest(page, order, name);
       expect.soft(await outsideOsLayer(page), tag).toEqual([]);
     });
-  });
-}
+  }
+});
 
 /** Style rules in os.css that sit outside the os layer, so a product cannot order them by one name. */
 const outsideOsLayer = (page: Page) =>
