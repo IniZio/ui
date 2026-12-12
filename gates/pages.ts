@@ -8,11 +8,19 @@ type StorybookWindow = {
   };
 };
 
-async function settle(page: Page) {
+/**
+ * Waits for fonts and a painted frame, then ends the transitions still running: a stylesheet that
+ * arrives late or a theme change starts one, and a colour read part-way through it is not a
+ * resting value.
+ */
+export async function settle(page: Page) {
   await page.evaluate(async () => {
     void document.body.offsetHeight;
     await document.fonts.ready;
     await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    for (const running of document.getAnimations()) {
+      if (running instanceof CSSTransition) running.finish();
+    }
   });
 }
 
@@ -134,8 +142,6 @@ export async function openFixture(page: Page, name: string, theme: Theme, scheme
 /**
  * Gives a fixture that is already open another theme and scheme, as the stylesheets of the page
  * answer them, without loading it again. The fonts the pair asks for are loaded before it returns.
- * A colour that transitions would otherwise be read part-way between the two pairs, so the
- * transitions the change starts are ended at once.
  */
 export async function switchFixture(page: Page, theme: Theme, scheme: Scheme) {
   await page.evaluate(
@@ -143,10 +149,6 @@ export async function switchFixture(page: Page, theme: Theme, scheme: Scheme) {
       const root = document.documentElement;
       root.dataset.theme = t;
       root.dataset.scheme = s;
-      void document.body.offsetHeight;
-      for (const running of document.getAnimations()) {
-        if (running instanceof CSSTransition) running.finish();
-      }
     },
     { t: theme, s: scheme },
   );

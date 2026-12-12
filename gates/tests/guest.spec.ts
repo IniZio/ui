@@ -13,7 +13,7 @@ import {
   type GuestOrder,
 } from '../guest.ts';
 import { openOverlay } from '../overlay.ts';
-import { openFixture } from '../pages.ts';
+import { openFixture, settle } from '../pages.ts';
 import { checked } from '../record.ts';
 import type { ComponentGates } from '../density.ts';
 import { discover, duals, type Dual } from '../registry.ts';
@@ -22,7 +22,7 @@ const all = await discover();
 
 async function openGuest(page: Page, mode: string, name: string) {
   await page.goto(guestUrl(mode, name), { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
 }
 
 const computed = (page: Page, selector: string, props: readonly string[]) =>
