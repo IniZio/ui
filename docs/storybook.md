@@ -1,6 +1,6 @@
 # Storybook
 
-The the team design system's Storybook follows the team's internal Storybook guideline. This page records how this project applies it.
+This package's Storybook follows one Storybook standard. This page records how this project applies it.
 
 | Topic       | Choice                                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------------------------- |
@@ -88,4 +88,4 @@ There are no languages and no breakpoints.
 
 ## History
 
-- 2026-12-08. Set up on the the team Storybook standard.
+- 2026-12-08. Set up on the Storybook standard.

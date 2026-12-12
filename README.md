@@ -1,4 +1,4 @@
-# the team design system
+# @inizio/ui
 
 One package for React products and plain HTML products. It ships one stylesheet and a typed React layer on Base UI.
 
