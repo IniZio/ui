@@ -23,7 +23,7 @@ export function SaveBar({
   return (
     <div {...rest} role="region" aria-label={label} className={cx(s.root, className)}>
       <span className={s.message}>
-        <Icon name="status-warn" />
+        <Icon name="circle-alert" />
         {message}
       </span>
       <div className={s.actions}>{actions}</div>
