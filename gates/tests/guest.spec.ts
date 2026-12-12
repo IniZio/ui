@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { guestChecks, type Check } from '../checks.ts';
+import { guestChecks, type CheckAt } from '../checks.ts';
 import { guestUrl } from '../env.ts';
 import {
   FOCUSABLE_PROBES,
@@ -213,7 +213,7 @@ async function slotCheck(page: Page, c: Dual, order: GuestOrder, tag: string) {
   expect.soft(problems, tag).toEqual([]);
 }
 
-function named(checks: Check[], component: string, rendering: string) {
+function named(checks: CheckAt[], component: string, rendering: string) {
   return checks.find((c) => c.component === component && c.rendering === rendering)!;
 }
 

@@ -7,12 +7,14 @@ export default {
       selector: '.os-text[data-size="body"]',
       fontSize: 13,
       lineHeight: 20,
+      coarse: { fontSize: 15 },
     },
     {
       name: 'Text small',
       selector: '.os-text[data-size="small"]',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Text normal weight',

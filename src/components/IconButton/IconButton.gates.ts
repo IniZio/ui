@@ -9,6 +9,7 @@ export default {
       border: 0,
       padding: 0,
       radius: 'control',
+      coarse: { height: 36 },
     },
     {
       name: 'IconButton sm',
@@ -17,11 +18,13 @@ export default {
       border: 0,
       padding: 0,
       radius: 'control',
+      coarse: { height: 36 },
     },
     {
       name: 'IconButton glyph',
       selector: '.os-icon-button[data-size="md"][data-state="rest"] svg',
       height: 14,
+      coarse: { height: 16 },
     },
   ],
   states: ['hover', 'pressed', 'focus'],

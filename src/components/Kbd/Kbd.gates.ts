@@ -10,6 +10,7 @@ export default {
       lineHeight: 12,
       fontWeight: 400,
       border: 0,
+      coarse: { fontSize: 13, lineHeight: 13 },
     },
     {
       name: 'Kbd plain',
@@ -19,6 +20,7 @@ export default {
       fontWeight: 400,
       border: 0,
       padding: 0,
+      coarse: { fontSize: 13, lineHeight: 13 },
     },
     {
       name: 'Kbd in a menu',
@@ -28,7 +30,15 @@ export default {
       border: 0,
       padding: { top: 0, right: 2, bottom: 0, left: 2 },
       height: 18,
+      coarse: { fontSize: 13, lineHeight: 13 },
     },
   ],
   parityCells: '.specimen-cell',
+  hitAreaExceptions: [
+    {
+      selector: '.specimen-menu-item',
+      reason:
+        'Story scaffolding that stands in for a menu row around the key. Menu measures its own items.',
+    },
+  ],
 } satisfies ComponentGates;

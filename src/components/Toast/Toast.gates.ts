@@ -23,6 +23,7 @@ export default {
       radius: 'sheet',
       fontSize: 13,
       lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Toast action',
@@ -30,11 +31,13 @@ export default {
       height: 24,
       fontWeight: 480,
       radius: 'control',
+      coarse: { height: 36 },
     },
     {
       name: 'Toast glyph',
       selector: '.os-toast > svg:not([popover]:not(:popover-open) *)',
       height: 14,
+      coarse: { height: 16 },
     },
   ],
   open: { activate: trigger, shows: viewLog },

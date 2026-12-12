@@ -10,6 +10,7 @@ export default {
       border: 0,
       padding: { top: 6, bottom: 6 },
       radius: 'control',
+      coarse: { fontSize: 16 },
     },
   ],
   states: ['hover', 'focus'],

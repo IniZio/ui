@@ -23,6 +23,7 @@ export default {
       selector: '.os-top-bar-start .os-icon-button',
       height: 28,
       width: 28,
+      coarse: { height: 36, width: 36 },
     },
     {
       name: 'TopBar brand',
@@ -30,6 +31,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'TopBar link',
@@ -40,6 +42,7 @@ export default {
       fontWeight: 400,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'TopBar current link',
@@ -49,6 +52,7 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
   ],
   states: ['hover', 'pressed', 'focus'],

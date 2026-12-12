@@ -8,8 +8,14 @@ export default {
       height: 18,
       fontSize: 13,
       lineHeight: 18,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
-    { name: 'Status glyph', selector: '.os-status[data-tone="ok"] > svg', height: 14 },
+    {
+      name: 'Status glyph',
+      selector: '.os-status[data-tone="ok"] > svg',
+      height: 14,
+      coarse: { height: 16 },
+    },
     {
       name: 'Status bad mark on a selected row keeps its tone',
       selector: '[data-selected] .os-status[data-tone="bad"] > svg',

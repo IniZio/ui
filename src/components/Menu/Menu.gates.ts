@@ -153,12 +153,14 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu danger item',
       selector: '.os-menu-item[data-tone="danger"]',
       height: 28,
       color: 'bad',
+      coarse: { height: 44 },
     },
     {
       name: 'Menu submenu item',
@@ -167,6 +169,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu checkbox and radio item',
@@ -175,6 +178,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu trailing value',
@@ -182,6 +186,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Menu shortcut key',
@@ -190,14 +195,22 @@ export default {
       fontSize: 12,
       padding: { left: 2, right: 2 },
       border: 0,
+      coarse: { fontSize: 13 },
     },
     {
       name: 'Menu tick',
       selector: '.os-menu-popup:not([data-submenu]) .os-menu-check .os-icon',
       width: 14,
       height: 14,
+      coarse: { height: 16, width: 16 },
     },
-    { name: 'Menu submenu chevron', selector: '.os-menu-chevron', width: 14, height: 14 },
+    {
+      name: 'Menu submenu chevron',
+      selector: '.os-menu-chevron',
+      width: 14,
+      height: 14,
+      coarse: { height: 16, width: 16 },
+    },
     { name: 'Menu separator', selector: '.os-menu-separator', height: 2 },
     {
       name: 'Menu group label',
@@ -205,6 +218,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 480,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
   ],
   open: { activate: trigger, shows: menu },

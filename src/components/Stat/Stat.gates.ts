@@ -8,6 +8,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Stat value',
@@ -22,6 +23,7 @@ export default {
       fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
+      coarse: { fontSize: 15 },
     },
     {
       name: 'Stat delta',
@@ -29,6 +31,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 480,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Stat bare draws no box',

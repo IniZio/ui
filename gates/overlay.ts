@@ -1,5 +1,4 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { VIEWPORT } from './env.ts';
 
 /** An element found by its ARIA role and accessible name, so one query fits both renderings. */
 export type ByRole = { role: Parameters<Page['getByRole']>[0]; name?: string };
@@ -41,7 +40,7 @@ export type Expectation =
 /** One row of a keyboard table: actions in order, then one expected state. */
 export type KeyStep = { name: string; do?: readonly Action[]; expect: Expectation };
 
-const find = (page: Page, q: ByRole): Locator =>
+export const find = (page: Page, q: ByRole): Locator =>
   page.getByRole(q.role, q.name === undefined ? {} : { name: q.name, exact: true });
 
 /** Clicks the trigger, waits for the overlay, and parks the pointer so no hover state remains. */
@@ -54,17 +53,30 @@ export async function openOverlay(page: Page, step: OpenStep) {
   );
 }
 
+/** The page's own viewport, so a corner is the corner at any width. */
+function corner(page: Page, inset: number) {
+  const size = page.viewportSize();
+  if (!size) throw new Error('the page has no fixed viewport');
+  return { x: size.width - inset, y: size.height - inset };
+}
+
 async function act(page: Page, action: Action) {
   if ('focus' in action) await find(page, action.focus).focus();
   else if ('press' in action) await page.keyboard.press(action.press);
   else if ('type' in action) await page.keyboard.type(action.type);
   else if ('hover' in action) {
-    if (action.hover === 'outside') await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4);
-    else if (action.hover === 'corner')
-      await page.mouse.move(VIEWPORT.width - 24, VIEWPORT.height - 24);
-    else await find(page, action.hover).hover();
+    if (action.hover === 'outside') {
+      const { x, y } = corner(page, 4);
+      await page.mouse.move(x, y);
+    } else if (action.hover === 'corner') {
+      const { x, y } = corner(page, 24);
+      await page.mouse.move(x, y);
+    } else await find(page, action.hover).hover();
   } else if ('wait' in action) await page.waitForTimeout(action.wait);
-  else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
+  else {
+    const { x, y } = corner(page, 4);
+    await page.mouse.click(x, y);
+  }
 }
 
 async function check(page: Page, want: Expectation, label: string) {

@@ -8,6 +8,7 @@ export default {
       height: 20,
       fontSize: 10,
       fontWeight: 560,
+      coarse: { height: 24 },
     },
     {
       name: 'Avatar md',
@@ -15,6 +16,7 @@ export default {
       height: 24,
       fontSize: 11,
       fontWeight: 560,
+      coarse: { height: 28 },
     },
     {
       name: 'Avatar lg',
@@ -22,6 +24,7 @@ export default {
       height: 32,
       fontSize: 12,
       fontWeight: 560,
+      coarse: { fontSize: 13 },
     },
   ],
   parityCells: '.specimen-cell',

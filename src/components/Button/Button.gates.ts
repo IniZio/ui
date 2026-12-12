@@ -11,12 +11,14 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Button md side padding',
       selector:
         '.os-button[data-variant="default"][data-size="md"][data-state="rest"]:not([data-icon-only])',
       padding: { left: 10, right: 10 },
+      coarse: { padding: { left: 12, right: 12 } },
     },
     {
       name: 'Button sm',
@@ -27,6 +29,7 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Button busy',
@@ -37,8 +40,14 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
-    { name: 'Button busy glyph', selector: '.os-button[data-state="busy"] > svg', height: 14 },
+    {
+      name: 'Button busy glyph',
+      selector: '.os-button[data-state="busy"] > svg',
+      height: 14,
+      coarse: { height: 16 },
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

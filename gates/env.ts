@@ -38,7 +38,34 @@ export type Scheme = (typeof SCHEMES)[number];
 
 export const MATRIX = THEMES.flatMap((theme) => SCHEMES.map((scheme) => ({ theme, scheme })));
 
-export const VIEWPORT = { width: 1280, height: 900 } as const;
+/**
+ * The viewports the gates run at. Desktop takes a mouse and the full theme matrix. Tablet and phone
+ * take a finger, so (pointer: coarse) matches, and the default theme in both schemes.
+ */
+export const VIEWPORTS = [
+  { name: 'desktop', width: 1280, height: 900, coarse: false, themes: THEMES },
+  { name: 'tablet', width: 820, height: 1180, coarse: true, themes: ['default'] },
+  { name: 'phone', width: 390, height: 844, coarse: true, themes: ['default'] },
+] as const satisfies readonly {
+  name: string;
+  width: number;
+  height: number;
+  coarse: boolean;
+  themes: readonly Theme[];
+}[];
+export type Viewport = (typeof VIEWPORTS)[number];
+export type ViewportName = Viewport['name'];
+
+/** The viewport of the Playwright project running a test. Projects are named after viewports. */
+export function viewportOf(info: { project: { name: string } }): Viewport {
+  const found = VIEWPORTS.find((v) => v.name === info.project.name);
+  if (!found) throw new Error(`no viewport named ${info.project.name} in gates/env.ts`);
+  return found;
+}
+
+/** The theme and scheme pairs a viewport walks. */
+export const pairsAt = (viewport: Viewport) =>
+  MATRIX.filter(({ theme }) => (viewport.themes as readonly Theme[]).includes(theme));
 
 /** The only policy a plain-HTML product page gets in these gates. */
 export const FIXTURE_CSP =

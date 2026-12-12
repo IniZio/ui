@@ -34,6 +34,7 @@ export default {
       radius: 'control',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
   ],
   open: { activate: rerun, shows: rerunTip },

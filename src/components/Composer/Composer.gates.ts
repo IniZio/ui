@@ -21,6 +21,7 @@ export default {
       fontWeight: 400,
       border: 0,
       padding: { top: 12, right: 12, left: 12 },
+      coarse: { fontSize: 16 },
     },
     {
       name: 'Composer foot',

@@ -12,6 +12,7 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
       name: 'Select sm',
@@ -23,11 +24,13 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
       name: 'Select glyph',
       selector: '.os-select-glyph > svg',
       height: 14,
+      coarse: { height: 16 },
     },
   ],
   states: ['hover', 'focus'],

@@ -28,6 +28,14 @@ export type Side = 'top' | 'right' | 'bottom' | 'left';
 /** One width for all four sides, or the widths of the sides that matter. */
 export type Sides = number | { readonly [S in Side]?: number };
 
+/** The sizes a coarse pointer may set differently from the row's own. */
+export type CoarseSizes = Partial<
+  Pick<
+    DensityRow,
+    'height' | 'width' | 'fontSize' | 'lineHeight' | 'fontWeight' | 'border' | 'padding'
+  >
+>;
+
 /** The text sizes a theme may set differently from the row's own, such as a theme's title face. */
 export type ThemeSizes = Partial<
   Pick<DensityRow, 'height' | 'fontSize' | 'lineHeight' | 'fontWeight'>
@@ -43,6 +51,8 @@ export type DensityRow = {
   fontSize?: number;
   lineHeight?: number;
   fontWeight?: number;
+  /** Exact values a coarse pointer measures instead of the row's own, at every width. Sizes not named keep the row's values. */
+  coarse?: CoarseSizes;
   /** Exact values a theme measures instead of the row's own. Themes not named keep the row's values. */
   themes?: { readonly [T in Theme]?: ThemeSizes };
   border?: Sides;
@@ -51,6 +61,9 @@ export type DensityRow = {
   /** The --os-* token, without its prefix, whose colour the element's text colour must be. */
   color?: string;
 };
+
+/** An interactive element exempt from the 44 by 44 hit area, such as a link inside a sentence. */
+export type HitAreaException = { selector: string; reason: string };
 
 /** A reviewed difference between the fixture page and the hostile host page. */
 export type GuestException = { selector: string; props: readonly string[]; reason: string };
@@ -81,4 +94,6 @@ export type ComponentGates = {
   slots?: readonly string[];
   /** Properties the guest gate does not compare on elements matching selector, each with its reason. */
   guestExceptions?: readonly GuestException[];
+  /** Interactive elements the hit-area gate does not hold to 44 by 44, each with its reason. */
+  hitAreaExceptions?: readonly HitAreaException[];
 };

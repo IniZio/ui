@@ -3,7 +3,7 @@ import { ANNOTATION, keyOf, plan } from './checks.ts';
 import { discover } from './registry.ts';
 
 /**
- * Lists every (gate, component, rendering, theme, scheme) the suite checks, one per line, sorted.
+ * Lists every (gate, component, rendering, theme, scheme, viewport) the suite checks, one per line, sorted.
  *   node gates/list-checks.ts                    what the suite plans to check
  *   node gates/list-checks.ts --titles FILE      the same list read from "playwright test --list --reporter=json"
  *                                                of the older suite, whose test titles carry the tuple
@@ -57,8 +57,9 @@ const TITLES: { re: RegExp; make: (m: string[]) => string }[] = [
   },
 ];
 
+/** The older suite ran at one viewport, the desktop one. */
 function k(...parts: (string | undefined)[]) {
-  return parts.map((p) => p ?? '').join(' | ');
+  return [...parts, 'desktop'].map((p) => p ?? '').join(' | ');
 }
 
 function fromTitles(file: string): string[] {

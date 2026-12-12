@@ -9,12 +9,14 @@ export default {
       border: 0,
       padding: { top: 8, bottom: 8 },
       radius: 'pane',
+      coarse: { height: 52 },
     },
     {
       name: 'SaveBar message',
       selector: '.os-save-bar-message',
       fontSize: 13,
       lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
   ],
 } satisfies ComponentGates;

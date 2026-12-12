@@ -1,12 +1,12 @@
 import { test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
-import type { Check } from '../checks.ts';
+import type { CheckAt } from '../checks.ts';
 import { runKeyboard } from '../overlay.ts';
 import { openFixture, openStory, openTokens } from '../pages.ts';
 import { record } from '../record.ts';
 import { discover, gated } from '../registry.ts';
 
-const at = (component: string, rendering: Check['rendering']): Check => ({
+const at = (component: string, rendering: CheckAt['rendering']): CheckAt => ({
   gate: 'G7 keyboard',
   component,
   rendering,

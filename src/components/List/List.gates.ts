@@ -12,6 +12,7 @@ export default {
       height: 36,
       border: 0,
       padding: { top: 0, right: 8, bottom: 0, left: 8 },
+      coarse: { height: 44 },
     },
     { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
     {
@@ -20,6 +21,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List summary',
@@ -27,12 +29,14 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List meta',
       selector: '[data-layout="row"] .os-list-meta',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'List stacked summary',
@@ -40,12 +44,14 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'List stacked meta',
       selector: '[data-layout="stacked"] .os-list-meta',
       fontSize: 12,
       lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
       name: 'List stacked row',

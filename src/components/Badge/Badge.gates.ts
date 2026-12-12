@@ -11,6 +11,7 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { height: 22, fontSize: 13, lineHeight: 18 },
     },
     { name: 'Badge glyph', selector: '.os-badge > svg', height: 12 },
   ],

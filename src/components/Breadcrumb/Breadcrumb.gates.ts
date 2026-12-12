@@ -11,6 +11,7 @@ export default {
       height: 18,
       fontSize: 13,
       lineHeight: 18,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Breadcrumb ancestor',
@@ -21,6 +22,7 @@ export default {
       fontWeight: 400,
       border: 0,
       padding: 0,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Breadcrumb current page',
@@ -31,6 +33,7 @@ export default {
       fontWeight: 480,
       border: 0,
       padding: 0,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
   ],
   keyboard: [

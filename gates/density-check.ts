@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { CONTROL_RADIUS, RADIUS_ROLE, type DensityRow, type Side, type Sides } from './density.ts';
-import type { Theme } from './env.ts';
+import type { Theme, Viewport } from './env.ts';
 
 type Sizes = Record<string, number | string>;
 
@@ -54,8 +54,10 @@ function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes 
   return out;
 }
 
-function expected(base: DensityRow, theme: Theme): Sizes {
-  const row = { ...base, ...base.themes?.[theme] };
+function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
+  const row: DensityRow = { ...base };
+  if (viewport.coarse) Object.assign(row, base.coarse);
+  Object.assign(row, base.themes?.[theme]);
   const sizes = {
     height: row.height,
     width: row.width,
@@ -93,10 +95,11 @@ export async function measureRows(
   page: Page,
   rows: readonly DensityRow[],
   theme: Theme,
+  viewport: Viewport,
 ): Promise<Measured[]> {
   const out: Measured[] = [];
   for (const row of rows) {
-    const want = expected(row, theme);
+    const want = expected(row, theme, viewport);
     if (row.color !== undefined) want.color = await tokenColor(page, row.color);
     const found = await measure(page.locator(row.selector));
     found.forEach((all, index) => {

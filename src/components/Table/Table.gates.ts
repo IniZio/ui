@@ -13,6 +13,7 @@ export default {
       lineHeight: 16,
       fontWeight: 480,
       padding: CELL_PADDING,
+      coarse: { height: 44, fontSize: 13, lineHeight: 18 },
     },
     { name: 'Table head rule', selector: '.os-table th', border: { bottom: 0 } },
     {
@@ -24,6 +25,7 @@ export default {
       fontWeight: 400,
       border: 0,
       padding: CELL_PADDING,
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     { name: 'Table xs column', selector: '.os-table th[data-width="xs"]', width: 64 },
     { name: 'Table sm column', selector: '.os-table th[data-width="sm"]', width: 96 },
@@ -33,11 +35,13 @@ export default {
       name: 'Table first row is a 36px row',
       selector: '.os-table tbody tr:first-child td',
       height: 36,
+      coarse: { height: 44 },
     },
     {
       name: 'Table truncated cell stays one row, the first row of its table',
       selector: '.os-table tbody tr:first-child td[data-truncate]',
       height: 36,
+      coarse: { height: 44 },
     },
     {
       name: 'Table id cell',
@@ -46,6 +50,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       padding: CELL_PADDING,
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Table selected row text stays ink',

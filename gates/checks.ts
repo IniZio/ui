@@ -1,4 +1,12 @@
-import { MATRIX, type Scheme, type Theme } from './env.ts';
+import {
+  MATRIX,
+  pairsAt,
+  VIEWPORTS,
+  type Scheme,
+  type Theme,
+  type Viewport,
+  type ViewportName,
+} from './env.ts';
 import { GUEST_ORDERS, type GuestOrder } from './guest.ts';
 import type { Component, Dual } from './registry.ts';
 
@@ -13,6 +21,7 @@ export const GATES = [
   'G6 density',
   'G7 keyboard',
   'G8 guest',
+  'G9 hit-area',
 ] as const;
 export type Gate = (typeof GATES)[number];
 
@@ -29,21 +38,28 @@ export const RENDERINGS = [
 ] as const;
 export type Rendering = (typeof RENDERINGS)[number];
 
-/** One thing the suite verifies. A pair of '-' means the check does not depend on theme or scheme. */
+/**
+ * One thing the suite verifies at one viewport. A pair of '-' means the check does not depend on
+ * theme or scheme.
+ */
 export type Check = {
   gate: Gate;
   component: string;
   rendering: Rendering;
   theme: Theme | '-';
   scheme: Scheme | '-';
+  viewport: ViewportName;
 };
 
-export const keyOf = (c: Check) =>
-  [c.gate, c.component, c.rendering, c.theme, c.scheme].join(' | ');
+/** A check as a spec names it. The viewport is the Playwright project that runs the spec. */
+export type CheckAt = Omit<Check, 'viewport'>;
 
-/** The tag every assertion message carries, so a red line names gate, component, rendering and pair. */
+export const keyOf = (c: Check) =>
+  [c.gate, c.component, c.rendering, c.theme, c.scheme, c.viewport].join(' | ');
+
+/** The tag every assertion message carries, so a red line names gate, component, rendering, pair and viewport. */
 export const tagOf = (c: Check) =>
-  `${c.gate} | ${c.component} | ${c.rendering} | ${c.theme}/${c.scheme}`;
+  `${c.gate} | ${c.component} | ${c.rendering} | ${c.theme}/${c.scheme} | ${c.viewport}`;
 
 export const ANNOTATION = 'check';
 
@@ -52,7 +68,7 @@ const FIRST = { theme: 'default', scheme: 'light' } as const;
 
 type At = Pick<Check, 'theme' | 'scheme'>;
 
-const make = (gate: Gate, component: string, rendering: Rendering, at: At): Check => ({
+const make = (gate: Gate, component: string, rendering: Rendering, at: At): CheckAt => ({
   gate,
   component,
   rendering,
@@ -62,7 +78,7 @@ const make = (gate: Gate, component: string, rendering: Rendering, at: At): Chec
 const renderingsOf = (c: Exclude<Component, { kind: 'broken' }>) =>
   c.kind === 'dual' ? (['react', 'html'] as const) : (['react'] as const);
 
-function pairChecks(c: Exclude<Component, { kind: 'broken' }>, at: At): Check[] {
+function pairChecks(c: Exclude<Component, { kind: 'broken' }>, at: At): CheckAt[] {
   const dual = c.kind === 'dual';
   return [
     ...(dual
@@ -75,7 +91,7 @@ function pairChecks(c: Exclude<Component, { kind: 'broken' }>, at: At): Check[] 
   ];
 }
 
-function onceChecks(c: Exclude<Component, { kind: 'broken' }>): Check[] {
+function onceChecks(c: Exclude<Component, { kind: 'broken' }>): CheckAt[] {
   const dual = c.kind === 'dual';
   const keyboard: Rendering[] = [];
   if (c.gates.keyboard)
@@ -88,21 +104,33 @@ function onceChecks(c: Exclude<Component, { kind: 'broken' }>): Check[] {
   ];
 }
 
-const forComponent = (c: Component): Check[] =>
-  c.kind === 'broken'
-    ? [make('G5 coverage', c.name, '-', NONE)]
-    : [
-        make('G5 coverage', c.name, '-', NONE),
-        ...onceChecks(c),
-        ...MATRIX.flatMap((at) => pairChecks(c, at)),
-      ];
+/** The hit-area gate measures where a finger lands, so it runs only where the pointer is coarse. */
+const hitAreaChecks = (c: Exclude<Component, { kind: 'broken' }>): CheckAt[] =>
+  renderingsOf(c).map((r) => make('G9 hit-area', c.name, r, FIRST));
+
+/** Coverage, contrast, the source checks and the keyboard do not depend on the viewport: desktop runs them. */
+function forComponent(c: Component, viewport: Viewport): CheckAt[] {
+  const desktop = viewport.name === 'desktop';
+  const coverage = desktop ? [make('G5 coverage', c.name, '-', NONE)] : [];
+  if (c.kind === 'broken') return coverage;
+  return [
+    ...coverage,
+    ...(desktop ? onceChecks(c) : []),
+    ...(viewport.coarse ? hitAreaChecks(c) : []),
+    ...pairsAt(viewport).flatMap((at) => pairChecks(c, at)),
+  ];
+}
+
+const planAt = (all: readonly Component[], viewport: Viewport): Check[] =>
+  [
+    ...(viewport.name === 'desktop' ? MATRIX.map((at) => make('G4 contrast', '-', '-', at)) : []),
+    ...all.flatMap((c) => forComponent(c, viewport)),
+    ...GUEST_ORDERS.flatMap((order) => guestChecks(order, all)),
+  ].map((check) => ({ ...check, viewport: viewport.name }));
 
 /** Every check the suite must run for these components. The specs build the same keys as they run. */
-export const plan = (all: readonly Component[]): Check[] => [
-  ...MATRIX.map((at) => make('G4 contrast', '-', '-', at)),
-  ...all.flatMap(forComponent),
-  ...GUEST_ORDERS.flatMap((order) => guestChecks(order, all)),
-];
+export const plan = (all: readonly Component[]): Check[] =>
+  VIEWPORTS.flatMap((viewport) => planAt(all, viewport));
 
 const withFixture = (all: readonly Component[]) => all.filter((c): c is Dual => c.kind === 'dual');
 
@@ -110,7 +138,7 @@ const withFixture = (all: readonly Component[]) => all.filter((c): c is Dual => 
  * One check per component with a fixture, one more for each that declares slots, one for the
  * host page and one for os.css's layers.
  */
-export const guestChecks = (order: GuestOrder, all: readonly Component[]): Check[] => {
+export const guestChecks = (order: GuestOrder, all: readonly Component[]): CheckAt[] => {
   const fixtures = withFixture(all);
   return [
     ...fixtures.map((c) => make('G8 guest', c.name, `guest ${order}`, FIRST)),

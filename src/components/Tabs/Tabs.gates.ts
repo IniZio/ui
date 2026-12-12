@@ -15,12 +15,14 @@ export default {
       fontWeight: 400,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Tab selected',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[aria-selected="true"]',
       height: 28,
       fontWeight: 400,
+      coarse: { height: 36 },
     },
     {
       name: 'Segmented track',
@@ -28,6 +30,7 @@ export default {
       height: 28,
       padding: 2,
       radius: 'sheet',
+      coarse: { height: 44 },
     },
     {
       name: 'Tab with a count',
@@ -37,6 +40,7 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Segment with a count',
@@ -45,6 +49,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Tab count',
@@ -53,6 +58,7 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
       name: 'Segment',
@@ -61,6 +67,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
   ],
   keyboard: [

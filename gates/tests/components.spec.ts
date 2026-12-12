@@ -1,8 +1,8 @@
 import { expect, test, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
 import { axeFailures } from '../axe-scan.ts';
-import type { Check } from '../checks.ts';
+import type { CheckAt } from '../checks.ts';
 import { measureRows } from '../density-check.ts';
-import { MATRIX, type Scheme, type Theme } from '../env.ts';
+import { pairsAt, viewportOf, type Scheme, type Theme, type Viewport } from '../env.ts';
 import { openOverlay } from '../overlay.ts';
 import {
   fixtureRoot,
@@ -14,13 +14,13 @@ import {
   storyRoot,
   switchStory,
 } from '../pages.ts';
-import { cellShots, expectSame, shot } from '../parity-check.ts';
+import { cellShots, differences, shot } from '../parity-check.ts';
 import { forceStates, stateProblems } from '../pseudo.ts';
-import { checked } from '../record.ts';
+import { checked, checkedList, type Mismatch } from '../record.ts';
 import { discover, gated, type Gated } from '../registry.ts';
 
-// One test per component walks all twelve theme and scheme pairs, with one story page and one
-// fixture page. Each gate that runs on a pair is its own named step, and a failure there never
+// One test per component and viewport walks the viewport's theme and scheme pairs, all twelve on
+// desktop, with one story page and one fixture page. Each gate that runs on a pair is its own named step, and a failure there never
 // stops the next pair. Chrome slows a page that is not in front, so each page is raised before use.
 const PAIR_BUDGET_MS = 25_000;
 
@@ -31,17 +31,17 @@ const once = (setup: () => Promise<void>) => {
 };
 
 const check = (
-  gate: Check['gate'],
+  gate: CheckAt['gate'],
   component: string,
-  rendering: Check['rendering'],
+  rendering: CheckAt['rendering'],
   theme: Theme,
   scheme: Scheme,
-): Check => ({ gate, component, rendering, theme, scheme });
+): CheckAt => ({ gate, component, rendering, theme, scheme });
 
 type Pair = { i: number; theme: Theme; scheme: Scheme };
 
 /** The story page. The first pair loads it; later pairs switch it, unless an open overlay needs a clean page. */
-function storySide(page: Page, c: Gated, info: TestInfo) {
+function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
   const { open, density, keyboard } = c.gates;
   const dual = c.kind === 'dual';
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
@@ -60,7 +60,7 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
       await loaded();
       if (open) await openOverlay(page, open);
     });
-    if (dual && pair.i === 0) {
+    if (dual && pair.i === 0 && viewport.name === 'desktop') {
       await checked(info, check('G3 csp-story', c.name, 'react', theme, scheme), async (tag) => {
         await loaded();
         const styled = await page
@@ -70,9 +70,9 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
       });
     }
     if (density.length > 0) {
-      await checked(info, check('G6 density', c.name, 'react', theme, scheme), async (tag) => {
+      await checkedList(info, check('G6 density', c.name, 'react', theme, scheme), async () => {
         await ready();
-        await densityRows(page, c, tag, theme);
+        return densityRows(page, c, theme, viewport);
       });
     }
     if (dual) {
@@ -106,15 +106,29 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
   return { checks, forParity };
 }
 
-async function densityRows(page: Page, c: Gated, tag: string, theme: Theme) {
-  for (const { row, index, count, got, want } of await measureRows(page, c.gates.density, theme)) {
-    const which = count > 1 ? ` (element ${index + 1} of ${count})` : '';
-    expect.soft(got, `${tag}: ${row.name}${which}`).toEqual(want);
-  }
+/** Every element whose measured sizes differ from the row's. */
+async function densityRows(
+  page: Page,
+  c: Gated,
+  theme: Theme,
+  viewport: Viewport,
+): Promise<Mismatch[]> {
+  const measured = await measureRows(page, c.gates.density, theme, viewport);
+  return measured.flatMap(({ row, index, count, got, want }) =>
+    JSON.stringify(got) === JSON.stringify(want)
+      ? []
+      : [{ label: row.name + (count > 1 ? ` (element ${index + 1} of ${count})` : ''), got, want }],
+  );
 }
 
 /** The fixture page, and the checks that need a fresh load of it for every pair. */
-function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestInfo) {
+function fixtureSide(
+  page: Page,
+  context: BrowserContext,
+  c: Gated,
+  info: TestInfo,
+  viewport: Viewport,
+) {
   const { open, states = [], density, keyboard } = c.gates;
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
   const forces = states.length > 0;
@@ -165,9 +179,9 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
       expect.soft(problems, tag).toEqual([]);
     });
     if (density.length > 0) {
-      await checked(info, check('G6 density', c.name, 'html', theme, scheme), async (tag) => {
+      await checkedList(info, check('G6 density', c.name, 'html', theme, scheme), async () => {
         await plain();
-        await densityRows(page, c, tag, theme);
+        return densityRows(page, c, theme, viewport);
       });
     }
     return plain;
@@ -198,48 +212,64 @@ for (const c of gated(await discover()).sort(
   if (!dual && density.length === 0) continue;
 
   test(`${c.name}: ${dual ? 'react and html' : 'react'}`, async ({ page, context }, info) => {
-    test.setTimeout(PAIR_BUDGET_MS * MATRIX.length);
-    const story = storySide(page, c, info);
+    const viewport = viewportOf(info);
+    const pairs = pairsAt(viewport);
+    test.setTimeout(PAIR_BUDGET_MS * pairs.length);
+    const story = storySide(page, c, info, viewport);
     const fixturePage = dual ? await context.newPage() : page;
-    const fixture = fixtureSide(fixturePage, context, c, info);
+    const fixture = fixtureSide(fixturePage, context, c, info, viewport);
     if (dual) await fixture.listen();
 
-    for (const [i, { theme, scheme }] of MATRIX.entries()) {
+    for (const [i, { theme, scheme }] of pairs.entries()) {
       const pair = { i, theme, scheme };
       await story.checks(pair);
       if (!dual) continue;
       const plain = await fixture.checks(pair);
       const forced = once(() => fixture.forced(pair, plain));
 
-      await checked(info, check('G1 parity', c.name, 'react+html', theme, scheme), async (tag) => {
+      await checkedList(info, check('G1 parity', c.name, 'react+html', theme, scheme), async () => {
+        const found: Mismatch[] = [];
+        const noteStates = async (p: Page, side: string) => {
+          const problems = await stateProblems(p, states);
+          if (problems.length > 0) found.push({ label: `${side} states`, got: problems, want: [] });
+        };
         const restore = await story.forParity(pair);
         let storyShot: Buffer;
         let storyCells: Buffer[];
         try {
           storyShot = await (open ? page : storyRoot(page)).screenshot(shot);
           storyCells = await cellShots(page, cells);
-          expect.soft(await stateProblems(page, states), `${tag}: story states`).toEqual([]);
+          await noteStates(page, 'story');
         } finally {
           await restore();
         }
         await plain();
-        expect.soft(await stateProblems(fixturePage, states), `${tag}: fixture states`).toEqual([]);
+        await noteStates(fixturePage, 'fixture');
         await forced();
         const fixtureShot = await (open ? fixturePage : fixtureRoot(fixturePage)).screenshot(shot);
         const fixtureCells = await cellShots(fixturePage, cells);
-        const label = `${c.name}__${theme}__${scheme}`;
-        const ratio = expectSame(tag, label, storyShot, fixtureShot);
-        if (ratio !== null) {
+        const label = `${c.name}__${theme}__${scheme}__${viewport.name}`;
+        const whole = differences('', label, storyShot, fixtureShot);
+        found.push(...whole.found);
+        if (whole.ratio !== null) {
           info.annotations.push({
             type: 'diff',
-            description: `${label} ${(ratio * 100).toFixed(4)}%`,
+            description: `${label} ${(whole.ratio * 100).toFixed(4)}%`,
           });
         }
-        expect.soft(fixtureCells.length, `${tag}: ${cells} count`).toBe(storyCells.length);
+        if (fixtureCells.length !== storyCells.length) {
+          found.push({
+            label: `${cells} count`,
+            got: fixtureCells.length,
+            want: storyCells.length,
+          });
+        }
         storyCells.forEach((cell, n) => {
           const other = fixtureCells[n];
-          if (other) expectSame(`${tag} cell ${n}`, `${label}__cell${n}`, cell, other);
+          if (other)
+            found.push(...differences(`cell ${n}: `, `${label}__cell${n}`, cell, other).found);
         });
+        return found;
       });
       await checked(info, check('G2 axe', c.name, 'html', theme, scheme), async (tag) => {
         await forced();
