@@ -89,6 +89,7 @@ Add a row to `<Name>.gates.ts` for every fixed size the [design language](design
 
 - A row measures every element its selector finds. One element that differs fails the row, and the message says which one.
 - `border` and `padding` take one number for all four sides. They also take an object that names only the sides that matter, such as `border: { bottom: 2 }` for the rule under table column heads.
+- `onTop: true` checks that nothing painted later covers the centre of each element, such as the tick drawn over a checkbox. It hit-tests the centre with the element taking hits for the test.
 - A selector must contain the component's class, such as `.os-input[data-size="md"]`. A bare `[data-size="md"]` also matches a component nested in the story.
 - A selector that must skip some elements says so, such as `.os-icon[data-glyph="bell"]:not(.specimen-zoom *)`.
 

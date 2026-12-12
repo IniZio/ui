@@ -50,6 +50,12 @@ export default {
       color: 'on-ink',
     },
     {
+      name: 'Checkbox tick and dash are drawn over the box, under a finger too',
+      selector:
+        '.os-checkbox-input:checked:not([data-indeterminate]) ~ .os-checkbox-tick, .os-checkbox-input[data-indeterminate] ~ .os-checkbox-dash',
+      onTop: true,
+    },
+    {
       name: 'Checkbox disabled label',
       selector: 'label.os-checkbox:has([data-state="disabled"])',
       color: 'disabled',

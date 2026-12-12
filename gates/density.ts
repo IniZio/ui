@@ -73,6 +73,8 @@ export type DensityRow = {
   radius?: keyof typeof RADIUS_ROLE;
   /** The --os-* token, without its prefix, whose colour the element's text colour must be. */
   color?: string;
+  /** Nothing the page paints later covers the element's centre, as for a glyph drawn over a control. */
+  onTop?: true;
 };
 
 /** An interactive element exempt from the 44 by 44 hit area, such as a link inside a sentence. */
