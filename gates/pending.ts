@@ -109,14 +109,6 @@ export const PENDING: readonly Pending[] = [
     reason: 'a select is 44 under touch, as a field; it reads the 36 control height',
   },
   {
-    gate: 'G6 density',
-    component: 'Sidebar',
-    viewports: ['phone'],
-    renderings: ['html'],
-    reason:
-      'at phone width the fixture squeezes the sidebar and the rail; the drawer is a later slice',
-  },
-  {
     gate: 'G1 parity',
     component: 'Tooltip',
     viewports: ['phone'],
