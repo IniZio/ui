@@ -24,7 +24,7 @@
     min-height: 0;
   }
   .root[data-sidebar] .body {
-    grid-template-columns: var(--os-w-sidebar) minmax(0, 1fr);
+    grid-template-columns: auto minmax(0, 1fr);
   }
   .side {
     min-height: 0;

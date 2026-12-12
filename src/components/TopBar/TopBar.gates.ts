@@ -9,6 +9,22 @@ export default {
   density: [
     { name: 'TopBar bar', selector: '.os-top-bar-inner', height: 48 },
     {
+      name: 'TopBar pane bar',
+      selector: '.os-top-bar[data-variant="pane"]',
+      height: 48,
+    },
+    {
+      name: 'TopBar pane bar padding',
+      selector: '.os-top-bar[data-variant="pane"] .os-top-bar-inner',
+      padding: { left: 10, right: 16, top: 0, bottom: 0 },
+    },
+    {
+      name: 'TopBar pane toggle',
+      selector: '.os-top-bar-start .os-icon-button',
+      height: 28,
+      width: 28,
+    },
+    {
       name: 'TopBar brand',
       selector: '.os-top-bar-brand',
       fontSize: 13,
@@ -50,5 +66,5 @@ export default {
     { name: 'the previous label hides', expect: { hidden: notificationsTip } },
     { name: 'Escape hides the label', do: [{ press: 'Escape' }], expect: { hidden: moreTip } },
   ],
-  slots: ['.os-top-bar-brand', '.os-top-bar-end'],
+  slots: ['.os-top-bar-brand', '.os-top-bar-start', '.os-top-bar-end'],
 } satisfies ComponentGates;
