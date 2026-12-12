@@ -162,6 +162,13 @@
       width: 100%;
       opacity: 0;
     }
+    @media (pointer: coarse) {
+      .end > [class~='os-input-group']:has(> input[type='search']):not(:focus-within) > input {
+        inset: calc((var(--os-h-control) - var(--os-hit)) / 2);
+        width: var(--os-hit);
+        height: var(--os-hit);
+      }
+    }
     .end
       > [class~='os-input-group']:has(> input[type='search']):not(:focus-within)
       > :not(input, :first-child) {

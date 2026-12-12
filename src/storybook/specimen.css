@@ -262,6 +262,10 @@
   gap: 8px;
 }
 
+.os-save-bar + .specimen-buttons {
+  margin-top: 8px;
+}
+
 .specimen-px-14 {
   --os-glyph: 14px;
 }
