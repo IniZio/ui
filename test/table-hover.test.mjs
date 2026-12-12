@@ -4,10 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const css = await readFile(
-  fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
-  'utf8',
-);
+const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
 
 const ROWS = [
   ['plain', ''],

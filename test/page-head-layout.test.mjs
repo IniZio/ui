@@ -4,10 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
 
-const css = await readFile(
-  fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
-  'utf8',
-);
+const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
 const fixture = await readFile(
   new URL('../src/components/PageHead/PageHead.html', import.meta.url),
   'utf8',
