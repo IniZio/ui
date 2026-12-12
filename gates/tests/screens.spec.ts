@@ -18,7 +18,6 @@ test('Screens: the Storybook index lists the screen stories', () => {
   expect(screens.length).toBeGreaterThan(0);
 });
 
-// One page per screen: the first scheme loads the story and the next switches it, as the component gates do.
 for (const screen of screens) {
   const overlay = screen.tags?.includes('overlay') ?? false;
   test(`Screens axe: ${screen.id} default`, async ({ page }) => {
