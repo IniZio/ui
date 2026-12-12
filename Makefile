@@ -27,6 +27,7 @@ storybook: build
 
 storybook-build: build
 	pnpm storybook-build
+	node scripts/check-built-paths.mjs storybook-static
 
 check-public-api: build
 	node scripts/public-api.mjs check
