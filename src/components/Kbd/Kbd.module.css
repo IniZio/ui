@@ -6,8 +6,8 @@
     align-items: center;
     justify-content: center;
     box-sizing: border-box;
-    min-width: 20px;
-    height: 20px;
+    min-width: var(--os-h-key);
+    height: var(--os-h-key);
     padding: 0 5px;
     border: 0;
     border-radius: var(--os-radius-mark);
@@ -31,6 +31,10 @@
   }
   :where([aria-disabled='true'], [data-disabled]) .root {
     color: var(--os-disabled);
+  }
+  :where([role='menu']) .root:not([data-variant='plain']) {
+    padding: 0 4px;
+    font-size: 11px;
   }
   .root + .root {
     margin-inline-start: 2px;

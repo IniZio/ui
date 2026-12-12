@@ -5,7 +5,7 @@ export default {
     {
       name: 'Icon glyph',
       selector: '.os-icon[data-glyph="bell"]:not(.specimen-zoom *)',
-      height: 16,
+      height: 14,
     },
   ],
   parityCells: '.specimen-cell',

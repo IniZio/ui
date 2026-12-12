@@ -28,7 +28,7 @@ export default {
     {
       name: 'Sheet foot',
       selector: '.os-sheet-foot',
-      height: 57,
+      height: 53,
       padding: { top: 12, right: 20, bottom: 12, left: 20 },
     },
   ],

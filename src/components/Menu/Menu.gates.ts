@@ -73,9 +73,9 @@ export default {
     {
       name: 'Menu item',
       selector: '.os-menu-item',
-      height: 32,
+      height: 28,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       radius: 'mark',
     },
     {
@@ -83,7 +83,7 @@ export default {
       selector: '.os-menu-heading',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 500,
+      fontWeight: 510,
     },
   ],
   open: { activate: trigger, shows: menu },

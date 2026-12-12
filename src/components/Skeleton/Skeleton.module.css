@@ -33,17 +33,17 @@
     border-radius: var(--os-radius-control);
   }
   .root[data-variant='circle'] {
-    width: 28px;
-    height: 28px;
+    width: var(--os-size-avatar-md);
+    height: var(--os-size-avatar-md);
     border-radius: var(--os-radius-full);
   }
   .root[data-variant='circle'][data-size='sm'] {
-    width: 24px;
-    height: 24px;
+    width: var(--os-size-avatar-sm);
+    height: var(--os-size-avatar-sm);
   }
   .root[data-variant='circle'][data-size='lg'] {
-    width: 36px;
-    height: 36px;
+    width: var(--os-size-avatar-lg);
+    height: var(--os-size-avatar-lg);
   }
   @media (prefers-reduced-motion: no-preference) {
     .root {

@@ -7,7 +7,7 @@
     min-height: var(--os-h-control);
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     font-weight: 400;
     cursor: default;
     user-select: none;
@@ -18,8 +18,8 @@
   .track {
     display: inline-grid;
     flex: none;
-    width: 32px;
-    height: 18px;
+    width: 28px;
+    height: 16px;
     transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -46,7 +46,7 @@
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
-    line-height: 18px;
+    line-height: var(--os-lh-small);
     font-weight: 400;
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
@@ -77,8 +77,8 @@
   .thumb {
     align-self: center;
     justify-self: start;
-    width: 14px;
-    height: 14px;
+    width: 12px;
+    height: 12px;
     margin-inline-start: 2px;
     border-radius: var(--os-radius-full);
     background: var(--os-knob);
@@ -87,10 +87,10 @@
     transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   .input:checked ~ .thumb {
-    transform: translateX(14px);
+    transform: translateX(12px);
   }
   .input:checked ~ .thumb:dir(rtl) {
-    transform: translateX(-14px);
+    transform: translateX(-12px);
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {

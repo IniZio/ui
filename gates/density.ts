@@ -12,14 +12,14 @@ export const CONTROL_RADIUS = {
   workflow: 6,
 } as const;
 
-/** Radius by role, from the control radius: checkboxes and marks take 2px off, sheets add 2, dialogs 8, flat sheets have none. */
+/** Radius by role, from the control radius: checkboxes take 3px off, marks 2px, sheets add 2, panes and dialogs 6, flat sheets have none. */
 export const RADIUS_ROLE = {
-  check: (control: number) => control - 2,
+  check: (control: number) => control - 3,
   mark: (control: number) => control - 2,
   control: (control: number) => control,
   sheet: (control: number) => control + 2,
   pane: (control: number) => control + 6,
-  modal: (control: number) => control + 8,
+  modal: (control: number) => control + 6,
   flat: () => 0,
 } as const;
 

@@ -7,20 +7,20 @@ const moreTip: ByRole = { role: 'tooltip', name: 'More' };
 
 export default {
   density: [
-    { name: 'TopBar bar', selector: '.os-top-bar-inner', height: 52 },
+    { name: 'TopBar bar', selector: '.os-top-bar-inner', height: 48 },
     {
       name: 'TopBar brand',
       selector: '.os-top-bar-brand',
-      fontSize: 14,
-      lineHeight: 20,
-      fontWeight: 600,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 510,
     },
     {
       name: 'TopBar link',
       selector: '.os-top-bar-link[data-state="rest"]',
-      height: 32,
+      height: 28,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       fontWeight: 450,
       border: 0,
       radius: 'control',
@@ -28,9 +28,9 @@ export default {
     {
       name: 'TopBar current link',
       selector: '.os-top-bar-link[aria-current="page"]',
-      height: 32,
+      height: 28,
       fontSize: 13,
-      lineHeight: 20,
+      lineHeight: 18,
       fontWeight: 450,
       radius: 'control',
     },

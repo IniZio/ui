@@ -20,7 +20,7 @@ export default {
     {
       name: 'Separator vertical',
       selector: '.os-separator[data-orientation="vertical"][data-rank="line"]',
-      height: 32,
+      height: 28,
     },
   ],
   parityCells: '.specimen-cell',

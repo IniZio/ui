@@ -226,12 +226,12 @@
     );
 
     /* ---- geometry: 6 controls, 8 menus and cards, 12 the pane, 14 a dialog ---- */
-    --os-radius-check: 4px;
+    --os-radius-check: 3px;
     --os-radius-mark: 4px;
     --os-radius-control: 6px;
     --os-radius-sheet: 8px;
     --os-radius-pane: 12px;
-    --os-radius-modal: 14px;
+    --os-radius-modal: 12px;
     --os-radius-full: 999px;
     --os-space-1: 4px;
     --os-space-2: 8px;
@@ -241,15 +241,29 @@
     --os-space-6: 24px;
     --os-space-7: 32px;
     --os-space-8: 40px;
-    --os-h-control: 32px;
-    --os-h-control-sm: 28px;
+    --os-h-control: 28px;
+    --os-h-control-sm: 24px;
+    --os-h-field: 32px;
+    --os-pad-control: 10px;
     --os-h-row: 36px;
-    --os-h-head: 32px;
+    --os-h-head: 28px;
     --os-h-pane-head: 48px;
-    --os-h-title-bar: 52px;
-    --os-w-sidebar: 232px;
-    --os-glyph: 16px;
-    --os-h-meter: 4px;
+    --os-h-title-bar: 48px;
+    --os-h-toolbar: 40px;
+    --os-h-nav: 28px;
+    --os-h-menu-item: 28px;
+    --os-h-badge: 20px;
+    --os-h-key: 18px;
+    --os-size-avatar-sm: 20px;
+    --os-size-avatar-md: 24px;
+    --os-size-avatar-lg: 32px;
+    --os-w-sidebar: 220px;
+    --os-pad-side: 8px;
+    --os-pad-pane: 16px;
+    --os-pad-dialog: 20px;
+    --os-gap-section: 8px;
+    --os-glyph: 14px;
+    --os-h-meter: 5px;
 
     /* ---- type: 13/20 at half weights; headings tracked tighter as they grow ---- */
     --os-font-text: var(--k-font-text);
@@ -259,14 +273,15 @@
     --os-lh-body: 20px;
     --os-text-small: 12px;
     --os-lh-small: 16px;
+    --os-lh-row: 18px;
     --os-text-label: 13px;
-    --os-lh-label: 20px;
-    --os-text-section: 14px;
-    --os-lh-section: 20px;
+    --os-lh-label: var(--os-lh-row);
+    --os-text-section: 13px;
+    --os-lh-section: var(--os-lh-row);
     --os-tracking-section: -0.01em;
     --os-text-heading: 16px;
     --os-lh-heading: 24px;
-    --os-text-title: calc(20px + 4px * var(--k-title-serif));
+    --os-text-title: calc(18px + 4px * var(--k-title-serif));
     --os-lh-title: 28px;
     --os-tracking-title: calc(-0.02em + 0.008em * var(--k-title-serif));
     --os-text-display: calc(28px + 6px * var(--k-title-serif));
@@ -274,7 +289,7 @@
     --os-text-number: 28px;
     --os-lh-number: 32px;
     --os-weight-ui: 450;
-    --os-weight-strong: 500;
+    --os-weight-strong: 510;
     --os-weight-head: 600;
     --os-weight-title: calc(600 - 100 * var(--k-title-serif));
 

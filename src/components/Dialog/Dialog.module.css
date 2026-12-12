@@ -41,7 +41,7 @@
     margin: auto;
     width: min(440px, calc(100vw - 32px));
     height: fit-content;
-    padding: 20px;
+    padding: var(--os-pad-dialog);
     border: 0;
     border-radius: var(--os-radius-modal);
     background: var(--os-float);

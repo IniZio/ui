@@ -16,16 +16,16 @@ export default {
     {
       name: 'Composer text area',
       selector: '.os-composer-input',
-      fontSize: 14,
+      fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
       border: 0,
-      padding: { top: 14, right: 14, left: 14 },
+      padding: { top: 12, right: 12, left: 12 },
     },
     {
       name: 'Composer foot',
       selector: '.os-composer-foot',
-      padding: { top: 4, right: 8, bottom: 8, left: 8 },
+      padding: { top: 2, right: 6, bottom: 6, left: 6 },
     },
   ],
   keyboard: [

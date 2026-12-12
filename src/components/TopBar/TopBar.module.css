@@ -10,13 +10,13 @@
     align-items: center;
     gap: 16px;
     height: var(--os-h-title-bar);
-    padding-inline: 22px;
+    padding-inline: var(--os-pad-pane);
   }
   .brand {
     margin-right: 8px;
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
-    font-weight: var(--os-weight-head);
+    font-weight: var(--os-weight-strong);
     white-space: nowrap;
   }
   .nav {
@@ -27,12 +27,12 @@
     display: inline-flex;
     align-items: center;
     height: var(--os-h-control);
-    padding: 0 10px;
+    padding: 0 var(--os-pad-control);
     border-radius: var(--os-radius-control);
     color: var(--os-muted);
     font-weight: var(--os-weight-ui);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     text-decoration: none;
     white-space: nowrap;
     transition:

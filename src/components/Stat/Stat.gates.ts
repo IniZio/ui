@@ -6,8 +6,8 @@ export default {
       name: 'Stat label',
       selector: '.os-stat-label',
       fontSize: 13,
-      lineHeight: 20,
-      fontWeight: 500,
+      lineHeight: 18,
+      fontWeight: 510,
     },
     {
       name: 'Stat value',
@@ -28,7 +28,7 @@ export default {
       selector: '.os-stat-delta',
       fontSize: 12,
       lineHeight: 16,
-      fontWeight: 500,
+      fontWeight: 510,
     },
     {
       name: 'Stat bare draws no box',
@@ -40,7 +40,7 @@ export default {
       name: 'Stat sheet',
       selector: '.os-stat[data-sheet]',
       border: 0,
-      padding: 20,
+      padding: 16,
       radius: 'sheet',
     },
   ],

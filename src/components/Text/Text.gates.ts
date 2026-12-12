@@ -22,7 +22,7 @@ export default {
     {
       name: 'Text strong weight',
       selector: '.os-text[data-weight="strong"]',
-      fontWeight: 500,
+      fontWeight: 510,
     },
     {
       name: 'Text truncated line is one line',

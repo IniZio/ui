@@ -6,8 +6,8 @@ export default {
       name: 'Field label',
       selector: '.os-field-label',
       fontSize: 13,
-      lineHeight: 20,
-      fontWeight: 500,
+      lineHeight: 18,
+      fontWeight: 510,
     },
     {
       name: 'Field label beside a one-line control',
@@ -17,19 +17,19 @@ export default {
     {
       name: 'Field group label on the line of its first option',
       selector: '.os-field[data-group] > .os-field-label',
-      height: 20,
+      height: 18,
     },
     {
       name: 'Field help',
       selector: '.os-field-help',
       fontSize: 12,
-      lineHeight: 18,
+      lineHeight: 16,
     },
     {
       name: 'Field error',
       selector: '.os-field-error',
       fontSize: 12,
-      lineHeight: 18,
+      lineHeight: 16,
     },
   ],
   slots: ['.os-field'],

@@ -11,17 +11,17 @@
     box-shadow: var(--os-shadow-field);
     color: var(--os-text);
     font-size: var(--os-text-body);
-    line-height: var(--os-lh-body);
+    line-height: var(--os-lh-row);
     transition: box-shadow var(--os-dur-state) var(--os-ease);
-    height: var(--os-h-control);
-    padding: 0 10px;
+    height: var(--os-h-field);
+    padding: 0 var(--os-pad-control);
   }
   .root::placeholder {
     color: var(--os-icon);
     opacity: 1;
   }
   .root[data-size='sm'] {
-    height: var(--os-h-control-sm);
+    height: var(--os-h-control);
   }
   .root:hover {
     box-shadow: var(--os-shadow-field-hover);
