@@ -62,7 +62,7 @@ export const TONE: Record<RunStatus, StatusTone> = {
   running: 'run',
   queued: 'info',
   canceled: 'neutral',
-  waiting: 'warn',
+  waiting: 'wait',
 };
 
 const PRIORITY_GLYPH = ['pr-0', 'pr-1', 'pr-2', 'pr-3'] as const;

@@ -17,6 +17,11 @@ export default {
       coarse: { height: 16 },
     },
     {
+      name: 'Status wait mark is muted',
+      selector: '.os-status[data-tone="wait"] > svg',
+      color: 'muted',
+    },
+    {
       name: 'Status bad mark on a selected row keeps its tone',
       selector: '[data-selected] .os-status[data-tone="bad"] > svg',
       color: 'bad',

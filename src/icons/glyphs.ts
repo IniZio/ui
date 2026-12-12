@@ -281,6 +281,10 @@ export const GLYPHS = {
     body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 6.75A5.25 5.25 0 0 1 12 17.25z" fill="currentColor" stroke="none"/>',
     source: 'own',
   },
+  'status-wait': {
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 7.5v5l3 1.8"/>',
+    source: 'own',
+  },
   'status-warn': {
     body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 7.5v5l3 1.8"/>',
     source: 'own',
