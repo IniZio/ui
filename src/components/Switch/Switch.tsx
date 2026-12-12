@@ -10,10 +10,18 @@ export type SwitchProps = Omit<ComponentProps<'input'>, 'type' | 'size' | 'role'
 };
 
 /** A native checkbox with the switch role, drawn as a track and a square thumb. className goes to the label, other props to the input. Children become the label text. */
-export function Switch({ description, track = 'start', children, className, ...rest }: SwitchProps) {
+export function Switch({
+  description,
+  track = 'start',
+  children,
+  className,
+  ...rest
+}: SwitchProps) {
   const descriptionId = useId();
   return (
-    <label className={cx(s.root, className)} data-description={description ? '' : undefined}
+    <label
+      className={cx(s.root, className)}
+      data-description={description ? '' : undefined}
       data-track={track === 'end' ? 'end' : undefined}
     >
       <span className={s.track}>
