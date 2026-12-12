@@ -1,6 +1,7 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
 import { useRef, type ComponentProps, type ReactNode } from 'react';
 import { useInstant } from '../../motion';
+import { Kbd } from '../Kbd';
 import s from './Dialog.module.css';
 
 export type DialogProps = {
@@ -18,6 +19,8 @@ export type DialogProps = {
   actions: ReactNode;
   /** A DialogTrigger that opens the dialog and gets focus back when it closes. */
   trigger?: ReactNode;
+  /** Shows "Esc to cancel" at the start of the action row. A touch screen has no Esc key, so it is hidden there. */
+  hint?: boolean;
 };
 
 /** Modal dialog with a title, text and an action row. Built on Base UI. */
@@ -29,6 +32,7 @@ export function Dialog({
   children,
   actions,
   trigger,
+  hint = false,
 }: DialogProps) {
   const popup = useRef<HTMLDivElement>(null);
   const instant = useInstant(open) ? '' : undefined;
@@ -46,7 +50,14 @@ export function Dialog({
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
           {children ? <div className={s.body}>{children}</div> : null}
-          <div className={s.actions}>{actions}</div>
+          <div className={s.actions}>
+            {hint ? (
+              <span className={s.hint} aria-hidden="true">
+                <Kbd>Esc</Kbd> to cancel
+              </span>
+            ) : null}
+            {actions}
+          </div>
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>

@@ -17,10 +17,12 @@ const meta = {
       </>
     ),
     trigger: <DialogTrigger render={<Button />}>Delete project</DialogTrigger>,
+    hint: true,
     onOpenChange: () => {},
   },
   argTypes: {
     open: { control: 'boolean' },
+    hint: { control: 'boolean' },
     title: { control: 'text' },
     text: { control: 'text' },
     actions: { control: false },

@@ -366,6 +366,7 @@ function NewRun({ defaultOpen }: { defaultOpen: boolean }) {
       open={open}
       onOpenChange={setOpen}
       title="New run"
+      hint
       text="Runs the selected suite against a branch. Results arrive in your inbox when it finishes."
       trigger={
         <DialogTrigger

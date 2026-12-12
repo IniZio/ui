@@ -41,6 +41,7 @@ os-composer-start
 os-dialog-actions
 os-dialog-backdrop
 os-dialog-body
+os-dialog-hint
 os-dialog-popup
 os-dialog-text
 os-dialog-title
