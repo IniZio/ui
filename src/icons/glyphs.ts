@@ -1,100 +1,323 @@
 /**
- * Every glyph, drawn on a 16 grid. body is the SVG markup inside the 0 0 16 16 viewBox.
- * A filled glyph is painted with fill and no stroke; any other glyph is a round stroke, 1.1667 wide, set by Icon.
- * The React Icon and the dist/icons.svg sprite both render glyphMarkup, so they draw the same.
+ * Every glyph, drawn on one GRID square and stroked STROKE wide with round caps and joins, set by Icon.
+ * A mark that is filled says so in its body and fills with currentColor. source names where the path data comes from.
+ * The React Icon and the dist/icons.svg sprite both render body, so they draw the same.
  */
-export type Glyph = { body: string; filled: boolean };
+export const GRID = 24;
+export const STROKE = 1.75;
+
+export type GlyphSource = 'lucide' | 'own';
+export type Glyph = { body: string; source: GlyphSource };
 
 export const GLYPHS = {
-  alert: { body: '<path d="M8 2 1.5 13.5h13zM8 6.5v3M8 11.5h.01"/>', filled: false },
-  'arrow-down': { body: '<path d="M8 3v10M4 9l4 4 4-4"/>', filled: false },
-  'arrow-up': { body: '<path d="M8 13V3M4 7l4-4 4 4"/>', filled: false },
-  bell: { body: '<path d="M4 7a4 4 0 0 1 8 0v3l1.5 2h-11L4 10zM6.5 14h3"/>', filled: false },
-  box: { body: '<path d="M2 5l6-3 6 3v6l-6 3-6-3zM2 5l6 3 6-3M8 8v6"/>', filled: false },
-  'chevron-down': { body: '<path d="M4 6l4 4 4-4"/>', filled: false },
-  'chevron-left': { body: '<path d="M9.5 4 5.5 8l4 4"/>', filled: false },
-  'chevron-right': { body: '<path d="M6.5 4l4 4-4 4"/>', filled: false },
-  'chevron-up-down': { body: '<path d="M5 6l3-3 3 3M5 10l3 3 3-3"/>', filled: false },
-  close: { body: '<path d="M4 4l8 8M12 4l-8 8"/>', filled: false },
+  alert: {
+    body: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+    source: 'lucide',
+  },
+  archive: {
+    body: '<rect x="3" y="4" width="18" height="4.5" rx="1"/><path d="M5 8.5V19a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8.5M10 13h4"/>',
+    source: 'lucide',
+  },
+  'arrow-down': { body: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>', source: 'lucide' },
+  'arrow-right': { body: '<path d="M5 12h14"/><path d="m13 6 6 6-6 6"/>', source: 'lucide' },
+  'arrow-up': { body: '<path d="m5 12 7-7 7 7"/><path d="M12 19V5"/>', source: 'lucide' },
+  'arrow-up-down': {
+    body: '<path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/>',
+    source: 'lucide',
+  },
+  'at-sign': {
+    body: '<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',
+    source: 'lucide',
+  },
+  bell: {
+    body: '<path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>',
+    source: 'lucide',
+  },
+  'book-open': {
+    body: '<path d="M12 5v16"/><path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z"/>',
+    source: 'lucide',
+  },
+  bot: {
+    body: '<path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/>',
+    source: 'lucide',
+  },
+  box: {
+    body: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+    source: 'lucide',
+  },
+  calendar: {
+    body: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    source: 'lucide',
+  },
+  'chevron-down': { body: '<path d="m6 9 6 6 6-6"/>', source: 'lucide' },
+  'chevron-left': { body: '<path d="m15 18-6-6 6-6"/>', source: 'lucide' },
+  'chevron-right': { body: '<path d="m9 18 6-6-6-6"/>', source: 'lucide' },
+  'chevron-up': { body: '<path d="m6 15 6-6 6 6"/>', source: 'lucide' },
+  'chevron-up-down': {
+    body: '<path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>',
+    source: 'lucide',
+  },
+  'circle-alert': {
+    body: '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>',
+    source: 'lucide',
+  },
+  'circle-check': {
+    body: '<circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/>',
+    source: 'lucide',
+  },
+  'circle-dashed': {
+    body: '<path d="M10.1 2.182a10 10 0 0 1 3.8 0"/><path d="M13.9 21.818a10 10 0 0 1-3.8 0"/><path d="M17.609 3.721a10 10 0 0 1 2.69 2.7"/><path d="M2.182 13.9a10 10 0 0 1 0-3.8"/><path d="M20.279 17.609a10 10 0 0 1-2.7 2.69"/><path d="M21.818 10.1a10 10 0 0 1 0 3.8"/><path d="M3.721 6.391a10 10 0 0 1 2.7-2.69"/><path d="M6.391 20.279a10 10 0 0 1-2.69-2.7"/>',
+    source: 'lucide',
+  },
+  'circle-dot': {
+    body: '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="12" r="10"/>',
+    source: 'lucide',
+  },
+  'circle-help': {
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M9.3 9.4a2.8 2.8 0 0 1 5.4 1c0 1.8-2.7 2.3-2.7 4"/><path d="M12 17.6h.01"/>',
+    source: 'lucide',
+  },
+  'circle-x': {
+    body: '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
+    source: 'lucide',
+  },
+  clock: { body: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', source: 'lucide' },
+  close: { body: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', source: 'lucide' },
+  columns: {
+    body: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.2 4v16M14.8 4v16"/>',
+    source: 'lucide',
+  },
   copy: {
-    body: '<rect x="5.5" y="5.5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 10.5c-.8 0-1.5-.7-1.5-1.5V3.5C2 2.7 2.7 2 3.5 2H9c.8 0 1.5.7 1.5 1.5"/>',
-    filled: false,
+    body: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    source: 'lucide',
   },
-  dots: { body: '<path d="M3.5 8h.01M8 8h.01M12.5 8h.01" stroke-width="2.2"/>', filled: false },
-  download: { body: '<path d="M8 2.75v7.75M5 7.5l3 3 3-3M2.75 10v3.25h10.5V10"/>', filled: false },
+  'corner-down-left': {
+    body: '<path d="M20 4v7a4 4 0 0 1-4 4H4"/><path d="m9 10-5 5 5 5"/>',
+    source: 'lucide',
+  },
+  dots: {
+    body: '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>',
+    source: 'lucide',
+  },
+  download: {
+    body: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/>',
+    source: 'lucide',
+  },
   'external-link': {
-    body: '<path d="M9.5 2.5h4v4M13.5 2.5 7.5 8.5M11.5 9.5v4h-9v-9h4"/>',
-    filled: false,
+    body: '<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
+    source: 'lucide',
   },
-  folder: { body: '<path d="M2 3.5h4.25L7.5 5H14v7.5H2z"/>', filled: false },
-  funnel: { body: '<path d="M2.5 3.5h11l-4.25 5v4l-2.5 1.25V8.5z"/>', filled: false },
+  eye: {
+    body: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
+    source: 'lucide',
+  },
+  'file-text': {
+    body: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    source: 'lucide',
+  },
+  folder: {
+    body: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    source: 'lucide',
+  },
+  funnel: { body: '<path d="M3.5 5h17l-6.5 7.6V19l-4-2v-4.4z"/>', source: 'lucide' },
+  gauge: {
+    body: '<path d="m12 15.25 3.5-3.5"/><path d="M3.8 18.75a9.25 9.25 0 1 1 16.4 0"/>',
+    source: 'lucide',
+  },
+  'git-branch': {
+    body: '<path d="M15 6a9 9 0 0 0-9 9V3"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/>',
+    source: 'lucide',
+  },
+  'git-commit': {
+    body: '<circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/>',
+    source: 'lucide',
+  },
+  globe: {
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 2.75c-2.6 2.3-3.9 5.4-3.9 9.25s1.3 6.95 3.9 9.25c2.6-2.3 3.9-5.4 3.9-9.25S14.6 5.05 12 2.75z"/><path d="M2.75 12h18.5"/>',
+    source: 'lucide',
+  },
+  hash: {
+    body: '<line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/>',
+    source: 'lucide',
+  },
   history: {
-    body: '<path d="M2.5 8a5.5 5.5 0 1 0 1.7-4M2.5 2.75V5.5H5.25M8 5v3.25l2 1.25"/>',
-    filled: false,
+    body: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>',
+    source: 'lucide',
   },
-  'message-square': { body: '<path d="M2.5 3.5h11v7.5H7l-3 2.5V11H2.5z"/>', filled: false },
-  minus: { body: '<path d="M4 8h8" stroke-width="2"/>', filled: false },
+  inbox: {
+    body: '<polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+    source: 'lucide',
+  },
+  'key-round': {
+    body: '<path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+    source: 'lucide',
+  },
+  keyboard: {
+    body: '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',
+    source: 'lucide',
+  },
+  'layout-dashboard': {
+    body: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+    source: 'lucide',
+  },
+  link: {
+    body: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    source: 'lucide',
+  },
+  list: {
+    body: '<path d="M8.5 6H20M8.5 12H20M8.5 18H20"/><path d="M4 6h.01M4 12h.01M4 18h.01"/>',
+    source: 'lucide',
+  },
+  'list-filter': {
+    body: '<path d="M2 5h20"/><path d="M6 12h12"/><path d="M9 19h6"/>',
+    source: 'lucide',
+  },
+  loader: {
+    body: '<path d="M12 2v4"/><path d="m16.2 7.8 2.9-2.9"/><path d="M18 12h4"/><path d="m16.2 16.2 2.9 2.9"/><path d="M12 18v4"/><path d="m4.9 19.1 2.9-2.9"/><path d="M2 12h4"/><path d="m4.9 4.9 2.9 2.9"/>',
+    source: 'lucide',
+  },
+  lock: {
+    body: '<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    source: 'lucide',
+  },
+  'log-out': {
+    body: '<path d="M9 20.5H5.5a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2H9"/><path d="m16 16.5 4.5-4.5L16 7.5M20.5 12H9"/>',
+    source: 'lucide',
+  },
+  mail: {
+    body: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
+    source: 'lucide',
+  },
+  'message-circle': {
+    body: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5l-4.6 1 1-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
+    source: 'lucide',
+  },
+  'message-square': {
+    body: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
+    source: 'lucide',
+  },
+  minus: { body: '<path d="M5 12h14"/>', source: 'lucide' },
+  'panel-left': {
+    body: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    source: 'lucide',
+  },
   paperclip: {
-    body: '<path d="M12.5 7.5 8 12a3 3 0 0 1-4.25-4.25l5-5a2 2 0 0 1 2.85 2.85l-5 5a1 1 0 0 1-1.4-1.4L9.5 5"/>',
-    filled: false,
+    body: '<path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/>',
+    source: 'lucide',
   },
   pause: {
-    body: '<rect x="3.5" y="2.5" width="3" height="11" rx="0.75"/><rect x="9.5" y="2.5" width="3" height="11" rx="0.75"/>',
-    filled: false,
+    body: '<rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/>',
+    source: 'lucide',
   },
-  play: { body: '<path d="M5 3.25v9.5L12.5 8z"/>', filled: false },
-  plus: { body: '<path d="M8 3v10M3 8h10"/>', filled: false },
+  pencil: {
+    body: '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m14.5 7.5 3 3"/>',
+    source: 'lucide',
+  },
+  play: {
+    body: '<path d="M4.5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 4.5 19z"/>',
+    source: 'lucide',
+  },
+  plus: { body: '<path d="M5 12h14"/><path d="M12 5v14"/>', source: 'lucide' },
+  'pr-0': { body: '<path d="M4 12h3.5M10.25 12h3.5M16.5 12h3.5"/>', source: 'own' },
+  'pr-1': {
+    body: '<g fill="currentColor" stroke="none"><rect x="3" y="13.5" width="4.5" height="6" rx="1"/><rect x="9.75" y="9" width="4.5" height="10.5" rx="1" opacity=".3"/><rect x="16.5" y="4.5" width="4.5" height="15" rx="1" opacity=".3"/></g>',
+    source: 'own',
+  },
+  'pr-2': {
+    body: '<g fill="currentColor" stroke="none"><rect x="3" y="13.5" width="4.5" height="6" rx="1"/><rect x="9.75" y="9" width="4.5" height="10.5" rx="1"/><rect x="16.5" y="4.5" width="4.5" height="15" rx="1" opacity=".3"/></g>',
+    source: 'own',
+  },
+  'pr-3': {
+    body: '<g fill="currentColor" stroke="none"><rect x="3" y="13.5" width="4.5" height="6" rx="1"/><rect x="9.75" y="9" width="4.5" height="10.5" rx="1"/><rect x="16.5" y="4.5" width="4.5" height="15" rx="1"/></g>',
+    source: 'own',
+  },
   refresh: {
-    body: '<path d="M2.5 8a5.5 5.5 0 1 0 5.5-5.5 6 6 0 0 0-4.2 1.8L2.5 5.3"/><path d="M2.5 2.3v3h3"/>',
-    filled: false,
+    body: '<path d="M20 11a8 8 0 0 0-14-4.5L4 9"/><path d="M4 4v5h5"/><path d="M4 13a8 8 0 0 0 14 4.5L20 15"/><path d="M20 20v-5h-5"/>',
+    source: 'lucide',
   },
-  search: { body: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5l3.5 3.5"/>', filled: false },
+  'rotate-ccw': {
+    body: '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+    source: 'lucide',
+  },
+  search: { body: '<path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/>', source: 'lucide' },
   settings: {
-    body: '<path d="M14.60 8.00L14.50 8.43L14.19 8.81L13.44 9.08L12.69 9.26L12.34 9.47L12.16 9.72L12.11 10.03L12.21 10.43L12.61 11.08L12.95 11.80L12.90 12.29L12.67 12.67L12.29 12.90L11.80 12.95L11.08 12.61L10.43 12.21L10.03 12.11L9.72 12.16L9.47 12.34L9.26 12.69L9.08 13.44L8.81 14.19L8.43 14.50L8.00 14.60L7.57 14.50L7.19 14.19L6.92 13.44L6.74 12.69L6.53 12.34L6.28 12.16L5.97 12.11L5.57 12.21L4.92 12.61L4.20 12.95L3.71 12.90L3.33 12.67L3.10 12.29L3.05 11.80L3.39 11.08L3.79 10.43L3.89 10.03L3.84 9.72L3.66 9.47L3.31 9.26L2.56 9.08L1.81 8.81L1.50 8.43L1.40 8.00L1.50 7.57L1.81 7.19L2.56 6.92L3.31 6.74L3.66 6.53L3.84 6.28L3.89 5.97L3.79 5.57L3.39 4.92L3.05 4.20L3.10 3.71L3.33 3.33L3.71 3.10L4.20 3.05L4.92 3.39L5.57 3.79L5.97 3.89L6.28 3.84L6.53 3.66L6.74 3.31L6.92 2.56L7.19 1.81L7.57 1.50L8.00 1.40L8.43 1.50L8.81 1.81L9.08 2.56L9.26 3.31L9.47 3.66L9.72 3.84L10.03 3.89L10.43 3.79L11.08 3.39L11.80 3.05L12.29 3.10L12.67 3.33L12.90 3.71L12.95 4.20L12.61 4.92L12.21 5.57L12.11 5.97L12.16 6.28L12.34 6.53L12.69 6.74L13.44 6.92L14.19 7.19L14.50 7.57Z"/><circle cx="8" cy="8" r="2"/>',
-    filled: false,
+    body: '<path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/>',
+    source: 'lucide',
   },
-  stop: {
-    body: '<circle cx="8" cy="8" r="6"/><path d="M6.25 6.25h3.5v3.5h-3.5z"/>',
-    filled: false,
+  sliders: {
+    body: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
+    source: 'lucide',
   },
-  tick: { body: '<path d="M13.33 4 6 11.33 2.67 8"/>', filled: false },
-  trash: {
-    body: '<path d="M2.5 4.5h11M6 4.5V2.25h4V4.5M4 4.5l.75 9h6.5l.75-9M6.5 7v4M9.5 7v4"/>',
-    filled: false,
+  'sort-desc': { body: '<path d="M4 6h16M4 12h10M4 18h5"/>', source: 'lucide' },
+  sparkles: {
+    body: '<path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/>',
+    source: 'lucide',
   },
-  upload: { body: '<path d="M8 10.5V2.75M5 5.75l3-3 3 3M2.75 10v3.25h10.5V10"/>', filled: false },
-  'status-ok': {
-    body: '<circle cx="8" cy="8" r="6.67"/><path d="M10.67 6 7 9.67 5.33 8"/>',
-    filled: false,
+  star: {
+    body: '<path d="m12 3.9 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z"/>',
+    source: 'lucide',
+  },
+  'star-fill': {
+    body: '<path d="m12 3.9 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor"/>',
+    source: 'own',
   },
   'status-bad': {
-    body: '<circle cx="8" cy="8" r="6.67"/><path d="M10 6 6 10M6 6l4 4"/>',
-    filled: false,
-  },
-  'status-run': {
-    body: '<circle cx="8" cy="8" r="6" opacity="0.25"/><path d="M14 8a6 6 0 0 0-6-6"/>',
-    filled: false,
-  },
-  'status-warn': {
-    body: '<circle cx="8" cy="8" r="6.67"/><path d="M8 5.33v2.67M8 10.67h.01"/>',
-    filled: false,
+    body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 10.444L14.222 8.222A1.1 1.1 0 0 1 15.778 9.778L13.556 12L15.778 14.222A1.1 1.1 0 0 1 14.222 15.778L12 13.556L9.778 15.778A1.1 1.1 0 0 1 8.222 14.222L10.444 12L8.222 9.778A1.1 1.1 0 0 1 9.778 8.222z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
+    source: 'own',
   },
   'status-info': {
-    body: '<circle cx="8" cy="8" r="6.67"/><circle cx="8" cy="8" r="0.67"/>',
-    filled: false,
+    body: '<circle cx="12" cy="12" r="9.25" stroke-dasharray="3.63 3.63" stroke-linecap="butt"/>',
+    source: 'own',
   },
   'status-neutral': {
-    body: '<path d="M6.73 1.45a6.67 6.67 0 0 1 2.53 0"/><path d="M9.27 14.55a6.67 6.67 0 0 1 -2.53 0"/><path d="M11.74 2.48a6.67 6.67 0 0 1 1.79 1.8"/><path d="M1.45 9.27a6.67 6.67 0 0 1 0 -2.53"/><path d="M13.52 11.74a6.67 6.67 0 0 1 -1.8 1.79"/><path d="M14.55 6.73a6.67 6.67 0 0 1 0 2.53"/><path d="M2.48 4.26a6.67 6.67 0 0 1 1.8 -1.79"/><path d="M4.26 13.52a6.67 6.67 0 0 1 -1.79 -1.8"/>',
-    filled: false,
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M5.7 18.3 18.3 5.7"/>',
+    source: 'own',
   },
+  'status-ok': {
+    body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM7.122 13.178L9.922 15.978A1.1 1.1 0 0 0 11.511 15.943L17.011 9.943A1.1 1.1 0 0 0 15.389 8.457L10.665 13.61L8.678 11.622A1.1 1.1 0 0 0 7.122 13.178z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
+    source: 'own',
+  },
+  'status-run': {
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 6.75A5.25 5.25 0 0 1 12 17.25z" fill="currentColor" stroke="none"/>',
+    source: 'own',
+  },
+  'status-warn': {
+    body: '<circle cx="12" cy="12" r="9.25"/><path d="M12 7.5v5l3 1.8"/>',
+    source: 'own',
+  },
+  stop: {
+    body: '<circle cx="12" cy="12" r="10"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+    source: 'lucide',
+  },
+  sun: {
+    body: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/>',
+    source: 'lucide',
+  },
+  tag: {
+    body: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7a1 1 0 0 1 .7.3l8.1 8.1a1 1 0 0 1 0 1.4l-7.2 7.2a1 1 0 0 1-1.4 0l-8.1-8.1a1 1 0 0 1-.3-.7z"/><circle cx="8" cy="8" r="1.2"/>',
+    source: 'lucide',
+  },
+  terminal: { body: '<path d="M12 19h8"/><path d="m4 17 6-6-6-6"/>', source: 'lucide' },
+  tick: { body: '<path d="M20 6 9 17l-5-5"/>', source: 'lucide' },
+  trash: {
+    body: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    source: 'lucide',
+  },
+  upload: {
+    body: '<path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/>',
+    source: 'lucide',
+  },
+  user: {
+    body: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    source: 'lucide',
+  },
+  users: {
+    body: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/>',
+    source: 'lucide',
+  },
+  zap: { body: '<path d="M13 3 5 13.5h6L10.5 21 19 10.5h-6z"/>', source: 'lucide' },
 } as const satisfies Record<string, Glyph>;
 
 export type GlyphName = keyof typeof GLYPHS;
 
 export const GLYPH_NAMES = Object.keys(GLYPHS) as GlyphName[];
-
-/** The markup both renderings draw: a filled glyph sits in a group that fills and drops the stroke. */
-export function glyphMarkup(name: GlyphName): string {
-  const { body, filled } = GLYPHS[name];
-  return filled ? `<g fill="currentColor" stroke="none">${body}</g>` : body;
-}

@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { glyphMarkup, type GlyphName } from '../../icons/glyphs';
+import { GLYPHS, GRID, type GlyphName } from '../../icons/glyphs';
 import { cx } from '../../cx';
 import s from './Icon.module.css';
 
@@ -20,9 +20,9 @@ export function Icon({ name, label, className, ...rest }: IconProps) {
       {...rest}
       {...a11y}
       className={cx(s.root, className)}
-      viewBox="0 0 16 16"
+      viewBox={`0 0 ${GRID} ${GRID}`}
       data-glyph={name}
-      dangerouslySetInnerHTML={{ __html: glyphMarkup(name) }}
+      dangerouslySetInnerHTML={{ __html: GLYPHS[name].body }}
     />
   );
 }
