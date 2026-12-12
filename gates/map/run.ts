@@ -71,8 +71,36 @@ export function checkOf(key: string): Check {
   return { gate, component, rendering, theme, scheme, viewport } as Check;
 }
 
+const GATE_DATA_KINDS = [
+  'density',
+  'parity',
+  'hit-area',
+  'axe',
+  'keyboard',
+  'contrast',
+  'guest',
+  'source',
+] as const satisfies readonly GateData['kind'][];
+
+/** The boundary for what a gate attached: JSON of one of the shapes in gates/gate-data.ts. */
+export function parseGateData(text: string): GateData {
+  const data: GateData = JSON.parse(text);
+  if (!GATE_DATA_KINDS.includes(data.kind))
+    throw new Error(`gate data of unknown kind: ${data.kind}`);
+  return data;
+}
+
+/** The boundary for Playwright's JSON report: the parts the map reads must be there. */
+export function parseReport(text: string): Report {
+  const report: Report = JSON.parse(text);
+  if (!Array.isArray(report.suites) || !report.stats || !report.config) {
+    throw new Error('not a Playwright JSON report: suites, stats or config is missing');
+  }
+  return report;
+}
+
 const decode = (a: Attachment): GateData | undefined =>
-  a.body ? (JSON.parse(Buffer.from(a.body, 'base64').toString('utf8')) as GateData) : undefined;
+  a.body ? parseGateData(Buffer.from(a.body, 'base64').toString('utf8')) : undefined;
 
 /** One finished test: the test and its last result. */
 type Finished = { test: TestEntry; result: Result };

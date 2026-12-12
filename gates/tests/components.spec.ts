@@ -7,18 +7,11 @@ import {
   type TestInfo,
 } from '@playwright/test';
 import { axeFailures } from '../axe-scan.ts';
-import type { CheckAt } from '../checks.ts';
+import { keyOf, plan, walkedPairs, type CheckAt } from '../checks.ts';
 import { MAX_DIFF_RATIO } from '../compare.ts';
-import { measureRows } from '../density-check.ts';
+import { measureRows, type Reads } from '../density-check.ts';
 import { densityData, rowBoxes, type RowBoxes } from '../gate-data.ts';
-import {
-  FIXTURE_CSP,
-  pairsAt,
-  viewportOf,
-  type Scheme,
-  type Theme,
-  type Viewport,
-} from '../env.ts';
+import { FIXTURE_CSP, viewportOf, type Scheme, type Theme, type Viewport } from '../env.ts';
 import { openOverlay } from '../overlay.ts';
 import {
   fixtureRoot,
@@ -36,8 +29,8 @@ import { forceStates, releaseStates, stateProblems } from '../pseudo.ts';
 import { checked, checkedList, type Mismatch, type Note } from '../record.ts';
 import { discover, gated, type Gated } from '../registry.ts';
 
-// One test per component and viewport walks the viewport's theme and scheme pairs, all twelve on
-// desktop, with one story page and one fixture page. Each gate that runs on a pair is its own named step, and a failure there never
+// One test per component and viewport walks the pairs the plan gives it: twelve on desktop for a
+// fixture, with one story page and one fixture page. A gate runs on a pair only when the plan lists it there. Each is its own named step, and a failure there never
 // stops the next pair. Chrome slows a page that is not in front, so each page is raised before use.
 const PAIR_BUDGET_MS = 25_000;
 
@@ -46,6 +39,14 @@ const once = (setup: () => Promise<void>) => {
   let done: Promise<void> | undefined;
   return () => (done ??= setup());
 };
+
+const everything = await discover();
+const planned = plan(everything);
+const plannedKeys = new Set(planned.map(keyOf));
+
+/** Whether the plan lists this check at this viewport. */
+const wanted = (viewport: Viewport, c: CheckAt) =>
+  plannedKeys.has(keyOf({ ...c, viewport: viewport.name }));
 
 const check = (
   gate: CheckAt['gate'],
@@ -57,9 +58,12 @@ const check = (
 
 type Pair = { i: number; theme: Theme; scheme: Scheme };
 
+const READS: readonly Reads[] = ['geometry', 'colour'];
+const GATE_OF = { geometry: 'G6 density', colour: 'G6 colour' } as const;
+
 /** The story page. The first pair loads it; later pairs switch it, unless an open overlay needs a clean page. */
 function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
-  const { open, density, keyboard } = c.gates;
+  const { open, keyboard } = c.gates;
   const dual = c.kind === 'dual';
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
 
@@ -97,17 +101,15 @@ function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
         },
       );
     }
-    if (density.length > 0) {
-      await checkedList(
-        info,
-        check('G6 density', c.name, 'react', theme, scheme),
-        async (_t, note) => {
-          await ready();
-          return densityRows(page, c, theme, viewport, note);
-        },
-      );
+    for (const reads of READS) {
+      const gate = check(GATE_OF[reads], c.name, 'react', theme, scheme);
+      if (!wanted(viewport, gate)) continue;
+      await checkedList(info, gate, async (_t, note) => {
+        await ready();
+        return densityRows(page, c, theme, viewport, note, reads);
+      });
     }
-    if (dual) {
+    if (wanted(viewport, check('G2 axe', c.name, 'react', theme, scheme))) {
       await checked(info, check('G2 axe', c.name, 'react', theme, scheme), async (tag, note) => {
         await ready();
         expect
@@ -145,9 +147,12 @@ async function densityRows(
   theme: Theme,
   viewport: Viewport,
   note: Note,
+  reads: Reads,
 ): Promise<Mismatch[]> {
-  const measured = await measureRows(page, c.gates.density, theme, viewport);
-  await note.data(densityData(c.gates.density, measured, viewport.name));
+  const rows =
+    reads === 'colour' ? c.gates.density.filter((row) => row.color !== undefined) : c.gates.density;
+  const measured = await measureRows(page, rows, theme, viewport, reads);
+  await note.data(densityData(rows, measured, viewport.name));
   return measured.flatMap(({ row, index, count, got, want }) =>
     JSON.stringify(got) === JSON.stringify(want)
       ? []
@@ -163,7 +168,7 @@ function fixtureSide(
   info: TestInfo,
   viewport: Viewport,
 ) {
-  const { open, states = [], density, keyboard } = c.gates;
+  const { open, states = [], keyboard } = c.gates;
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
   const forces = states.length > 0;
   let loading: string[] | null = null;
@@ -218,25 +223,29 @@ function fixtureSide(
       await loaded();
       if (open) await openOverlay(page, open);
     });
-    await checked(info, check('G3 csp-load', c.name, 'html', theme, scheme), async (tag, note) => {
-      await loaded();
-      await note.data({
-        kind: 'source',
-        what: 'csp-load',
-        looks: [FIXTURE_CSP],
-        found: problems.length,
-      });
-      expect.soft(problems, tag).toEqual([]);
-    });
-    if (density.length > 0) {
-      await checkedList(
+    if (wanted(viewport, check('G3 csp-load', c.name, 'html', theme, scheme))) {
+      await checked(
         info,
-        check('G6 density', c.name, 'html', theme, scheme),
-        async (_t, note) => {
-          await plain();
-          return densityRows(page, c, theme, viewport, note);
+        check('G3 csp-load', c.name, 'html', theme, scheme),
+        async (tag, note) => {
+          await loaded();
+          await note.data({
+            kind: 'source',
+            what: 'csp-load',
+            looks: [FIXTURE_CSP],
+            found: problems.length,
+          });
+          expect.soft(problems, tag).toEqual([]);
         },
       );
+    }
+    for (const reads of READS) {
+      const gate = check(GATE_OF[reads], c.name, 'html', theme, scheme);
+      if (!wanted(viewport, gate)) continue;
+      await checkedList(info, gate, async (_t, note) => {
+        await plain();
+        return densityRows(page, c, theme, viewport, note, reads);
+      });
     }
     return plain;
   }
@@ -258,7 +267,7 @@ function fixtureSide(
   return { listen, checks, forced, trapProven };
 }
 
-for (const c of gated(await discover()).sort(
+for (const c of gated(everything).sort(
   (a, b) => Number(Boolean(b.gates.parityCells)) - Number(Boolean(a.gates.parityCells)),
 )) {
   const dual = c.kind === 'dual';
@@ -267,7 +276,7 @@ for (const c of gated(await discover()).sort(
 
   test(`${c.name}: ${dual ? 'react and html' : 'react'}`, async ({ page, context }, info) => {
     const viewport = viewportOf(info);
-    const pairs = pairsAt(viewport);
+    const pairs = walkedPairs(planned, c.name, viewport);
     test.setTimeout(PAIR_BUDGET_MS * pairs.length);
     const story = storySide(page, c, info, viewport);
     const fixturePage = dual ? await context.newPage() : page;
@@ -281,10 +290,9 @@ for (const c of gated(await discover()).sort(
       const plain = await fixture.checks(pair);
       const forced = once(() => fixture.forced(pair, plain));
 
-      await checkedList(
-        info,
-        check('G1 parity', c.name, 'react+html', theme, scheme),
-        async (_t, note) => {
+      const parity = check('G1 parity', c.name, 'react+html', theme, scheme);
+      if (wanted(viewport, parity))
+        await checkedList(info, parity, async (_t, note) => {
           const pictured = theme === 'default';
           const boxes = (p: Page, root: Locator | null) =>
             pictured ? rowBoxes(p, root, density, viewport.name) : Promise.resolve<RowBoxes[]>([]);
@@ -350,20 +358,21 @@ for (const c of gated(await discover()).sort(
             await note.image('fixture', fixtureShot.png);
           }
           return found;
-        },
-      );
-      await checked(info, check('G2 axe', c.name, 'html', theme, scheme), async (tag, note) => {
-        await forced();
-        await fixtureRoot(fixturePage).waitFor();
-        const failures = await axeFailures(
-          fixturePage,
-          'html',
-          open !== undefined,
-          fixture.trapProven,
-          note.data,
-        );
-        expect.soft(failures, tag).toEqual([]);
-      });
+        });
+      const axe = check('G2 axe', c.name, 'html', theme, scheme);
+      if (wanted(viewport, axe))
+        await checked(info, axe, async (tag, note) => {
+          await forced();
+          await fixtureRoot(fixturePage).waitFor();
+          const failures = await axeFailures(
+            fixturePage,
+            'html',
+            open !== undefined,
+            fixture.trapProven,
+            note.data,
+          );
+          expect.soft(failures, tag).toEqual([]);
+        });
     }
   });
 }

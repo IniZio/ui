@@ -13,7 +13,7 @@ import { PATHS } from '../env.ts';
 import { collectInputs } from './inputs.ts';
 import { buildModel } from './model.ts';
 import { renderMap } from './render.ts';
-import { readRun, type Report, type RunSummary } from './run.ts';
+import { parseReport, readRun, type RunSummary } from './run.ts';
 
 /**
  * Builds gates/.out/map from the last gate run.
@@ -33,7 +33,7 @@ mkdirSync(join(out, 'img'), { recursive: true });
 mkdirSync(runs, { recursive: true });
 
 function keep(file: string) {
-  const report = JSON.parse(readFileSync(file, 'utf8')) as Report;
+  const report = parseReport(readFileSync(file, 'utf8'));
   const id = report.stats.startTime.replace(/[^0-9]/g, '');
   const run = readRun(id, report);
   for (const check of run.checks) {

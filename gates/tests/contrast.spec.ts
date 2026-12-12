@@ -1,12 +1,13 @@
 import { expect, test } from '@playwright/test';
 import { measure, tokensOf } from '../contrast.ts';
 import { PAIRS } from '../contrast-pairs.ts';
-import { MATRIX } from '../env.ts';
+import { PAIR_SCOPE } from '../checks.ts';
+import { DESKTOP, pairsAt } from '../env.ts';
 import { openTokens } from '../pages.ts';
 import { attachData } from '../gate-data.ts';
 import { keyAt, record } from '../record.ts';
 
-for (const { theme, scheme } of MATRIX) {
+for (const { theme, scheme } of pairsAt(DESKTOP, PAIR_SCOPE['G4 contrast'])) {
   test(`G4 contrast: ${theme}/${scheme}`, async ({ page }, info) => {
     const check = { gate: 'G4 contrast', component: '-', rendering: '-', theme, scheme } as const;
     record(info, check);
