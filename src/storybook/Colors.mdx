@@ -4,7 +4,7 @@ import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
 
 # Colors
 
-Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Neutrals are ink mixed into paper and lean toward the neutral hue. Accent is the primary fill, the selection tint, links and focus.
+Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Neutrals are ink mixed into paper and lean toward the neutral hue. The ink is the primary fill, a checked box and the switch on. Text and secondary text sit softer than the ink. Accent is links and focus.
 
 <ColorPalette>
   <ColorItem
@@ -20,9 +20,29 @@ Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme a
     }}
   />
   <ColorItem
-    title="Text"
-    subtitle="--os-text, --os-muted, --os-disabled"
-    colors={{ text: 'var(--os-text)', muted: 'var(--os-muted)', disabled: 'var(--os-disabled)' }}
+    title="Ink and text"
+    subtitle="--os-ink, --os-text, --os-muted, --os-faint, --os-disabled"
+    colors={{
+      ink: 'var(--os-ink)',
+      text: 'var(--os-text)',
+      muted: 'var(--os-muted)',
+      faint: 'var(--os-faint)',
+      disabled: 'var(--os-disabled)',
+    }}
+  />
+  <ColorItem
+    title="Raised and recessed grounds"
+    subtitle="--os-control, --os-chip, --os-field, --os-well, --os-frame, --os-nav-current, --os-badge, --os-tip"
+    colors={{
+      control: 'var(--os-control)',
+      chip: 'var(--os-chip)',
+      field: 'var(--os-field)',
+      well: 'var(--os-well)',
+      frame: 'var(--os-frame)',
+      'nav-current': 'var(--os-nav-current)',
+      badge: 'var(--os-badge)',
+      tip: 'var(--os-tip)',
+    }}
   />
   <ColorItem
     title="Line"
