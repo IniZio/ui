@@ -8,10 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
 import { Button, Icon } from '@inizio/ui';
 
-const css = await readFile(
-  fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
-  'utf8',
-);
+const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
 const entry = fileURLToPath(import.meta.resolve('@inizio/ui'));
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'];

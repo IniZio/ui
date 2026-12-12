@@ -1,15 +1,22 @@
 {
   "name": "@inizio/ui",
-  "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "description": "One stylesheet and a typed React layer for several products.",
   "packageManager": "pnpm@10.29.2",
   "engines": {
     "node": ">=24.15.0"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IniZio/ui.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
   "files": [
-    "dist"
+    "dist",
+    "!dist/storybook"
   ],
   "sideEffects": [
     "**/*.css",

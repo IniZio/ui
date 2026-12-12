@@ -22,14 +22,8 @@ test('the ./os.css export resolves to a file that contains .os-button', async ()
 });
 
 test('the ./base.css export resolves to the page base, which os.css leaves out', async () => {
-  const base = await readFile(
-    fileURLToPath(import.meta.resolve('@inizio/ui/base.css')),
-    'utf8',
-  );
-  const os = await readFile(
-    fileURLToPath(import.meta.resolve('@inizio/ui/os.css')),
-    'utf8',
-  );
+  const base = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/base.css')), 'utf8');
+  const os = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
   assert.match(base, /@layer os\.base \{[^]*\bbody \{/);
   assert.doesNotMatch(os, /(^|[\s,}])(body|html|::selection)\s*[{,]/);
 });
