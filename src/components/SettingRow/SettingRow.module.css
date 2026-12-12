@@ -102,8 +102,7 @@
     .root[data-layout='auto']:not(
         :has(.control > :is([class~='os-switch'], [class~='os-checkbox']))
       )
-      .control,
-    .root[data-layout='auto'][data-control='field'] .control {
+      .control {
       align-items: stretch;
       justify-content: stretch;
       justify-items: stretch;
