@@ -130,7 +130,11 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
     />
   );
   return (
-    <AppShell sidebar={<Sidebar rail={rail || undefined} groups={groups(current)} head={head} foot={foot} />}>
+    <AppShell
+      sidebar={
+        <Sidebar rail={rail || undefined} groups={groups(current)} head={head} foot={foot} />
+      }
+    >
       {bar}
       {children}
     </AppShell>

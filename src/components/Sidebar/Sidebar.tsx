@@ -167,12 +167,7 @@ export function Sidebar({
       {head ? <div className={s.head}>{head}</div> : null}
       <div className={s.groups}>
         {groups.map((group, index) => (
-          <Section
-            key={group.label ?? index}
-            group={group}
-            rail={shown}
-            wrap={rail !== false}
-          />
+          <Section key={group.label ?? index} group={group} rail={shown} wrap={rail !== false} />
         ))}
       </div>
       {foot ? <div className={s.foot}>{foot}</div> : null}

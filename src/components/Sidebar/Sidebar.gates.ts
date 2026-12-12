@@ -62,7 +62,8 @@ export default {
     },
     {
       name: 'Sidebar rail link',
-      selector: '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
+      selector:
+        '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
       height: 28,
       width: 40,
       coarse: { height: 40 },

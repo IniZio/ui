@@ -266,22 +266,34 @@
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) {
       width: 56px;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .group:has(> .label, > .toggle),
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .head [class~='os-input-group'],
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .personActions {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .group:has(> .label, > .toggle),
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-input-group'],
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .personActions {
       display: none;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .head [class~='os-workspace-switcher'] {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher'] {
       justify-content: center;
       padding: 0;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .head [class~='os-workspace-switcher'] > svg {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher']
+      > svg {
       display: none;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .head [class~='os-workspace-switcher-name'],
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher-name'],
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .text,
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .count,
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .personName {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .personName {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -293,7 +305,8 @@
       justify-content: center;
       padding: 0;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .count[data-unread] {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .count[data-unread] {
       top: 5px;
       inset-inline-end: 9px;
       width: 6px;
@@ -308,7 +321,9 @@
       color: transparent;
       font-size: 0;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link[aria-current='page'] .count[data-unread] {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .link[aria-current='page']
+      .count[data-unread] {
       box-shadow: 0 0 0 2px var(--os-nav-current);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .foot {
@@ -318,7 +333,10 @@
       justify-content: center;
       margin-inline-end: 0;
     }
-    :where([class~='os-app-shell'][data-drawer]) .root:not([data-rail]) .list [class~='os-tooltip-popup'] {
+    :where([class~='os-app-shell'][data-drawer])
+      .root:not([data-rail])
+      .list
+      [class~='os-tooltip-popup'] {
       display: none;
     }
   }

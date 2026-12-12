@@ -103,7 +103,8 @@
     .root {
       padding-top: var(--os-safe-top);
     }
-    :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *)) .root[data-variant='pane'] {
+    :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+      .root[data-variant='pane'] {
       padding-top: 0;
     }
     .root[data-variant='pane'] .inner {
@@ -142,7 +143,9 @@
       width: 100%;
       opacity: 0;
     }
-    .end > [class~='os-input-group']:has(> input[type='search']):not(:focus-within) > :not(input, :first-child) {
+    .end
+      > [class~='os-input-group']:has(> input[type='search']):not(:focus-within)
+      > :not(input, :first-child) {
       display: none;
     }
     .end > [class~='os-input-group']:has(> input[type='search']):focus-within {
@@ -153,8 +156,10 @@
       z-index: 1;
       width: auto;
     }
-    .inner:has(.end > [class~='os-input-group']:has(> input[type='search']):focus-within) > .start,
-    .inner:has(.end > [class~='os-input-group']:has(> input[type='search']):focus-within) > .end > :not([class~='os-input-group']) {
+    .inner:has(> .end > [class~='os-input-group'] > input[type='search']:focus) > .start,
+    .inner:has(> .end > [class~='os-input-group'] > input[type='search']:focus)
+      > .end
+      > :not([class~='os-input-group']) {
       visibility: hidden;
     }
   }

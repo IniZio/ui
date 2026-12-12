@@ -32,7 +32,8 @@ export default {
     },
     {
       name: 'AppShell rail link on a tablet: the glyph alone in a 40 square',
-      selector: '.os-app-shell-side .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
+      selector:
+        '.os-app-shell-side .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
       at: ['tablet'],
       width: 40,
       height: 40,
