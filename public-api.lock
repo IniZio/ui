@@ -61,9 +61,14 @@ os-field-help
 os-field-label
 os-filter-bar
 os-filter-bar-add
+os-filter-bar-badge
 os-filter-bar-count
 os-filter-bar-figure
+os-filter-bar-head
 os-filter-bar-mode
+os-filter-bar-open
+os-filter-bar-sheet
+os-filter-bar-title
 os-filter-chip
 os-filter-chip-operator
 os-filter-chip-property
@@ -205,7 +210,10 @@ os-switch-text
 os-switch-thumb
 os-switch-track
 os-table
+os-table-labels
 os-table-sort
+os-table-title
+os-table-title-text
 os-tabs
 os-tabs-count
 os-tabs-list

@@ -4,21 +4,29 @@ const BAR = '.os-filter-bar';
 const CHIP = '.os-filter-chip';
 const REMOVE = '.os-filter-chip-remove';
 const COUNT = '.os-filter-bar-count';
+const SHEET = '.os-filter-bar-sheet';
 const STOP =
   'button:not(:disabled), a[href], select:not(:disabled), [tabindex]:not([tabindex="-1"])';
 const TYPING = 'input, select, textarea, [contenteditable]';
 const MOVES = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
+/** The items of a bar: its children, with the children of its sheet in the sheet's place. */
+const itemsOf = (bar: Element) =>
+  [...bar.children].flatMap((item) => (item.matches(SHEET) ? [...item.children] : [item]));
+
+/** Whether an element shows at this width. The Filter button and the sheet's head show only on a phone. */
+const shown = (el: HTMLElement) => el.checkVisibility();
+
 /** The first element in each item of a bar that takes focus. A chip is one item, as is each slot. */
 function stops(bar: Element): HTMLElement[] {
-  return [...bar.children].flatMap((item) => {
+  return itemsOf(bar).flatMap((item) => {
     const stop = item.matches(COUNT) ? null : item.matches(STOP) ? item : item.querySelector(STOP);
-    return stop instanceof HTMLElement ? [stop] : [];
+    return stop instanceof HTMLElement && shown(stop) ? [stop] : [];
   });
 }
 
 function itemOf(bar: Element, target: Element): Element | undefined {
-  return [...bar.children].find((item) => item === target || item.contains(target));
+  return itemsOf(bar).find((item) => item === target || item.contains(target));
 }
 
 /**

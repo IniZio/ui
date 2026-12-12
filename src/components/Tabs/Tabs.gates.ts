@@ -7,6 +7,12 @@ const panel = (name: string): ByRole => ({ role: 'tabpanel', name });
 export default {
   density: [
     {
+      name: 'Tabs underline list: no inset wider than a phone; on a phone 4px over and under, so a row that scrolls keeps each 44px hit area',
+      selector: ".os-tabs:not([data-variant='segmented']) > .os-tabs-list",
+      padding: { top: 0, bottom: 0 },
+      phone: { padding: { top: 4, bottom: 4 } },
+    },
+    {
       name: 'Tab rest',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[data-state="rest"]',
       height: 28,

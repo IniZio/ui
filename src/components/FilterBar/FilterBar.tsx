@@ -1,10 +1,12 @@
-import type { ComponentProps, ReactNode } from 'react';
+import { Children, useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import { moveInBar } from '../../behaviour/filter';
+import { Button } from '../Button';
+import { Icon } from '../Icon';
 import s from './FilterBar.module.css';
 
 export type FilterBarProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
-  /** Names the toolbar for assistive technology. */
+  /** Names the toolbar for assistive technology, and titles the sheet the chips open in on a phone. */
   label: string;
   /** The filter chips, in order. */
   children?: ReactNode;
@@ -21,7 +23,8 @@ export type FilterBarProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
 /**
  * A toolbar row for filter chips, with an add action, a match mode and a result count at the far end.
  * Arrow keys move between the chips and the controls, Home and End go to the first and last. The row
- * wraps when it is narrow.
+ * wraps when it is narrow. Below 640px wide the row holds a Filter button with the number of chips and
+ * the count, and the chips, the add action and the match mode open in a bottom sheet.
  */
 export function FilterBar({
   label,
@@ -34,6 +37,7 @@ export function FilterBar({
   onKeyDown,
   ...rest
 }: FilterBarProps) {
+  const sheet = useId();
   return (
     <div
       {...rest}
@@ -46,9 +50,22 @@ export function FilterBar({
         if (!event.defaultPrevented) moveInBar(event.nativeEvent);
       }}
     >
-      {children}
-      {add && <span className={s.add}>{add}</span>}
-      {mode && <span className={s.mode}>{mode}</span>}
+      <Button className={s.open} popoverTarget={sheet}>
+        <Icon name="funnel" />
+        Filter
+        <span className={s.badge}>{Children.toArray(children).length}</span>
+      </Button>
+      <div className={s.sheet} id={sheet} popover="auto">
+        <div className={s.head}>
+          <span className={s.title}>{label}</span>
+          <Button popoverTarget={sheet} popoverTargetAction="hide">
+            Done
+          </Button>
+        </div>
+        {children}
+        {add && <span className={s.add}>{add}</span>}
+        {mode && <span className={s.mode}>{mode}</span>}
+      </div>
       {count !== undefined && (
         <span className={s.count} role="status">
           <span className={s.figure}>{count}</span> {countLabel}

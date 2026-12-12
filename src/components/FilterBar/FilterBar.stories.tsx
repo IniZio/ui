@@ -126,7 +126,7 @@ function Bar({ spec }: { spec: BarSpec }) {
   return spec.className ? <div className={spec.className}>{bar}</div> : bar;
 }
 
-/** A bar on a wide row, and one on a narrow row where the chips wrap and the count stays at the end of its line. Arrow keys move between the chips and the controls. Backspace removes a focused chip. */
+/** A bar on a wide row, and one on a narrow row where the chips wrap and the count stays at the end of its line. On a phone each row is a Filter button with the number of chips and the count, and the chips open in a bottom sheet. Arrow keys move between the chips and the controls. Backspace removes a focused chip. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-stack">
