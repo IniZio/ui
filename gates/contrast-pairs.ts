@@ -95,6 +95,7 @@ export const PAIRS: readonly Pair[] = [
   { group: 'text on raised ground', fg: 'text', on: RAISED, min: TEXT_MIN },
   { group: 'muted text on raised ground', fg: 'muted', on: RAISED, min: TEXT_MIN },
   { group: 'danger text on raised ground', fg: 'bad', on: ['control'], min: TEXT_MIN },
+  { group: 'danger text on its own tint', fg: 'bad', on: ['bad-surface'], min: TEXT_MIN },
   { group: 'focus ring on raised ground', fg: 'focus', on: RAISED, min: BOUNDARY_MIN },
   { group: 'text on tooltip', fg: 'on-tip', on: ['tip'], min: TEXT_MIN },
   { group: 'text on ink fill', fg: 'on-ink', on: ['ink'], min: TEXT_MIN },
