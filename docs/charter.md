@@ -75,6 +75,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 18 | 2026-12-12. Type moved to Inter at lighter weights: 400 for text and controls, 480 for labels, 560 for headings. | The lighter, softer face reads calmer at 13px and pairs with the softer texture. |
 | 19 | 2026-12-12. Phone and tablet are in scope. Layout follows the width: phone under 640px, tablet from 640 to 1023px. Sizes follow the pointer: a coarse pointer gets touch sizes and 44px hit areas at any width. | The owner asked how the look adapts on mobile and accepted the adapted layouts. |
 | 20 | 2026-12-12. The package publishes to GitHub Packages first, under the owner's scope. npm comes later with the same name. | A product can install it as soon as the repository exists. Moving to npm later changes one registry line. |
+| 21 | 2026-12-12. Geometry gates run on the pairs that cover every geometry knob. Colour gates run on every pair. | The gate map showed geometry measured twelve times for no new information. |
 
 ## Prototype comparison
 
