@@ -231,6 +231,7 @@ os-workspace-switcher-name
 --os-avatar-light
 --os-bad
 --os-bad-fill
+--os-bad-frame
 --os-bad-light
 --os-bad-light-hover
 --os-bad-light-pressed
@@ -238,6 +239,7 @@ os-workspace-switcher-name
 --os-bad-surface
 --os-badge
 --os-badge-ring
+--os-band
 --os-bg
 --os-check-light
 --os-chip
@@ -289,6 +291,7 @@ os-workspace-switcher-name
 --os-h-toolbar
 --os-hair
 --os-halo
+--os-highlight
 --os-hover
 --os-icon
 --os-info
@@ -338,6 +341,7 @@ os-workspace-switcher-name
 --os-primary-light
 --os-primary-light-hover
 --os-primary-light-pressed
+--os-purple
 --os-radius-check
 --os-radius-control
 --os-radius-full
@@ -367,6 +371,7 @@ os-workspace-switcher-name
 --os-shadow-field-hover
 --os-shadow-float
 --os-shadow-focus
+--os-shadow-frame
 --os-shadow-framed
 --os-shadow-invalid
 --os-shadow-invalid-focus
@@ -382,6 +387,7 @@ os-workspace-switcher-name
 --os-shadow-primary
 --os-shadow-primary-hover
 --os-shadow-primary-pressed
+--os-shadow-segment-pressed
 --os-shadow-sheet
 --os-shadow-thumb
 --os-shadow-tip
@@ -400,6 +406,7 @@ os-workspace-switcher-name
 --os-space-7
 --os-space-8
 --os-sunken
+--os-teal
 --os-text
 --os-text-body
 --os-text-display

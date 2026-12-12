@@ -148,6 +148,8 @@
     --os-warn: light-dark(oklch(0.62 0.14 65), oklch(0.8 0.14 75));
     --os-bad: light-dark(oklch(0.52 0.2 27), oklch(0.7 0.17 25));
     --os-info: light-dark(oklch(0.55 0.16 255), oklch(0.72 0.13 250));
+    --os-purple: light-dark(oklch(0.6 0.16 305), oklch(0.74 0.14 305));
+    --os-teal: light-dark(oklch(0.62 0.1 200), oklch(0.76 0.1 200));
     --os-ok-surface: light-dark(oklch(0.55 0.14 150 / 0.1), oklch(0.74 0.15 150 / 0.16));
     --os-warn-surface: light-dark(oklch(0.62 0.14 65 / 0.1), oklch(0.8 0.14 75 / 0.16));
     --os-bad-surface: light-dark(oklch(0.52 0.2 27 / 0.1), oklch(0.7 0.17 25 / 0.16));
@@ -976,6 +978,16 @@
       color-mix(in srgb, var(--os-text) 7%, transparent),
       color-mix(in srgb, var(--os-text) 9%, transparent)
     );
+    --os-band: color-mix(in srgb, var(--os-text) 2.5%, var(--os-raised));
+    --os-highlight: light-dark(
+      oklch(1 0 0 / 0.8),
+      color-mix(in srgb, var(--os-text) 5%, transparent)
+    );
+    --os-bad-frame: color-mix(in srgb, var(--os-bad) 5%, var(--os-raised));
+    --os-shadow-frame: 0 0 0 var(--os-hair) var(--os-frame-ring), inset 0 1px 0 var(--os-highlight);
+    --os-shadow-segment-pressed:
+      inset var(--os-hair) 0 0 var(--os-etch-top),
+      inset 0 1px 2px light-dark(oklch(0 0 0 / 0.06), oklch(0 0 0 / 0.25));
     --os-scrim: light-dark(
       oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.16),
       oklch(0 0 0 / 0.55)
