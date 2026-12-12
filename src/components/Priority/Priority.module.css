@@ -6,6 +6,7 @@
     place-items: center;
     flex: none;
     color: var(--os-muted);
+    line-height: var(--os-lh-row);
     vertical-align: middle;
   }
   .root[data-level='none'] {

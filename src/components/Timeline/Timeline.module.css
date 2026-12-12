@@ -23,7 +23,11 @@
     bottom: -4px;
     left: calc(var(--os-size-avatar-sm) / 2 - 0.5px);
     width: 1px;
-    background: var(--os-line);
+    background: linear-gradient(
+      180deg,
+      var(--os-line),
+      color-mix(in srgb, var(--os-text) 4%, transparent)
+    );
   }
   .root[data-density='compact'] .item {
     gap: var(--os-space-2);
@@ -45,8 +49,11 @@
     width: var(--os-size-avatar-sm);
     height: var(--os-size-avatar-sm);
     border-radius: var(--os-radius-full);
-    background: var(--os-raised);
-    box-shadow: inset 0 0 0 1px var(--os-ring);
+    background-color: var(--os-float);
+    background-image: var(--os-control-light);
+    box-shadow:
+      inset 0 0 0 1px var(--os-ring),
+      inset 0 1px 0 var(--os-highlight);
     color: var(--os-icon);
   }
   .glyph[data-tone='ok'] {

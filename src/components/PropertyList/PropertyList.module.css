@@ -50,15 +50,23 @@
     font-weight: var(--os-weight-ui);
     text-align: start;
     cursor: default;
-    transition: background-color var(--os-dur-state) var(--os-ease);
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
   }
   .trigger:hover,
+  .trigger:focus-visible,
   .trigger[aria-expanded='true'] {
-    background: var(--os-hover);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light-hover);
+    box-shadow: var(--os-shadow-control-hover);
     transition-duration: 0s;
   }
   .trigger:active {
-    background: var(--os-pressed);
+    padding-top: var(--os-press-drop);
+    background-color: var(--os-control);
+    background-image: var(--os-control-light-pressed);
+    box-shadow: var(--os-shadow-control-pressed);
   }
   /* The caret holds its space at rest, so the value never moves when it shows. */
   .caret {
