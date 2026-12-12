@@ -1,17 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { SettingsPage } from './SettingsPage';
+import { SettingsScreen } from './Settings';
 
 const meta = {
   title: 'Screens/Settings',
-  component: SettingsPage,
+  component: SettingsScreen,
   tags: ['!autodocs'],
   parameters: { layout: 'fullscreen', controls: { disable: true } },
-} satisfies Meta<typeof SettingsPage>;
+} satisfies Meta<typeof SettingsScreen>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** Tabs, three cards with fields (one in error), checkboxes and switches, and the bar for unsaved changes. */
+/** Sections of setting rows with a text field, an invalid field with its message, selects, a segmented control, switches and a checkbox, a danger section, and the bar for unsaved changes. */
 export const Form: Story = {};
 
 /** The destructive confirmation, open over the form. */
