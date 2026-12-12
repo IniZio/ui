@@ -144,7 +144,7 @@
     .close {
       position: relative;
     }
-    .action,
+    .action::before,
     .close::before {
       content: '';
       position: absolute;
