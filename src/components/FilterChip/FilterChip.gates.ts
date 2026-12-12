@@ -35,13 +35,13 @@ export default {
     {
       name: 'FilterChip operator',
       selector: '.os-filter-chip-operator',
-      fontWeight: 450,
+      fontWeight: 400,
       padding: { left: 6, right: 6 },
     },
     {
       name: 'FilterChip value',
       selector: '.os-filter-chip-value',
-      fontWeight: 510,
+      fontWeight: 480,
       padding: { left: 6, right: 6 },
     },
     {
