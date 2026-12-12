@@ -62,7 +62,7 @@ export const TONE: Record<RunStatus, StatusTone> = {
   running: 'run',
   queued: 'info',
   canceled: 'neutral',
-  waiting: 'warn',
+  waiting: 'wait',
 };
 
 const PRIORITY_GLYPH = ['pr-0', 'pr-1', 'pr-2', 'pr-3'] as const;
@@ -137,7 +137,18 @@ function RowMenu({ run, defaultOpen }: { run: SampleRun; defaultOpen: boolean })
       <MenuSubmenu label="Assign to" icon="user">
         <MenuRadioGroup defaultValue={run.who}>
           {(Object.keys(PEOPLE) as PersonKey[]).map((key) => (
-            <MenuRadioItem key={key} value={key}>
+            <MenuRadioItem
+              key={key}
+              value={key}
+              icon={
+                <Avatar
+                  name={PEOPLE[key].name}
+                  initials={PEOPLE[key].initials}
+                  hue={PEOPLE[key].hue}
+                  size="xs"
+                />
+              }
+            >
               {PEOPLE[key].name}
             </MenuRadioItem>
           ))}
@@ -260,7 +271,7 @@ function Display({
     <Popover
       defaultOpen={defaultOpen}
       align="end"
-      title="Display options"
+      label="Display options"
       trigger={
         <Button>
           <Icon name="sliders" />
@@ -274,7 +285,7 @@ function Display({
       }
     >
       <PopoverSection>
-        <Tabs defaultValue="list" variant="segmented">
+        <Tabs defaultValue="list" variant="segmented" fill>
           <TabsList label="Layout">
             <TabsTab value="list">
               <Icon name="list" />
@@ -289,7 +300,6 @@ function Display({
         <div className="scr-between">
           <Text>Grouping</Text>
           <Select
-            size="sm"
             aria-label="Grouping"
             value={grouping}
             onChange={(event) => onGrouping(event.currentTarget.value as Grouping)}
@@ -303,24 +313,25 @@ function Display({
         <div className="scr-between">
           <Text>Ordering</Text>
           <span className="scr-cluster">
-            <Select size="sm" aria-label="Ordering" defaultValue="updated">
+            <Select aria-label="Ordering" defaultValue="updated">
               <option value="updated">Updated</option>
               <option value="priority">Priority</option>
               <option value="duration">Duration</option>
               <option value="coverage">Coverage</option>
             </Select>
-            <IconButton icon="arrow-down" label="Descending" size="sm" />
+            <IconButton icon="arrow-down" label="Descending" />
           </span>
         </div>
       </PopoverSection>
       <PopoverSection>
         <Switch
+          track="end"
           checked={showPassed}
           onChange={(event) => onShowPassed(event.currentTarget.checked)}
         >
           Show passed runs
         </Switch>
-        <Switch>Show empty groups</Switch>
+        <Switch track="end">Show empty groups</Switch>
       </PopoverSection>
       <PopoverSection>
         <Text tone="muted" size="small">
@@ -355,6 +366,7 @@ function NewRun({ defaultOpen }: { defaultOpen: boolean }) {
       open={open}
       onOpenChange={setOpen}
       title="New run"
+      hint
       text="Runs the selected suite against a branch. Results arrive in your inbox when it finishes."
       trigger={
         <DialogTrigger

@@ -46,6 +46,14 @@ export default {
       width: 173,
     },
     {
+      name: 'Dialog hint',
+      selector: '.os-dialog-hint',
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18, width: 0, height: 0 },
+    },
+    {
       name: 'Dialog foot',
       selector: '.os-dialog-actions',
       height: 48,

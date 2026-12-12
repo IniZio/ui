@@ -12,6 +12,15 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Switch row with the track at the end',
+      selector: 'label.os-switch[data-track="end"]:has([data-state="rest"])',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
+    },
+    {
       name: 'Switch row with a description',
       selector: 'label.os-switch[data-description]:has([data-state="rest"])',
       height: 36,

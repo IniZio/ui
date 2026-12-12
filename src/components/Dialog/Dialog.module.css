@@ -130,6 +130,20 @@
     margin: 16px calc(var(--os-pad-dialog) * -1) calc(var(--os-pad-dialog) * -1);
     padding: 0 16px 0 var(--os-pad-dialog);
   }
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-inline-end: auto;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  @media (pointer: coarse) {
+    .hint {
+      display: none;
+    }
+  }
 
   /* Below 640px wide the dialog is a bottom sheet: full width, on the bottom edge, the dialog corner on
      top, the float shadow, and 48px short of the top. The grabber sits on the frame above the card; the

@@ -26,6 +26,9 @@
   .root[data-tone='warn'] > svg {
     color: var(--os-warn);
   }
+  .root[data-tone='wait'] > svg {
+    color: var(--os-muted);
+  }
   .root[data-tone='info'] > svg,
   .root[data-tone='run'] > svg {
     color: var(--os-info);

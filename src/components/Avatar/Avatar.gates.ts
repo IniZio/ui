@@ -3,6 +3,14 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
+      name: 'Avatar xs',
+      selector: '.os-avatar[data-size="xs"]',
+      height: 16,
+      fontSize: 8,
+      fontWeight: 560,
+      coarse: { height: 24, fontSize: 12 },
+    },
+    {
       name: 'Avatar sm',
       selector: '.os-avatar[data-size="sm"]',
       height: 20,
@@ -32,6 +40,14 @@ export default {
       height: 12,
       width: 12,
       coarse: { height: 12, width: 12 },
+    },
+    {
+      name: 'Avatar badge glyph',
+      selector: '.os-avatar-badge > .os-icon',
+      height: 10,
+      width: 10,
+      color: 'raised',
+      coarse: { height: 10, width: 10 },
     },
     { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
     {

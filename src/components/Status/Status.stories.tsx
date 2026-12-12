@@ -6,7 +6,8 @@ const TONES = [
   ['ok', 'Passed'],
   ['bad', 'Failed'],
   ['run', 'Running'],
-  ['warn', 'Waiting'],
+  ['warn', 'Needs review'],
+  ['wait', 'Waiting'],
   ['info', 'Queued'],
   ['neutral', 'Cancelled'],
 ] as const;

@@ -12,6 +12,8 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
   onValueChange?: (value: string) => void;
   /** Underline tabs, or a segmented control of a few short choices. */
   variant?: 'underline' | 'segmented';
+  /** Stretches the list to the width of its container and shares it equally among the tabs. */
+  fill?: boolean;
 };
 
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
@@ -20,6 +22,7 @@ export function Tabs({
   defaultValue,
   onValueChange,
   variant = 'underline',
+  fill = false,
   className,
   ...rest
 }: TabsProps) {
@@ -27,6 +30,7 @@ export function Tabs({
     <BaseTabs.Root
       {...rest}
       data-variant={variant}
+      data-fill={fill ? '' : undefined}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}

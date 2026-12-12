@@ -65,6 +65,14 @@
     padding-top: 12px;
   }
 
+  .root[data-fill] .list {
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .root[data-fill] .tab {
+    flex: 1 1 0;
+    justify-content: center;
+  }
   .root[data-variant='segmented'] .list {
     display: inline-flex;
     gap: 2px;

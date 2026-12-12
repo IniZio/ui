@@ -304,7 +304,7 @@
 .scr-dcol {
   display: grid;
   align-content: start;
-  gap: var(--os-space-4);
+  gap: var(--os-space-5);
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
@@ -315,10 +315,18 @@
   top: var(--os-h-title-bar);
   padding-inline: var(--os-pad-pane);
 }
+.scr-dov {
+  display: grid;
+  align-content: start;
+}
+.scr-dov > .scr-stack-2 {
+  margin-top: var(--os-space-2);
+}
 .scr-parent {
   display: flex;
   align-items: center;
   gap: var(--os-space-2);
+  height: var(--os-h-head);
   margin: 0;
 }
 .scr-c-step {
