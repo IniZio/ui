@@ -10,6 +10,9 @@ export const TONE_SURFACES = ['ok-surface', 'warn-surface', 'bad-surface', 'info
 /** Recessed grounds: a field, a segmented well, a nested frame, the current sidebar item and a badge. */
 export const RECESSED = ['field', 'well', 'frame', 'nav-current', 'badge'] as const;
 
+/** Bands and tinted frames under text: a group header band and the danger section frame. */
+export const BANDS = ['band', 'bad-frame'] as const;
+
 /** Raised grounds under text: a default button or select and a keycap. */
 export const RAISED = ['control', 'chip'] as const;
 
@@ -92,10 +95,16 @@ export const PAIRS: readonly Pair[] = [
     on: ['field', 'well'],
     min: BOUNDARY_MIN,
   },
+  { group: 'text on band and tinted frame', fg: 'text', on: BANDS, min: TEXT_MIN },
+  { group: 'muted text on band and tinted frame', fg: 'muted', on: BANDS, min: TEXT_MIN },
+  { group: 'focus ring on band and tinted frame', fg: 'focus', on: BANDS, min: BOUNDARY_MIN },
+  { group: 'danger title on danger frame', fg: 'bad', on: ['bad-frame'], min: TEXT_MIN },
   { group: 'text on raised ground', fg: 'text', on: RAISED, min: TEXT_MIN },
   { group: 'muted text on raised ground', fg: 'muted', on: RAISED, min: TEXT_MIN },
   { group: 'danger text on raised ground', fg: 'bad', on: ['control'], min: TEXT_MIN },
   { group: 'focus ring on raised ground', fg: 'focus', on: RAISED, min: BOUNDARY_MIN },
+  { group: 'tag hue dot', fg: 'purple', on: ['badge', 'raised'], min: BOUNDARY_MIN },
+  { group: 'tag hue dot', fg: 'teal', on: ['badge', 'raised'], min: BOUNDARY_MIN },
   { group: 'text on tooltip', fg: 'on-tip', on: ['tip'], min: TEXT_MIN },
   { group: 'text on ink fill', fg: 'on-ink', on: ['ink'], min: TEXT_MIN },
 ];
@@ -103,9 +112,9 @@ export const PAIRS: readonly Pair[] = [
 /** Tokens in tokens.css that no pair above measures, with the reason. */
 export const LEFT_OUT: readonly { token: string; reason: string }[] = [
   {
-    token: 'hair, etch-top, etch-bottom, frame-ring, badge-ring',
+    token: 'hair, etch-top, etch-bottom, frame-ring, badge-ring, highlight',
     reason:
-      'A hairline width, the two lines of an etched separator, the edge of a nested frame and of a badge. Decoration; the content they part carries the meaning.',
+      'A hairline width, the two lines of an etched separator, the edge of a nested frame and of a badge, and the top highlight of a frame. Decoration; the content they part carries the meaning.',
   },
   {
     token:
