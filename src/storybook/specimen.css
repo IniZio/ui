@@ -215,6 +215,12 @@
   grid-column: 2 / -1;
 }
 
+.specimen-sidebars {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
 .specimen-apps {
   display: grid;
   gap: 24px;
