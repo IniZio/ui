@@ -20,7 +20,6 @@ const COARSE = ['tablet', 'phone'] as const;
 /** Targets under 44 by 44 on a coarse pointer, measured 2026-12-12. Touch hit areas are the next slice. */
 const SMALL_TARGETS = [
   'Banner',
-  'PropertyList',
   'Toast',
   'Tooltip',
 ] as const;

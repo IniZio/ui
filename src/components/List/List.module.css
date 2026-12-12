@@ -200,4 +200,12 @@
       opacity: 1;
     }
   }
+  @media (pointer: coarse) {
+    .actions {
+      gap: 8px;
+    }
+    .item[data-actions] .row[data-layout='inbox'] {
+      padding-right: calc(var(--os-pad-pane) + 80px);
+    }
+  }
 }
