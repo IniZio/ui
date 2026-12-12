@@ -16,7 +16,7 @@ export default {
       name: 'SaveBar selection fits its content, 360 wide at least, and spans the width on a phone',
       selector: '.os-save-bar[data-variant="selection"]',
       width: 360,
-      phone: { width: 560 },
+      phone: { width: 390 },
     },
     {
       name: 'SaveBar message',
