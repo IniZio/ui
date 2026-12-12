@@ -26,6 +26,21 @@ export default {
       height: 14,
       coarse: { height: 16 },
     },
+    {
+      name: 'IconButton rest',
+      selector: '.os-icon-button[data-state="rest"]',
+      color: 'muted',
+    },
+    {
+      name: 'IconButton on',
+      selector: '.os-icon-button[data-state="on"]',
+      color: 'on-selected',
+    },
+    {
+      name: 'IconButton disabled',
+      selector: '.os-icon-button[data-state="disabled"]',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
   guestExceptions: [

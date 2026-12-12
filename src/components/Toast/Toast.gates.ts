@@ -46,6 +46,26 @@ export default {
       width: 374,
       bottom: 64,
     },
+    {
+      name: 'Toast ok glyph',
+      selector: '.os-toast[data-tone="ok"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'ok',
+    },
+    {
+      name: 'Toast info glyph',
+      selector: '.os-toast[data-tone="info"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'info',
+    },
+    {
+      name: 'Toast warn glyph',
+      selector: '.os-toast[data-tone="warn"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'warn',
+    },
+    {
+      name: 'Toast bad glyph',
+      selector: '.os-toast[data-tone="bad"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'bad',
+    },
   ],
   open: { activate: trigger, shows: viewLog },
   keyboard: [

@@ -42,6 +42,16 @@ export default {
       width: 28,
       coarse: { height: 20, width: 36 },
     },
+    {
+      name: 'Switch disabled label',
+      selector: 'label.os-switch:has([data-state="disabled"])',
+      color: 'disabled',
+    },
+    {
+      name: 'Switch disabled description',
+      selector: 'label.os-switch:has([data-state="disabled"]) .os-switch-description',
+      color: 'disabled',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

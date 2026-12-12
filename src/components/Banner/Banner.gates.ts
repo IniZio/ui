@@ -26,6 +26,26 @@ export default {
       fontWeight: 480,
       coarse: { fontSize: 15, lineHeight: 20 },
     },
+    {
+      name: 'Banner warn glyph',
+      selector: '.os-banner[data-tone="warn"] > svg',
+      color: 'warn',
+    },
+    {
+      name: 'Banner bad glyph',
+      selector: '.os-banner[data-tone="bad"] > svg',
+      color: 'bad',
+    },
+    {
+      name: 'Banner info glyph',
+      selector: '.os-banner[data-tone="info"] > svg',
+      color: 'info',
+    },
+    {
+      name: 'Banner ok glyph',
+      selector: '.os-banner[data-tone="ok"] > svg',
+      color: 'ok',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
   slots: ['.os-banner-text', '.os-banner-action'],

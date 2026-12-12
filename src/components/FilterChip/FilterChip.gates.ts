@@ -70,6 +70,21 @@ export default {
       height: 12,
       width: 12,
     },
+    {
+      name: 'FilterChip operator',
+      selector: '.os-filter-chip:not([data-disabled]) .os-filter-chip-operator',
+      color: 'muted',
+    },
+    {
+      name: 'FilterChip value',
+      selector: '.os-filter-chip:not([data-disabled]) .os-filter-chip-value',
+      color: 'text',
+    },
+    {
+      name: 'FilterChip disabled',
+      selector: '.os-filter-chip[data-disabled] > button',
+      color: 'disabled',
+    },
   ],
   keyboard: [
     {

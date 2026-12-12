@@ -36,6 +36,21 @@ export default {
       lineHeight: 16,
       coarse: { fontSize: 13, lineHeight: 18 },
     },
+    {
+      name: 'Field help',
+      selector: '.os-field-help',
+      color: 'muted',
+    },
+    {
+      name: 'Field error',
+      selector: '.os-field-error',
+      color: 'bad',
+    },
+    {
+      name: 'Field disabled label',
+      selector: '.os-field[data-disabled] .os-field-label',
+      color: 'disabled',
+    },
   ],
   slots: ['.os-field'],
 } satisfies ComponentGates;
