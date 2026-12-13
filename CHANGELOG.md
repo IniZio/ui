@@ -6,6 +6,10 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
+### Added
+
+- `AppShell` takes `fill`. The main region then neither scrolls nor keeps `scrollbar-gutter: stable`, and its one child stretches to the pane, as an iframe viewer does. It sets `data-fill` on the frame.
+
 ### Changed
 
 - Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.

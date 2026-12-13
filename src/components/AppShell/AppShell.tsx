@@ -40,6 +40,8 @@ export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   sidebar?: ReactNode;
   /** The page. It scrolls on its own, and the top bar and sidebar stay put. */
   children: ReactNode;
+  /** The main region neither scrolls nor keeps a scrollbar gutter, and its one child fills the pane, as an iframe viewer does. The child scrolls itself. */
+  fill?: boolean;
 };
 
 /**
@@ -52,6 +54,7 @@ export function AppShell({
   topBar,
   sidebar,
   children,
+  fill = false,
   className,
   onClick,
   onKeyDown,
@@ -111,6 +114,7 @@ export function AppShell({
         ref={root}
         className={cx(s.root, className)}
         data-sidebar={sidebar ? '' : undefined}
+        data-fill={fill ? '' : undefined}
         data-drawer={open ? '' : undefined}
         data-instant={instant ? '' : undefined}
         onClick={click}

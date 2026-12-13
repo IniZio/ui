@@ -41,6 +41,16 @@
     scrollbar-gutter: stable;
     scrollbar-width: thin;
   }
+  /* A filled pane has no scroll and no gutter. Its one child stretches to the pane, even a replaced element such
+     as an iframe, and scrolls itself. */
+  .root[data-fill] .main {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    overflow: hidden;
+    scrollbar-gutter: auto;
+  }
   .root:not(:has(> .top > *)) .main {
     margin-top: 8px;
   }
