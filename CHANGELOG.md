@@ -23,6 +23,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - Glyphs `panel-right`, `git-pull-request-closed`, `code`, `map-pin`, `eye-off`, `layers`, `unlink`, `file-x` and `message-square-plus`, from Lucide.
 - `Textarea` takes `autoGrow` to grow with its text, and `maxRows` (1 to 12, default 8) to cap it. Past the cap it scrolls.
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
+- `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
 
 ### Fixed
 
