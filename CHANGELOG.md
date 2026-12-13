@@ -24,6 +24,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - `Textarea` takes `autoGrow` to grow with its text, and `maxRows` (1 to 12, default 8) to cap it. Past the cap it scrolls.
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
 - `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
+- `MenuRadioItem` takes `note`, a muted note after the label such as "Latest". It is apart from `value`, which the group reports, and it is part of the item's name.
 
 ### Fixed
 
