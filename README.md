@@ -98,7 +98,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 
 ## How the pieces fit
 
-- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs only.
+- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs. Where no knob exists, as for the mono face (`--os-font-mono`), a product may override the public `--os-*` token itself. Every public token is in [`public-api.lock`](public-api.lock), and [`CHANGELOG.md`](CHANGELOG.md) names each one a release removes.
 - Each component has one CSS Module. The build turns class `root` in [`Button.module.css`](src/components/Button/Button.module.css) into `os-button`. Any other class `x` becomes `os-button-x`. There are no hashes.
 - Variants are props that render data attributes, such as `data-variant`.
 - Every rule sits in one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Only base.css fills `os.base`. Unlayered product CSS wins without `!important`.
