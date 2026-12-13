@@ -43,7 +43,7 @@ async function tokenNames() {
     const css = await readFile(path, 'utf8');
     for (const m of css.matchAll(/(?:^|[\s{;(,])--([a-z][a-z0-9-]*)(?=\s*[:,)])/g)) {
       const name = m[1].replace(/^os-/, '');
-      if (!name.startsWith('k-') && name !== 'os') names.add(name);
+      if (!/^(k-|lightningcss-)/.test(name) && name !== 'os') names.add(name);
     }
   }
   return names;

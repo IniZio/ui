@@ -1086,3 +1086,13 @@
     color-scheme: dark;
   }
 }
+
+/* Lightning CSS, Vite 8's default minifier, lowers light-dark() to two switches it sets only where a
+   rule declares color-scheme. A guest page may declare none, so the light arm is the default here,
+   at the lowest priority any color-scheme rule overrides. */
+@layer os.base {
+  :where(:root) {
+    --lightningcss-light: initial;
+    --lightningcss-dark: ;
+  }
+}
