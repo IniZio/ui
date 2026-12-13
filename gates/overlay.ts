@@ -28,7 +28,9 @@ export type Action =
   /** A click on the page corner, outside any centred popup. */
   | { click: 'outside' }
   /** A finger tap at the top of the page, on the scrim above a bottom sheet. Needs a viewport with touch. */
-  | { tap: 'scrim' };
+  | { tap: 'scrim' }
+  /** Scrolls the page until the element sits at the top of the window. */
+  | { scrollTo: ByRole };
 
 export type Expectation =
   | { focused: ByRole }
@@ -46,6 +48,8 @@ export type Expectation =
   | { height: { of: ByRole; min?: number; max?: number } }
   /** The page has seen this many submit events since the table began. The runner stops them from navigating. */
   | { submits: number }
+  /** The element's top edge, in px from the top of the window, is at least min and at most max. */
+  | { top: { of: ByRole; min?: number; max?: number } }
   /** The element's content is wider than the element and a finger can scroll it sideways. */
   | { scrollsX: ByRole }
   /** The page has seen this many clicks from a finger or a mouse reach the window since the table began. A click a scrim takes does not reach it. */
@@ -96,6 +100,10 @@ async function act(page: Page, action: Action) {
   else if ('hover' in action) await hover(page, action.hover);
   else if ('wait' in action) await page.waitForTimeout(action.wait);
   else if ('tap' in action) await page.touchscreen.tap(corner(page, 4).x, 4);
+  else if ('scrollTo' in action)
+    await find(page, action.scrollTo).evaluate((el) =>
+      el.scrollIntoView({ block: 'start', behavior: 'instant' }),
+    );
   else {
     const { x, y } = corner(page, 4);
     await page.mouse.click(x, y);
@@ -118,10 +126,22 @@ async function check(page: Page, want: Expectation, label: string) {
     );
     return expect.soft(fits, label).resolves.toBe(true);
   }
+  if ('top' in want) {
+    const { of, min = -1e9, max = 1e9 } = want.top;
+    const fits = find(page, of).evaluate(
+      (el, [lo, hi]) => {
+        const top = el.getBoundingClientRect().top;
+        return top >= (lo ?? -1e9) && top <= (hi ?? 1e9);
+      },
+      [min, max],
+    );
+    return expect.soft(fits, label).resolves.toBe(true);
+  }
   if ('scrollsX' in want) {
     const scrolls = find(page, want.scrollsX).evaluate(
       (el) =>
-        el.scrollWidth > el.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
+        el.scrollWidth > el.clientWidth &&
+        ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
     );
     return expect.soft(scrolls, label).resolves.toBe(true);
   }

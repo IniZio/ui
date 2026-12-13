@@ -139,7 +139,7 @@ export default {
     },
     {
       name: 'Table list row on a phone: 10px over and under, 16 before, 8 after',
-      selector: ".os-table[data-phone='list'] tbody tr",
+      selector: ".os-table[data-phone='list'] tbody tr:has(> td)",
       padding: { top: 10, right: 8, bottom: 10, left: 16 },
       at: ['phone'],
     },
@@ -181,14 +181,16 @@ export default {
     },
     {
       name: 'Table list lead: the checkbox stands in for the glyph once a row is selected',
-      selector: ".os-table[data-phone='list'] tbody td[data-part='lead']",
+      selector:
+        ".os-table[data-phone='list']:has(tbody tr[aria-selected='true']) tbody td[data-part='lead']",
       width: 0,
       height: 0,
       at: ['phone'],
     },
     {
       name: 'Table list select cell: the lead column, 20px wide',
-      selector: ".os-table[data-phone='list'] tbody td[data-kind='select']",
+      selector:
+        ".os-table[data-phone='list']:has(tbody tr[aria-selected='true']) tbody td[data-kind='select']",
       width: 20,
       height: 20,
       at: ['phone'],
@@ -219,6 +221,17 @@ export default {
       name: 'Space on a run checkbox while every run is selected keeps the bar',
       do: [{ focus: box('Select run 1504') }, { press: 'Space' }],
       expect: { shown: selection },
+    },
+  ],
+  phoneKeyboard: [
+    {
+      name: 'a group header sticks under the 48px title bar while its group scrolls',
+      do: [{ scrollTo: { role: 'button', name: 'More actions for run 1487' } }],
+      expect: { top: { of: { role: 'button', name: 'Collapse Canceled' }, min: 48, max: 60 } },
+    },
+    {
+      name: 'the header of the group above has gone with its rows',
+      expect: { top: { of: { role: 'button', name: 'Collapse Failed' }, max: 0 } },
     },
   ],
   states: ['hover', 'pressed', 'focus'],
