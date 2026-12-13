@@ -18,6 +18,9 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 ### Fixed
 
 - A key cap inside a `Button` is 12px, as the language says, not 11px.
+### Fixed
+
+- The `status-info` glyph is an i in a disc, as the design language says. It was a dashed ring.
 
 ## [0.1.4] - 2026-12-13
 

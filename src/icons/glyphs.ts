@@ -266,7 +266,7 @@ export const GLYPHS = {
     source: 'own',
   },
   'status-info': {
-    body: '<circle cx="12" cy="12" r="9.25" stroke-dasharray="3.63 3.63" stroke-linecap="butt"/>',
+    body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6.75a1.15 1.15 0 1 0 0 2.3a1.15 1.15 0 1 0 0-2.3zM10.9 11.7a1.1 1.1 0 0 1 2.2 0v4.2a1.1 1.1 0 0 1-2.2 0z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
     source: 'own',
   },
   'status-neutral': {
