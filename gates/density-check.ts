@@ -1,21 +1,40 @@
 import type { Locator, Page } from '@playwright/test';
-import { CONTROL_RADIUS, RADIUS_ROLE, type DensityRow, type Side, type Sides } from './density.ts';
+import {
+  COLOUR_READS,
+  CONTROL_RADIUS,
+  RADIUS_ROLE,
+  readsColour,
+  type DensityRow,
+  type Measure,
+  type Side,
+  type SideWidths,
+  type Sides,
+  type SideMeasure,
+  type Sizes,
+} from './density.ts';
 import type { Theme, Viewport } from './env.ts';
+import { edgeOf } from './shadow.ts';
 
-type Sizes = Record<string, number | string>;
+/** What the page computes for one element: the measures, and the box-shadow the edge read parses. */
+type Reading = Sizes & { boxShadow: string };
 
 /** A row whose selector matches nothing fails after this, so the pairs after it still run. */
 const MISSING_ROW_MS = 5_000;
 
 const SIDES: readonly Side[] = ['top', 'right', 'bottom', 'left'];
-const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
+const CAP = {
+  top: 'Top',
+  right: 'Right',
+  bottom: 'Bottom',
+  left: 'Left',
+} as const satisfies Record<Side, Capitalize<Side>>;
 
 /** Every element the selector finds, measured one by one. */
 async function measure(
   target: Locator,
   pseudo: DensityRow['pseudo'],
   onTop: boolean,
-): Promise<Sizes[]> {
+): Promise<Reading[]> {
   await target.first().waitFor({ state: 'attached', timeout: MISSING_ROW_MS });
   return target.evaluateAll(
     (els, [pseudo, onTop]) => {
@@ -52,6 +71,8 @@ async function measure(
           paddingLeft: px(s.paddingLeft),
           radius: px(s.borderTopLeftRadius),
           color: s.color,
+          background: s.backgroundColor,
+          boxShadow: s.boxShadow,
           onTop: onTop ? topAt(el) : 0,
         };
       });
@@ -67,13 +88,22 @@ function radiusOf(row: DensityRow, theme: Theme): number | undefined {
   return RADIUS_ROLE[row.radius](CONTROL_RADIUS[theme]);
 }
 
-/** A bare number is the width of all four sides. An object names only the sides it checks. */
+const isUniform = (sides: Sides): sides is number => Number.isFinite(sides);
+
+/** The width of each side a row names. A bare number is the width of all four sides. */
+function parseSides(sides: Sides): SideWidths {
+  if (!isUniform(sides)) return sides;
+  return { top: sides, right: sides, bottom: sides, left: sides };
+}
+
 function sidesOf(prefix: 'border' | 'padding', sides: Sides | undefined): Sizes {
   if (sides === undefined) return {};
+  const widths = parseSides(sides);
   const out: Sizes = {};
   for (const side of SIDES) {
-    const width = typeof sides === 'number' ? sides : sides[side];
-    if (width !== undefined) out[prefix + cap(side)] = width;
+    const width = widths[side];
+    const key: SideMeasure = `${prefix}${CAP[side]}`;
+    if (width !== undefined) out[key] = width;
   }
   return out;
 }
@@ -96,20 +126,22 @@ function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
     bottom: row.bottom,
     onTop: row.onTop ? 1 : undefined,
   };
-  const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [string, number][];
+  const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [Measure, number][];
   return {
-    ...Object.fromEntries(defined),
+    ...(Object.fromEntries(defined) as Sizes),
     ...sidesOf('border', row.border),
     ...sidesOf('padding', row.padding),
   };
 }
 
+const measures = (sizes: Sizes) => Object.keys(sizes) as Measure[];
+
 const pick = (all: Sizes, keys: Sizes): Sizes =>
-  Object.fromEntries(Object.keys(keys).map((k) => [k, all[k] as number | string]));
+  Object.fromEntries(measures(keys).map((k) => [k, all[k]]));
 
 export type Measured = { row: DensityRow; index: number; count: number; got: Sizes; want: Sizes };
 
-/** The colour the page computes for a token, as getComputedStyle reports an element's color. */
+/** The colour the page computes for a token, as getComputedStyle reports it. */
 const tokenColor = (page: Page, token: string) =>
   page.evaluate((name) => {
     const probe = document.createElement('i');
@@ -119,6 +151,16 @@ const tokenColor = (page: Page, token: string) =>
     probe.remove();
     return color;
   }, token);
+
+/** The colours a row names, resolved from their tokens in the page. */
+async function colourWant(page: Page, row: DensityRow): Promise<Sizes> {
+  const want: Sizes = {};
+  for (const read of COLOUR_READS) {
+    const token = row[read];
+    if (token !== undefined) want[read] = await tokenColor(page, token);
+  }
+  return want;
+}
 
 /** One entry per fixed size a component names and per element: what the page computes against what the design says. */
 export async function measureRows(
@@ -131,13 +173,17 @@ export async function measureRows(
   const out: Measured[] = [];
   for (const row of rows) {
     if (row.at && !row.at.includes(viewport.name)) continue;
-    if (reads === 'colour' && row.color === undefined) continue;
-    const want: Sizes =
-      reads === 'geometry' || row.color === undefined
+    if (reads === 'colour' && !readsColour(row)) continue;
+    const want =
+      reads === 'geometry' || !readsColour(row)
         ? expected(row, theme, viewport)
-        : { color: await tokenColor(page, row.color) };
+        : await colourWant(page, row);
     const found = await measure(page.locator(row.selector), row.pseudo, want.onTop === 1);
-    found.forEach((all, index) => {
+    found.forEach((reading, index) => {
+      const all: Sizes =
+        want.edge === undefined
+          ? reading
+          : { ...reading, edge: edgeOf(reading.boxShadow, String(want.edge)) };
       out.push({ row, index, count: found.length, got: pick(all, want), want });
     });
   }

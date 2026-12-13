@@ -25,8 +25,11 @@ export const RADIUS_ROLE = {
 
 export type Side = 'top' | 'right' | 'bottom' | 'left';
 
+/** The widths of the sides a row names. */
+export type SideWidths = { readonly [S in Side]?: number };
+
 /** One width for all four sides, or the widths of the sides that matter. */
-export type Sides = number | { readonly [S in Side]?: number };
+export type Sides = number | SideWidths;
 
 /** The sizes a coarse pointer may set differently from the row's own. */
 export type CoarseSizes = Partial<
@@ -73,9 +76,44 @@ export type DensityRow = {
   radius?: keyof typeof RADIUS_ROLE;
   /** The --os-* token, without its prefix, whose colour the element's text colour must be. */
   color?: string;
+  /** The --os-* token whose colour the element's background colour must be. */
+  background?: string;
+  /**
+   * The --os-* token whose colour the element's box-shadow must draw as a ring: a layer with no
+   * offset, no blur and a spread above zero, inset or not. The look draws edges this way, not as
+   * borders. The check does not read the ring's width.
+   */
+  edge?: string;
   /** Nothing the page paints later covers the element's centre, as for a glyph drawn over a control. */
   onTop?: true;
 };
+
+/** The reads of a row that the colour gate makes on every pair, each by the name of a token. */
+export const COLOUR_READS = ['color', 'background', 'edge'] as const;
+export type ColourRead = (typeof COLOUR_READS)[number];
+
+/** Whether the colour gate has anything to check on the row. */
+export const readsColour = (row: DensityRow): boolean =>
+  COLOUR_READS.some((read) => row[read] !== undefined);
+
+/** A side's measure, such as borderTop or paddingLeft. */
+export type SideMeasure = `${'border' | 'padding'}${Capitalize<Side>}`;
+
+/** Everything a density check measures of an element. */
+export type Measure =
+  | 'height'
+  | 'width'
+  | 'bottom'
+  | 'fontSize'
+  | 'lineHeight'
+  | 'fontWeight'
+  | 'radius'
+  | 'onTop'
+  | ColourRead
+  | SideMeasure;
+
+/** What the page computes for the measures a row names, or what the row says they must be. */
+export type Sizes = { [M in Measure]?: number | string };
 
 /** An interactive element exempt from the 44 by 44 hit area, such as a link inside a sentence. */
 export type HitAreaException = { selector: string; reason: string };

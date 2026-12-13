@@ -9,6 +9,7 @@ import {
 import { axeFailures } from '../axe-scan.ts';
 import { keyOf, plan, walkedPairs, type CheckAt } from '../checks.ts';
 import { MAX_DIFF_RATIO } from '../compare.ts';
+import { readsColour } from '../density.ts';
 import { measureRows, type Reads } from '../density-check.ts';
 import { densityData, rowBoxes, type RowBoxes } from '../gate-data.ts';
 import { FIXTURE_CSP, viewportOf, type Scheme, type Theme, type Viewport } from '../env.ts';
@@ -149,8 +150,7 @@ async function densityRows(
   note: Note,
   reads: Reads,
 ): Promise<Mismatch[]> {
-  const rows =
-    reads === 'colour' ? c.gates.density.filter((row) => row.color !== undefined) : c.gates.density;
+  const rows = reads === 'colour' ? c.gates.density.filter(readsColour) : c.gates.density;
   const measured = await measureRows(page, rows, theme, viewport, reads);
   await note.data(densityData(rows, measured, viewport.name));
   return measured.flatMap(({ row, index, count, got, want }) =>
