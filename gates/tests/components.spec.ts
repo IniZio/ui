@@ -61,6 +61,8 @@ type Pair = { i: number; theme: Theme; scheme: Scheme };
 
 const READS: readonly Reads[] = ['geometry', 'colour'];
 const GATE_OF = { geometry: 'G6 density', colour: 'G6 colour' } as const;
+const AXE_RULES = ['geometry', 'colour'] as const;
+const AXE_GATE_OF = { geometry: 'G2 axe', colour: 'G2 colour' } as const;
 
 /** The story page. The first pair loads it; later pairs switch it, unless an open overlay needs a clean page. */
 function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
@@ -110,12 +112,20 @@ function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
         return densityRows(page, c, theme, viewport, note, reads);
       });
     }
-    if (wanted(viewport, check('G2 axe', c.name, 'react', theme, scheme))) {
-      await checked(info, check('G2 axe', c.name, 'react', theme, scheme), async (tag, note) => {
+    for (const rules of AXE_RULES) {
+      const axe = check(AXE_GATE_OF[rules], c.name, 'react', theme, scheme);
+      if (!wanted(viewport, axe)) continue;
+      await checked(info, axe, async (tag, note) => {
         await ready();
-        expect
-          .soft(await axeFailures(page, 'react', open !== undefined, trapProven, note.data), tag)
-          .toEqual([]);
+        const failures = await axeFailures(
+          page,
+          'react',
+          open !== undefined,
+          trapProven,
+          note.data,
+          rules,
+        );
+        expect.soft(failures, tag).toEqual([]);
       });
     }
   }
@@ -264,7 +274,28 @@ function fixtureSide(
     if (forces) await forceStates(context, page, states);
   };
 
-  return { listen, checks, forced, trapProven };
+  /** G2 axe and G2 colour on the fixture, after its states are forced and its overlay is open. */
+  async function axe({ theme, scheme }: Pair, ready: () => Promise<void>) {
+    for (const rules of AXE_RULES) {
+      const gate = check(AXE_GATE_OF[rules], c.name, 'html', theme, scheme);
+      if (!wanted(viewport, gate)) continue;
+      await checked(info, gate, async (tag, note) => {
+        await ready();
+        await fixtureRoot(page).waitFor();
+        const failures = await axeFailures(
+          page,
+          'html',
+          open !== undefined,
+          trapProven,
+          note.data,
+          rules,
+        );
+        expect.soft(failures, tag).toEqual([]);
+      });
+    }
+  }
+
+  return { listen, checks, forced, axe };
 }
 
 for (const c of gated(everything).sort(
@@ -359,20 +390,7 @@ for (const c of gated(everything).sort(
           }
           return found;
         });
-      const axe = check('G2 axe', c.name, 'html', theme, scheme);
-      if (wanted(viewport, axe))
-        await checked(info, axe, async (tag, note) => {
-          await forced();
-          await fixtureRoot(fixturePage).waitFor();
-          const failures = await axeFailures(
-            fixturePage,
-            'html',
-            open !== undefined,
-            fixture.trapProven,
-            note.data,
-          );
-          expect.soft(failures, tag).toEqual([]);
-        });
+      await fixture.axe(pair, forced);
     }
   });
 }

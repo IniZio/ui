@@ -14,6 +14,7 @@ import type { Component, Dual } from './registry.ts';
 export const GATES = [
   'G1 parity',
   'G2 axe',
+  'G2 colour',
   'G3 csp-source',
   'G3 csp-story',
   'G3 csp-load',
@@ -72,7 +73,8 @@ export const ANNOTATION = 'check';
  */
 export const PAIR_SCOPE = {
   'G1 parity': 'geometry',
-  'G2 axe': 'every',
+  'G2 axe': 'geometry',
+  'G2 colour': 'every',
   'G3 csp-load': 'geometry',
   'G4 contrast': 'every',
   'G6 density': 'geometry',
@@ -117,6 +119,7 @@ function pairChecks(c: Exclude<Component, { kind: 'broken' }>, viewport: Viewpor
           ...onPairs('G1 parity', viewport, c.name, 'react+html'),
           ...onPairs('G3 csp-load', viewport, c.name, 'html'),
           ...each('G2 axe'),
+          ...each('G2 colour'),
         ]
       : []),
     ...(c.gates.density.length > 0 ? each('G6 density') : []),

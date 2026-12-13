@@ -63,6 +63,8 @@ export type AxeData = {
   kind: 'axe';
   scope: { include?: string; exclude: string[] };
   disabled: { rule: string; reason: string }[];
+  /** The rules the scan ran, when it ran a named set instead of every rule not disabled. */
+  only?: string[];
   excluded: { selector: string; reason: string }[];
   passed: string[];
   violated: string[];
