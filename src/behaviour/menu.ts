@@ -1,5 +1,5 @@
 import type { Behaviour } from './behaviour';
-import { narrow } from './sheet';
+import { isNarrow } from './sheet';
 
 const MENU = '[role="menu"][popover]';
 const ITEM = '[role^="menuitem"]';
@@ -207,7 +207,7 @@ export const menu: Behaviour = {
     const open = menuOf(item);
     if (!item || !open) return;
     if (document.activeElement !== item) item.focus();
-    if (narrow()) return;
+    if (isNarrow()) return;
     closeSubmenus(open, item);
     if (item.matches(SUBMENU_TRIGGER) && item.getAttribute('aria-disabled') !== 'true') {
       openSubmenu(item, false);

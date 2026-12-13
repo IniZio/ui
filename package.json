@@ -15,9 +15,18 @@
   "publishConfig": {
     "registry": "https://npm.pkg.github.com"
   },
+  "bin": {
+    "inizio-ui": "./bin/inizio-ui.mjs"
+  },
   "files": [
     "dist",
-    "!dist/storybook"
+    "!dist/storybook",
+    "bin",
+    "src",
+    "!src/storybook",
+    "!src/**/*.stories.tsx",
+    "!src/**/*.gates.ts",
+    "!src/**/*.types.tsx"
   ],
   "sideEffects": [
     "**/*.css",

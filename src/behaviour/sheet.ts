@@ -7,7 +7,7 @@ const SHEET = '[role="menu"][popover]:popover-open, .os-popover-popup[popover]:p
 const SUBMENU = '[role="menu"][data-submenu]';
 const PANEL = '.os-popover-popup[popover]:popover-open';
 
-export const narrow = () => matchMedia(NARROW).matches;
+export const isNarrow = () => matchMedia(NARROW).matches;
 const openSheets = () => [...document.querySelectorAll<HTMLElement>(SHEET)];
 const invokerOf = (sheet: HTMLElement) =>
   sheet.id
@@ -42,7 +42,7 @@ export const sheet: Behaviour = {
   pointerdown(event) {
     document.removeEventListener('click', swallow, true);
     tapped = [];
-    if (!narrow() || !(event.target instanceof Node)) return;
+    if (!isNarrow() || !(event.target instanceof Node)) return;
     const target = event.target;
     const open = openSheets();
     if (open.length === 0 || open.some((s) => s.contains(target))) return;
@@ -66,7 +66,7 @@ export const sheet: Behaviour = {
     (top ? invokerOf(top) : invokerOf(closed))?.focus();
   },
   keydown(event) {
-    if (!narrow()) return;
+    if (!isNarrow()) return;
     const panel = event.target instanceof Element ? event.target.closest(PANEL) : null;
     if (panel) wrapTab(event, panel);
   },
