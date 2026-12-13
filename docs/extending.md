@@ -62,7 +62,7 @@ Stories and gate rows are not copied. They run against the package's Storybook, 
 
 ### The stamp
 
-The manifest is inizio-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering, the folder, and a hash of each file as written. A hash that no longer matches means the product changed the file.
+The manifest is inizio-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering and the folder. It also holds a hash of each file as that version of the package wrote it. A file whose hash no longer matches carries a product change.
 
 ### Upgrading
 

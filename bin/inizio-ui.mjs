@@ -297,10 +297,10 @@ async function sides(manifest, name, entry, override) {
 async function upstreamDiff(manifest, name, entry, override) {
   const { base, next } = await sides(manifest, name, entry, override);
   return inScratch(async (dir) => {
-    await writeTree(join(dir, 'a'), base);
-    await writeTree(join(dir, 'b'), next);
-    const prefixes = [`--src-prefix=${entry.version}/`, `--dst-prefix=${PACKAGE.version}/`];
-    return git(['diff', '--no-index', '--no-color', ...prefixes, 'a', 'b'], dir).stdout;
+    const [from, to] = [entry.version, PACKAGE.version];
+    await writeTree(join(dir, from), base);
+    await writeTree(join(dir, to), next);
+    return git(['diff', '--no-index', '--no-color', '--no-prefix', from, to], dir).stdout;
   });
 }
 
@@ -366,11 +366,7 @@ async function mergeAll(root, manifest, name, entry, options) {
 }
 
 async function advance(root, manifest, name, entry, plan) {
-  const texts = new Map();
-  for (const f of plan) {
-    const text = await readIfThere(fileIn(root, entry, f.to));
-    if (text !== null) texts.set(f.to, text);
-  }
+  const upstream = await render(PACKAGE_ROOT, plan, name, entry.rendering, manifest.prefix);
   await remember(plan);
   const rest = { ...entry };
   delete rest.pending;
@@ -378,10 +374,7 @@ async function advance(root, manifest, name, entry, plan) {
     ...rest,
     version: PACKAGE.version,
     source: installSource(root),
-    files: stampFiles(
-      plan.filter((f) => texts.has(f.to)),
-      texts,
-    ),
+    files: stampFiles(plan, upstream),
   };
   await writeManifest(root, manifest);
   console.log(`stamped ${name} at ${PACKAGE.version}`);

@@ -133,6 +133,7 @@ test('diff shows only the upstream change, and upgrade merges it with the produc
   );
   const diff = run(two.bin, dir, ['diff', 'Button']);
   assert.equal(diff.code, 0, diff.out);
+  assert.match(diff.out, /^--- 1\.0\.0\/Button\.tsx\n\+\+\+ 2\.0\.0\/Button\.tsx$/m);
   assert.match(diff.out, /^-.*name="status-run".*\n\+.*name="spinner"/m);
   assert.doesNotMatch(diff.out, /submit/);
 
@@ -142,6 +143,10 @@ test('diff shows only the upstream change, and upgrade merges it with the produc
   assert.ok(merged.includes("type = 'submit',") && merged.includes('name="spinner"'));
   assert.equal((await manifestOf(dir)).components.Button.version, '2.0.0');
   assert.match(run(two.bin, dir, ['upgrade', 'Button']).out, /Nothing to merge/);
+  assert.match(
+    run(two.bin, dir, ['list']).out,
+    /Button\t2\.0\.0 \(current\)\treact\tsrc\/ui\/Button\tchanged here/,
+  );
 });
 
 test('a conflicting upgrade leaves markers and the old stamp until the product resolves it', async () => {
