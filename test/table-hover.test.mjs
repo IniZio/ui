@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 
@@ -13,12 +14,12 @@ const ROWS = [
   ['selected-interactive', 'aria-selected="true" data-selected="" data-interactive=""'],
   ['disabled-interactive', 'aria-disabled="true" data-disabled="" data-interactive=""'],
 ];
-// The stylesheet is in the head from the first render, as on a real page. Added after the rows,
-// it would fade every filled row in from transparent over --os-dur-state, and an early read lands
-// mid-fade.
-const markup = `<html data-scheme="light"><head><style>${css}</style></head><body><table class="os-table"><tbody>${ROWS.map(
-  ([id, attrs]) => `<tr id="${id}" ${attrs}><td>${id}</td><td>x</td></tr>`,
-).join('')}</tbody></table></body></html>`;
+const markup = withStyles(
+  `<html data-scheme="light"><body><table class="os-table"><tbody>${ROWS.map(
+    ([id, attrs]) => `<tr id="${id}" ${attrs}><td>${id}</td><td>x</td></tr>`,
+  ).join('')}</tbody></table></body></html>`,
+  css,
+);
 
 let browser;
 let page;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const osCss = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
@@ -16,9 +17,11 @@ before(async () => {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   page = await browser.newPage();
   await page.setContent(
-    '<html><body><button class="os-button" data-variant="primary" data-size="md">Save</button></body></html>',
+    withStyles(
+      '<html><body><button class="os-button" data-variant="primary" data-size="md">Save</button></body></html>',
+      osCss,
+    ),
   );
-  await page.addStyleTag({ content: osCss });
 });
 after(() => browser?.close());
 

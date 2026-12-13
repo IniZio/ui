@@ -7,6 +7,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
 import { Button, Icon } from '@iniz/ui';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
@@ -37,7 +38,7 @@ const markup = renderToStaticMarkup(
     h('div', { id: 'root' }),
   ),
 );
-const page_html = `<html data-scheme="light">${markup}</html>`;
+const page_html = withStyles(`<html data-scheme="light">${markup}</html>`, css);
 
 const reactBundle = async () => {
   const virtual = '\0press-entry';
@@ -82,7 +83,6 @@ before(async () => {
   reduced = await browser.newPage({ reducedMotion: 'reduce' });
   for (const p of [page, reduced]) {
     await p.setContent(page_html);
-    await p.addStyleTag({ content: css });
   }
   await page.addScriptTag({ content: await reactBundle() });
 });

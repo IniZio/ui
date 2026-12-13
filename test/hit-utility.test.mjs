@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 
@@ -39,8 +40,9 @@ before(async () => {
     isMobile: true,
   });
   page = await context.newPage();
-  await page.setContent(`<html><head><style>${HOST}</style></head><body>${BODY}</body></html>`);
-  await page.addStyleTag({ content: css });
+  await page.setContent(
+    withStyles(`<html><head><style>${HOST}</style></head><body>${BODY}</body></html>`, css),
+  );
 });
 after(() => browser?.close());
 
