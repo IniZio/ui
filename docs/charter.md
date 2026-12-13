@@ -76,6 +76,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 19 | 2026-12-12. Phone and tablet are in scope. Layout follows the width: phone under 640px, tablet from 640 to 1023px. Sizes follow the pointer: a coarse pointer gets touch sizes and 44px hit areas at any width. | The owner asked how the look adapts on mobile and accepted the adapted layouts. |
 | 20 | 2026-12-12. The package publishes to GitHub Packages first, under the owner's scope. npm comes later with the same name. | A product can install it as soon as the repository exists. Moving to npm later changes one registry line. |
 | 21 | 2026-12-12. Geometry gates run on the pairs that cover every geometry knob. Colour gates run on every pair. | The gate map showed geometry measured twelve times for no new information. |
+| 22 | 2026-12-13. A density row can read a background colour and a ring edge by token, and the colour gate checks both on every pair. Axe is split by what a rule reads. The colour rules run on every pair and the other rules on the geometry pairs. | Primary and destructive fills, invalid edges and badge and tag hues had no check. On ten components, twelve pairs and both renderings, no rule outside the colour rules gave a different result between pairs. The split cut axe time on that run from 64.7 s to 59.1 s, since page setup and contrast stay on every pair. |
 
 ## Prototype comparison
 
