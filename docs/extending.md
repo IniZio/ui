@@ -91,13 +91,13 @@ Remove the component's entry from inizio-ui.json when you delete the copy.
 Open a pull request against this repository. Every pull request from a branch of this repository, and every commit on `main`, builds a tarball and attaches it to a prerelease. A product installs it by URL at once, with no token.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/pr-42/inizio-ui-0.1.0-pr.42.1a2b3c4.tgz
-pnpm add https://github.com/IniZio/ui/releases/download/main/inizio-ui-0.1.0-main.1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/pr-42/inizio-ui-0.1.0-pr.42.g1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/main/inizio-ui-0.1.0-main.g1a2b3c4.tgz
 ```
 
-The prerelease named `pr-<number>` or `main` lists the newest tarball first. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push.
+The notes of the prerelease named `pr-<number>` or `main` give the newest tarball. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push. Closing the pull request deletes its prerelease. [Tarball](../.github/workflows/tarball.yml) packs, and [Tarball publish](../.github/workflows/tarball-publish.yml) attaches.
 
-A pull request from a fork gets no tarball. Its build runs without a write token, and the step that could publish it must not run a fork's code with one. A maintainer who wants a fork's tarball pushes the branch to this repository.
+A pull request from a fork gets no tarball. Its build runs without a write token, as it must. The publish step could attach the fork's tarball without running its code. It does not, because that would serve unreviewed code from this repository's release URL. A maintainer who wants a fork's tarball pushes the branch to this repository.
 
 ## Parts for composing
 
