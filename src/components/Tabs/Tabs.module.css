@@ -65,11 +65,14 @@
     padding-top: 12px;
   }
 
-  .root[data-fill] .list {
+  .root[data-fill=''] {
+    width: 100%;
+  }
+  .root[data-fill=''] .list {
     width: 100%;
     box-sizing: border-box;
   }
-  .root[data-fill] .tab {
+  .root[data-fill=''] .tab {
     flex: 1 1 0;
     justify-content: center;
   }
@@ -125,8 +128,19 @@
   }
 
   /* Below 640px wide a row of tabs that does not fit scrolls sideways under a finger, with no bar and
-     no fade at its edge. */
+     no fade at its edge. A list marked fill="narrow" spans its container here and not on a wide screen. */
   @media (width < 640px) {
+    .root[data-fill='narrow'] {
+      width: 100%;
+    }
+    .root[data-fill='narrow'] .list {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    .root[data-fill='narrow'] .tab {
+      flex: 1 1 0;
+      justify-content: center;
+    }
     .list {
       box-sizing: border-box;
       max-width: 100%;

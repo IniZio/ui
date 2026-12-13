@@ -168,24 +168,22 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
           />
         </div>
         <div className="scr-ibar">
-          <div className="scr-scroll-x">
-            <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
-              <TabsList label="Inbox views">
-                <TabsTab value="all" count={count('all')}>
-                  All
-                </TabsTab>
-                <TabsTab value="needs" count={count('needs')}>
-                  Needs you
-                </TabsTab>
-                <TabsTab value="mentions" count={count('mentions')}>
-                  Mentions
-                </TabsTab>
-                <TabsTab value="failures" count={count('failures')}>
-                  Failures
-                </TabsTab>
-              </TabsList>
-            </Tabs>
-          </div>
+          <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
+            <TabsList label="Inbox views">
+              <TabsTab value="all" count={count('all')}>
+                All
+              </TabsTab>
+              <TabsTab value="needs" count={count('needs')}>
+                Needs you
+              </TabsTab>
+              <TabsTab value="mentions" count={count('mentions')}>
+                Mentions
+              </TabsTab>
+              <TabsTab value="failures" count={count('failures')}>
+                Failures
+              </TabsTab>
+            </TabsList>
+          </Tabs>
           <span className="scr-ibar-end">
             <Button size="sm" shortcut={['F']} collapse>
               <Icon name="list-filter" />

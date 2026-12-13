@@ -46,6 +46,10 @@ export type Expectation =
   | { height: { of: ByRole; min?: number; max?: number } }
   /** The page has seen this many submit events since the table began. The runner stops them from navigating. */
   | { submits: number }
+  /** The element's content is wider than the element and a finger can scroll it sideways. */
+  | { scrollsX: ByRole }
+  /** The page has seen this many clicks from a finger or a mouse reach the window since the table began. A click a scrim takes does not reach it. */
+  | { pointerClicks: number }
   /** The page address carries this fragment, including the #. */
   | { hash: string };
 
@@ -113,6 +117,17 @@ async function check(page: Page, want: Expectation, label: string) {
       [min, max],
     );
     return expect.soft(fits, label).resolves.toBe(true);
+  }
+  if ('scrollsX' in want) {
+    const scrolls = find(page, want.scrollsX).evaluate(
+      (el) =>
+        el.scrollWidth > el.clientWidth && ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
+    );
+    return expect.soft(scrolls, label).resolves.toBe(true);
+  }
+  if ('pointerClicks' in want) {
+    const count = () => page.evaluate(() => (window as ClickCount).__osPointerClicks ?? 0);
+    return expect.soft.poll(count, { message: label }).toBe(want.pointerClicks);
   }
   if ('submits' in want) {
     const count = () => page.evaluate(() => (window as SubmitCount).__osSubmits ?? 0);
@@ -234,6 +249,18 @@ async function pageState(page: Page) {
 }
 
 type SubmitCount = Window & { __osSubmits?: number };
+type ClickCount = Window & { __osPointerClicks?: number };
+
+/** Counts clicks from a finger or a mouse (a keyboard click has no detail) that bubble up to the window. */
+async function countPointerClicks(page: Page) {
+  await page.evaluate(() => {
+    const seen = window as ClickCount;
+    seen.__osPointerClicks = 0;
+    window.addEventListener('click', (event) => {
+      if (event.detail > 0) seen.__osPointerClicks = (seen.__osPointerClicks ?? 0) + 1;
+    });
+  });
+}
 
 /** Counts submit events and stops them from navigating, so a form's Ctrl+Enter can be observed on a static page. */
 async function countSubmits(page: Page) {
@@ -254,6 +281,7 @@ async function countSubmits(page: Page) {
 /** Starts the page-side records a table's rows read: submits, popover toggles and timed overlays. */
 async function watch(page: Page, steps: readonly KeyStep[]) {
   if (steps.some((step) => 'submits' in step.expect)) await countSubmits(page);
+  if (steps.some((step) => 'pointerClicks' in step.expect)) await countPointerClicks(page);
   await page.evaluate(() => {
     const log: string[] = [];
     window.gatesToggles = log;

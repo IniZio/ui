@@ -60,6 +60,19 @@ const LAYOUTS = [
   { value: 'board', label: 'Board' },
 ] as const;
 
+const THEMES = [
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
+  { value: 'system', label: 'System' },
+] as const;
+
+const INBOX = [
+  { value: 'all', label: 'All', count: 12 },
+  { value: 'needs', label: 'Needs you', count: 4 },
+  { value: 'mentions', label: 'Mentions', count: 3 },
+  { value: 'failures', label: 'Failures', count: 2 },
+] as const;
+
 const VIEWS = [
   { value: 'all', label: 'All', count: 30 },
   { value: 'running', label: 'Running', count: 4 },
@@ -67,7 +80,7 @@ const VIEWS = [
   { value: 'mine', label: 'Mine', count: 7 },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. A third and a fourth group put a count beside each label. The last group fills the width of its container. The gates drive the keys of the first. */
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The last two groups put a count beside each label. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -111,6 +124,34 @@ export const AllVariants: Story = {
         {LAYOUTS.map(({ value, label }) => (
           <TabsPanel key={value} value={value}>
             {label} layout
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <Tabs defaultValue="system" variant="segmented" fill="narrow">
+        <TabsList label="Theme">
+          {THEMES.map(({ value, label }) => (
+            <TabsTab key={value} value={value}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {THEMES.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} theme
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <Tabs defaultValue="all" variant="segmented">
+        <TabsList label="Inbox views">
+          {INBOX.map(({ value, label, count }) => (
+            <TabsTab key={value} value={value} count={count}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {INBOX.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} inbox
           </TabsPanel>
         ))}
       </Tabs>

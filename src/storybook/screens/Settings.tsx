@@ -129,7 +129,7 @@ export function SettingsScreen({
             </Select>
           </SettingRow>
           <SettingRow label="Theme" description="Follows your system unless you pick one." group>
-            <Tabs variant="segmented" defaultValue="system">
+            <Tabs variant="segmented" defaultValue="system" fill="narrow">
               <TabsList label="Theme">
                 <TabsTab value="light">Light</TabsTab>
                 <TabsTab value="dark">Dark</TabsTab>
