@@ -33,22 +33,23 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   /** Horizontal alignment. Numeric columns use end, and an end cell sets its figures tabular. */
   align?: 'start' | 'end';
   /**
-   * An id is set in mono. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
+   * An id is muted, in the text face with tabular figures. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
    * select is the 42px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark.
    * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer.
    */
   kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'actions';
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
-   * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot; a truncate meta cell is the one that gives way when the line is short.
-   * trailing sits at the end of the first line. A cell of kind actions is the row menu. A cell with no part does not show in a list row.
+   * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
+   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line. A cell of kind actions is the row menu.
+   * The lead and row menu columns exist only when a row of the table has that part. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, xs, sm, md and lg are 64, 96, 144 and 224px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'fill';
-  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. */
+  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. A meta cell of a list table is cut only in the list row. */
   truncate?: boolean;
   /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
   sort?: 'ascending' | 'descending' | 'none';

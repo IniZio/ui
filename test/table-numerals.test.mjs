@@ -11,6 +11,7 @@ const markup = `<html data-scheme="light"><body><table class="os-table"><tbody><
 <td id="muted" data-kind="muted">2 min ago</td>
 <td id="end" data-align="end">4m 12s</td>
 <td id="numeric" data-kind="numeric">12</td>
+<td id="id" data-kind="id">#1491</td>
 </tr></tbody></table></body></html>`;
 
 let browser;
@@ -32,6 +33,14 @@ test('the table root and text cells keep the font default figures', async () => 
   assert.equal(await numerals('table.os-table'), 'normal');
   assert.equal(await numerals('#text'), 'normal');
   assert.equal(await numerals('#muted'), 'normal');
+});
+
+test('an id cell is set in the text face with tabular figures, as the design language says', async () => {
+  const face = (selector) =>
+    page.locator(selector).evaluate((el) => getComputedStyle(el).fontFamily);
+  assert.equal(await numerals('#id'), 'tabular-nums');
+  assert.equal(await face('#id'), await face('#text'));
+  assert.doesNotMatch(await face('#id'), /mono/i);
 });
 
 test('end-aligned and numeric cells set tabular figures', async () => {

@@ -97,7 +97,9 @@
   .root :is(th, td)[data-width='fill'] {
     width: 100%;
   }
-  .root :is(th, td)[data-truncate] {
+  /* In a list table a truncate meta cell gives way only in the list row, so it stays whole as a table cell. */
+  .root:not([data-phone='list']) :is(th, td)[data-truncate],
+  .root[data-phone='list'] :is(th, td)[data-truncate]:not([data-part='meta']) {
     max-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -305,13 +307,39 @@
     }
     .root[data-phone='list'] > tbody > tr:has(> td):not([hidden]) {
       display: grid;
-      grid-template-columns: 20px repeat(6, auto) minmax(0, 1fr) auto 36px;
+      grid-template-columns: calc(20px + var(--os-space-2)) repeat(6, auto) minmax(0, 1fr) auto 36px;
       align-items: center;
       gap: var(--os-space-1) 0;
       box-sizing: border-box;
       min-height: 60px;
       padding: 10px var(--os-space-2) 10px var(--os-pad-pane);
+      overflow-x: clip;
       border-radius: 0;
+    }
+    /* The lead column, with the gap after it, and the row menu column exist only when a row of the
+       table has that part, so a table without them starts at the pane padding and ends flush. */
+    .root[data-phone='list']:not(:has(> tbody > tr > td[data-kind='actions']))
+      > tbody
+      > tr:has(> td):not([hidden]) {
+      grid-template-columns: calc(20px + var(--os-space-2)) repeat(6, auto) minmax(0, 1fr) auto 0;
+    }
+    .root[data-phone='list']:not(:has(> tbody > tr > td[data-part='lead'])):not(
+        :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
+          > tbody > tr > td[data-kind='select']
+        )
+      )
+      > tbody
+      > tr:has(> td):not([hidden]) {
+      grid-template-columns: 0 repeat(6, auto) minmax(0, 1fr) auto 36px;
+    }
+    .root[data-phone='list']:not(:has(> tbody > tr > td[data-part='lead'])):not(
+        :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
+          > tbody > tr > td[data-kind='select']
+        )
+      ):not(:has(> tbody > tr > td[data-kind='actions']))
+      > tbody
+      > tr:has(> td):not([hidden]) {
+      grid-template-columns: 0 repeat(6, auto) minmax(0, 1fr) auto 0;
     }
     .root[data-phone='list'] > tbody > tr > td {
       display: none;
@@ -332,7 +360,10 @@
       display: grid;
       grid-area: 1 / 1;
       align-self: start;
+      z-index: 1;
+      justify-self: start;
       place-items: center;
+      width: 20px;
       height: var(--os-lh-body);
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='title'] {
@@ -346,21 +377,28 @@
     .root[data-phone='list'] .titleText {
       display: -webkit-box;
       grid-area: 1 / 2 / 2 / 9;
-      overflow: hidden;
       white-space: normal;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
     }
+    /* A cell clips what does not fit, but a link or button in it keeps its 44px tap area: the clip
+       edge sits far enough past the 20px line, and the mask hides the clamped lines that the wider
+       clip would show. A mask with no clip leaves taps alone. Chrome reads a calc() here as 0. The mask
+       makes a stacking context, so the lead and select cells before it sit one layer up to keep their
+       tap areas. */
+    .root[data-phone='list'] > tbody > tr > td[data-part='title']:not(:has(> .title)),
     .root[data-phone='list'] .titleText,
-    .root[data-phone='list'] .labels,
-    .root[data-phone='list'] > tbody > tr > td:is([data-part='meta'], [data-part='trailing']) {
-      padding-inline-start: var(--os-space-2);
+    .root[data-phone='list'] .labels {
+      overflow: clip;
+      overflow-clip-margin: 12px;
+      mask-image: linear-gradient(var(--os-text) 0 0);
+      mask-repeat: no-repeat;
+      mask-clip: no-clip;
     }
     .root[data-phone='list'] .labels {
       grid-area: 3 / 2 / 4 / 10;
       flex-wrap: wrap;
       height: var(--os-h-badge);
-      overflow: hidden;
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='trailing'] {
       grid-area: 1 / 9;
@@ -372,12 +410,17 @@
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='meta'] {
       grid-row: 2;
-      min-width: max-content;
-      overflow: hidden;
+      min-width: 0;
+      overflow: clip;
+      overflow-clip-margin: 14px;
       color: var(--os-muted);
       font-size: var(--os-text-small);
       line-height: var(--os-lh-small);
       text-overflow: ellipsis;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta'] ~ td[data-part='meta'],
+    .root[data-phone='list'] > tbody > tr > td[data-part='trailing'] {
+      padding-inline-start: var(--os-space-2);
     }
     .root[data-phone='list'] > tbody > tr > td:nth-child(1 of [data-part='meta']) {
       grid-column: 2;
@@ -397,9 +440,13 @@
     .root[data-phone='list'] > tbody > tr > td:nth-child(6 of [data-part='meta']) {
       grid-column: 7;
     }
-    .root[data-phone='list'] > tbody > tr > td[data-part='meta'][data-truncate] {
-      min-width: 0;
-      max-width: none;
+    /* Meta cells share what the line has, so the line never runs past the row. In a row with a
+       truncate meta cell, that cell gives way and the others stay whole. */
+    .root[data-phone='list']
+      > tbody
+      > tr:has(> td[data-part='meta'][data-truncate])
+      > td[data-part='meta']:not([data-truncate]) {
+      min-width: max-content;
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='meta'] ~ td[data-part='meta']::before {
       content: '\00b7';
@@ -421,7 +468,10 @@
       display: grid;
       grid-area: 1 / 1;
       align-self: start;
+      z-index: 1;
+      justify-self: start;
       place-items: center;
+      width: 20px;
       height: var(--os-lh-body);
     }
     .root[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))
