@@ -327,6 +327,11 @@
   }
 }
 
+.specimen-splits {
+  display: grid;
+  gap: 24px;
+}
+
 .specimen-split {
   height: 360px;
   overflow: auto;
