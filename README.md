@@ -11,7 +11,7 @@ Run `make storybook` to browse every component. The docs are in [docs/](docs/). 
 Every release attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token. Replace `0.1.0` with the version you want.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/v0.1.0/inizio-ui-0.1.0.tgz @base-ui/react react react-dom
+pnpm add https://github.com/IniZio/ui/releases/download/v0.1.1/inizio-ui-0.1.1.tgz @base-ui/react react react-dom
 ```
 
 A release also publishes to npm when the repository holds an `NPM_TOKEN` secret. Once a version is there, install it by name. This needs no token either.
