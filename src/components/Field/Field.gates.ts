@@ -51,6 +51,11 @@ export default {
       selector: '.os-field[data-disabled] .os-field-label',
       color: 'disabled',
     },
+    {
+      name: 'Field invalid control edge',
+      selector: '.os-field[data-invalid] .os-input[aria-invalid="true"]',
+      edge: 'bad',
+    },
   ],
   slots: ['.os-field'],
 } satisfies ComponentGates;

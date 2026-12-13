@@ -7,12 +7,14 @@ import {
   type Viewport,
   type ViewportName,
 } from './env.ts';
+import { readsColour } from './density.ts';
 import { GUEST_ORDERS, type GuestOrder } from './guest.ts';
 import type { Component, Dual } from './registry.ts';
 
 export const GATES = [
   'G1 parity',
   'G2 axe',
+  'G2 colour',
   'G3 csp-source',
   'G3 csp-story',
   'G3 csp-load',
@@ -71,7 +73,8 @@ export const ANNOTATION = 'check';
  */
 export const PAIR_SCOPE = {
   'G1 parity': 'geometry',
-  'G2 axe': 'every',
+  'G2 axe': 'geometry',
+  'G2 colour': 'every',
   'G3 csp-load': 'geometry',
   'G4 contrast': 'every',
   'G6 density': 'geometry',
@@ -103,8 +106,8 @@ const renderingsOf = (c: Exclude<Component, { kind: 'broken' }>) =>
   c.kind === 'dual' ? (['react', 'html'] as const) : (['react'] as const);
 
 /** A density row that names a token reads a colour, so the colour of those rows is checked on every pair. */
-const readsColour = (c: Exclude<Component, { kind: 'broken' }>) =>
-  c.gates.density.some((row) => row.color !== undefined);
+const readsColourOf = (c: Exclude<Component, { kind: 'broken' }>) =>
+  c.gates.density.some(readsColour);
 
 function pairChecks(c: Exclude<Component, { kind: 'broken' }>, viewport: Viewport): CheckAt[] {
   const dual = c.kind === 'dual';
@@ -116,10 +119,11 @@ function pairChecks(c: Exclude<Component, { kind: 'broken' }>, viewport: Viewpor
           ...onPairs('G1 parity', viewport, c.name, 'react+html'),
           ...onPairs('G3 csp-load', viewport, c.name, 'html'),
           ...each('G2 axe'),
+          ...each('G2 colour'),
         ]
       : []),
     ...(c.gates.density.length > 0 ? each('G6 density') : []),
-    ...(readsColour(c) ? each('G6 colour') : []),
+    ...(readsColourOf(c) ? each('G6 colour') : []),
   ];
 }
 

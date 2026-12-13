@@ -1,6 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
-import type { DensityRow } from './density.ts';
+import type { DensityRow, Sizes } from './density.ts';
 import type { ViewportName } from './env.ts';
 
 /**
@@ -16,8 +16,6 @@ export type Box = { x: number; y: number; w: number; h: number };
 
 /** The elements one density row matched, as boxes on a screenshot. */
 export type RowBoxes = { row: number; boxes: Box[] };
-
-type Sizes = Record<string, number | string>;
 
 export type DensityData = {
   kind: 'density';
@@ -65,6 +63,8 @@ export type AxeData = {
   kind: 'axe';
   scope: { include?: string; exclude: string[] };
   disabled: { rule: string; reason: string }[];
+  /** The rules the scan ran, when it ran a named set instead of every rule not disabled. */
+  only?: string[];
   excluded: { selector: string; reason: string }[];
   passed: string[];
   violated: string[];

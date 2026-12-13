@@ -42,6 +42,41 @@ export default {
       width: 16,
       radius: 'mark',
     },
+    {
+      name: 'Tag neutral dot',
+      selector: '.os-tag[data-hue="neutral"] .os-tag-dot',
+      background: 'faint',
+    },
+    {
+      name: 'Tag red dot',
+      selector: '.os-tag[data-hue="red"] .os-tag-dot',
+      background: 'bad',
+    },
+    {
+      name: 'Tag amber dot',
+      selector: '.os-tag[data-hue="amber"] .os-tag-dot',
+      background: 'warn',
+    },
+    {
+      name: 'Tag green dot',
+      selector: '.os-tag[data-hue="green"] .os-tag-dot',
+      background: 'ok',
+    },
+    {
+      name: 'Tag blue dot',
+      selector: '.os-tag[data-hue="blue"] .os-tag-dot',
+      background: 'info',
+    },
+    {
+      name: 'Tag purple dot',
+      selector: '.os-tag[data-hue="purple"] .os-tag-dot',
+      background: 'purple',
+    },
+    {
+      name: 'Tag teal dot',
+      selector: '.os-tag[data-hue="teal"] .os-tag-dot',
+      background: 'teal',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
   parityCells: '.specimen-cell',

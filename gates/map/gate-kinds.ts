@@ -12,7 +12,8 @@ export const GATE_KINDS: readonly GateKind[] = [
     id: 'G2',
     title: 'Accessibility',
     says: 'The story and the fixture have no accessibility violations.',
-    stands: 'axe-core run inside the page, with three page-level rules switched off.',
+    stands:
+      'axe-core run inside the page, with three page-level rules switched off. The rules that read colour run on every theme and scheme, the others on the geometry pairs.',
   },
   {
     id: 'G3',

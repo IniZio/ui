@@ -71,6 +71,11 @@ export default {
         '.os-checkbox-input[data-state="disabled"] ~ :is(.os-checkbox-tick, .os-checkbox-dash)',
       color: 'disabled',
     },
+    {
+      name: 'Checkbox invalid edge',
+      selector: '.os-checkbox-input[aria-invalid="true"][data-state="rest"]',
+      edge: 'bad',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;
