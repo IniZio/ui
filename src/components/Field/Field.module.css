@@ -4,6 +4,9 @@
      file), not by the window's. */
   .root {
     container-type: inline-size;
+    /* Size containment gives the field no content width, so a shrink-to-fit parent would collapse it:
+       take the whole inline size the parent offers. */
+    inline-size: 100%;
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
     column-gap: 12px;

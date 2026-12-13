@@ -14,6 +14,7 @@ const group = (id) =>
 const html = `<html data-scheme="light"><body style="margin:0">
 <div id="wide" style="width:600px">${field('a')}${group('ag')}</div>
 <div id="narrow" style="width:280px">${field('b')}${group('bg')}</div>
+<div id="centred" style="display:flex;flex-direction:column;align-items:center;width:640px">${field('c')}${group('cg')}</div>
 </body></html>`;
 
 let browser;
@@ -41,6 +42,13 @@ const boxes = (host, kind) =>
     });
 
 for (const kind of ['field', 'group']) {
+  test(`${kind}: in a centred flex column the field takes the parent's width and keeps the label beside the control`, async () => {
+    const b = await boxes('centred', kind);
+    assert.equal(Math.round(b.label.width), 96);
+    assert.equal(Math.round(b.control.left - b.label.right), 12);
+    assert.equal(Math.round(b.control.left + b.control.width), 640);
+  });
+
   test(`${kind}: a wide container puts a 96px label beside the control, 12px apart`, async () => {
     const b = await boxes('wide', kind);
     assert.equal(Math.round(b.label.width), 96);
