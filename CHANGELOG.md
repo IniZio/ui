@@ -24,7 +24,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ### Changed
 
-- **Breaking.** The package is now `@iniz/ui`, and its command `iniz-ui`. It was `@inizio/ui` and `inizio-ui`. Change the dependency and every import, as in `import { Button } from '@iniz/ui'` and `@import '@iniz/ui/os.css'`, and run `iniz-ui` for eject, diff and upgrade. No class, token or knob changed.
+- **Breaking.** The package is renamed to `@iniz/ui`, and its command to `iniz-ui`. Change the dependency and every import from the old scope, as in `import { Button } from '@iniz/ui'` and `@import '@iniz/ui/os.css'`, and run `iniz-ui` for eject, diff and upgrade. No class, token or knob changed.
 
 ## [0.1.1] - 2026-12-13
 

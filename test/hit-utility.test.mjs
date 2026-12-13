@@ -46,16 +46,16 @@ after(() => browser?.close());
 
 const read = (probe) =>
   page.locator(`[data-probe="${probe}"]`).evaluate((el, props) => {
-    const style = getComputedStyle(el);
+    const style = el.ownerDocument.defaultView.getComputedStyle(el);
     return Object.fromEntries(props.map((p) => [p, style.getPropertyValue(p)]));
   }, PROPS);
 
 test('os-hit on a product link leaves its colour, decoration, type and focus ring to the host', async () => {
   await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement?.dataset.probe), 'hit');
+  assert.equal(await page.locator(':focus').getAttribute('data-probe'), 'hit');
   const hit = await read('hit');
   await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(() => document.activeElement?.dataset.probe), 'plain');
+  assert.equal(await page.locator(':focus').getAttribute('data-probe'), 'plain');
   assert.deepEqual(hit, await read('plain'));
 });
 
@@ -64,7 +64,7 @@ test('os-hit still gives the link a 44px tap area under a coarse pointer', async
     const r = el.getBoundingClientRect();
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
-    const at = (dx, dy) => document.elementFromPoint(x + dx, y + dy) === el;
+    const at = (dx, dy) => el.ownerDocument.elementFromPoint(x + dx, y + dy) === el;
     return { up: at(0, -21), down: at(0, 21), height: r.height };
   });
   assert.ok(hits.height < 44, JSON.stringify(hits));

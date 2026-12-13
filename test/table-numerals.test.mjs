@@ -37,7 +37,9 @@ test('the table root and text cells keep the font default figures', async () => 
 
 test('an id cell is set in the text face with tabular figures, as the design language says', async () => {
   const face = (selector) =>
-    page.locator(selector).evaluate((el) => getComputedStyle(el).fontFamily);
+    page
+      .locator(selector)
+      .evaluate((el) => el.ownerDocument.defaultView.getComputedStyle(el).fontFamily);
   assert.equal(await numerals('#id'), 'tabular-nums');
   assert.equal(await face('#id'), await face('#text'));
   assert.doesNotMatch(await face('#id'), /mono/i);

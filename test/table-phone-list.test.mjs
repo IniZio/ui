@@ -78,7 +78,7 @@ const tapArea = (page, selector) =>
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
     const lands = (dx, dy) => {
-      const hit = document.elementFromPoint(x + dx, y + dy);
+      const hit = el.ownerDocument.elementFromPoint(x + dx, y + dy);
       return hit !== null && (hit === el || el.contains(hit));
     };
     return { up: lands(0, -21), down: lands(0, 21), left: lands(-21, 0), right: lands(21, 0) };
@@ -97,7 +97,7 @@ const insets = (page, name) =>
     [...table.querySelectorAll('tbody > tr')].map((tr) => {
       const box = tr.getBoundingClientRect();
       const text = (el) => {
-        const range = document.createRange();
+        const range = tr.ownerDocument.createRange();
         range.selectNodeContents(el);
         return range.getBoundingClientRect();
       };
@@ -126,9 +126,9 @@ test('one row with a lead and actions keeps both columns for every row of its ta
 });
 
 test('a phone meta line never widens the page, with or without a truncate cell', async () => {
-  const widths = await phone.evaluate(() => ({
-    page: document.documentElement.scrollWidth,
-    view: window.innerWidth,
+  const widths = await phone.locator('html').evaluate((html) => ({
+    page: html.scrollWidth,
+    view: html.ownerDocument.defaultView.innerWidth,
   }));
   assert.ok(widths.page <= 390, JSON.stringify(widths));
   for (const name of ['longMeta', 'truncate']) {
