@@ -11,6 +11,7 @@ export const TABLET = '(640px <= width < 1024px)';
 export function useMedia(query: string): boolean {
   const subscribe = useCallback(
     (changed: () => void) => {
+      if (typeof matchMedia !== 'function') return () => {};
       const list = matchMedia(query);
       list.addEventListener('change', changed);
       return () => list.removeEventListener('change', changed);
@@ -19,7 +20,7 @@ export function useMedia(query: string): boolean {
   );
   return useSyncExternalStore(
     subscribe,
-    () => matchMedia(query).matches,
+    () => typeof matchMedia === 'function' && matchMedia(query).matches,
     () => false,
   );
 }

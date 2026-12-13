@@ -6,6 +6,10 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
+### Fixed
+
+- `useMedia` returns false where `matchMedia` is absent, as on the server. A Menu with an `IconButton` trigger threw "matchMedia is not a function" in a jsdom test that stubs it.
+
 ## [0.1.3] - 2026-12-13
 
 ### Added
