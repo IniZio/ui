@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import * as design from '@inizio/ui';
+import * as design from '@iniz/ui';
 
 // The rule: a component's root takes a className after its own class, and every other prop the
 // component does not use itself, so a host can place it with layout utilities.

@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
+const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 
 const markup = `<html data-scheme="light"><body><table class="os-table"><tbody><tr>
 <td id="text">dev-repo-000</td>

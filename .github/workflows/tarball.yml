@@ -41,7 +41,7 @@ jobs:
           fi
           npm pkg set version="$version"
           pnpm pack --pack-destination pack
-          test -f "pack/inizio-ui-$version.tgz"
+          test -f "pack/iniz-ui-$version.tgz"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

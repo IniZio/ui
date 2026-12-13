@@ -55,7 +55,7 @@ jobs:
           fi
           files=("$RUNNER_TEMP"/tarball/*.tgz)
           name="$(basename "${files[0]}")"
-          if [ "${#files[@]}" -ne 1 ] || ! [[ "$name" =~ ^inizio-ui-[0-9]+\.[0-9]+\.[0-9]+-(main|pr\.[0-9]+)\.g${SHA:0:7}\.tgz$ ]]; then
+          if [ "${#files[@]}" -ne 1 ] || ! [[ "$name" =~ ^iniz-ui-[0-9]+\.[0-9]+\.[0-9]+-(main|pr\.[0-9]+)\.g${SHA:0:7}\.tgz$ ]]; then
             echo "Expected one tarball for ${SHA:0:7}, found: ${files[*]}" >&2
             exit 1
           fi

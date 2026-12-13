@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// inizio-ui: eject a component with a version stamp, show what changed upstream, merge it.
+// iniz-ui: eject a component with a version stamp, show what changed upstream, merge it.
 // Node built-ins only. diff and upgrade shell out to git, which every product has.
 import { Buffer } from 'node:buffer';
 import { spawnSync } from 'node:child_process';
@@ -16,8 +16,8 @@ import { parseArgs } from 'node:util';
 const PACKAGE_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PACKAGE = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8'));
 const PUBLIC_ENTRY = PACKAGE.name;
-const MANIFEST = 'inizio-ui.json';
-const releaseUrl = (v) => `https://github.com/IniZio/ui/releases/download/v${v}/inizio-ui-${v}.tgz`;
+const MANIFEST = 'iniz-ui.json';
+const releaseUrl = (v) => `https://github.com/IniZio/ui/releases/download/v${v}/iniz-ui-${v}.tgz`;
 /** Behaviour scripts whose file name is not the component's name in kebab case. */
 const BEHAVIOUR_OF = {
   FilterBar: 'filter',
@@ -38,7 +38,7 @@ const escapeRegExp = (s) => s.replace(/[.*+?^$|()[\]{}\\]/g, '\\$&');
 function planFiles(root, name, rendering) {
   const dir = `src/components/${name}`;
   if (!existsSync(join(root, dir, `${name}.tsx`))) {
-    throw new UsageError(`No component named ${name}. Run inizio-ui list --available.`);
+    throw new UsageError(`No component named ${name}. Run iniz-ui list --available.`);
   }
   if (rendering === 'react') {
     return [
@@ -137,8 +137,7 @@ function productRoot() {
   let dir = process.cwd();
   while (!existsSync(join(dir, 'package.json'))) {
     const up = dirname(dir);
-    if (up === dir)
-      throw new UsageError('Run inizio-ui inside a product, beside its package.json.');
+    if (up === dir) throw new UsageError('Run iniz-ui inside a product, beside its package.json.');
     dir = up;
   }
   return dir;
@@ -165,8 +164,8 @@ function installSource(root) {
 }
 
 function cacheRoot() {
-  if (process.env.INIZIO_UI_CACHE) return process.env.INIZIO_UI_CACHE;
-  return join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'inizio-ui');
+  if (process.env.INIZ_UI_CACHE) return process.env.INIZ_UI_CACHE;
+  return join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'iniz-ui');
 }
 
 /** Keeps the untouched package files of the installed version, so a later upgrade needs no network. */
@@ -207,7 +206,7 @@ async function baseRoot(entry, plan, override) {
 
 function git(args, cwd) {
   const run = spawnSync('git', args, { encoding: 'utf8', cwd });
-  if (run.error) throw new UsageError('inizio-ui needs git on the PATH: ' + run.error.message);
+  if (run.error) throw new UsageError('iniz-ui needs git on the PATH: ' + run.error.message);
   return run;
 }
 
@@ -217,7 +216,7 @@ async function writeTree(dir, files) {
 }
 
 async function inScratch(work) {
-  const dir = await mkdtemp(join(tmpdir(), 'inizio-ui-'));
+  const dir = await mkdtemp(join(tmpdir(), 'iniz-ui-'));
   try {
     return await work(dir);
   } finally {
@@ -254,7 +253,7 @@ async function eject(name, options) {
   const existing = manifest.components[name];
   if (existing) {
     throw new UsageError(
-      `${name} is already ejected from ${existing.version} in ${existing.dir}. Run inizio-ui upgrade ${name}.`,
+      `${name} is already ejected from ${existing.version} in ${existing.dir}. Run iniz-ui upgrade ${name}.`,
     );
   }
   const rendering = options.html ? 'html' : 'react';
@@ -280,7 +279,7 @@ async function eject(name, options) {
 
 function entryOf(manifest, name) {
   const entry = manifest.components[name];
-  if (!entry) throw new UsageError(`${name} is not ejected. Run inizio-ui eject ${name}.`);
+  if (!entry) throw new UsageError(`${name} is not ejected. Run iniz-ui eject ${name}.`);
   return entry;
 }
 
@@ -350,7 +349,7 @@ async function mergeOne(path, to, sidesOf, labels, dir) {
 
 async function mergeAll(root, manifest, name, entry, options) {
   const both = await sides(manifest, name, entry, options.base);
-  const labels = [`inizio-ui ${entry.version}`, `inizio-ui ${PACKAGE.version}`];
+  const labels = [`iniz-ui ${entry.version}`, `iniz-ui ${PACKAGE.version}`];
   const results = await inScratch(async (dir) => {
     const lines = [];
     for (const to of both.next.keys()) {
@@ -411,7 +410,7 @@ async function upgrade(name, options) {
   manifest.components[name] = { ...entry, pending: PACKAGE.version };
   await writeManifest(root, manifest);
   console.log(
-    `${name} stays stamped at ${entry.version}. Resolve the markers, then run inizio-ui upgrade ${name} again.`,
+    `${name} stays stamped at ${entry.version}. Resolve the markers, then run iniz-ui upgrade ${name} again.`,
   );
   process.exitCode = 1;
 }
@@ -442,7 +441,7 @@ async function list(options) {
 }
 
 const USAGE = [
-  'usage: inizio-ui <command>',
+  'usage: iniz-ui <command>',
   '',
   '  eject <Component> [--to dir] [--html] [--prefix p]  copy a component with a version stamp',
   '  diff [Component] [--base tarball]                    what changed upstream since the stamp',

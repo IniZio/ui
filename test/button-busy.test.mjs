@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite';
-import { Button, Icon } from '@inizio/ui';
+import { Button, Icon } from '@iniz/ui';
 
-const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
-const entry = fileURLToPath(import.meta.resolve('@inizio/ui'));
+const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
+const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'];
 const SIZES = ['sm', 'md'];

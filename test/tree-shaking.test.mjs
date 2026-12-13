@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 
-const ENTRY = fileURLToPath(import.meta.resolve('@inizio/ui'));
+const ENTRY = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const REACT = [/^react(\/|$)/, /^react-dom(\/|$)/];
 
 async function bundle(imports) {

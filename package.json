@@ -1,6 +1,6 @@
 {
-  "name": "@inizio/ui",
-  "version": "0.1.1",
+  "name": "@iniz/ui",
+  "version": "0.1.2",
   "license": "MIT",
   "type": "module",
   "description": "One stylesheet and a typed React layer for several products.",
@@ -13,10 +13,10 @@
     "url": "git+https://github.com/IniZio/ui.git"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com"
+    "access": "public"
   },
   "bin": {
-    "inizio-ui": "./bin/inizio-ui.mjs"
+    "iniz-ui": "./bin/iniz-ui.mjs"
   },
   "files": [
     "dist",
