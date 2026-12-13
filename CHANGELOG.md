@@ -29,6 +29,8 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 ### Fixed
 
 - The `status-info` glyph is an i in a disc, as the design language says. It was a dashed ring.
+- `Field` lays out a 96px label column and a 12px gap, as the design language says. It was 150px and 16px.
+- `Field` stacks the label over the control when its own container is under 360px wide, not only inside a dialog. It is now a size container (`container-type: inline-size`), so it takes its width from its parent and cannot size to its content in a shrink-to-fit parent.
 
 ## [0.1.4] - 2026-12-13
 
