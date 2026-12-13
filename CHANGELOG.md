@@ -12,6 +12,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 ### Added
 
 - `Dialog` takes `initialFocus`, a ref to the element that takes focus when the dialog opens, such as the first field.
+- `ErrorState` takes `action`, a node shown in the action row after the retry button, or alone when there is no `onRetry`.
 - `Button` and `IconButton` render an `<a>` when given `href`, with `download`, `target`, `rel` and the other link attributes. The look, focus ring and knobs are the button's. A link that is `disabled` or `aria-disabled` drops its `href`, keeps `aria-disabled` and `role="link"`, and ignores presses.
 
 ### Fixed
