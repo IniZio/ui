@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { AXE_DIALOG_EXCLUDED, AXE_DISABLED, AXE_REVIEWED_INCOMPLETE } from './axe-rules.ts';
+import type { AxeData } from './gate-data.ts';
 
 type Scope = { include?: string; exclude?: readonly string[] };
 type Results = Awaited<ReturnType<AxeBuilder['analyze']>>;
@@ -70,12 +71,34 @@ const failuresOf = ({ violations, incomplete }: Results, open: boolean, trapProv
 // An open overlay is portalled outside #storybook-root, so the story is scanned as a whole page.
 const OPEN_SCOPE: Scope = { exclude: AXE_DIALOG_EXCLUDED.map((e) => e.selector) };
 
-/** What axe finds in the story or in the fixture; an empty list passes. */
+/** What axe looked at: the scope, the rules by outcome, and the elements it examined. */
+function describe(scope: Scope, results: Results): AxeData {
+  const ids = (list: Results['passes']) => list.map((r) => r.id).sort();
+  const examined = new Set(
+    [...results.passes, ...results.violations, ...results.incomplete].flatMap((r) =>
+      r.nodes.map((n) => n.target.join(' ')),
+    ),
+  );
+  return {
+    kind: 'axe',
+    scope: { include: scope.include, exclude: [...(scope.exclude ?? [])] },
+    disabled: [...AXE_DISABLED],
+    excluded: [...AXE_DIALOG_EXCLUDED],
+    passed: ids(results.passes),
+    violated: ids(results.violations),
+    incomplete: ids(results.incomplete),
+    inapplicable: ids(results.inapplicable),
+    nodes: examined.size,
+  };
+}
+
+/** What axe finds in the story or in the fixture; an empty list passes. note receives what axe looked at. */
 export async function axeFailures(
   page: Page,
   rendering: 'react' | 'html',
   open: boolean,
   trapProven: boolean,
+  note?: (data: AxeData) => Promise<void>,
 ): Promise<string[]> {
   const scope: Scope =
     rendering === 'react'
@@ -83,5 +106,7 @@ export async function axeFailures(
         ? OPEN_SCOPE
         : { include: '#storybook-root' }
       : { include: 'body' };
-  return failuresOf(await scan(page, scope), open, trapProven);
+  const results = await scan(page, scope);
+  await note?.(describe(scope, results));
+  return failuresOf(results, open, trapProven);
 }

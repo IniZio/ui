@@ -3,7 +3,9 @@ import type { ReactElement } from 'react';
 import '../../storybook/specimen.css';
 import { Breadcrumb } from '../Breadcrumb';
 import { Button } from '../Button';
+import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
+import { InputGroup } from '../InputGroup';
 import { TopBar, type TopBarCanvasProps } from './TopBar';
 
 const meta = {
@@ -47,7 +49,16 @@ function PaneBar() {
       }
       end={
         <>
-          <Button size="md">Rerun</Button>
+          <InputGroup
+            type="search"
+            aria-label="Search runs"
+            placeholder="Search runs"
+            start={<Icon name="search" />}
+          />
+          <Button size="md">
+            <Icon name="refresh" />
+            Rerun
+          </Button>
           <IconButton label="More" icon="dots" />
         </>
       }

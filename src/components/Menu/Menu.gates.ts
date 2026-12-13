@@ -13,6 +13,64 @@ const submenu: ByRole = { role: 'menu', name: 'Assign to' };
 const radio = (name: string): ByRole => ({ role: 'menuitemradio', name });
 const checkbox = (name: string): ByRole => ({ role: 'menuitemcheckbox', name });
 const PAUSE = 700;
+const OPEN_MENU = '.os-menu-popup:is(:popover-open, [data-open])';
+
+/** At phone width the menu and its submenu are bottom sheets, one over the other. */
+const phoneKeyboard: readonly KeyStep[] = [
+  { name: 'opens on Enter', do: [{ focus: trigger }, { press: 'Enter' }], expect: { shown: menu } },
+  { name: 'focus moves to the first item', expect: { focused: first } },
+  {
+    name: 'typeahead moves to the submenu item',
+    do: [{ press: 'a' }],
+    expect: { focused: assign },
+  },
+  {
+    name: 'ArrowRight opens the submenu sheet on its first item',
+    do: [{ press: 'ArrowRight' }],
+    expect: { focused: radio('Sam Kade') },
+  },
+  { name: 'the submenu sheet is shown', expect: { shown: submenu } },
+  {
+    name: 'ArrowDown moves inside the submenu sheet',
+    do: [{ press: 'ArrowDown' }],
+    expect: { focused: radio('Ines Varga') },
+  },
+  {
+    name: 'Escape closes only the submenu sheet',
+    do: [{ press: 'Escape' }],
+    expect: { focused: assign },
+  },
+  { name: 'the menu sheet stays after Escape', expect: { shown: menu } },
+  {
+    name: 'Enter opens the submenu sheet again',
+    do: [{ press: 'Enter' }],
+    expect: { focused: radio('Sam Kade') },
+  },
+  {
+    name: 'a scrim tap closes only the submenu sheet',
+    do: [{ tap: 'scrim' }],
+    expect: { hidden: submenu },
+  },
+  { name: 'the menu sheet stays after the scrim tap', expect: { shown: menu } },
+  { name: 'focus returns to the submenu item', expect: { focused: assign } },
+  {
+    name: 'ArrowUp still moves in the menu sheet',
+    do: [{ press: 'ArrowUp' }],
+    expect: { focused: item('Export logs') },
+  },
+  { name: 'Escape closes the menu sheet', do: [{ press: 'Escape' }], expect: { hidden: menu } },
+  { name: 'focus returns to the trigger', expect: { focused: trigger } },
+  { name: 'opens again on Enter', do: [{ press: 'Enter' }], expect: { focused: first } },
+  {
+    name: 'Tab closes rather than leave the sheet',
+    do: [{ press: 'Tab' }],
+    expect: { hidden: menu },
+  },
+  { name: 'focus returns after Tab', expect: { focused: trigger } },
+  { name: 'opens before a scrim tap', do: [{ press: 'Enter' }], expect: { focused: first } },
+  { name: 'a scrim tap closes the menu sheet', do: [{ tap: 'scrim' }], expect: { hidden: menu } },
+  { name: 'focus returns after the scrim tap', expect: { focused: trigger } },
+];
 
 const keyboard: readonly KeyStep[] = [
   { name: 'opens on Enter', do: [{ focus: trigger }, { press: 'Enter' }], expect: { shown: menu } },
@@ -140,11 +198,34 @@ const keyboard: readonly KeyStep[] = [
 
 export default {
   density: [
-    { name: 'Menu popup', selector: '.os-menu-popup', padding: 4, border: 0, radius: 'sheet' },
+    {
+      name: 'Menu popup',
+      selector: '.os-menu-popup',
+      padding: 4,
+      border: 0,
+      radius: 'sheet',
+      phone: { padding: { top: 24, right: 8, bottom: 8, left: 8 }, radius: 'modal' },
+    },
     {
       name: 'Menu popup width',
       selector: '.os-menu-popup:not([data-submenu])',
       width: 224,
+      phone: { width: 390 },
+    },
+    {
+      name: 'Menu sheet sits on the bottom edge',
+      selector: OPEN_MENU,
+      at: ['phone'],
+      width: 390,
+      bottom: 0,
+    },
+    {
+      name: 'Menu sheet grabber',
+      selector: OPEN_MENU,
+      at: ['phone'],
+      pseudo: '::after',
+      width: 36,
+      height: 4,
     },
     {
       name: 'Menu item',
@@ -153,12 +234,14 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu danger item',
       selector: '.os-menu-item[data-tone="danger"]',
       height: 28,
       color: 'bad',
+      coarse: { height: 44 },
     },
     {
       name: 'Menu submenu item',
@@ -167,6 +250,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu checkbox and radio item',
@@ -176,12 +260,14 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'mark',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Menu item with a description is two lines',
       selector: '.os-menu-item:has(.os-menu-description)',
       height: 44,
       padding: { top: 5, right: 8, bottom: 5, left: 8 },
+      coarse: { height: 48 },
     },
     {
       name: 'Menu item description',
@@ -189,6 +275,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Menu trailing value',
@@ -196,6 +283,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Menu shortcut key',
@@ -204,14 +292,22 @@ export default {
       fontSize: 12,
       padding: { left: 2, right: 2 },
       border: 0,
+      coarse: { height: 0, fontSize: 13 },
     },
     {
       name: 'Menu tick',
       selector: '.os-menu-popup:not([data-submenu]) .os-menu-check .os-icon',
       width: 14,
       height: 14,
+      coarse: { height: 16, width: 16 },
     },
-    { name: 'Menu submenu chevron', selector: '.os-menu-chevron', width: 14, height: 14 },
+    {
+      name: 'Menu submenu chevron',
+      selector: '.os-menu-chevron',
+      width: 14,
+      height: 14,
+      coarse: { height: 16, width: 16 },
+    },
     { name: 'Menu separator', selector: '.os-menu-separator', height: 2 },
     {
       name: 'Menu group label',
@@ -219,8 +315,10 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 480,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
   ],
   open: { activate: trigger, shows: menu },
   keyboard,
+  phoneKeyboard,
 } satisfies ComponentGates;

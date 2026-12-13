@@ -70,4 +70,30 @@
     color: var(--os-text);
     font-weight: var(--os-weight-strong);
   }
+  @media (pointer: coarse) {
+    .item:has(> .link) {
+      min-width: var(--os-hit);
+    }
+    .link {
+      box-sizing: border-box;
+      margin-block: calc((var(--os-lh-row) - var(--os-hit)) / 2);
+      padding-block: calc((var(--os-hit) - var(--os-lh-row)) / 2);
+      min-width: var(--os-hit);
+      text-align: center;
+    }
+  }
+
+  /* Below 640px wide the pane's header keeps the current page alone, in the heading size. */
+  @media (width < 640px) {
+    :where([class~='os-top-bar'][data-variant='pane']) .item:not(:last-child) {
+      display: none;
+    }
+    :where([class~='os-top-bar'][data-variant='pane']) .item + .item::before {
+      display: none;
+    }
+    :where([class~='os-top-bar'][data-variant='pane']) .current {
+      font-size: var(--os-text-heading);
+      line-height: var(--os-lh-heading);
+    }
+  }
 }

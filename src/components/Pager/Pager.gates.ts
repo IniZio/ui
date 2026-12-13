@@ -7,6 +7,7 @@ export default {
       selector: '.os-pager > span',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Pager button',
@@ -17,6 +18,7 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
   ],
 } satisfies ComponentGates;

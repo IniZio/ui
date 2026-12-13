@@ -208,4 +208,40 @@
   .root[data-size='sm']:has(> svg:first-child:not(.glyph)) > .glyph {
     left: 8px;
   }
+  @media (pointer: coarse) {
+    .root {
+      position: relative;
+    }
+    .root::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  @media (pointer: coarse) {
+    .keys {
+      display: none;
+    }
+  }
+
+  /* Below 640px wide a collapsing button with a leading glyph keeps the glyph alone in a control square. */
+  @media (width < 640px) {
+    .root[data-collapse][data-size]:has(> svg:first-child:not(.glyph)) {
+      justify-content: center;
+      width: var(--os-h-control);
+      min-width: 0;
+      padding: 0;
+      font-size: 0;
+    }
+    .root[data-collapse][data-size='sm']:has(> svg:first-child:not(.glyph)) {
+      width: var(--os-h-control-sm);
+    }
+    .root[data-collapse]:has(> svg:first-child:not(.glyph)) > :not(svg) {
+      display: none;
+    }
+  }
 }

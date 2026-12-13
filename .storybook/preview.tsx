@@ -2,10 +2,10 @@ import type { Decorator, Preview } from '@storybook/react-vite';
 import '@inizio/ui/fonts.css';
 import '@inizio/ui/base.css';
 import '../src/styles/index.css';
-import '../fixtures/themes/aa.css';
+import '../fixtures/themes/host.css';
 import '../fixtures/themes/authgear.css';
 import '../fixtures/themes/workflow.css';
-import '../fixtures/themes/hr.css';
+import '../fixtures/themes/review.css';
 import '../fixtures/themes/moor.css';
 
 const THEMES = ['default', 'review', 'host', 'moor', 'authgear', 'workflow'] as const;

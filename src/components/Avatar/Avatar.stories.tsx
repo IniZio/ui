@@ -3,7 +3,7 @@ import '../../storybook/specimen.css';
 import type { TagHue } from '../Tag';
 import { Avatar } from './Avatar';
 
-const SIZES = ['sm', 'md', 'lg'] as const;
+const SIZES = ['xs', 'sm', 'md', 'lg'] as const;
 const PEOPLE = [
   { label: 'two words', name: 'Priya Nair' },
   { label: 'one word', name: 'Ada' },

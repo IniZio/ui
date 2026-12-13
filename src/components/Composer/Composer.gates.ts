@@ -20,7 +20,14 @@ export default {
       lineHeight: 20,
       fontWeight: 400,
       border: 0,
-      padding: { top: 12, right: 12, left: 12 },
+      padding: { top: 10, right: 12, bottom: 2, left: 12 },
+      coarse: { fontSize: 16 },
+    },
+    {
+      name: 'Composer empty text area',
+      selector: '.os-composer-input:placeholder-shown',
+      height: 40,
+      coarse: { height: 48 },
     },
     {
       name: 'Composer foot',
@@ -30,9 +37,9 @@ export default {
   ],
   keyboard: [
     {
-      name: 'the empty box is two lines',
+      name: 'the empty box is one line',
       do: [{ focus: box }],
-      expect: { height: { of: box, max: 72 } },
+      expect: { height: { of: box, max: 48 } },
     },
     {
       name: 'a new line is only a new line',
@@ -48,7 +55,7 @@ export default {
         { press: 'Enter' },
         { type: 'five' },
       ],
-      expect: { height: { of: box, min: 120 } },
+      expect: { height: { of: box, min: 112 } },
     },
     {
       name: 'a long text stops growing at the limit',

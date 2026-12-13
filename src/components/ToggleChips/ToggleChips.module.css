@@ -55,4 +55,27 @@
     outline: 2px solid var(--os-focus);
     outline-offset: -2px;
   }
+  @media (pointer: coarse) {
+    .chip {
+      position: relative;
+    }
+    .chip::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  @media (pointer: coarse) {
+    .root {
+      gap: 4px;
+    }
+    .chip {
+      height: calc(var(--os-hit) - 4px);
+      overflow: visible;
+    }
+  }
 }

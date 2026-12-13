@@ -1,6 +1,6 @@
 # Storybook
 
-The the team design system's Storybook follows the team's internal Storybook guideline. This page records how this project applies it.
+This package's Storybook follows one Storybook standard. This page records how this project applies it.
 
 | Topic       | Choice                                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------------------------- |
@@ -61,10 +61,10 @@ Base Components are grouped by category. The categories are Forms, Feedback, Ove
 
 Two toolbar globals set attributes on the document element.
 
-| Global | Values                                 | Attribute                         |
-| ------ | -------------------------------------- | --------------------------------- |
+| Global | Values                                          | Attribute                         |
+| ------ | ----------------------------------------------- | --------------------------------- |
 | Theme  | default, review, host, moor, authgear, workflow | `data-theme`, removed for default |
-| Scheme | light, dark                            | `data-scheme`                     |
+| Scheme | light, dark                                     | `data-scheme`                     |
 
 There are no languages and no breakpoints.
 
@@ -88,4 +88,4 @@ There are no languages and no breakpoints.
 
 ## History
 
-- 2026-12-08. Set up on the the team Storybook standard.
+- 2026-12-08. Set up on the Storybook standard.

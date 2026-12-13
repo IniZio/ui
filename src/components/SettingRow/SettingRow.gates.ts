@@ -7,21 +7,31 @@ export default {
       selector:
         '.os-setting-row:not([data-layout="stacked"], :has(.os-setting-row-error)):not(.specimen-row-narrow *)',
       height: 52,
+      coarse: { height: 60 },
     },
     {
       name: 'SettingRow with an error',
       selector: '.os-setting-row:has(.os-setting-row-error):not(.specimen-row-narrow *)',
       height: 60,
+      coarse: { height: 74 },
     },
     {
       name: 'SettingRow stacked by prop',
       selector: '.os-setting-row[data-layout="stacked"]',
       height: 84,
+      coarse: { height: 100 },
     },
     {
       name: 'SettingRow stacked by width',
-      selector: '.specimen-row-narrow .os-setting-row',
+      selector: '.specimen-row-narrow .os-setting-row:not(:has(.os-switch))',
       height: 84,
+      coarse: { height: 100 },
+    },
+    {
+      name: 'SettingRow with a switch stays on one line when narrow',
+      selector: '.specimen-row-narrow .os-setting-row:has(.os-switch)',
+      height: 52,
+      coarse: { height: 60 },
     },
     {
       name: 'SettingRow row padding',
@@ -34,18 +44,21 @@ export default {
       selector: '.os-setting-row-label',
       fontSize: 13,
       lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'SettingRow description',
       selector: '.os-setting-row-description',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'SettingRow error',
       selector: '.os-setting-row-error',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'SettingRow field column',

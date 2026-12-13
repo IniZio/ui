@@ -1,3 +1,4 @@
+import { appShell } from './app-shell';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
@@ -6,6 +7,7 @@ import { groupHeader } from './group-header';
 import { menu } from './menu';
 import { motion } from './motion';
 import { popover } from './popover';
+import { sheet } from './sheet';
 import { sidebar } from './sidebar';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
@@ -16,12 +18,14 @@ import { tooltip } from './tooltip';
 /** One module per component. */
 const BEHAVIOURS: readonly Behaviour[] = [
   motion,
+  appShell,
   composer,
   dialog,
   filter,
   groupHeader,
   menu,
   popover,
+  sheet,
   sidebar,
   tableSelect,
   tabs,

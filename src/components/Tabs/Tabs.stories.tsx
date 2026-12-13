@@ -55,6 +55,11 @@ const SEGMENTS = [
   { value: 'all', label: 'All time', state: 'disabled' },
 ] as const;
 
+const LAYOUTS = [
+  { value: 'list', label: 'List' },
+  { value: 'board', label: 'Board' },
+] as const;
+
 const VIEWS = [
   { value: 'all', label: 'All', count: 30 },
   { value: 'running', label: 'Running', count: 4 },
@@ -62,7 +67,7 @@ const VIEWS = [
   { value: 'mine', label: 'Mine', count: 7 },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. A third and a fourth group put a count beside each label. The gates drive the keys of the first. */
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. A third and a fourth group put a count beside each label. The last group fills the width of its container. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -92,6 +97,20 @@ export const AllVariants: Story = {
         {SEGMENTS.map(({ value, label }) => (
           <TabsPanel key={value} value={value}>
             {label} panel
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <Tabs defaultValue="list" variant="segmented" fill>
+        <TabsList label="Layout">
+          {LAYOUTS.map(({ value, label }) => (
+            <TabsTab key={value} value={value}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {LAYOUTS.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} layout
           </TabsPanel>
         ))}
       </Tabs>

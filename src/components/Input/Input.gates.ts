@@ -11,6 +11,7 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
       name: 'Input sm',
@@ -21,6 +22,12 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
+    },
+    {
+      name: 'Input disabled',
+      selector: '.os-input[data-state="disabled"]',
+      color: 'disabled',
     },
   ],
   states: ['hover', 'focus'],

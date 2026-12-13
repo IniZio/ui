@@ -118,7 +118,7 @@
     flex: none;
     align-items: center;
     gap: 12px;
-    min-height: 56px;
+    min-height: calc(var(--os-h-control) + 28px);
     padding: 0 12px 0 20px;
     border-bottom: 1px solid var(--os-line);
   }
@@ -149,5 +149,21 @@
     gap: 8px;
     padding: 12px 20px;
     border-top: 1px solid var(--os-line);
+  }
+
+  /* Below 640px wide the sheet takes the whole width at every size, with no corner, and its head and foot
+     clear the safe area. */
+  @media (width < 640px) {
+    .popup,
+    .popup[data-size] {
+      width: 100%;
+      border-radius: 0;
+    }
+    .head {
+      padding-top: var(--os-safe-top);
+    }
+    .foot {
+      padding-bottom: calc(12px + var(--os-safe-bottom));
+    }
   }
 }

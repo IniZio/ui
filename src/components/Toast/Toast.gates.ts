@@ -23,6 +23,7 @@ export default {
       radius: 'sheet',
       fontSize: 13,
       lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Toast action',
@@ -30,11 +31,40 @@ export default {
       height: 24,
       fontWeight: 480,
       radius: 'control',
+      coarse: { height: 36 },
     },
     {
       name: 'Toast glyph',
       selector: '.os-toast > svg:not([popover]:not(:popover-open) *)',
       height: 14,
+      coarse: { height: 16 },
+    },
+    {
+      name: 'Toast stack spans the phone 8px in from the sides and sits 8px above the save bar',
+      selector: '.os-toast-viewport:not([popover]:not(:popover-open))',
+      at: ['phone'],
+      width: 374,
+      bottom: 64,
+    },
+    {
+      name: 'Toast ok glyph',
+      selector: '.os-toast[data-tone="ok"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'ok',
+    },
+    {
+      name: 'Toast info glyph',
+      selector: '.os-toast[data-tone="info"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'info',
+    },
+    {
+      name: 'Toast warn glyph',
+      selector: '.os-toast[data-tone="warn"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'warn',
+    },
+    {
+      name: 'Toast bad glyph',
+      selector: '.os-toast[data-tone="bad"] > svg:not([popover]:not(:popover-open) *)',
+      color: 'bad',
     },
   ],
   open: { activate: trigger, shows: viewLog },

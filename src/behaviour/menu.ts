@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { narrow } from './sheet';
 
 const MENU = '[role="menu"][popover]';
 const ITEM = '[role^="menuitem"]';
@@ -164,7 +165,7 @@ function onMenu(event: KeyboardEvent, menu: HTMLElement, target: Element) {
  * A popover with role=menu: arrow keys, Home and End, typeahead, Enter and Space, Tab, and focus on
  * open and close. An item with aria-haspopup="menu" and aria-controls opens a second menu popover
  * beside it: ArrowRight, Enter, Space and hover open it, ArrowLeft and Escape close it. Checkbox and
- * radio items keep the menu open.
+ * radio items keep the menu open. On a phone a submenu is a second sheet, and hover does not open or close it.
  */
 export const menu: Behaviour = {
   keydown(event) {
@@ -186,7 +187,7 @@ export const menu: Behaviour = {
       if (!active || active === document.body || menu.contains(active)) invoker?.focus();
     }
     if (!opened || submenu) return;
-    if (!menu.contains(document.activeElement)) menu.focus();
+    if (menu.matches(':popover-open') && !menuOf(document.activeElement)) menu.focus();
   },
   click(event) {
     const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null;
@@ -206,6 +207,7 @@ export const menu: Behaviour = {
     const open = menuOf(item);
     if (!item || !open) return;
     if (document.activeElement !== item) item.focus();
+    if (narrow()) return;
     closeSubmenus(open, item);
     if (item.matches(SUBMENU_TRIGGER) && item.getAttribute('aria-disabled') !== 'true') {
       openSubmenu(item, false);

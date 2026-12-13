@@ -127,6 +127,9 @@
     opacity: 1;
   }
   @media (pointer: coarse) {
+    .root :is(th, td)[data-kind='mark'] {
+      width: 32px;
+    }
     .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
       opacity: 1;
     }
@@ -164,5 +167,258 @@
   }
   .root[data-density='compact'] :is(th, td)[data-align='end'] {
     padding-right: 12px;
+  }
+
+  /* A title cell: the title ends in an ellipsis, its labels follow it 8px on, and the cell clips what
+     does not fit rather than run into the next column. */
+  .title {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    width: 0;
+    min-width: 100%;
+    overflow: hidden;
+  }
+  .titleText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .labels {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--os-space-2);
+  }
+
+  /* From 640 to 1023px wide a column whose col says tablet gives way: it keeps its place, so a cell
+     that spans the row still lines up, but takes no width and shows nothing. */
+  @media (640px <= width < 1024px) {
+    .root > colgroup > col[data-hide~='tablet'] {
+      width: 0;
+    }
+    .root:has(> colgroup > col:nth-child(1)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(1):not([colspan]),
+    .root:has(> colgroup > col:nth-child(2)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(2):not([colspan]),
+    .root:has(> colgroup > col:nth-child(3)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(3):not([colspan]),
+    .root:has(> colgroup > col:nth-child(4)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(4):not([colspan]),
+    .root:has(> colgroup > col:nth-child(5)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(5):not([colspan]),
+    .root:has(> colgroup > col:nth-child(6)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(6):not([colspan]),
+    .root:has(> colgroup > col:nth-child(7)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(7):not([colspan]),
+    .root:has(> colgroup > col:nth-child(8)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(8):not([colspan]),
+    .root:has(> colgroup > col:nth-child(9)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(9):not([colspan]),
+    .root:has(> colgroup > col:nth-child(10)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(10):not([colspan]),
+    .root:has(> colgroup > col:nth-child(11)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(11):not([colspan]),
+    .root:has(> colgroup > col:nth-child(12)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(12):not([colspan]),
+    .root:has(> colgroup > col:nth-child(13)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(13):not([colspan]),
+    .root:has(> colgroup > col:nth-child(14)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(14):not([colspan]),
+    .root:has(> colgroup > col:nth-child(15)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(15):not([colspan]),
+    .root:has(> colgroup > col:nth-child(16)[data-hide~='tablet'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(16):not([colspan]) {
+      width: 0;
+      min-width: 0;
+      max-width: 0;
+      padding: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+
+  /* Below 640px wide a table whose phone is list lays each row out as a list row on a grid: the lead
+     glyph, the title over two lines at most, the trailing cell and the row menu on the first line; the
+     meta cells on the second, apart by a dot; the labels on the third. The column heads go, a group
+     band spans the width, and the markup stays a table. */
+  @media (width < 640px) {
+    .root[data-phone='list'],
+    .root[data-phone='list'] > tbody {
+      display: block;
+      width: 100%;
+    }
+    .root[data-phone='list'] > :is(thead, colgroup) {
+      display: none;
+    }
+    .root[data-phone='list'] > tbody > tr:not(:has(> td)) {
+      display: block;
+    }
+    .root[data-phone='list'] > tbody > tr:not(:has(> td)) > th {
+      display: block;
+      height: auto;
+    }
+    .root[data-phone='list'] > tbody > tr:has(> td) + tr:has(> td) {
+      box-shadow: inset 0 var(--os-hair) 0 var(--os-line-row);
+    }
+    .root[data-phone='list'] > tbody > tr:has(> td):not([hidden]) {
+      display: grid;
+      grid-template-columns: 20px repeat(6, auto) minmax(0, 1fr) auto 36px;
+      align-items: center;
+      gap: var(--os-space-1) 0;
+      box-sizing: border-box;
+      min-height: 60px;
+      padding: 10px var(--os-space-2) 10px var(--os-pad-pane);
+      border-radius: 0;
+    }
+    .root[data-phone='list'] > tbody > tr > td {
+      display: none;
+      width: auto;
+      min-width: 0;
+      height: auto;
+      padding: 0;
+      text-align: left;
+    }
+    /* Compact density pads its cells with a selector that outranks the reset above. */
+    .root[data-phone='list'][data-density] > tbody > tr > td {
+      padding: 0;
+    }
+    .root[data-phone='list'] > tbody > tr > td:is([data-part], [data-kind='actions']) {
+      display: block;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='lead'] {
+      display: grid;
+      grid-area: 1 / 1;
+      align-self: start;
+      place-items: center;
+      height: var(--os-lh-body);
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='title'] {
+      grid-area: 1 / 2 / 2 / 9;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='title']:has(> .title),
+    .root[data-phone='list'] .title {
+      display: contents;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='title']:not(:has(> .title)),
+    .root[data-phone='list'] .titleText {
+      display: -webkit-box;
+      grid-area: 1 / 2 / 2 / 9;
+      overflow: hidden;
+      white-space: normal;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+    }
+    .root[data-phone='list'] .titleText,
+    .root[data-phone='list'] .labels,
+    .root[data-phone='list'] > tbody > tr > td:is([data-part='meta'], [data-part='trailing']) {
+      padding-inline-start: var(--os-space-2);
+    }
+    .root[data-phone='list'] .labels {
+      grid-area: 3 / 2 / 4 / 10;
+      flex-wrap: wrap;
+      height: var(--os-h-badge);
+      overflow: hidden;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='trailing'] {
+      grid-area: 1 / 9;
+      align-self: start;
+      padding-inline-end: var(--os-space-2);
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-kind='actions'] {
+      grid-area: 1 / 10 / 3 / 11;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta'] {
+      grid-row: 2;
+      min-width: max-content;
+      overflow: hidden;
+      color: var(--os-muted);
+      font-size: var(--os-text-small);
+      line-height: var(--os-lh-small);
+      text-overflow: ellipsis;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(1 of [data-part='meta']) {
+      grid-column: 2;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(2 of [data-part='meta']) {
+      grid-column: 3;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(3 of [data-part='meta']) {
+      grid-column: 4;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(4 of [data-part='meta']) {
+      grid-column: 5;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(5 of [data-part='meta']) {
+      grid-column: 6;
+    }
+    .root[data-phone='list'] > tbody > tr > td:nth-child(6 of [data-part='meta']) {
+      grid-column: 7;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta'][data-truncate] {
+      min-width: 0;
+      max-width: none;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta'] ~ td[data-part='meta']::before {
+      content: '\00b7';
+      margin-right: var(--os-space-2);
+      color: var(--os-faint);
+    }
+    .root[data-phone='list'] td[data-part='meta'] > [class~='os-tag'] {
+      display: contents;
+      color: inherit;
+      font: inherit;
+    }
+    .root[data-phone='list'] td[data-part='meta'] > [class~='os-tag'] > svg {
+      display: none;
+    }
+    .root[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))
+      > tbody
+      > tr
+      > td[data-kind='select'] {
+      display: grid;
+      grid-area: 1 / 1;
+      align-self: start;
+      place-items: center;
+      height: var(--os-lh-body);
+    }
+    .root[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))
+      > tbody
+      > tr
+      > td[data-part='lead'] {
+      display: none;
+    }
   }
 }

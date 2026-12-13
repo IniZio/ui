@@ -89,6 +89,14 @@
   .root[data-variant='well'] .body > div[class~='os-list'] {
     padding-top: 6px;
   }
+  /* A list of step rows is the well's card itself: its rows run to the card's edges. */
+  .root[data-variant='well']
+    .body:has(> div[class~='os-list']:only-child > [data-layout='step']):not(.head + .body) {
+    padding: 0;
+  }
+  .root[data-variant='well'] .body > div[class~='os-list']:has(> [data-layout='step']) {
+    padding-top: 0;
+  }
   .root[data-variant='well'] .body > div[class~='os-list'] > * > :is(a, button, div) {
     padding-inline: 12px;
   }

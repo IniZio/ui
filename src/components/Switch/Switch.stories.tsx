@@ -6,6 +6,7 @@ const ROWS = [
   { label: 'off', checked: false },
   { label: 'on', checked: true },
   { label: 'description', checked: false, note: true },
+  { label: 'trailing', checked: false, end: true },
 ] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 
@@ -28,7 +29,7 @@ export const Default: Story = {
   render: (args) => <Switch key={String(args.defaultChecked)} {...args} />,
 };
 
-/** Off and on, and one with a description under the label, in rest, hover, pressed, focus and disabled states. */
+/** Off and on, one with a description under the label, and one with the track at the end of the row, in rest, hover, pressed, focus and disabled states. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid">
@@ -45,6 +46,7 @@ export const AllVariants: Story = {
             defaultChecked={checked}
             disabled={state === 'disabled'}
             description={'note' in more ? 'Shown under the label.' : undefined}
+            track={'end' in more ? 'end' : undefined}
             data-state={state}
           >
             Label

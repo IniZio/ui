@@ -1,6 +1,16 @@
 import { defineConfig } from '@playwright/test';
 import { resolve } from 'node:path';
-import { ORIGIN, PATHS, VIEWPORT, WORKERS } from './env.ts';
+import { ORIGIN, PATHS, VIEWPORTS, WORKERS } from './env.ts';
+
+/** Gates that do not depend on the viewport run once, on desktop. The hit-area gate needs a finger. The keyboard gate runs on desktop and, for the phone tables, on phone. */
+const DESKTOP_ONLY = /\/(contrast|coverage|csp)\.spec\.ts$/;
+const COARSE_ONLY = /\/hit-area\.spec\.ts$/;
+const KEYBOARD = /\/keyboard\.spec\.ts$/;
+const IGNORE = {
+  desktop: [COARSE_ONLY],
+  tablet: [DESKTOP_ONLY, KEYBOARD],
+  phone: [DESKTOP_ONLY],
+} as const;
 
 export default defineConfig({
   testDir: resolve(import.meta.dirname, 'tests'),
@@ -18,10 +28,14 @@ export default defineConfig({
     baseURL: ORIGIN,
     channel: 'chrome',
     headless: true,
-    viewport: VIEWPORT,
     deviceScaleFactor: 1,
     reducedMotion: 'reduce',
   },
+  projects: VIEWPORTS.map((v) => ({
+    name: v.name,
+    testIgnore: [...IGNORE[v.name]],
+    use: { viewport: { width: v.width, height: v.height }, hasTouch: v.coarse },
+  })),
   webServer: {
     command: `node ${resolve(import.meta.dirname, 'server.ts')}`,
     url: `${ORIGIN}/index.json`,

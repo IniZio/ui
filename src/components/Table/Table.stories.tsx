@@ -11,7 +11,7 @@ import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
 import { VisuallyHidden } from '../VisuallyHidden';
-import { Table, TableCell, TableRow } from './Table';
+import { Table, TableCell, TableRow, TableTitle } from './Table';
 
 type RunPick = {
   id: number;
@@ -180,6 +180,142 @@ function SelectableRuns() {
         />
       ) : null}
     </>
+  );
+}
+
+type WidthRun = RunPick & { branch: string; duration: string; selected: boolean };
+
+const WIDTH_RUNS: WidthRun[] = [
+  {
+    id: 1499,
+    name: 'Fraud rules backtest across every merchant region, payment rail, currency pair, card network, issuer country and settlement window, replayed against the whole of last quarter’s traffic and chargebacks',
+    tone: 'neutral',
+    status: 'Canceled',
+    priority: 'low',
+    tag: 'perf',
+    hue: 'blue',
+    coverage: 64.2,
+    who: 'Lena Ortiz',
+    updated: '1h ago',
+    branch: 'exp/velocity-rules',
+    duration: '1m 03s',
+    selected: false,
+  },
+  {
+    id: 1497,
+    name: 'Card network sandbox smoke',
+    tone: 'bad',
+    status: 'Failed',
+    priority: 'high',
+    tag: 'infra',
+    hue: 'teal',
+    coverage: 88.1,
+    who: 'Sam Kade',
+    updated: '2h ago',
+    branch: 'main',
+    duration: '4m 40s',
+    selected: true,
+  },
+];
+
+/** Priority, Coverage and Duration give way from 640 to 1023px wide; below 640px each row is a list row, and the selected row turns every lead into its checkbox. */
+function RunsByWidth() {
+  return (
+    <Table
+      density="compact"
+      aria-label="Runs by width"
+      phone="list"
+      columns={[
+        {},
+        {},
+        { hide: 'tablet' },
+        {},
+        {},
+        {},
+        { hide: 'tablet' },
+        { hide: 'tablet' },
+        {},
+        {},
+        {},
+      ]}
+    >
+      <thead>
+        <tr>
+          <TableCell header kind="select">
+            <VisuallyHidden>Select</VisuallyHidden>
+          </TableCell>
+          <TableCell header kind="mark">
+            <VisuallyHidden>Status</VisuallyHidden>
+          </TableCell>
+          <TableCell header kind="mark">
+            <VisuallyHidden>Priority</VisuallyHidden>
+          </TableCell>
+          <TableCell header>Run</TableCell>
+          <TableCell header>Title</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Coverage</TableCell>
+          <TableCell header align="end">
+            Duration
+          </TableCell>
+          <TableCell header kind="mark">
+            <VisuallyHidden>Assignee</VisuallyHidden>
+          </TableCell>
+          <TableCell header align="end">
+            Updated
+          </TableCell>
+          <TableCell header kind="actions">
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {WIDTH_RUNS.map((run) => (
+          <TableRow key={run.id} interactive selected={run.selected}>
+            <TableCell kind="select">
+              <Checkbox aria-label={`Select run ${run.id}`} checked={run.selected} readOnly />
+            </TableCell>
+            <TableCell kind="mark" part="lead">
+              <Status tone={run.tone}>
+                <VisuallyHidden>{run.status}</VisuallyHidden>
+              </Status>
+            </TableCell>
+            <TableCell kind="mark">
+              <Priority level={run.priority} />
+            </TableCell>
+            <TableCell kind="id" part="meta">
+              #{run.id}
+            </TableCell>
+            <TableCell part="title">
+              <TableTitle labels={<Tag hue={run.hue}>{run.tag}</Tag>}>{run.name}</TableTitle>
+            </TableCell>
+            <TableCell part="meta" truncate>
+              <Tag glyph="git-branch">{run.branch}</Tag>
+            </TableCell>
+            <TableCell>
+              <Meter
+                kind="measure"
+                value={run.coverage ?? 0}
+                label={`Coverage of run ${run.id}`}
+                showValue
+                valueText={`${(run.coverage ?? 0).toFixed(1)}%`}
+              />
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
+              {run.duration}
+            </TableCell>
+            <TableCell kind="mark" part="trailing">
+              <Avatar name={run.who} size="sm" />
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
+              {run.updated}
+            </TableCell>
+            <TableCell kind="actions">
+              <IconButton icon="dots" label={`More actions for run ${run.id}`} size="sm" />
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 
@@ -358,7 +494,7 @@ export const Default: Story = {
   ),
 };
 
-/** A table with every column width and a truncating cell in each, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -424,6 +560,7 @@ export const AllVariants: Story = {
         </tbody>
       </Table>
       <SelectableRuns />
+      <RunsByWidth />
     </div>
   ),
   parameters: {

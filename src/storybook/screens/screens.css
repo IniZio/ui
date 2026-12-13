@@ -160,6 +160,7 @@
 
 .scr-inbox {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   padding-top: var(--os-pad-pane);
 }
@@ -235,8 +236,16 @@
   height: var(--os-h-field);
   padding: 0 var(--os-pad-pane);
 }
-.scr-hsearch {
-  width: 200px;
+@media (width >= 640px) {
+  .scr-hsearch {
+    width: 200px;
+  }
+}
+/* A phone's header bar has room for the page and its actions, not the favourite. */
+@media (width < 640px) {
+  .scr-fav {
+    display: none;
+  }
 }
 .scr-fixed {
   table-layout: fixed;
@@ -259,20 +268,6 @@
 .scr-c-upd {
   width: 92px;
 }
-.scr-title {
-  display: flex;
-  align-items: center;
-  gap: var(--os-space-2);
-  min-width: 0;
-}
-.scr-title > :first-child {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.scr-title > :not(:first-child) {
-  flex: none;
-}
 .scr-link {
   color: var(--os-text);
   text-decoration: none;
@@ -283,46 +278,20 @@
   justify-content: space-between;
   padding: var(--os-space-2) var(--os-pad-pane);
 }
-.scr-selection {
-  width: fit-content;
-  min-width: 360px;
-  margin-inline: auto;
-}
-.scr-dbody {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  align-items: start;
-}
-.scr-dcol {
+.scr-dov {
   display: grid;
   align-content: start;
-  gap: var(--os-space-4);
-  width: 100%;
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--os-pad-pane) var(--os-space-5) var(--os-space-8);
 }
-.scr-props-pane {
-  position: sticky;
-  top: var(--os-h-title-bar);
-  padding-inline: var(--os-pad-pane);
+.scr-dov > .scr-stack-2 {
+  margin-top: var(--os-space-2);
 }
 .scr-parent {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--os-space-2);
+  min-height: var(--os-h-head);
   margin: 0;
-}
-.scr-c-step {
-  width: 68px;
-}
-.scr-c-chips {
-  width: 280px;
-}
-.scr-chips {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--os-space-1);
 }
 .scr-stack-avatars {
   display: inline-flex;
@@ -332,6 +301,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--os-space-2);
   margin-top: var(--os-space-4);
   padding: 0 var(--os-pad-pane) var(--os-space-2);
 }
@@ -355,4 +325,17 @@
 }
 .scr-block-title {
   gap: var(--os-space-1);
+}
+
+/* A row of tabs that may be wider than the window scrolls sideways inside its slot. */
+.scr-scroll-x {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scr-ibar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--os-space-2);
 }

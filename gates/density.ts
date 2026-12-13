@@ -1,5 +1,5 @@
 import type { KeyStep, OpenStep } from './overlay.ts';
-import type { Theme } from './env.ts';
+import type { Theme, ViewportName } from './env.ts';
 import type { ForcedState } from './pseudo.ts';
 
 /** Expected computed sizes, in px, from docs/design-language.md. Both renderings must match. */
@@ -28,6 +28,19 @@ export type Side = 'top' | 'right' | 'bottom' | 'left';
 /** One width for all four sides, or the widths of the sides that matter. */
 export type Sides = number | { readonly [S in Side]?: number };
 
+/** The sizes a coarse pointer may set differently from the row's own. */
+export type CoarseSizes = Partial<
+  Pick<
+    DensityRow,
+    'height' | 'width' | 'fontSize' | 'lineHeight' | 'fontWeight' | 'border' | 'padding'
+  >
+>;
+
+/** The geometry a phone-width window measures instead of the row's own, where an overlay is a bottom sheet. */
+export type PhoneSizes = Partial<
+  Pick<DensityRow, 'height' | 'width' | 'border' | 'padding' | 'radius' | 'bottom'>
+>;
+
 /** The text sizes a theme may set differently from the row's own, such as a theme's title face. */
 export type ThemeSizes = Partial<
   Pick<DensityRow, 'height' | 'fontSize' | 'lineHeight' | 'fontWeight'>
@@ -43,6 +56,16 @@ export type DensityRow = {
   fontSize?: number;
   lineHeight?: number;
   fontWeight?: number;
+  /** Exact values a coarse pointer measures instead of the row's own, at every width. Sizes not named keep the row's values. */
+  coarse?: CoarseSizes;
+  /** Exact values the phone viewport measures instead of the row's own and its coarse ones. */
+  phone?: PhoneSizes;
+  /** The viewports that measure the row. Leave out for every viewport. */
+  at?: readonly ViewportName[];
+  /** Measure this pseudo-element of each element, such as the grabber a sheet draws. */
+  pseudo?: '::before' | '::after';
+  /** Distance in px from the element's bottom edge to the bottom of the window. */
+  bottom?: number;
   /** Exact values a theme measures instead of the row's own. Themes not named keep the row's values. */
   themes?: { readonly [T in Theme]?: ThemeSizes };
   border?: Sides;
@@ -50,7 +73,12 @@ export type DensityRow = {
   radius?: keyof typeof RADIUS_ROLE;
   /** The --os-* token, without its prefix, whose colour the element's text colour must be. */
   color?: string;
+  /** Nothing the page paints later covers the element's centre, as for a glyph drawn over a control. */
+  onTop?: true;
 };
+
+/** An interactive element exempt from the 44 by 44 hit area, such as a link inside a sentence. */
+export type HitAreaException = { selector: string; reason: string };
 
 /** A reviewed difference between the fixture page and the hostile host page. */
 export type GuestException = { selector: string; props: readonly string[]; reason: string };
@@ -73,6 +101,8 @@ export type ComponentGates = {
   open?: OpenStep;
   /** Steps the keyboard gate runs on the story, the fixture, and the fixture inserted after load. */
   keyboard?: readonly KeyStep[];
+  /** Steps the keyboard gate runs the same way at phone width, where the overlay is a bottom sheet. */
+  phoneKeyboard?: readonly KeyStep[];
   /**
    * Selectors of the elements whose children the product passes in. Those children are the host's:
    * the guest gate skips them, and its slot check places host content in each slot and expects
@@ -81,4 +111,6 @@ export type ComponentGates = {
   slots?: readonly string[];
   /** Properties the guest gate does not compare on elements matching selector, each with its reason. */
   guestExceptions?: readonly GuestException[];
+  /** Interactive elements the hit-area gate does not hold to 44 by 44, each with its reason. */
+  hitAreaExceptions?: readonly HitAreaException[];
 };

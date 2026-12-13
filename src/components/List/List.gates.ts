@@ -17,14 +17,16 @@ export default {
       height: 36,
       border: 0,
       padding: { top: 0, right: 8, bottom: 0, left: 8 },
+      coarse: { height: 44 },
     },
     { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
     {
       name: 'List title',
-      selector: '.os-list-item:not([data-layout="inbox"]) .os-list-title',
+      selector: '.os-list-item:not([data-layout="inbox"], [data-layout="step"]) .os-list-title',
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List summary',
@@ -32,12 +34,14 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List meta',
       selector: '[data-layout="row"] .os-list-meta',
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'List stacked summary',
@@ -45,12 +49,14 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'List stacked meta',
       selector: '[data-layout="stacked"] .os-list-meta',
       fontSize: 12,
       lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
       name: 'List stacked row',
@@ -63,6 +69,8 @@ export default {
       height: 44,
       border: 0,
       padding: { top: 0, right: 16, bottom: 0, left: 16 },
+      coarse: { height: 60, padding: { right: 96 } },
+      phone: { height: 76, padding: { top: 12, right: 16, bottom: 12, left: 16 } },
     },
     {
       name: 'List inbox read title',
@@ -70,6 +78,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List inbox unread title',
@@ -77,6 +86,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'List inbox preview',
@@ -84,7 +94,32 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 400,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
+    {
+      name: 'List step row',
+      selector: '.os-list-row[data-layout="step"]',
+      height: 36,
+      border: 0,
+      padding: { top: 0, right: 12, bottom: 0, left: 12 },
+      coarse: { height: 48 },
+      phone: { height: 70, padding: { top: 10, right: 12, bottom: 10, left: 12 } },
+    },
+    {
+      name: 'List step title',
+      selector: '[data-layout="step"] .os-list-title',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'List step code column',
+      selector: '.os-list-code',
+      width: 68,
+      at: ['desktop', 'tablet'],
+    },
+    { name: 'List step hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
   ],
   keyboard: [
     {
@@ -124,5 +159,12 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
-  slots: ['.os-list-leading', '.os-list-title', '.os-list-summary', '.os-list-meta'],
+  slots: [
+    '.os-list-leading',
+    '.os-list-code',
+    '.os-list-title',
+    '.os-list-summary',
+    '.os-list-meta',
+    '.os-list-trailing',
+  ],
 } satisfies ComponentGates;

@@ -17,6 +17,7 @@ export default {
       lineHeight: 18,
       padding: { left: 16, right: 10 },
       border: 0,
+      coarse: { fontSize: 15, height: 44, lineHeight: 20 },
     },
     {
       name: 'GroupHeader name',
@@ -24,6 +25,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'GroupHeader count',
@@ -31,12 +33,14 @@ export default {
       fontSize: 12,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
       name: 'GroupHeader glyph',
       selector: '.os-group-header-label > svg',
       height: 14,
       width: 14,
+      coarse: { height: 16, width: 16 },
     },
     {
       name: 'GroupHeader toggle',
@@ -44,12 +48,14 @@ export default {
       height: 24,
       width: 24,
       radius: 'control',
+      coarse: { height: 36, width: 36 },
     },
     {
       name: 'GroupHeader table cell',
       selector: '.os-group-header-cell',
       height: 28,
       padding: 0,
+      coarse: { height: 44 },
     },
   ],
   keyboard: [

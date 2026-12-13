@@ -41,10 +41,24 @@ export async function stateProblems(
  * Forces the declared states through the DevTools protocol, so the fixture's CSS stays untouched.
  * Run stateProblems first: it reports a declared state that has no cell to force.
  */
-export async function forceStates(
+export const forceStates = (
   context: BrowserContext,
   page: Page,
   declared: readonly ForcedState[],
+) => setForced(context, page, declared, true);
+
+/** Lets go of what forceStates forced, so the page is as it loaded. */
+export const releaseStates = (
+  context: BrowserContext,
+  page: Page,
+  declared: readonly ForcedState[],
+) => setForced(context, page, declared, false);
+
+async function setForced(
+  context: BrowserContext,
+  page: Page,
+  declared: readonly ForcedState[],
+  on: boolean,
 ): Promise<number> {
   let cdp = sessions.get(page);
   if (!cdp) {
@@ -59,7 +73,10 @@ export async function forceStates(
     const { selector, pseudo } = FORCED[state];
     const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: root.nodeId, selector });
     for (const nodeId of nodeIds) {
-      await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: [pseudo] });
+      await cdp.send('CSS.forcePseudoState', {
+        nodeId,
+        forcedPseudoClasses: on ? [pseudo] : [],
+      });
       forced += 1;
     }
   }

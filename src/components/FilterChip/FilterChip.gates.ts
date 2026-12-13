@@ -18,6 +18,8 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       radius: 'control',
+      coarse: { fontSize: 13, height: 36, lineHeight: 18 },
+      phone: { height: 44 },
     },
     {
       name: 'FilterChip segment',
@@ -26,6 +28,8 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       border: 0,
+      coarse: { fontSize: 13, height: 36, lineHeight: 18 },
+      phone: { height: 44 },
     },
     {
       name: 'FilterChip property',
@@ -50,18 +54,36 @@ export default {
       width: 22,
       height: 24,
       padding: { left: 5, right: 5 },
+      coarse: { height: 36, width: 44 },
+      phone: { height: 44, width: 44 },
     },
     {
       name: 'FilterChip property glyph',
       selector: '.os-filter-chip-property > svg',
       height: 14,
       width: 14,
+      coarse: { height: 16, width: 16 },
     },
     {
       name: 'FilterChip remove glyph',
       selector: '.os-filter-chip-remove > svg',
       height: 12,
       width: 12,
+    },
+    {
+      name: 'FilterChip operator',
+      selector: '.os-filter-chip:not([data-disabled]) .os-filter-chip-operator',
+      color: 'muted',
+    },
+    {
+      name: 'FilterChip value',
+      selector: '.os-filter-chip:not([data-disabled]) .os-filter-chip-value',
+      color: 'text',
+    },
+    {
+      name: 'FilterChip disabled',
+      selector: '.os-filter-chip[data-disabled] > button',
+      color: 'disabled',
     },
   ],
   keyboard: [

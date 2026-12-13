@@ -1,8 +1,17 @@
-import { expect, test, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
+import {
+  expect,
+  test,
+  type BrowserContext,
+  type Locator,
+  type Page,
+  type TestInfo,
+} from '@playwright/test';
 import { axeFailures } from '../axe-scan.ts';
-import type { Check } from '../checks.ts';
-import { measureRows } from '../density-check.ts';
-import { MATRIX, type Scheme, type Theme } from '../env.ts';
+import { keyOf, plan, walkedPairs, type CheckAt } from '../checks.ts';
+import { MAX_DIFF_RATIO } from '../compare.ts';
+import { measureRows, type Reads } from '../density-check.ts';
+import { densityData, rowBoxes, type RowBoxes } from '../gate-data.ts';
+import { FIXTURE_CSP, viewportOf, type Scheme, type Theme, type Viewport } from '../env.ts';
 import { openOverlay } from '../overlay.ts';
 import {
   fixtureRoot,
@@ -12,15 +21,16 @@ import {
   openStory,
   placeStoryAtOrigin,
   storyRoot,
+  switchFixture,
   switchStory,
 } from '../pages.ts';
-import { cellShots, expectSame, shot } from '../parity-check.ts';
-import { forceStates, stateProblems } from '../pseudo.ts';
-import { checked } from '../record.ts';
+import { capture, differences, type Captured } from '../parity-check.ts';
+import { forceStates, releaseStates, stateProblems } from '../pseudo.ts';
+import { checked, checkedList, type Mismatch, type Note } from '../record.ts';
 import { discover, gated, type Gated } from '../registry.ts';
 
-// One test per component walks all twelve theme and scheme pairs, with one story page and one
-// fixture page. Each gate that runs on a pair is its own named step, and a failure there never
+// One test per component and viewport walks the pairs the plan gives it: twelve on desktop for a
+// fixture, with one story page and one fixture page. A gate runs on a pair only when the plan lists it there. Each is its own named step, and a failure there never
 // stops the next pair. Chrome slows a page that is not in front, so each page is raised before use.
 const PAIR_BUDGET_MS = 25_000;
 
@@ -30,19 +40,30 @@ const once = (setup: () => Promise<void>) => {
   return () => (done ??= setup());
 };
 
+const everything = await discover();
+const planned = plan(everything);
+const plannedKeys = new Set(planned.map(keyOf));
+
+/** Whether the plan lists this check at this viewport. */
+const wanted = (viewport: Viewport, c: CheckAt) =>
+  plannedKeys.has(keyOf({ ...c, viewport: viewport.name }));
+
 const check = (
-  gate: Check['gate'],
+  gate: CheckAt['gate'],
   component: string,
-  rendering: Check['rendering'],
+  rendering: CheckAt['rendering'],
   theme: Theme,
   scheme: Scheme,
-): Check => ({ gate, component, rendering, theme, scheme });
+): CheckAt => ({ gate, component, rendering, theme, scheme });
 
 type Pair = { i: number; theme: Theme; scheme: Scheme };
 
+const READS: readonly Reads[] = ['geometry', 'colour'];
+const GATE_OF = { geometry: 'G6 density', colour: 'G6 colour' } as const;
+
 /** The story page. The first pair loads it; later pairs switch it, unless an open overlay needs a clean page. */
-function storySide(page: Page, c: Gated, info: TestInfo) {
-  const { open, density, keyboard } = c.gates;
+function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
+  const { open, keyboard } = c.gates;
   const dual = c.kind === 'dual';
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
 
@@ -60,26 +81,39 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
       await loaded();
       if (open) await openOverlay(page, open);
     });
-    if (dual && pair.i === 0) {
-      await checked(info, check('G3 csp-story', c.name, 'react', theme, scheme), async (tag) => {
-        await loaded();
-        const styled = await page
-          .locator('#storybook-root [style]')
-          .evaluateAll((els) => els.map((el) => el.outerHTML.slice(0, 120)));
-        expect.soft(styled, tag).toEqual([]);
-      });
+    if (dual && pair.i === 0 && viewport.name === 'desktop') {
+      await checked(
+        info,
+        check('G3 csp-story', c.name, 'react', theme, scheme),
+        async (tag, note) => {
+          await loaded();
+          const styled = await page
+            .locator('#storybook-root [style]')
+            .evaluateAll((els) => els.map((el) => el.outerHTML.slice(0, 120)));
+          await note.data({
+            kind: 'source',
+            what: 'csp-story',
+            looks: ['a style attribute inside #storybook-root'],
+            scanned: await page.locator('#storybook-root *').count(),
+            found: styled.length,
+          });
+          expect.soft(styled, tag).toEqual([]);
+        },
+      );
     }
-    if (density.length > 0) {
-      await checked(info, check('G6 density', c.name, 'react', theme, scheme), async (tag) => {
+    for (const reads of READS) {
+      const gate = check(GATE_OF[reads], c.name, 'react', theme, scheme);
+      if (!wanted(viewport, gate)) continue;
+      await checkedList(info, gate, async (_t, note) => {
         await ready();
-        await densityRows(page, c, tag, theme);
+        return densityRows(page, c, theme, viewport, note, reads);
       });
     }
-    if (dual) {
-      await checked(info, check('G2 axe', c.name, 'react', theme, scheme), async (tag) => {
+    if (wanted(viewport, check('G2 axe', c.name, 'react', theme, scheme))) {
+      await checked(info, check('G2 axe', c.name, 'react', theme, scheme), async (tag, note) => {
         await ready();
         expect
-          .soft(await axeFailures(page, 'react', open !== undefined, trapProven), tag)
+          .soft(await axeFailures(page, 'react', open !== undefined, trapProven, note.data), tag)
           .toEqual([]);
       });
     }
@@ -106,16 +140,35 @@ function storySide(page: Page, c: Gated, info: TestInfo) {
   return { checks, forParity };
 }
 
-async function densityRows(page: Page, c: Gated, tag: string, theme: Theme) {
-  for (const { row, index, count, got, want } of await measureRows(page, c.gates.density, theme)) {
-    const which = count > 1 ? ` (element ${index + 1} of ${count})` : '';
-    expect.soft(got, `${tag}: ${row.name}${which}`).toEqual(want);
-  }
+/** Every element whose measured sizes differ from the row's. */
+async function densityRows(
+  page: Page,
+  c: Gated,
+  theme: Theme,
+  viewport: Viewport,
+  note: Note,
+  reads: Reads,
+): Promise<Mismatch[]> {
+  const rows =
+    reads === 'colour' ? c.gates.density.filter((row) => row.color !== undefined) : c.gates.density;
+  const measured = await measureRows(page, rows, theme, viewport, reads);
+  await note.data(densityData(rows, measured, viewport.name));
+  return measured.flatMap(({ row, index, count, got, want }) =>
+    JSON.stringify(got) === JSON.stringify(want)
+      ? []
+      : [{ label: row.name + (count > 1 ? ` (element ${index + 1} of ${count})` : ''), got, want }],
+  );
 }
 
 /** The fixture page, and the checks that need a fresh load of it for every pair. */
-function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestInfo) {
-  const { open, states = [], density, keyboard } = c.gates;
+function fixtureSide(
+  page: Page,
+  context: BrowserContext,
+  c: Gated,
+  info: TestInfo,
+  viewport: Viewport,
+) {
+  const { open, states = [], keyboard } = c.gates;
   const trapProven = (keyboard ?? []).some((step) => /wraps/i.test(step.name));
   const forces = states.length > 0;
   let loading: string[] | null = null;
@@ -136,8 +189,13 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
     page.on('response', (r) => r.status() >= 400 && loading?.push(`${r.status()}: ${r.url()}`));
   };
 
-  /** G3 load and G6 html on the fixture as it loads, before any state is forced. */
-  async function checks({ theme, scheme }: Pair) {
+  /**
+   * G3 load and G6 html on the fixture as it loads, before any state is forced. The first pair
+   * loads the page. Later pairs give it the pair's attributes, since the page is the same for
+   * every pair, unless an open overlay needs a clean page. Whatever the page logs while the pair
+   * applies, and every request it makes, counts as the pair's load.
+   */
+  async function checks({ i, theme, scheme }: Pair) {
     const problems: string[] = [];
     const loaded = once(async () => {
       await page.bringToFront();
@@ -145,7 +203,12 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
         problems.length = 0;
         loading = problems;
         try {
-          await openFixture(page, c.name, theme, scheme);
+          if (i > 0 && reloads === 0 && !open) {
+            if (forces) await releaseStates(context, page, states);
+            await switchFixture(page, theme, scheme);
+          } else {
+            await openFixture(page, c.name, theme, scheme);
+          }
         } finally {
           loading = null;
         }
@@ -160,14 +223,28 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
       await loaded();
       if (open) await openOverlay(page, open);
     });
-    await checked(info, check('G3 csp-load', c.name, 'html', theme, scheme), async (tag) => {
-      await loaded();
-      expect.soft(problems, tag).toEqual([]);
-    });
-    if (density.length > 0) {
-      await checked(info, check('G6 density', c.name, 'html', theme, scheme), async (tag) => {
+    if (wanted(viewport, check('G3 csp-load', c.name, 'html', theme, scheme))) {
+      await checked(
+        info,
+        check('G3 csp-load', c.name, 'html', theme, scheme),
+        async (tag, note) => {
+          await loaded();
+          await note.data({
+            kind: 'source',
+            what: 'csp-load',
+            looks: [FIXTURE_CSP],
+            found: problems.length,
+          });
+          expect.soft(problems, tag).toEqual([]);
+        },
+      );
+    }
+    for (const reads of READS) {
+      const gate = check(GATE_OF[reads], c.name, 'html', theme, scheme);
+      if (!wanted(viewport, gate)) continue;
+      await checkedList(info, gate, async (_t, note) => {
         await plain();
-        await densityRows(page, c, tag, theme);
+        return densityRows(page, c, theme, viewport, note, reads);
       });
     }
     return plain;
@@ -190,7 +267,7 @@ function fixtureSide(page: Page, context: BrowserContext, c: Gated, info: TestIn
   return { listen, checks, forced, trapProven };
 }
 
-for (const c of gated(await discover()).sort(
+for (const c of gated(everything).sort(
   (a, b) => Number(Boolean(b.gates.parityCells)) - Number(Boolean(a.gates.parityCells)),
 )) {
   const dual = c.kind === 'dual';
@@ -198,56 +275,104 @@ for (const c of gated(await discover()).sort(
   if (!dual && density.length === 0) continue;
 
   test(`${c.name}: ${dual ? 'react and html' : 'react'}`, async ({ page, context }, info) => {
-    test.setTimeout(PAIR_BUDGET_MS * MATRIX.length);
-    const story = storySide(page, c, info);
+    const viewport = viewportOf(info);
+    const pairs = walkedPairs(planned, c.name, viewport);
+    test.setTimeout(PAIR_BUDGET_MS * pairs.length);
+    const story = storySide(page, c, info, viewport);
     const fixturePage = dual ? await context.newPage() : page;
-    const fixture = fixtureSide(fixturePage, context, c, info);
+    const fixture = fixtureSide(fixturePage, context, c, info, viewport);
     if (dual) await fixture.listen();
 
-    for (const [i, { theme, scheme }] of MATRIX.entries()) {
+    for (const [i, { theme, scheme }] of pairs.entries()) {
       const pair = { i, theme, scheme };
       await story.checks(pair);
       if (!dual) continue;
       const plain = await fixture.checks(pair);
       const forced = once(() => fixture.forced(pair, plain));
 
-      await checked(info, check('G1 parity', c.name, 'react+html', theme, scheme), async (tag) => {
-        const restore = await story.forParity(pair);
-        let storyShot: Buffer;
-        let storyCells: Buffer[];
-        try {
-          storyShot = await (open ? page : storyRoot(page)).screenshot(shot);
-          storyCells = await cellShots(page, cells);
-          expect.soft(await stateProblems(page, states), `${tag}: story states`).toEqual([]);
-        } finally {
-          await restore();
-        }
-        await plain();
-        expect.soft(await stateProblems(fixturePage, states), `${tag}: fixture states`).toEqual([]);
-        await forced();
-        const fixtureShot = await (open ? fixturePage : fixtureRoot(fixturePage)).screenshot(shot);
-        const fixtureCells = await cellShots(fixturePage, cells);
-        const label = `${c.name}__${theme}__${scheme}`;
-        const ratio = expectSame(tag, label, storyShot, fixtureShot);
-        if (ratio !== null) {
-          info.annotations.push({
-            type: 'diff',
-            description: `${label} ${(ratio * 100).toFixed(4)}%`,
+      const parity = check('G1 parity', c.name, 'react+html', theme, scheme);
+      if (wanted(viewport, parity))
+        await checkedList(info, parity, async (_t, note) => {
+          const pictured = theme === 'default';
+          const boxes = (p: Page, root: Locator | null) =>
+            pictured ? rowBoxes(p, root, density, viewport.name) : Promise.resolve<RowBoxes[]>([]);
+          const found: Mismatch[] = [];
+          const noteStates = async (p: Page, side: string) => {
+            const problems = await stateProblems(p, states);
+            if (problems.length > 0)
+              found.push({ label: `${side} states`, got: problems, want: [] });
+          };
+          const restore = await story.forParity(pair);
+          let storyShot: Captured;
+          let storyBoxes: RowBoxes[];
+          try {
+            const root = open ? null : storyRoot(page);
+            storyShot = await capture(page, root, cells);
+            storyBoxes = await boxes(page, root);
+            await noteStates(page, 'story');
+          } finally {
+            await restore();
+          }
+          await plain();
+          await noteStates(fixturePage, 'fixture');
+          await forced();
+          const fixtureRootAt = open ? null : fixtureRoot(fixturePage);
+          const fixtureShot = await capture(fixturePage, fixtureRootAt, cells);
+          const fixtureBoxes = await boxes(fixturePage, fixtureRootAt);
+          const label = `${c.name}__${theme}__${scheme}__${viewport.name}`;
+          const whole = differences('', label, storyShot.image, fixtureShot.image);
+          found.push(...whole.found);
+          if (whole.ratio !== null) {
+            info.annotations.push({
+              type: 'diff',
+              description: `${label} ${(whole.ratio * 100).toFixed(4)}%`,
+            });
+          }
+          if (fixtureShot.cells.length !== storyShot.cells.length) {
+            found.push({
+              label: `${cells} count`,
+              got: fixtureShot.cells.length,
+              want: storyShot.cells.length,
+            });
+          }
+          const cellRatios = storyShot.cells.map((cell, n) => {
+            const other = fixtureShot.cells[n];
+            if (!other) return null;
+            const result = differences(`cell ${n}: `, `${label}__cell${n}`, cell, other);
+            found.push(...result.found);
+            return result.ratio;
           });
-        }
-        expect.soft(fixtureCells.length, `${tag}: ${cells} count`).toBe(storyCells.length);
-        storyCells.forEach((cell, n) => {
-          const other = fixtureCells[n];
-          if (other) expectSame(`${tag} cell ${n}`, `${label}__cell${n}`, cell, other);
+          await note.data({
+            kind: 'parity',
+            ratio: whole.ratio,
+            limit: MAX_DIFF_RATIO,
+            story: [storyShot.image.width, storyShot.image.height],
+            fixture: [fixtureShot.image.width, fixtureShot.image.height],
+            cells: cellRatios,
+            overlay: open !== undefined,
+            boxes: pictured ? { story: storyBoxes, fixture: fixtureBoxes } : undefined,
+            images: pictured ? ['story', 'fixture'] : [],
+          });
+          if (pictured) {
+            await note.image('story', storyShot.png);
+            await note.image('fixture', fixtureShot.png);
+          }
+          return found;
         });
-      });
-      await checked(info, check('G2 axe', c.name, 'html', theme, scheme), async (tag) => {
-        await forced();
-        await fixtureRoot(fixturePage).waitFor();
-        expect
-          .soft(await axeFailures(fixturePage, 'html', open !== undefined, fixture.trapProven), tag)
-          .toEqual([]);
-      });
+      const axe = check('G2 axe', c.name, 'html', theme, scheme);
+      if (wanted(viewport, axe))
+        await checked(info, axe, async (tag, note) => {
+          await forced();
+          await fixtureRoot(fixturePage).waitFor();
+          const failures = await axeFailures(
+            fixturePage,
+            'html',
+            open !== undefined,
+            fixture.trapProven,
+            note.data,
+          );
+          expect.soft(failures, tag).toEqual([]);
+        });
     }
   });
 }

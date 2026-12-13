@@ -50,6 +50,7 @@ export default {
       name: 'PropertyList row',
       selector: '.os-property-list-row',
       height: 32,
+      coarse: { height: 44 },
     },
     {
       name: 'PropertyList label',
@@ -57,6 +58,7 @@ export default {
       width: 72,
       fontSize: 12,
       lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'PropertyList value button',
@@ -67,12 +69,14 @@ export default {
       radius: 'control',
       border: 0,
       padding: { left: 6, right: 4 },
+      coarse: { fontSize: 15, height: 36, lineHeight: 20 },
     },
     {
       name: 'PropertyList plain value',
       selector: '.os-property-list-row[data-kind="plain"] .os-property-list-value',
       height: 28,
       padding: { left: 6, right: 6 },
+      coarse: { height: 36 },
     },
     {
       name: 'PropertyList caret',

@@ -168,33 +168,35 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
           />
         </div>
         <div className="scr-ibar">
-          <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
-            <TabsList label="Inbox views">
-              <TabsTab value="all" count={count('all')}>
-                All
-              </TabsTab>
-              <TabsTab value="needs" count={count('needs')}>
-                Needs you
-              </TabsTab>
-              <TabsTab value="mentions" count={count('mentions')}>
-                Mentions
-              </TabsTab>
-              <TabsTab value="failures" count={count('failures')}>
-                Failures
-              </TabsTab>
-            </TabsList>
-          </Tabs>
-          <span className="scr-cluster">
-            <Button size="sm" shortcut={['F']}>
+          <div className="scr-scroll-x">
+            <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
+              <TabsList label="Inbox views">
+                <TabsTab value="all" count={count('all')}>
+                  All
+                </TabsTab>
+                <TabsTab value="needs" count={count('needs')}>
+                  Needs you
+                </TabsTab>
+                <TabsTab value="mentions" count={count('mentions')}>
+                  Mentions
+                </TabsTab>
+                <TabsTab value="failures" count={count('failures')}>
+                  Failures
+                </TabsTab>
+              </TabsList>
+            </Tabs>
+          </div>
+          <span className="scr-ibar-end">
+            <Button size="sm" shortcut={['F']} collapse>
               <Icon name="list-filter" />
               Filter
             </Button>
             <Popover
               defaultOpen={overlay === 'display'}
               align="end"
-              title="Inbox display options"
+              label="Inbox display options"
               trigger={
-                <Button size="sm" shortcut={['V']}>
+                <Button size="sm" shortcut={['V']} collapse>
                   <Icon name="sliders" />
                   Display
                 </Button>
@@ -216,7 +218,6 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                 <div className="scr-between">
                   <Text>Ordering</Text>
                   <Select
-                    size="sm"
                     aria-label="Ordering"
                     value={order}
                     onChange={(event) => setOrder(event.currentTarget.value as 'new' | 'old')}
@@ -228,6 +229,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
               </PopoverSection>
               <PopoverSection>
                 <Switch
+                  track="end"
                   checked={showRead}
                   onChange={(event) => setShowRead(event.currentTarget.checked)}
                 >
@@ -268,7 +270,7 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
                       name={who.name}
                       initials={who.initials}
                       hue={who.hue}
-                      size="sm"
+                      size="md"
                       badge={WHY[item.kind]}
                     />
                   }

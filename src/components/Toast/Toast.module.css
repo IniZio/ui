@@ -139,4 +139,48 @@
   .close:active {
     background: var(--os-pressed);
   }
+  @media (pointer: coarse) {
+    .action,
+    .close {
+      position: relative;
+    }
+    .action::before,
+    .close::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Below 640px wide the stack spans the width, 8px in from both sides and above the safe area. */
+  @media (width < 640px) {
+    .viewport {
+      inset: auto calc(8px + var(--os-safe-right)) calc(8px + var(--os-safe-bottom))
+        calc(8px + var(--os-safe-left));
+      width: auto;
+    }
+  }
+
+  /* A save bar docks to the bottom edge of a phone, so while one shows the stack sits 8px above it: the
+     bar's 56px and the safe area under it. */
+  @media (width < 640px) {
+    :root:has([class~='os-save-bar']:not([hidden])) .viewport {
+      bottom: calc(56px + var(--os-safe-bottom) + 8px);
+    }
+  }
+
+  /* Page actions dock to the bottom edge of a phone too, 52px over the safe area. The stack sits 8px above
+     them, and above a save bar that shows over them. */
+  @media (width < 640px) {
+    :root:has([class~='os-page-actions']) .viewport {
+      bottom: calc(52px + var(--os-safe-bottom) + 8px);
+    }
+    :root:has([class~='os-page-actions']):has([class~='os-save-bar']:not([hidden])) .viewport {
+      bottom: calc(52px + 56px + var(--os-safe-bottom) + 8px);
+    }
+  }
 }

@@ -46,4 +46,10 @@
   :where([data-highlighted], [aria-selected='true']) .root[data-variant='plain'] {
     color: inherit;
   }
+  @media (pointer: coarse) {
+    :where(button, [role^='menuitem'], [class~='os-input-group'], [class~='os-composer-foot'])
+      .root {
+      display: none;
+    }
+  }
 }

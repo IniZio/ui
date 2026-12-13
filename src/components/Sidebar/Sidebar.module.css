@@ -245,4 +245,133 @@
     justify-content: center;
     margin-inline-end: 0;
   }
+  @media (pointer: coarse) {
+    .link,
+    .toggle {
+      position: relative;
+    }
+    .link::before,
+    .toggle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .list {
+      gap: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .toggle {
+      margin-bottom: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .head [class~='os-input-group'] {
+      height: var(--os-h-field);
+    }
+    .personActions {
+      gap: 8px;
+    }
+  }
+  @media (pointer: coarse) {
+    .link > svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+
+  /* The rail keeps the groups of glyph links. A group with a heading gives way with its heading. */
+  .root[data-rail] .group:has(> .label, > .toggle) {
+    display: none;
+  }
+  /* A link's label as a tooltip belongs to the rail only. React renders the tooltip only while the rail shows. */
+  .root[data-full] .list [class~='os-tooltip-popup'] {
+    display: none;
+  }
+  @media (width < 640px), (width >= 1024px) {
+    .root:not([data-rail]) .list [class~='os-tooltip-popup'] {
+      display: none;
+    }
+  }
+
+  /* From 640 to 1023px wide a sidebar the product did not fix to a form is the rail, by the rules above.
+     Out as the app shell's drawer it keeps its full form. */
+  @media (640px <= width < 1024px) {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) {
+      width: 56px;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .group:has(> .label, > .toggle),
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-input-group'],
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .personActions {
+      display: none;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher'] {
+      justify-content: center;
+      padding: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher']
+      > svg {
+      display: none;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .head
+      [class~='os-workspace-switcher-name'],
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .text,
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .count,
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .personName {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link {
+      justify-content: center;
+      padding: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .count[data-unread] {
+      top: 5px;
+      inset-inline-end: 9px;
+      width: 6px;
+      height: 6px;
+      min-width: 0;
+      padding: 0;
+      border-radius: var(--os-radius-full);
+      background: var(--os-text);
+      box-shadow: 0 0 0 2px var(--os-bg);
+      clip-path: none;
+      overflow: visible;
+      color: transparent;
+      font-size: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .link[aria-current='page']
+      .count[data-unread] {
+      box-shadow: 0 0 0 2px var(--os-nav-current);
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .foot {
+      padding-inline: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .person {
+      justify-content: center;
+      margin-inline-end: 0;
+    }
+    :where([class~='os-app-shell'][data-drawer])
+      .root:not([data-rail])
+      .list
+      [class~='os-tooltip-popup'] {
+      display: none;
+    }
+  }
 }

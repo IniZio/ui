@@ -84,4 +84,9 @@
   .root[data-density='compact'] .time {
     line-height: var(--os-lh-row);
   }
+  @media (pointer: coarse) {
+    .item {
+      min-height: 48px;
+    }
+  }
 }

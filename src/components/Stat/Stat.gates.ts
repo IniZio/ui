@@ -8,6 +8,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Stat value',
@@ -22,6 +23,7 @@ export default {
       fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
+      coarse: { fontSize: 15 },
     },
     {
       name: 'Stat delta',
@@ -29,6 +31,7 @@ export default {
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 480,
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Stat bare draws no box',
@@ -42,6 +45,21 @@ export default {
       border: 0,
       padding: 16,
       radius: 'sheet',
+    },
+    {
+      name: 'Stat good delta mark',
+      selector: '.os-stat-delta[data-tone="good"] > svg',
+      color: 'ok',
+    },
+    {
+      name: 'Stat bad delta mark',
+      selector: '.os-stat-delta[data-tone="bad"] > svg',
+      color: 'bad',
+    },
+    {
+      name: 'Stat neutral delta mark',
+      selector: '.os-stat-delta[data-tone="neutral"] > svg',
+      color: 'muted',
     },
   ],
   slots: ['.os-stat-label', '.os-stat-value', '.os-stat-unit'],

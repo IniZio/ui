@@ -18,6 +18,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       fontWeight: 400,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'PageHead description',
@@ -25,6 +26,7 @@ export default {
       fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
+      coarse: { fontSize: 15 },
     },
   ],
   keyboard: [

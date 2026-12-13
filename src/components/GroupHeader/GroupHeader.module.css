@@ -105,4 +105,23 @@
   :where(thead) + tbody > .row:first-child .root {
     box-shadow: none;
   }
+  @media (pointer: coarse) {
+    .toggle {
+      position: relative;
+    }
+    .toggle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  @media (pointer: coarse) {
+    .end {
+      gap: 8px;
+    }
+  }
 }

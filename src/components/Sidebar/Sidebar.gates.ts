@@ -9,6 +9,12 @@ export default {
       border: 0,
     },
     {
+      name: 'Sidebar nav glyph',
+      selector: '.os-sidebar-list:not([hidden]) .os-sidebar-link > svg',
+      height: 14,
+      coarse: { height: 18 },
+    },
+    {
       name: 'Sidebar full width',
       selector: '.os-sidebar:not([data-rail])',
       width: 220,
@@ -26,6 +32,7 @@ export default {
       lineHeight: 16,
       fontWeight: 480,
       padding: { top: 6, bottom: 6 },
+      coarse: { height: 30, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Sidebar group toggle',
@@ -36,6 +43,7 @@ export default {
       fontWeight: 480,
       border: 0,
       radius: 'mark',
+      coarse: { height: 40, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Sidebar link',
@@ -46,6 +54,7 @@ export default {
       fontWeight: 400,
       border: 0,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Sidebar current link',
@@ -55,12 +64,15 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Sidebar rail link',
-      selector: '.os-sidebar[data-rail] .os-sidebar-link',
+      selector:
+        '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
       height: 28,
       width: 40,
+      coarse: { height: 40 },
     },
     {
       name: 'Sidebar count',
@@ -70,6 +82,7 @@ export default {
       lineHeight: 16,
       fontWeight: 400,
       color: 'muted',
+      coarse: { height: 22, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Sidebar unread badge',
@@ -79,6 +92,7 @@ export default {
       lineHeight: 16,
       fontWeight: 480,
       padding: { left: 6, right: 6 },
+      coarse: { height: 22, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Sidebar rail unread dot',
@@ -89,7 +103,7 @@ export default {
     },
     {
       name: 'Sidebar pinned dot',
-      selector: '.os-sidebar-link .os-status-dot',
+      selector: '.os-sidebar:not([data-rail]) .os-sidebar-link .os-status-dot',
       width: 7,
       height: 7,
     },
@@ -97,24 +111,28 @@ export default {
       name: 'Sidebar person',
       selector: '.os-sidebar-person',
       height: 28,
+      coarse: { height: 40 },
     },
     {
       name: 'Sidebar person name',
       selector: '.os-sidebar:not([data-rail]) .os-sidebar-person-name',
       fontSize: 12,
       fontWeight: 480,
+      coarse: { fontSize: 13 },
     },
     {
       name: 'Sidebar person avatar',
       selector: '.os-sidebar-person .os-avatar',
       width: 20,
       height: 20,
+      coarse: { height: 24, width: 24 },
     },
     {
       name: 'Sidebar person action',
       selector: '.os-sidebar:not([data-rail]) .os-sidebar-person .os-icon-button',
       width: 24,
       height: 24,
+      coarse: { height: 36, width: 36 },
     },
   ],
   states: ['hover', 'pressed', 'focus'],

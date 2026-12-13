@@ -7,6 +7,12 @@ const panel = (name: string): ByRole => ({ role: 'tabpanel', name });
 export default {
   density: [
     {
+      name: 'Tabs underline list: no inset wider than a phone; on a phone 4px over and under, so a row that scrolls keeps each 44px hit area',
+      selector: ".os-tabs:not([data-variant='segmented']) > .os-tabs-list",
+      padding: { top: 0, bottom: 0 },
+      phone: { padding: { top: 4, bottom: 4 } },
+    },
+    {
       name: 'Tab rest',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[data-state="rest"]',
       height: 28,
@@ -15,12 +21,14 @@ export default {
       fontWeight: 400,
       border: 0,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Tab selected',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[aria-selected="true"]',
       height: 28,
       fontWeight: 400,
+      coarse: { height: 36 },
     },
     {
       name: 'Segmented track',
@@ -28,6 +36,7 @@ export default {
       height: 28,
       padding: 2,
       radius: 'sheet',
+      coarse: { height: 44 },
     },
     {
       name: 'Tab with a count',
@@ -37,6 +46,16 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       radius: 'control',
+      coarse: { height: 36, fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Segment in a filled list',
+      selector: '.os-tabs[data-fill] .os-tabs-tab',
+      height: 24,
+      fontSize: 13,
+      lineHeight: 18,
+      radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Segment with a count',
@@ -45,6 +64,7 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Tab count',
@@ -53,6 +73,7 @@ export default {
       lineHeight: 18,
       fontWeight: 400,
       color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
       name: 'Segment',
@@ -61,6 +82,27 @@ export default {
       fontSize: 13,
       lineHeight: 18,
       radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Tab rest colour',
+      selector: '.os-tabs-tab[data-state="rest"]',
+      color: 'muted',
+    },
+    {
+      name: 'Tab selected colour',
+      selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[aria-selected="true"]',
+      color: 'text',
+    },
+    {
+      name: 'Segment selected colour',
+      selector: '.os-tabs[data-variant="segmented"] .os-tabs-tab[aria-selected="true"]',
+      color: 'ink',
+    },
+    {
+      name: 'Tab disabled',
+      selector: '.os-tabs-tab[data-state="disabled"]',
+      color: 'disabled',
     },
   ],
   keyboard: [

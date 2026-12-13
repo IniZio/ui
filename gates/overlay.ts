@@ -1,11 +1,20 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { VIEWPORT } from './env.ts';
 
 /** An element found by its ARIA role and accessible name, so one query fits both renderings. */
-export type ByRole = { role: Parameters<Page['getByRole']>[0]; name?: string };
+export type ByRole = {
+  role: Parameters<Page['getByRole']>[0];
+  name?: string;
+  /** Only an element whose aria-expanded is this, such as a toggle that states it is open. */
+  expanded?: boolean;
+};
 
 /** How the gates open an overlay before parity, axe and density measure it. */
-export type OpenStep = { activate: ByRole; shows: ByRole };
+export type OpenStep = {
+  activate: ByRole;
+  shows: ByRole;
+  /** Opens it by keyboard focus instead of a click, as a tooltip shows under a finger. */
+  focus?: true;
+};
 
 export type Action =
   | { focus: ByRole }
@@ -17,7 +26,9 @@ export type Action =
   /** Waits, in ms, for a timer in the page. */
   | { wait: number }
   /** A click on the page corner, outside any centred popup. */
-  | { click: 'outside' };
+  | { click: 'outside' }
+  /** A finger tap at the top of the page, on the scrim above a bottom sheet. Needs a viewport with touch. */
+  | { tap: 'scrim' };
 
 export type Expectation =
   | { focused: ByRole }
@@ -41,12 +52,17 @@ export type Expectation =
 /** One row of a keyboard table: actions in order, then one expected state. */
 export type KeyStep = { name: string; do?: readonly Action[]; expect: Expectation };
 
-const find = (page: Page, q: ByRole): Locator =>
-  page.getByRole(q.role, q.name === undefined ? {} : { name: q.name, exact: true });
+export const find = (page: Page, q: ByRole): Locator => {
+  const options: Parameters<Page['getByRole']>[1] = {};
+  if (q.name !== undefined) Object.assign(options, { name: q.name, exact: true });
+  if (q.expanded !== undefined) options.expanded = q.expanded;
+  return page.getByRole(q.role, options);
+};
 
 /** Clicks the trigger, waits for the overlay, and parks the pointer so no hover state remains. */
 export async function openOverlay(page: Page, step: OpenStep) {
-  await find(page, step.activate).click();
+  if (step.focus) await find(page, step.activate).focus();
+  else await find(page, step.activate).click();
   await expect(find(page, step.shows)).toBeVisible();
   await page.mouse.move(0, 0);
   await page.evaluate(
@@ -54,17 +70,32 @@ export async function openOverlay(page: Page, step: OpenStep) {
   );
 }
 
+/** The page's own viewport, so a corner is the corner at any width. */
+function corner(page: Page, inset: number) {
+  const size = page.viewportSize();
+  if (!size) throw new Error('the page has no fixed viewport');
+  return { x: size.width - inset, y: size.height - inset };
+}
+
+/** Rests the pointer on an element, on the page corner, or 24 px in from it. */
+async function hover(page: Page, target: ByRole | 'outside' | 'corner') {
+  if (target === 'outside' || target === 'corner') {
+    const { x, y } = corner(page, target === 'outside' ? 4 : 24);
+    await page.mouse.move(x, y);
+  } else await find(page, target).hover();
+}
+
 async function act(page: Page, action: Action) {
   if ('focus' in action) await find(page, action.focus).focus();
   else if ('press' in action) await page.keyboard.press(action.press);
   else if ('type' in action) await page.keyboard.type(action.type);
-  else if ('hover' in action) {
-    if (action.hover === 'outside') await page.mouse.move(VIEWPORT.width - 4, VIEWPORT.height - 4);
-    else if (action.hover === 'corner')
-      await page.mouse.move(VIEWPORT.width - 24, VIEWPORT.height - 24);
-    else await find(page, action.hover).hover();
-  } else if ('wait' in action) await page.waitForTimeout(action.wait);
-  else await page.mouse.click(VIEWPORT.width - 4, VIEWPORT.height - 4);
+  else if ('hover' in action) await hover(page, action.hover);
+  else if ('wait' in action) await page.waitForTimeout(action.wait);
+  else if ('tap' in action) await page.touchscreen.tap(corner(page, 4).x, 4);
+  else {
+    const { x, y } = corner(page, 4);
+    await page.mouse.click(x, y);
+  }
 }
 
 async function check(page: Page, want: Expectation, label: string) {

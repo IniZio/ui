@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AppShell } from '../../components/AppShell';
+import { AppShell, AppShellToggle } from '../../components/AppShell';
 import { Breadcrumb } from '../../components/Breadcrumb';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
@@ -57,12 +57,14 @@ export type ShellProps = {
   page: string;
   /** The end of the header bar. */
   actions?: ReactNode;
+  /** Items the page adds at the end of the header's more menu. */
+  menu?: ReactNode;
   /** The pane's content under the header bar. */
   children: ReactNode;
 };
 
 /** The product frame the screens share: a sidebar with a workspace switcher, search, counts, pinned runs and projects, and the pane with its header bar. */
-export function Shell({ current, trail, page, actions, children }: ShellProps) {
+export function Shell({ current, trail, page, actions, menu, children }: ShellProps) {
   const [rail, setRail] = useState(false);
   const [favourite, setFavourite] = useState(false);
   const head = (
@@ -101,14 +103,10 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
       variant="pane"
       start={
         <>
-          <IconButton
-            label="Toggle sidebar"
-            icon="panel-left"
-            aria-pressed={!rail}
-            onClick={() => setRail(!rail)}
-          />
+          <AppShellToggle aria-pressed={!rail} onClick={() => setRail(!rail)} />
           <Breadcrumb items={trail} current={page} />
           <IconButton
+            className="scr-fav"
             label={favourite ? 'Remove from favourites' : 'Add to favourites'}
             icon={favourite ? 'star-fill' : 'star'}
             aria-pressed={favourite}
@@ -127,6 +125,7 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
             <MenuItem icon="trash" tone="danger">
               Delete view
             </MenuItem>
+            {menu}
           </Menu>
         </>
       }
@@ -134,7 +133,11 @@ export function Shell({ current, trail, page, actions, children }: ShellProps) {
     />
   );
   return (
-    <AppShell sidebar={<Sidebar rail={rail} groups={groups(current)} head={head} foot={foot} />}>
+    <AppShell
+      sidebar={
+        <Sidebar rail={rail || undefined} groups={groups(current)} head={head} foot={foot} />
+      }
+    >
       {bar}
       {children}
     </AppShell>

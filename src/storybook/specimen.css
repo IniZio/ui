@@ -217,6 +217,7 @@
 
 .specimen-sidebars {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 24px;
 }
@@ -229,6 +230,16 @@
 
 .specimen-app {
   height: 280px;
+}
+
+/* Below 1024px wide a frame specimen is the window, as a product's frame is. */
+@media (width < 1024px) {
+  .specimen-apps {
+    width: auto;
+  }
+  .specimen-app {
+    height: 100dvh;
+  }
 }
 
 .specimen-text-block {
@@ -249,6 +260,10 @@
 .specimen-buttons {
   display: flex;
   gap: 8px;
+}
+
+.os-save-bar + .specimen-buttons {
+  margin-top: 8px;
 }
 
 .specimen-px-14 {
@@ -291,4 +306,18 @@
   display: grid;
   gap: 24px;
   width: 520px;
+}
+
+@media (pointer: coarse) {
+  .specimen-text-block a[href] {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--os-hit);
+  }
+}
+
+.specimen-split {
+  height: 360px;
+  overflow: auto;
+  outline: 1px dashed var(--os-line-strong);
 }

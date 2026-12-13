@@ -12,10 +12,18 @@ export default {
   density: [
     { name: 'Sheet popup', selector: '.os-sheet-popup', padding: 0, border: 0 },
     {
+      name: 'Sheet spans the phone with no corner',
+      selector: '.os-sheet-popup',
+      at: ['phone'],
+      width: 390,
+      radius: 'flat',
+    },
+    {
       name: 'Sheet head',
       selector: '.os-sheet-head',
       height: 56,
       padding: { top: 0, right: 12, bottom: 0, left: 20 },
+      coarse: { height: 64 },
     },
     {
       name: 'Sheet title',
@@ -30,6 +38,7 @@ export default {
       selector: '.os-sheet-foot',
       height: 53,
       padding: { top: 12, right: 20, bottom: 12, left: 20 },
+      coarse: { height: 61 },
     },
   ],
   open: { activate: trigger, shows: sheet },
@@ -78,4 +87,10 @@ export default {
     },
   ],
   slots: ['.os-sheet-body', '.os-sheet-foot'],
+  hitAreaExceptions: [
+    {
+      selector: '.os-sheet-body a:not([class^="os-"])',
+      reason: 'A link the product passes into the body slot. The product sizes its own content.',
+    },
+  ],
 } satisfies ComponentGates;

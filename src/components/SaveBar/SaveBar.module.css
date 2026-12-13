@@ -9,7 +9,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    min-height: 48px;
+    min-height: calc(var(--os-h-control) + 20px);
     padding: 8px 8px 8px var(--os-pad-pane);
     border: 0;
     border-radius: var(--os-radius-pane);
@@ -38,5 +38,37 @@
     display: flex;
     align-items: center;
     gap: 8px;
+  }
+  .root[data-variant='selection'] {
+    width: fit-content;
+    min-width: 360px;
+    margin-inline: auto;
+  }
+
+  /* Below 640px wide the bar docks to the bottom edge across the full width of the window, out of the
+     padding of the column it sits in: the dialog corner on top, 56px high, and its padding clears the
+     safe area. */
+  @media (width < 640px) {
+    .root {
+      bottom: 0;
+      margin-inline: calc(50% - 50vw);
+      min-height: 56px;
+      padding: 8px 8px calc(8px + var(--os-safe-bottom)) var(--os-pad-pane);
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    }
+    .root[data-variant='selection'] {
+      width: auto;
+      min-width: 0;
+      margin-inline: calc(50% - 50vw);
+    }
+  }
+
+  /* Over page actions on a phone the bar sits on top of their bar, which clears the safe area. */
+  @media (width < 640px) {
+    :root:has([class~='os-page-actions']) .root {
+      bottom: calc(52px + var(--os-safe-bottom));
+      padding-bottom: 8px;
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    }
   }
 }

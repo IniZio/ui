@@ -9,7 +9,7 @@
     background: var(--os-field);
     box-shadow: var(--os-shadow-field);
     color: var(--os-text);
-    font-size: var(--os-text-body);
+    font-size: var(--os-text-field);
     line-height: var(--os-lh-body);
     transition: box-shadow var(--os-dur-state) var(--os-ease);
     min-height: var(--os-h-field);

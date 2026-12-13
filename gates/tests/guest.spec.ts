@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { guestChecks, type Check } from '../checks.ts';
+import { guestChecks, type CheckAt } from '../checks.ts';
 import { guestUrl } from '../env.ts';
 import {
   FOCUSABLE_PROBES,
@@ -13,8 +13,8 @@ import {
   type GuestOrder,
 } from '../guest.ts';
 import { openOverlay } from '../overlay.ts';
-import { openFixture } from '../pages.ts';
-import { checked } from '../record.ts';
+import { openFixture, settle } from '../pages.ts';
+import { checked, type Note } from '../record.ts';
 import type { ComponentGates } from '../density.ts';
 import { discover, duals, type Dual } from '../registry.ts';
 
@@ -22,7 +22,7 @@ const all = await discover();
 
 async function openGuest(page: Page, mode: string, name: string) {
   await page.goto(guestUrl(mode, name), { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
+  await settle(page);
 }
 
 const computed = (page: Page, selector: string, props: readonly string[]) =>
@@ -190,7 +190,7 @@ const fillTwin = (page: Page, context: Record<string, string>, marker: string) =
   );
 
 /** The slots are measured first, since an open modal makes everything outside it inert. */
-async function slotCheck(page: Page, c: Dual, order: GuestOrder, tag: string) {
+async function slotCheck(page: Page, c: Dual, order: GuestOrder, tag: string, note: Note) {
   await openGuest(page, order, c.name);
   if (c.gates.open) await openOverlay(page, c.gates.open);
   await page.keyboard.press('Shift');
@@ -210,47 +210,89 @@ async function slotCheck(page: Page, c: Dual, order: GuestOrder, tag: string) {
     await fillTwin(page, context, String(i));
     problems.push(...probeDifferences(slot, await probe(page, `[data-host-twin="${i}"]`), got));
   }
+  await note.data({
+    kind: 'guest',
+    what: 'slots',
+    compared: filled.length,
+    props: SLOT_PROPS.length,
+    slots: (c.gates.slots ?? []).map((slot) => ({
+      slot,
+      found: filled.some((f) => f.slot === slot),
+    })),
+  });
   expect.soft(problems, tag).toEqual([]);
 }
 
-function named(checks: Check[], component: string, rendering: string) {
+function named(checks: CheckAt[], component: string, rendering: string) {
   return checks.find((c) => c.component === component && c.rendering === rendering)!;
 }
 
-for (const order of GUEST_ORDERS) {
-  const checks = guestChecks(order, all);
-  for (const c of duals(all)) {
-    test(`G8 guest: ${c.name} ${order}`, async ({ page }, info) => {
-      const slots = c.gates.slots ?? [];
-      await checked(info, named(checks, c.name, `guest ${order}`), async (tag) => {
-        await openFixture(page, c.name, 'default', 'light');
-        const want = await owned(page, c.gates, GUEST_PROPS);
+// One test per component walks both load orders, so the fixture is measured once.
+for (const c of duals(all)) {
+  test(`G8 guest: ${c.name}`, async ({ page }, info) => {
+    const slots = c.gates.slots ?? [];
+    let want: Measured[] | undefined;
+    for (const order of GUEST_ORDERS) {
+      const checks = guestChecks(order, all);
+      await checked(info, named(checks, c.name, `guest ${order}`), async (tag, note) => {
+        if (!want) {
+          await openFixture(page, c.name, 'default', 'light');
+          want = await owned(page, c.gates, GUEST_PROPS);
+        }
+        await note.data({
+          kind: 'guest',
+          what: 'elements',
+          compared: want.length,
+          props: GUEST_PROPS.length,
+          exceptions: [...(c.gates.guestExceptions ?? [])],
+        });
         expect(want.length, `${tag}: no package element`).toBeGreaterThan(0);
         await openGuest(page, order, c.name);
         expect.soft(differences(want, await owned(page, c.gates, GUEST_PROPS)), tag).toEqual([]);
       });
       if (slots.length > 0) {
-        await checked(info, named(checks, c.name, `guest slot ${order}`), (tag) =>
-          slotCheck(page, c, order, tag),
+        await checked(info, named(checks, c.name, `guest slot ${order}`), (tag, note) =>
+          slotCheck(page, c, order, tag, note),
         );
       }
-    });
-  }
-  test(`G8 guest: host and layers ${order}`, async ({ page }, info) => {
-    const name = duals(all)[0]!.name;
-    await checked(info, named(checks, 'host', `guest ${order}`), async (tag) => {
-      await openGuest(page, HOST_ONLY, name);
-      const want = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
-      await openGuest(page, order, name);
-      const got = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
-      expect.soft(got, tag).toEqual(want);
-    });
-    await checked(info, named(checks, 'layers', `guest ${order}`), async (tag) => {
-      await openGuest(page, order, name);
-      expect.soft(await outsideOsLayer(page), tag).toEqual([]);
-    });
+    }
   });
 }
+
+test('G8 guest: host and layers', async ({ page }, info) => {
+  const name = duals(all)[0]!.name;
+  let want: Awaited<ReturnType<typeof computed>>[] | undefined;
+  for (const order of GUEST_ORDERS) {
+    const checks = guestChecks(order, all);
+    await checked(info, named(checks, 'host', `guest ${order}`), async (tag, note) => {
+      if (!want) {
+        await openGuest(page, HOST_ONLY, name);
+        want = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
+      }
+      await openGuest(page, order, name);
+      const got = await Promise.all(HOST_PROBES.map((s) => computed(page, s, HOST_PROPS)));
+      await note.data({
+        kind: 'guest',
+        what: 'host',
+        compared: HOST_PROBES.length,
+        props: HOST_PROPS.length,
+      });
+      expect.soft(got, tag).toEqual(want);
+    });
+    await checked(info, named(checks, 'layers', `guest ${order}`), async (tag, note) => {
+      await openGuest(page, order, name);
+      const stray = await outsideOsLayer(page);
+      await note.data({
+        kind: 'guest',
+        what: 'layers',
+        compared: 1,
+        props: 0,
+        stray: stray.length,
+      });
+      expect.soft(stray, tag).toEqual([]);
+    });
+  }
+});
 
 /** Style rules in os.css that sit outside the os layer, so a product cannot order them by one name. */
 const outsideOsLayer = (page: Page) =>

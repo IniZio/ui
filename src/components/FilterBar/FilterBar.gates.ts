@@ -12,7 +12,13 @@ const narrow: ByRole = { role: 'toolbar', name: 'Filters, narrow' };
 
 export default {
   density: [
-    { name: 'FilterBar wide row', selector: '.specimen-stack > .os-filter-bar', height: 40 },
+    {
+      name: 'FilterBar wide row',
+      selector: '.specimen-stack > .os-filter-bar',
+      height: 40,
+      coarse: { height: 60 },
+      phone: { height: 52 },
+    },
     {
       name: 'FilterBar row',
       selector: '.os-filter-bar',
@@ -20,18 +26,60 @@ export default {
       border: 0,
       fontSize: 12,
       lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
-    { name: 'FilterBar count', selector: '.os-filter-bar-count', fontSize: 12, lineHeight: 18 },
+    {
+      name: 'FilterBar count',
+      selector: '.os-filter-bar-count',
+      fontSize: 12,
+      lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
     {
       name: 'FilterBar count figure',
       selector: '.os-filter-bar-figure',
       fontWeight: 480,
     },
-    { name: 'FilterBar add action', selector: '.os-filter-bar-add .os-button', height: 24 },
+    {
+      name: 'FilterBar add action',
+      selector: '.os-filter-bar-add .os-button',
+      height: 24,
+      coarse: { height: 36 },
+      at: ['desktop', 'tablet'],
+    },
     {
       name: 'FilterBar match mode',
       selector: '.os-filter-bar-mode .os-select-control',
       height: 24,
+      coarse: { height: 44 },
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'FilterBar Filter button: none wider than a phone',
+      selector: '.os-filter-bar-open',
+      height: 0,
+      width: 0,
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'FilterBar Filter button on a phone: a 36px control, the chips behind it',
+      selector: '.os-filter-bar-open',
+      height: 36,
+      at: ['phone'],
+    },
+    {
+      name: 'FilterBar chip count on the Filter button',
+      selector: '.os-filter-bar-badge',
+      height: 20,
+      fontSize: 13,
+      lineHeight: 18,
+      at: ['phone'],
+    },
+    {
+      name: 'FilterBar sheet stays shut until the Filter button opens it',
+      selector: '.os-filter-bar-sheet',
+      height: 0,
+      at: ['phone'],
     },
   ],
   keyboard: [

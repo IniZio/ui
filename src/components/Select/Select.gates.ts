@@ -12,6 +12,7 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
       name: 'Select sm',
@@ -23,11 +24,23 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
       name: 'Select glyph',
       selector: '.os-select-glyph > svg',
       height: 14,
+      coarse: { height: 16 },
+    },
+    {
+      name: 'Select disabled',
+      selector: '.os-select-control[data-state="disabled"]',
+      color: 'disabled',
+    },
+    {
+      name: 'Select disabled glyph',
+      selector: '.os-select:has(.os-select-control[data-state="disabled"]) .os-select-glyph',
+      color: 'disabled',
     },
   ],
   states: ['hover', 'focus'],

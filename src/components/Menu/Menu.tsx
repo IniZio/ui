@@ -1,6 +1,15 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu';
-import { useId, type ReactElement, type ReactNode } from 'react';
-import { Icon, type GlyphName } from '../Icon';
+import {
+  createContext,
+  useContext,
+  useId,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { useNarrow } from '../../narrow';
+import { isGlyphName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
+import { Icon } from '../Icon';
 import { Kbd } from '../Kbd';
 import s from './Menu.module.css';
 
@@ -17,19 +26,36 @@ export type MenuProps = {
   onOpenChange?: (open: boolean) => void;
 };
 
-/** A list of actions that floats under its trigger. Built on Base UI. */
+/** The open submenus of a menu, in the order they opened, each with the function that closes it. */
+const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
+
+/** A list of actions that floats under its trigger, or rises as a bottom sheet on a phone. Built on Base UI. */
 export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: MenuProps) {
+  const [submenus] = useState(() => new Map<string, () => void>());
+  const narrow = useNarrow();
   return (
     <BaseMenu.Root
       modal={false}
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}
+      onOpenChange={(next, details) => {
+        // On a phone a scrim tap closes the top sheet alone, so a submenu closes and this menu stays.
+        const top = [...submenus.values()].at(-1);
+        if (!next && narrow && details.reason === 'outside-press' && top) {
+          details.cancel();
+          top();
+          return;
+        }
+        onOpenChange?.(next);
+      }}
     >
       <BaseMenu.Trigger render={trigger} />
       <BaseMenu.Portal>
+        <BaseMenu.Backdrop className={s.backdrop} />
         <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
-          <BaseMenu.Popup className={s.popup}>{children}</BaseMenu.Popup>
+          <BaseMenu.Popup className={s.popup}>
+            <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
+          </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>
     </BaseMenu.Root>
@@ -37,8 +63,8 @@ export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: Men
 }
 
 type RowProps = {
-  /** A glyph before the label. */
-  icon?: GlyphName;
+  /** A glyph before the label, by name, or a node such as an extra small Avatar. A node is hidden from assistive technology, since the label already names the item. */
+  icon?: GlyphSlot;
   /** The item's label. */
   children: ReactNode;
   /** A second line under the label in muted small text, saying what the choice does. */
@@ -70,7 +96,14 @@ function Row({
 }) {
   return (
     <>
-      {icon && <Icon name={icon} />}
+      {icon !== undefined &&
+        (isGlyphName(icon) ? (
+          renderGlyph(icon)
+        ) : (
+          <span className={s.lead} aria-hidden="true">
+            {icon}
+          </span>
+        ))}
       <span className={s.label}>
         {children}
         {description !== undefined && <span className={s.description}>{description}</span>}
@@ -121,11 +154,25 @@ export type MenuSubmenuProps = Pick<RowProps, 'icon' | 'value' | 'disabled'> & {
   children: ReactNode;
 };
 
-/** An item that opens a second menu beside it. ArrowRight opens it and ArrowLeft closes it. */
+/** An item that opens a second menu beside it, or a second sheet over the first on a phone. ArrowRight opens it and ArrowLeft closes it. On a phone a tap opens it and hover does not. */
 export function MenuSubmenu({ label, icon, value, disabled, children }: MenuSubmenuProps) {
+  const narrow = useNarrow();
+  const id = useId();
+  const submenus = useContext(OpenSubmenus);
+  const [open, setOpen] = useState(false);
+  const change = (next: boolean) => {
+    setOpen(next);
+    if (next) submenus?.set(id, () => change(false));
+    else submenus?.delete(id);
+  };
   return (
-    <BaseMenu.SubmenuRoot>
-      <BaseMenu.SubmenuTrigger className={s.item} data-tone="default" disabled={disabled}>
+    <BaseMenu.SubmenuRoot open={open} onOpenChange={change}>
+      <BaseMenu.SubmenuTrigger
+        className={s.item}
+        data-tone="default"
+        disabled={disabled}
+        openOnHover={!narrow}
+      >
         <Row icon={icon} value={value} end={<Icon name="chevron-right" className={s.chevron} />}>
           {label}
         </Row>

@@ -64,15 +64,18 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 7 | Compact defaults. Text is 13/18 in rows and 13/20 in prose, in Inter. Controls are 28px, small controls 24px, text inputs in a form 32px, rows 36px. Radius steps are 3, 4, 6, 8 and 12px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
 | 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
-| 10 | Storybook is the registry. Every component ships with stories that follow the team's internal Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
-| 11 | Out of scope: Figma sync, token export formats, mobile, marketing pages, terminal UI. | No product in the survey needs them from this system. |
+| 10 | Storybook is the registry. Every component ships with stories that follow one Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
+| 11 | Out of scope: Figma sync, token export formats, marketing pages, terminal UI. Decision 19 brings phone and tablet in. | No product in the survey needs them from this system. |
 | 12 | Plain HTML overlays use the platform first: native `<dialog>` with invoker commands, `popover`, and CSS anchor positioning. One small script fills the gaps: menu arrow keys, dialog Tab wrap, tabs, tooltip timing and toast timeout. | A prototype measured three approaches against Base UI with real keys. This one passed every check at about 1 KB of script. The shipped script is 5.7 KB minified, 2.1 KB gzip, because it matches the full Base UI keyboard behaviour of five components. Platform alone failed tabs, the focus wrap and the toast timer. A script alone rebuilt the top layer by hand. |
 | 13 | Plain HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. React rendering has no such floor. | Invoker commands and anchor positioning arrived in those versions. |
 | 14 | 2026-12-11. One base look, Graphite, for every product. The moor fixture is the same look with a warm temperature and serif page titles. | The direction came from a measured comparison of well-made products, after three looks were rejected. |
-| 15 | 2026-12-11. A field's resting edge is a faint ring and is not held to 3:1. Its focus ring and invalid edge are. | The label and its place identify a field. A faint ring keeps fields in the ring look. |
+| 15 | 2026-12-11. A field's resting edge is a faint ring and is not held to 3:1. Its focus ring and invalid edge are. 2026-12-12: the owner accepted this for an unchecked box and a switch that is off as well; their resting edges sit near 1.2:1. | The label and its place identify a field, a box or a switch. A faint edge keeps them in the soft look; the state that needs finding, focus or an error, keeps 3:1. |
 | 16 | 2026-12-11. Faces are Geist for text, Geist Mono for code and Newsreader for serif titles. Decision 18 moves text to Inter. | One sans and its mono match the chosen look. The serif serves a warm fixture's page titles. |
 | 17 | 2026-12-12. Flat rings are replaced by two families of layered texture, raised and recessed, at a lower amplitude. | Flat rings read as unfinished on dense screens, and a softer texture tells a control from its ground without noise. |
 | 18 | 2026-12-12. Type moved to Inter at lighter weights: 400 for text and controls, 480 for labels, 560 for headings. | The lighter, softer face reads calmer at 13px and pairs with the softer texture. |
+| 19 | 2026-12-12. Phone and tablet are in scope. Layout follows the width: phone under 640px, tablet from 640 to 1023px. Sizes follow the pointer: a coarse pointer gets touch sizes and 44px hit areas at any width. | The owner asked how the look adapts on mobile and accepted the adapted layouts. |
+| 20 | 2026-12-12. The package publishes to GitHub Packages first, under the owner's scope. npm comes later with the same name. | A product can install it as soon as the repository exists. Moving to npm later changes one registry line. |
+| 21 | 2026-12-12. Geometry gates run on the pairs that cover every geometry knob. Colour gates run on every pair. | The gate map showed geometry measured twelve times for no new information. |
 
 ## Prototype comparison
 
@@ -148,5 +151,4 @@ A guest-mode gate now loads the package beside a hostile host stylesheet in both
 
 ## Open questions
 
-- Package registry home. The repository is public `IniZio/design-system` for now. The pilot cannot merge in its product until the package installs from a registry.
 - Three plain HTML overlay cases are unsolved. A toast pushed by the server has nothing to show it. A swap while a popup is open is untested. A popup near a screen edge is not shifted back into view.

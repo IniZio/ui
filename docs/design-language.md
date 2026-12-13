@@ -16,7 +16,7 @@ No theme changes these.
 - **Type is 13/18 in rows and 13/20 in prose.** The face is Inter. Size and weight carry rank, not colour. Weights are 400 for running text and controls, 480 on names, labels and buttons, and 560 on headings. Headings track tighter as they grow. See [Type](#type).
 - **One temperature.** Every neutral is one hue and one chroma, `--k-hue` and `--k-chroma`. Fills, rings and hairlines are the ink at an alpha, so they sit right on the page, a pane and a menu alike. Shadows take the hue at a higher chroma.
 - **The accent has one job.** It colours the focus ring and links. Checked boxes, switches, meters and the selected fill are ink (`--os-ink`, L 0.205). Status keeps its own fixed hues on the mark only, and the label stays in text colour.
-- **Control sizes and radius steps.** A control is 28px high, a small control 24px, and a text input in a form 32px. A control's side padding is 10px and its glyph 14px. Radius steps are 3, 4, 6, 8 and 12px. See [Shape and size](#shape-and-size).
+- **Control sizes and radius steps.** A control is 28px high, a small control 24px, and a text input in a form 32px. A control's side padding is 10px and its glyph 14px. Radius steps are 3, 4, 6, 8 and 12px. See [Shape and size](#shape-and-size). A finger gets larger sizes, in [Touch and width](#touch-and-width).
 - **Selection is a soft fill.** A selected row or tab is the ink at 6.5% behind it, with ink text. The current sidebar item is a raised white chip. Text, status marks and meter fills keep their colour.
 - **Dark is built, not inverted.** The page is L 0.165, a pane L 0.2 and a floating thing L 0.235, so a higher step is a lighter surface. Edges are drawn with light. Rings are white at 6 to 12%, and every raised surface gains a faint top highlight. Contact shadows deepen to 16 to 36% black. Status hues lift their lightness.
 - **State changes are quick.** Fills, colours and shadows change over 150ms on `cubic-bezier(0.4, 0, 0.2, 1)`. Movement uses the strong ease-out `cubic-bezier(0.23, 1, 0.32, 1)`. A ghost or icon press scales to 0.97 over 150ms and releases. A switch thumb slides over 150ms. Hover and the focus ring appear at once and fade out over 150ms. Overlays enter on the ease-out and leave faster. A menu grows from 0.96 at its trigger's side over 180ms and leaves over 120ms. A tooltip grows from 0.97 over 125ms and leaves over 90ms. The first tooltip waits 600ms, and the next one within 400ms shows at once. A dialog grows from 0.96 with its scrim over 260ms and leaves over 180ms. A side sheet slides over the same times. A toast rises from below over 400ms on `ease`. It leaves over 200ms, dropping 8px to 0.98. A menu, dialog or sheet opened or closed from the keyboard does not animate. Reduced motion keeps the fades and drops every movement. It removes the press scale, the growth and the slide. Only transform and opacity move on overlays, and nothing animates layout. A change is never delayed to animate it.
@@ -28,7 +28,7 @@ The contrast gate holds every theme in light and dark.
 
 - Text holds 4.5:1 on the page, a pane, a float and the hover, pressed, selected and tone fills. It holds 4.5:1 on a field, a well, the frame, the current sidebar item and a badge. It holds 4.5:1 on a button, a key and the tooltip.
 - The focus ring and a field's invalid edge hold 3:1, on the page, a pane, a float and the recessed fills.
-- A field's resting ring is a faint 11% ring and is not held to 3:1. The label and its place identify the field.
+- A field's resting ring is a faint 11% ring and is not held to 3:1. The label and its place identify the field. The same holds for an unchecked box and a switch that is off. Their resting edges sit near 1.2:1.
 - A mark that alone carries meaning, such as the breadcrumb slash, uses `--os-line-strong` and holds 3:1.
 - Top-bar steps hold 1.12:1 or more against the step under them.
 
@@ -36,19 +36,19 @@ The contrast gate holds every theme in light and dark.
 
 Product code composes components. It writes no colour, font size, border or pixel gap of its own. It reads `--os-space-*` for a gap and `Text` for secondary text.
 
-| Rule                         | Detail                                                                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frame                        | The top bar and sidebar sit on the page with no edge. The main region is one pane, inset 8px from the window, and scrolls on its own.                                     |
-| Sidebar                      | 220px wide, or the 56px rail: glyphs alone, a tooltip on hover and focus, a count as a dot. Groups fold under a 28px heading. The foot holds the person.                  |
-| Pane header                  | A 48px bar that sticks to the top of the pane: sidebar toggle, breadcrumb and favourite at the start, actions at the end. Its hairline shows only after the pane scrolls. |
-| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                                                        |
-| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                                                    |
-| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                                                        |
-| Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line.                                   |
-| Page                         | Narrow 640, default 960, wide fills. Padding 16, children 20 apart. The foot bar is 48 high and sticks to the bottom.                                                     |
-| Dialog                       | Title, muted text, then the actions at the end of a footer row.                                                                                                           |
-| Form layout                  | A 96px label column, 12px gap, the control and its messages in the second column.                                                                                         |
-| Nesting                      | A table or list placed straight in a card gives up its own frame, so a sheet never sits in a sheet.                                                                       |
+| Rule                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Frame                        | The top bar and sidebar sit on the page with no edge. The main region is one pane, inset 8px from the window, and scrolls on its own. Below 1024px wide the sidebar is a drawer from the header's toggle, over a scrim. On a phone it waits off the canvas, 300 wide, and the pane is the whole window with no inset, corner or shadow.                                                                |
+| Sidebar                      | 220px wide, or the 56px rail: glyphs alone, a tooltip on hover and focus, a count as a dot, and no group with a heading. Groups fold under a 28px heading. The foot holds the person. From 640 to 1023px wide it is the rail unless the product fixes a form.                                                                                                                                          |
+| Pane header                  | A 48px bar that sticks to the top of the pane: sidebar toggle, breadcrumb and favourite at the start, actions at the end. Its hairline shows only after the pane scrolls. On a phone it pads 8 and clears the safe area, the breadcrumb keeps the current page alone at 16/24, a button with a glyph shows the glyph alone, and a search field folds to its glyph and opens across the bar with focus. |
+| One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                                                                                                                                                                                                                                                                                     |
+| Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                                                                                                                                                                                                                                                                                 |
+| Toolbar order                | Quiet, default, disabled, danger, primary. The primary sits last, at the end edge.                                                                                                                                                                                                                                                                                                                     |
+| Page head                    | Title, a subtitle on its baseline while it fits whole, else on its own line, a description under it at 72ch, actions on the title line.                                                                                                                                                                                                                                                                |
+| Page                         | Narrow 640, default 960, wide fills. Padding 16, children 20 apart. The foot bar is 48 high and sticks to the bottom.                                                                                                                                                                                                                                                                                  |
+| Dialog                       | Title, muted text, then the actions at the end of a footer row.                                                                                                                                                                                                                                                                                                                                        |
+| Form layout                  | A 96px label column, 12px gap, the control and its messages in the second column.                                                                                                                                                                                                                                                                                                                      |
+| Nesting                      | A table or list placed straight in a card gives up its own frame, so a sheet never sits in a sheet.                                                                                                                                                                                                                                                                                                    |
 
 Never:
 
@@ -91,6 +91,42 @@ Never:
 A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
 
 Gaps sit on a 4px scale. Sizes are in the [token table](#tokens). The density gate checks the sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
+
+## Touch and width
+
+Two conditions adapt the look, and they are separate. A narrow desktop window gets the phone layout with mouse sizes. A tablet with a trackpad keeps mouse sizes.
+
+| Condition | Query                                                                     | Changes                                                        |
+| --------- | ------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Width     | `@media (width < 640px)` phone, `@media (640px <= width < 1024px)` tablet | Layout: the drawer, the rail, list rows, bottom sheets.        |
+| Pointer   | `@media (pointer: coarse)`                                                | Sizes: the size and type tokens below take their touch values. |
+
+Under a coarse pointer the size tokens change in [tokens.css](../src/styles/tokens.css), so a component that reads them follows without a rule of its own.
+
+| Role                                       | Mouse                             | Touch            |
+| ------------------------------------------ | --------------------------------- | ---------------- |
+| Control, small control                     | 28, 24                            | 36, 36           |
+| Text input in a form                       | 32                                | 44               |
+| Table and list row, column head, menu item | 36, 28, 28                        | 44, 44, 44       |
+| Sidebar item                               | 28                                | 40               |
+| Toolbar row                                | 40                                | 48               |
+| Badge                                      | 20                                | 22               |
+| Avatar small, medium                       | 20, 24                            | 24, 28           |
+| Glyph                                      | 14                                | 16               |
+| Checkbox                                   | 14                                | 18               |
+| Switch track, knob, travel                 | 28 by 16, 12, 12                  | 36 by 20, 16, 16 |
+| Control side padding                       | 10                                | 12               |
+| Body, label and section text               | 13 / 18 in rows, 13 / 20 in prose | 15 / 20          |
+| Small text                                 | 12 / 16                           | 13 / 18          |
+| Text in an input, select or text area      | 13                                | 16               |
+
+- **Every target takes a 44 by 44 tap.** A control stays 36 to the eye. Its hit area reaches `--os-hit` (44px) on each axis, usually through a centred pseudo-element. A text input cannot grow its hit area that way, so a field is 44 high. A link inside a sentence is exempt, as WCAG 2.5.5 allows.
+- **Field text is 16px.** Safari on iOS zooms into a focused field whose text is under 16px. Inputs, selects and text areas read `--os-text-field`.
+- **Overlays become bottom sheets on a phone.** Below 640px wide a menu, a popover panel and a dialog span the width on the bottom edge. They take the 12px dialog corner on top, the float surface and shadow, and a 36 by 4 grabber 8px from the top. A sheet stops 48px short of the top (`--os-sheet-gap`) and its body scrolls. It rises 16px (`--os-sheet-rise`) as it fades, on the overlay's own timing, and shows at once from the keyboard or under reduced motion. A menu and a popover sheet have 24px above their content. A dialog keeps its card under the grabber. Dialog and popover footer buttons share the row equally. A submenu opens as a second sheet over the first. The scrim and Escape close only the top sheet, and focus stays in it. A scrim tap closes a dialog. A side sheet takes the full width. Toasts sit 8px in from both sides, and 8px above a save bar while one shows. The save bar docks to the bottom edge, 56 high, with the dialog corner on top.
+- **No hover tooltips under a finger.** Under a coarse pointer a tooltip shows on keyboard focus only.
+- **Bars and sheets clear the safe area.** Anything pinned to a screen edge pads by `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom` or `--os-safe-left`. They read `env(safe-area-inset-*)` and are 0 without a notch. A product page sets `viewport-fit=cover` to receive them.
+
+The gates run every component at desktop, at a tablet of 820 by 1180 and at a phone of 390 by 844. The tablet and phone have a coarse pointer. The hit-area gate measures every target where a tap lands.
 
 ## Status marks
 
@@ -173,9 +209,12 @@ Components read only these. A theme never sets one.
 |           | `--os-h-row`, `--os-h-head`, `--os-h-toolbar`                                                                                                    | Table and list row 36px on a 36px pitch, column head row 28px, toolbar row 40px.                                                         |
 |           | `--os-h-pane-head`, `--os-h-title-bar`, `--os-w-sidebar`, `--os-h-nav`, `--os-pad-side`                                                          | Card head 48px, top bar 48px, sidebar 220px wide with 28px items and an 8px inset.                                                       |
 |           | `--os-glyph`, `--os-h-meter`, `--os-h-menu-item`, `--os-h-badge`, `--os-h-key`                                                                   | Icon 14px, meter track 5px high, menu item 28px, badge 20px, key 18px.                                                                   |
-|           | `--os-size-avatar-sm`, `--os-size-avatar-md`, `--os-size-avatar-lg`                                                                              | Avatar 20px, 24px and 32px.                                                                                                              |
+|           | `--os-size-avatar-xs`, `--os-size-avatar-sm`, `--os-size-avatar-md`, `--os-size-avatar-lg`                                                       | Avatar 16px, 20px, 24px and 32px.                                                                                                        |
+|           | `--os-size-check`, `--os-switch-w`, `--os-switch-h`, `--os-switch-knob`, `--os-switch-travel`                                                    | Checkbox 14px. Switch track 28 by 16px, knob 12px, travel 12px.                                                                          |
+|           | `--os-hit`, `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom`, `--os-safe-left`                                                             | Touch hit area 44px. The screen's safe-area insets, 0 without a notch.                                                                   |
 |           | `--os-pad-pane`, `--os-pad-dialog`, `--os-gap-section`                                                                                           | Pane padding 16px, dialog and side sheet padding 20px, the gap under a section title 8px.                                                |
 | Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text face and title face from the knobs. Mono is Geist Mono.                                                                             |
+|           | `--os-text-field`                                                                                                                                | Text in an input, select or text area. Body size, 16px under a coarse pointer.                                                           |
 |           | `--os-text-body`, `--os-lh-body`, `--os-lh-row`, `--os-weight-ui`                                                                                | Body 13 / 20 in prose and 13 / 18 in rows. Controls and nav at 400.                                                                      |
 |           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 18 at 480.                                                                                                                    |
 |           | `--os-text-small`, `--os-lh-small`                                                                                                               | Small 12 / 16.                                                                                                                           |
@@ -222,10 +261,10 @@ Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are
 | Fixture           | Temperature                   | Accent hue | Primary | Title face       |
 | ----------------- | ----------------------------- | ---------- | ------- | ---------------- |
 | default (no file) | cool, hue 265 at chroma 0.003 | 255        | ink     | Inter            |
-| review                | cool, hue 265 at chroma 0.003 | 262        | ink     | Inter            |
-| host                | cool, hue 265 at chroma 0.003 | 268        | ink     | Inter            |
+| review            | cool, hue 265 at chroma 0.003 | 262        | ink     | Inter            |
+| host              | cool, hue 265 at chroma 0.003 | 268        | ink     | Inter            |
 | authgear          | cool, hue 265 at chroma 0.003 | 260        | ink     | Inter            |
-| workflow             | cool, hue 265 at chroma 0.003 | 177        | ink     | Inter            |
+| workflow          | cool, hue 265 at chroma 0.003 | 177        | ink     | Inter            |
 | moor              | warm, hue 85 at chroma 0.008  | 255        | ink     | Newsreader serif |
 
 No fixture sets `--k-primary`, so every one keeps the ink primary.

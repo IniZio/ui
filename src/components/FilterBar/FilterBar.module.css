@@ -1,7 +1,7 @@
 @layer os.components {
   /* A 40px toolbar row under one hairline. Chips, the add action and the match mode sit 6px apart and
      wrap onto further rows when the width runs out. The result count takes the free space before it, so
-     it stays at the far end of its line. */
+     it stays at the far end of its line. The Filter button and the sheet's head show only on a phone. */
   .root {
     display: flex;
     flex-wrap: wrap;
@@ -30,5 +30,98 @@
   .figure {
     color: var(--os-text);
     font-weight: var(--os-weight-strong);
+  }
+  @media (pointer: coarse) {
+    .root {
+      gap: 8px;
+    }
+  }
+  .badge {
+    display: inline-grid;
+    place-items: center;
+    box-sizing: border-box;
+    min-width: 20px;
+    height: 20px;
+    margin-inline-end: -4px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--os-hover);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+    font-variant-numeric: tabular-nums;
+  }
+  .title {
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    font-weight: var(--os-weight-strong);
+  }
+
+  @media (width >= 640px) {
+    .open,
+    .head {
+      display: none;
+    }
+    .sheet {
+      display: contents;
+    }
+  }
+
+  /* Below 640px wide the row is the Filter button and the count, 52px high under a finger. The chips,
+     the add action and the match mode rise in a bottom sheet over the scrim, one per line, under a head
+     with the label and Done. */
+  @media (width < 640px) {
+    .root {
+      flex-wrap: nowrap;
+    }
+    .sheet:popover-open {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--os-space-2);
+      position: fixed;
+      inset: auto 0 0;
+      box-sizing: border-box;
+      width: auto;
+      max-width: none;
+      max-height: calc(100dvh - var(--os-sheet-gap));
+      margin: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 24px var(--os-pad-pane) calc(16px + var(--os-safe-bottom));
+      border: 0;
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+      background: var(--os-float);
+      box-shadow: var(--os-shadow-float);
+      color: var(--os-text);
+    }
+    .sheet::backdrop {
+      background: var(--os-scrim);
+    }
+    .sheet::after {
+      content: '';
+      position: absolute;
+      top: var(--os-space-2);
+      left: 50%;
+      width: var(--os-grabber-w);
+      height: var(--os-grabber-h);
+      margin-left: calc(var(--os-grabber-w) / -2);
+      border-radius: calc(var(--os-grabber-h) / 2);
+      background: var(--os-grabber);
+      pointer-events: none;
+    }
+    .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .add,
+    .mode,
+    .mode > [class~='os-select'],
+    .mode [class~='os-select-control'] {
+      width: 100%;
+    }
   }
 }

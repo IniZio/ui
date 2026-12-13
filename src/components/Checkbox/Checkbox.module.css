@@ -20,8 +20,8 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: var(--os-glyph);
-    height: var(--os-glyph);
+    width: var(--os-size-check);
+    height: var(--os-size-check);
   }
   .root[data-description] {
     align-items: flex-start;
@@ -29,7 +29,7 @@
     min-height: 0;
   }
   .root[data-description] .box {
-    margin-top: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
+    margin-top: calc((var(--os-lh-row) - var(--os-size-check)) / 2);
   }
   .text {
     display: grid;
@@ -86,9 +86,11 @@
     background: var(--os-pressed);
     box-shadow: none;
   }
+  /* Positioned, so they paint over the input, which a coarse pointer positions for its hit area. */
   .tick,
   .dash {
     --os-glyph: 10px;
+    position: relative;
     display: flex;
     color: var(--os-on-ink);
     visibility: hidden;
@@ -100,5 +102,31 @@
   }
   .input:where(:disabled, [aria-disabled='true'], [data-disabled]) ~ :where(.tick, .dash) {
     color: var(--os-disabled);
+  }
+  @media (pointer: coarse) {
+    .input {
+      position: relative;
+    }
+    .input::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .tick,
+    .dash {
+      --os-glyph: 12px;
+    }
+  }
+  @media (pointer: coarse) {
+    .root {
+      margin-block: calc((var(--os-hit) - var(--os-lh-row)) / 2);
+    }
+    .root[data-description] {
+      margin-block: calc((var(--os-hit) - 2 * var(--os-lh-row)) / 2);
+    }
   }
 }

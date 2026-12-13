@@ -18,8 +18,8 @@
   .track {
     display: inline-grid;
     flex: none;
-    width: 28px;
-    height: 16px;
+    width: var(--os-switch-w);
+    height: var(--os-switch-h);
     transition: transform var(--os-dur-state) var(--os-ease-out);
   }
   @media (prefers-reduced-motion: no-preference) {
@@ -27,11 +27,14 @@
       transform: scale(var(--os-press));
     }
   }
-  .root[data-description] {
+  .root[data-description],
+  .root[data-track='end'] {
     flex-direction: row-reverse;
     justify-content: space-between;
     gap: 12px;
     display: flex;
+  }
+  .root[data-description] {
     align-items: flex-start;
     min-height: 0;
   }
@@ -79,8 +82,8 @@
   .thumb {
     align-self: center;
     justify-self: start;
-    width: 12px;
-    height: 12px;
+    width: var(--os-switch-knob);
+    height: var(--os-switch-knob);
     margin-inline-start: 2px;
     border-radius: var(--os-radius-full);
     background: var(--os-knob);
@@ -91,14 +94,36 @@
   .input:checked ~ .thumb {
     background: var(--os-knob-on);
     box-shadow: var(--os-shadow-knob-on);
-    transform: translateX(12px);
+    transform: translateX(var(--os-switch-travel));
   }
   .input:checked ~ .thumb:dir(rtl) {
-    transform: translateX(-12px);
+    transform: translateX(calc(-1 * var(--os-switch-travel)));
   }
   @media (prefers-reduced-motion: reduce) {
     .thumb {
       transition: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .input {
+      position: relative;
+    }
+    .input::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  @media (pointer: coarse) {
+    .root {
+      margin-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
+    }
+    .root[data-description] {
+      margin-block: calc((var(--os-hit) - 2 * var(--os-lh-row)) / 2);
     }
   }
 }

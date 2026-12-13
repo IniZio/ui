@@ -5,15 +5,17 @@ import { Button } from '../../components/Button';
 import { Composer } from '../../components/Composer';
 import { Icon } from '../../components/Icon';
 import { IconButton } from '../../components/IconButton';
+import { PageActions } from '../../components/PageActions';
 import { PageHead } from '../../components/PageHead';
+import { List, ListItem } from '../../components/List';
 import { MenuItem } from '../../components/Menu';
 import { Meter } from '../../components/Meter';
 import { Panel } from '../../components/Panel';
 import { Priority } from '../../components/Priority';
 import { ProgressRing } from '../../components/ProgressRing';
 import { Property, PropertyList } from '../../components/PropertyList';
+import { SplitView } from '../../components/SplitView';
 import { Status } from '../../components/Status';
-import { Table, TableCell, TableRow } from '../../components/Table';
 import { Tag } from '../../components/Tag';
 import { Text } from '../../components/Text';
 import { Timeline, TimelineItem } from '../../components/Timeline';
@@ -73,45 +75,46 @@ function Steps() {
         </span>
       </div>
       <Panel variant="well" aria-label="Steps" id="run-steps" hidden={!open}>
-        <Table density="compact" className="scr-fixed" aria-label="Steps of run 1508">
-          <tbody>
-            {STEPS.map((step, index) => {
-              const status = STEP_FLOW[index] ?? 'queued';
-              const who = PEOPLE[step.who];
-              const chips =
-                status === 'canceled'
-                  ? [{ text: 'skipped, dependency failed' }]
-                  : status === 'queued'
-                    ? []
-                    : step.chips;
-              return (
-                <TableRow key={step.name} interactive>
-                  <TableCell kind="mark">
-                    <Status tone={TONE[status]}>
-                      <VisuallyHidden>{STATUS_TEXT[status]}</VisuallyHidden>
-                    </Status>
-                  </TableCell>
-                  <TableCell kind="id" className="scr-c-step">
-                    #{RUN.id}.{index + 1}
-                  </TableCell>
-                  <TableCell>{step.name}</TableCell>
-                  <TableCell className="scr-c-chips">
-                    <span className="scr-chips">
+        <List aria-label="Steps of run 1508">
+          {STEPS.map((step, index) => {
+            const status = STEP_FLOW[index] ?? 'queued';
+            const who = PEOPLE[step.who];
+            const chips =
+              status === 'canceled'
+                ? [{ text: 'skipped, dependency failed' }]
+                : status === 'queued'
+                  ? []
+                  : step.chips;
+            return (
+              <ListItem
+                key={step.name}
+                href={`#step-${index + 1}`}
+                layout="step"
+                leading={
+                  <Status tone={TONE[status]}>
+                    <VisuallyHidden>{STATUS_TEXT[status]}</VisuallyHidden>
+                  </Status>
+                }
+                code={`#${RUN.id}.${index + 1}`}
+                title={step.name}
+                meta={
+                  chips.length > 0 ? (
+                    <>
                       {chips.map((chip) => (
                         <Badge key={chip.text} glyph={'glyph' in chip ? chip.glyph : undefined}>
                           {chip.text}
                         </Badge>
                       ))}
-                    </span>
-                  </TableCell>
-                  <TableCell kind="mark">
-                    <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
-                  </TableCell>
-                </TableRow>
-              );
-            })}
-          </tbody>
-        </Table>
+                    </>
+                  ) : undefined
+                }
+                trailing={
+                  <Avatar name={who.name} initials={who.initials} hue={who.hue} size="sm" />
+                }
+              />
+            );
+          })}
+        </List>
       </Panel>
     </section>
   );
@@ -311,14 +314,16 @@ export function RunDetailScreen() {
       current="Runs"
       actions={
         <>
-          <Button shortcut={['R']}>
-            <Icon name="refresh" />
-            Re-run
-          </Button>
-          <Button>
-            <Icon name="close" />
-            Cancel
-          </Button>
+          <PageActions label="Run actions">
+            <Button shortcut={['R']}>
+              <Icon name="refresh" />
+              Re-run
+            </Button>
+            <Button>
+              <Icon name="close" />
+              Cancel
+            </Button>
+          </PageActions>
           <IconButton
             icon="bell"
             label="Subscribe to this run"
@@ -328,35 +333,38 @@ export function RunDetailScreen() {
         </>
       }
     >
-      <div className="scr-dbody">
-        <div className="scr-dcol">
-          <PageHead title={RUN.name} />
-          <p className="scr-parent">
-            <ProgressRing label="Runs passed" value={3} max={5} />
-            <Text>Part of</Text>
-            <a className="scr-link" href="#ring">
-              Release 4.2 smoke ring
-            </a>
-            <Text tone="muted">3 of 5 runs passed</Text>
-          </p>
-          <div className="scr-stack-2">
-            <Text as="p">
-              Full purchase path on <Text as="code">main</Text> after the cart service split: add to
-              cart, apply a coupon, pay with a stored card, receive the receipt. Fails fast on the
-              first payment error and attaches a trace.
-            </Text>
-            <Text as="p">
-              Triggered by the merge of #3187. Watch the contract step; it failed twice on the same
-              fixture last night.
-            </Text>
-          </div>
-          <Steps />
-          <Activity />
-        </div>
-        <div className="scr-props-pane">
-          <Properties />
-        </div>
-      </div>
+      <SplitView
+        head={<PageHead title={RUN.name} />}
+        main={
+          <>
+            <div className="scr-dov">
+              <p className="scr-parent">
+                <ProgressRing label="Runs passed" value={3} max={5} />
+                <Text>Part of</Text>
+                <a className="scr-link" href="#ring">
+                  Release 4.2 smoke ring
+                </a>
+                <Text tone="muted">3 of 5 runs passed</Text>
+              </p>
+              <div className="scr-stack-2">
+                <Text as="p">
+                  Full purchase path on <Text as="code">main</Text> after the cart service split:
+                  add to cart, apply a coupon, pay with a stored card, receive the receipt. Fails
+                  fast on the first payment error and attaches a trace.
+                </Text>
+                <Text as="p">
+                  Triggered by the merge of #3187. Watch the contract step; it failed twice on the
+                  same fixture last night.
+                </Text>
+              </div>
+            </div>
+            <Steps />
+            <Activity />
+          </>
+        }
+        side={<Properties />}
+        sideLabel="Properties"
+      />
     </Shell>
   );
 }

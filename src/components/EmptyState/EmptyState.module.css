@@ -10,8 +10,8 @@
     line-height: var(--os-lh-body);
   }
   .root > svg {
-    width: 20px;
-    height: 20px;
+    width: calc(var(--os-glyph) + 6px);
+    height: calc(var(--os-glyph) + 6px);
     margin-bottom: 6px;
     color: var(--os-muted);
   }

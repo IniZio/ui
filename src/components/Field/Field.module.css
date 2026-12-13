@@ -73,4 +73,9 @@
   .root[data-disabled] .label {
     color: var(--os-disabled);
   }
+  @media (pointer: coarse) {
+    .group {
+      overflow: visible;
+    }
+  }
 }

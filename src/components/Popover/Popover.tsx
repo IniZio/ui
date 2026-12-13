@@ -1,7 +1,15 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
-import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react';
+import {
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { cx } from '../../cx';
 import { useInstant } from '../../motion';
+import { tabbables } from '../../behaviour/dialog';
+import { useNarrow } from '../../narrow';
 import s from './Popover.module.css';
 
 type PopoverBase = {
@@ -53,6 +61,7 @@ export function Popover({
   const [own, setOwn] = useState(defaultOpen);
   const shown = open ?? own;
   const instant = useInstant(shown) ? '' : undefined;
+  const narrow = useNarrow();
   return (
     <BasePopover.Root
       open={shown}
@@ -63,8 +72,14 @@ export function Popover({
     >
       <BasePopover.Trigger render={trigger} />
       <BasePopover.Portal>
+        <BasePopover.Backdrop className={s.backdrop} />
         <BasePopover.Positioner className={s.positioner} side="bottom" align={align} sideOffset={4}>
-          <BasePopover.Popup className={s.popup} data-instant={instant} aria-label={label}>
+          <BasePopover.Popup
+            className={s.popup}
+            data-instant={instant}
+            aria-label={label}
+            onKeyDown={narrow ? wrapTab : undefined}
+          >
             {title ? <BasePopover.Title className={s.title}>{title}</BasePopover.Title> : null}
             {children}
             {footer ? <div className={s.footer}>{footer}</div> : null}
@@ -73,6 +88,21 @@ export function Popover({
       </BasePopover.Portal>
     </BasePopover.Root>
   );
+}
+
+/** On a phone the panel is a sheet over a scrim, so Tab and Shift+Tab wrap inside it, as os.js does. */
+function wrapTab(event: KeyboardEvent<HTMLDivElement>) {
+  if (event.key !== 'Tab') return;
+  const items = tabbables(event.currentTarget);
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  const leaving = event.shiftKey
+    ? event.target === first || event.target === event.currentTarget
+    : event.target === last;
+  if (!leaving) return;
+  event.preventDefault();
+  (event.shiftKey ? last : first).focus();
 }
 
 export type PopoverSectionProps = ComponentProps<'div'>;
