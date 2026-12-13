@@ -6,6 +6,10 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
+### Fixed
+
+- Titles set their own colour, so a host rule on `h1` to `h6` cannot recolour them: `PageHead`, `Dialog`, `Sheet`, `Popover`, `EmptyState` and `ErrorState` titles read `--os-text`, and a `Text` heading (`as="h2"` to `"h4"`) keeps the colour it inherits. The guest-mode gate host now colours every heading.
+
 ### Added
 
 - `AppShell` takes `fill`. The main region then neither scrolls nor keeps `scrollbar-gutter: stable`, and its one child stretches to the pane, as an iframe viewer does. It sets `data-fill` on the frame.
