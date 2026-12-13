@@ -57,7 +57,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
-/** A data table with a heavy rule under the column heads and a hairline between rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
+/** A data table with a hairline under the column heads and rows on a 36px pitch, a hairline between them only in a phone list. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
   density = 'default',
   columns,
