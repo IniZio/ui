@@ -3,6 +3,7 @@ export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { attachSheet, isNarrow } from './behaviour/sheet';
+export { controlElement, type ControlProps } from './control-element';
 export { cx } from './cx';
 export type { Dataset } from './dataset';
 export { isGlyphName, renderGlyph, type GlyphSlot } from './glyph-slot';

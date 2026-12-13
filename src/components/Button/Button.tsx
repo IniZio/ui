@@ -29,6 +29,7 @@ export type ButtonProps = ControlProps & ButtonOwn;
 export function Button({
   variant = 'default',
   size = 'md',
+  type = 'button',
   busy = false,
   collapse = false,
   shortcut,
@@ -36,7 +37,7 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const { Tag, attrs } = controlElement(rest, busy);
+  const { Tag, attrs } = controlElement({ ...rest, type }, busy);
   const only = Children.toArray(children);
   const iconOnly = only.length === 1 && isValidElement(only[0]) && only[0].type === Icon;
   return (
