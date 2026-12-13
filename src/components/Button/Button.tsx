@@ -1,10 +1,11 @@
-import { Children, isValidElement, type ComponentProps } from 'react';
+import { Children, isValidElement } from 'react';
+import { controlElement, type ControlProps } from '../../control-element';
 import { cx } from '../../cx';
 import { Icon } from '../Icon/Icon';
 import { Kbd } from '../Kbd';
 import s from './Button.module.css';
 
-export type ButtonProps = ComponentProps<'button'> & {
+type ButtonOwn = {
   /** Visual weight of the button. */
   variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive';
   /** Control height. */
@@ -17,29 +18,30 @@ export type ButtonProps = ComponentProps<'button'> & {
   collapse?: boolean;
 };
 
+/** A native button, or with `href` a link with the same look, focus ring and knobs. */
+export type ButtonProps = ControlProps & ButtonOwn;
+
 /**
- * Triggers an action. Renders a native button with data-variant and data-size.
+ * Triggers an action. Renders a native button, or a link when given `href`, with data-variant and data-size.
  * Busy sets aria-busy and aria-disabled, not disabled, so a person who pressed it keeps focus.
  * The glyph takes a leading icon's place, or sits over the label, which stays in the accessible name.
  */
 export function Button({
   variant = 'default',
   size = 'md',
-  type = 'button',
   busy = false,
   collapse = false,
   shortcut,
   className,
-  onClick,
   children,
   ...rest
 }: ButtonProps) {
+  const { Tag, attrs } = controlElement(rest, busy);
   const only = Children.toArray(children);
   const iconOnly = only.length === 1 && isValidElement(only[0]) && only[0].type === Icon;
   return (
-    <button
-      {...rest}
-      type={type}
+    <Tag
+      {...attrs}
       className={cx(s.root, className)}
       data-variant={variant}
       data-size={size}
@@ -47,8 +49,6 @@ export function Button({
       data-collapse={collapse ? '' : undefined}
       aria-keyshortcuts={shortcut?.join('+')}
       aria-busy={busy ? true : undefined}
-      aria-disabled={busy ? true : rest['aria-disabled']}
-      onClick={busy ? (event) => event.preventDefault() : onClick}
     >
       {children}
       {shortcut ? (
@@ -59,6 +59,6 @@ export function Button({
         </span>
       ) : null}
       {busy ? <Icon className={s.glyph} name="status-run" /> : null}
-    </button>
+    </Tag>
   );
 }

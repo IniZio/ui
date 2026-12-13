@@ -11,6 +11,7 @@
     border-radius: var(--os-radius-control);
     background: transparent;
     color: var(--os-muted);
+    text-decoration: none;
     cursor: default;
     transition:
       background-color var(--os-dur-state) var(--os-ease),

@@ -1,10 +1,10 @@
-import type { ComponentProps } from 'react';
+import { controlElement, type ControlProps } from '../../control-element';
 import { Icon, type GlyphName } from '../Icon';
 import { Tooltip } from '../Tooltip/Tooltip';
 import { cx } from '../../cx';
 import s from './IconButton.module.css';
 
-export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-label'> & {
+type IconButtonOwn = {
   /** Accessible name. Also shown as a tooltip on hover and keyboard focus. Required, because the button shows no text. */
   label: string;
   /** Which glyph to draw. */
@@ -13,26 +13,17 @@ export type IconButtonProps = Omit<ComponentProps<'button'>, 'children' | 'aria-
   size?: 'sm' | 'md';
 };
 
-/** A flat glyph button that takes the colour of where it sits, names itself for assistive technology and shows that name as a tooltip. */
-export function IconButton({
-  label,
-  icon,
-  size = 'md',
-  type = 'button',
-  className,
-  ...rest
-}: IconButtonProps) {
+/** A native button, or with `href` a link with the same look, name and tooltip. */
+export type IconButtonProps = Omit<ControlProps, 'children' | 'aria-label'> & IconButtonOwn;
+
+/** A flat glyph button, or with `href` a link, that takes the colour of where it sits, names itself for assistive technology and shows that name as a tooltip. */
+export function IconButton({ label, icon, size = 'md', className, ...rest }: IconButtonProps) {
+  const { Tag, attrs } = controlElement(rest);
   return (
     <Tooltip label={label}>
-      <button
-        {...rest}
-        type={type}
-        className={cx(s.root, className)}
-        aria-label={label}
-        data-size={size}
-      >
+      <Tag {...attrs} className={cx(s.root, className)} aria-label={label} data-size={size}>
         <Icon name={icon} />
-      </button>
+      </Tag>
     </Tooltip>
   );
 }

@@ -9,6 +9,9 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 ### Changed
 
 - Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.
+### Added
+
+- `Button` and `IconButton` render an `<a>` when given `href`, with `download`, `target`, `rel` and the other link attributes. The look, focus ring and knobs are the button's. A link that is `disabled` or `aria-disabled` drops its `href`, keeps `aria-disabled` and `role="link"`, and ignores presses.
 
 ## [0.1.4] - 2026-12-13
 
