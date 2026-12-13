@@ -4,7 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
 
-const osCss = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
+const osCss = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
 const section = readme.split('### Theme knobs')[1] ?? '';
 const knobs = /```css\n([\s\S]*?)```/.exec(section)?.[1];

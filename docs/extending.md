@@ -44,17 +44,17 @@ It costs what any product component costs. The package gates do not check it. Mo
 The product copies one component's source into its own tree, then changes the copy. A manifest records the package version each copy came from. A second command shows what changed upstream since then, and a third merges it.
 
 ```sh
-pnpm exec inizio-ui eject Button --to src/ui
-pnpm exec inizio-ui list
-pnpm exec inizio-ui diff Button
-pnpm exec inizio-ui upgrade Button
+pnpm exec iniz-ui eject Button --to src/ui
+pnpm exec iniz-ui list
+pnpm exec iniz-ui diff Button
+pnpm exec iniz-ui upgrade Button
 ```
 
 The rest of the product keeps using the package's own component. An ejected Button changes only the places that import the copy.
 
 ### What it copies
 
-For React, eject copies `<Name>.tsx` and `<Name>.module.css`. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@inizio/ui`. The copy imports other package components from the package, not from other copies.
+For React, eject copies `<Name>.tsx` and `<Name>.module.css`. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@iniz/ui`. The copy imports other package components from the package, not from other copies.
 
 With `--html`, eject copies what a plain HTML page runs. That is `<Name>.css`, the fixture as `<Name>.html`, and the component's behaviour script when it has one. The class names take the product's prefix. The rule is the build's rule with `os` replaced. Class `root` becomes `<prefix>-<name>` and class `x` becomes `<prefix>-<name>-x`. Set the prefix with `--prefix` on the first eject. It defaults to `app`. Classes of other package components, such as `os-icon`, stay as they are.
 
@@ -62,7 +62,7 @@ Stories and gate rows are not copied. They run against the package's Storybook, 
 
 ### The stamp
 
-The manifest is inizio-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering and the folder. It also holds a hash of each file as that version of the package wrote it. A file whose hash no longer matches carries a product change.
+The manifest is iniz-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering and the folder. It also holds a hash of each file as that version of the package wrote it. A file whose hash no longer matches carries a product change.
 
 ### Upgrading
 
@@ -84,15 +84,15 @@ Delete the copy and import the package's component again when one of these holds
 - The change went upstream through lane 4 and shipped.
 - The copy's change is small enough for a `className` or product rule.
 
-Remove the component's entry from inizio-ui.json when you delete the copy.
+Remove the component's entry from iniz-ui.json when you delete the copy.
 
 ## Lane 4. Upstream
 
 Open a pull request against this repository. Every pull request from a branch of this repository, and every commit on `main`, builds a tarball and attaches it to a prerelease. A product installs it by URL at once, with no token.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/pr-42/inizio-ui-0.1.0-pr.42.g1a2b3c4.tgz
-pnpm add https://github.com/IniZio/ui/releases/download/main/inizio-ui-0.1.0-main.g1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/pr-42/iniz-ui-0.1.2-pr.42.g1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/main/iniz-ui-0.1.2-main.g1a2b3c4.tgz
 ```
 
 The notes of the prerelease named `pr-<number>` or `main` give the newest tarball. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push. Closing the pull request deletes its prerelease. [Tarball](../.github/workflows/tarball.yml) packs, and [Tarball publish](../.github/workflows/tarball-publish.yml) attaches.

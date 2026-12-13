@@ -41,12 +41,12 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           pnpm pack --pack-destination pack
-          test -f "pack/inizio-ui-$VERSION.tgz"
+          test -f "pack/iniz-ui-$VERSION.tgz"
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: tarball
-          path: pack/inizio-ui-${{ steps.version.outputs.version }}.tgz
+          path: pack/iniz-ui-${{ steps.version.outputs.version }}.tgz
           if-no-files-found: error
 
   release:
@@ -65,35 +65,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "pack/inizio-ui-$VERSION.tgz" \
+          gh release create "$GITHUB_REF_NAME" "pack/iniz-ui-$VERSION.tgz" \
             --repo "$GITHUB_REPOSITORY" \
             --verify-tag \
             --title "$GITHUB_REF_NAME" \
             --generate-notes
-
-  github-packages:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    steps:
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
-        with:
-          name: tarball
-          path: pack
-
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: 24
-
-      - name: Publish to GitHub Packages
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          VERSION: ${{ needs.build.outputs.version }}
-        run: |
-          printf '%s\n' "//npm.pkg.github.com/:_authToken=\${NODE_AUTH_TOKEN}" > "$RUNNER_TEMP/github-packages.npmrc"
-          NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/github-packages.npmrc" \
-            npm publish "./pack/inizio-ui-$VERSION.tgz" --registry https://npm.pkg.github.com
 
   npm:
     needs: build
@@ -131,7 +107,7 @@ jobs:
         run: |
           printf '%s\n' "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$RUNNER_TEMP/npmjs.npmrc"
           NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/npmjs.npmrc" \
-            npm publish "./pack/inizio-ui-$VERSION.tgz" \
+            npm publish "./pack/iniz-ui-$VERSION.tgz" \
               --registry https://registry.npmjs.org/ \
               --provenance \
               --access public

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Meter } from '@inizio/ui';
+import { Meter } from '@iniz/ui';
 
 const html = (props) => renderToStaticMarkup(h(Meter, { label: 'Coverage', ...props }));
 

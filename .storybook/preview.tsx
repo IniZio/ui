@@ -1,6 +1,6 @@
 import type { Decorator, Preview } from '@storybook/react-vite';
-import '@inizio/ui/fonts.css';
-import '@inizio/ui/base.css';
+import '@iniz/ui/fonts.css';
+import '@iniz/ui/base.css';
 import '../src/styles/index.css';
 import '../fixtures/themes/host.css';
 import '../fixtures/themes/authgear.css';

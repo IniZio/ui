@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
-import * as ui from '@inizio/ui';
+import * as ui from '@iniz/ui';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -30,7 +30,7 @@ test('every class and token the parts table names is in public-api.lock', async 
 });
 
 test('os-hit gives a 44px tap area under a coarse pointer only', async () => {
-  const css = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
+  const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
   const coarse = css.split('@media (pointer: coarse)').slice(1);
   assert.ok(
     coarse.some((block) => /\.os-hit::before \{[^}]*max\(100%, var\(--os-hit\)\)/.test(block)),

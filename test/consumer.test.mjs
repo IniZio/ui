@@ -5,7 +5,7 @@ import { Script, createContext } from 'node:vm';
 import { URL, fileURLToPath } from 'node:url';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, Icon } from '@inizio/ui';
+import { Button, Icon } from '@iniz/ui';
 import { GLYPH_NAMES } from '../src/icons/glyphs.ts';
 
 test('Button renders the os-button class and its variant through the exports map', () => {
@@ -15,21 +15,21 @@ test('Button renders the os-button class and its variant through the exports map
 });
 
 test('the ./os.css export resolves to a file that contains .os-button', async () => {
-  const href = import.meta.resolve('@inizio/ui/os.css');
+  const href = import.meta.resolve('@iniz/ui/os.css');
   assert.match(href, /\/dist\/os\.css$/);
   const css = await readFile(fileURLToPath(href), 'utf8');
   assert.ok(css.includes('.os-button'));
 });
 
 test('the ./base.css export resolves to the page base, which os.css leaves out', async () => {
-  const base = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/base.css')), 'utf8');
-  const os = await readFile(fileURLToPath(import.meta.resolve('@inizio/ui/os.css')), 'utf8');
+  const base = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/base.css')), 'utf8');
+  const os = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
   assert.match(base, /@layer os\.base \{[^]*\bbody \{/);
   assert.doesNotMatch(os, /(^|[\s,}])(body|html|::selection)\s*[{,]/);
 });
 
 test('the ./fonts.css export resolves to a file that references a woff2 that exists', async () => {
-  const href = import.meta.resolve('@inizio/ui/fonts.css');
+  const href = import.meta.resolve('@iniz/ui/fonts.css');
   assert.match(href, /\/dist\/fonts\.css$/);
   const css = await readFile(fileURLToPath(href), 'utf8');
   const fonts = [...css.matchAll(/url\('?([^')]+\.woff2)'?\)/g)].map((m) => m[1]);
@@ -38,7 +38,7 @@ test('the ./fonts.css export resolves to a file that references a woff2 that exi
 });
 
 test('the ./icons.svg export resolves to a sprite with one symbol per glyph', async () => {
-  const href = import.meta.resolve('@inizio/ui/icons.svg');
+  const href = import.meta.resolve('@iniz/ui/icons.svg');
   assert.match(href, /\/dist\/icons\.svg$/);
   const svg = await readFile(fileURLToPath(href), 'utf8');
   const ids = [...svg.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
@@ -46,7 +46,7 @@ test('the ./icons.svg export resolves to a sprite with one symbol per glyph', as
 });
 
 test('the ./os.js export is a classic script that only adds listeners on document', async () => {
-  const href = import.meta.resolve('@inizio/ui/os.js');
+  const href = import.meta.resolve('@iniz/ui/os.js');
   assert.match(href, /\/dist\/os\.js$/);
   const code = await readFile(fileURLToPath(href), 'utf8');
   assert.doesNotMatch(code, /setAttribute\(\s*['"`]style/);
@@ -66,7 +66,7 @@ test('the ./os.js export is a classic script that only adds listeners on documen
 });
 
 test('os.js captures toggle, which does not bubble, and bubbles every other event', async () => {
-  const href = import.meta.resolve('@inizio/ui/os.js');
+  const href = import.meta.resolve('@iniz/ui/os.js');
   const code = await readFile(fileURLToPath(href), 'utf8');
   const listened = new Map();
   const document = { addEventListener: (type, _fn, capture) => listened.set(type, capture) };

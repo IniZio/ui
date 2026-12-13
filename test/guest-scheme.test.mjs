@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import postcss from 'postcss';
 import { build } from 'vite';
 
-const OS_CSS = fileURLToPath(import.meta.resolve('@inizio/ui/os.css'));
+const OS_CSS = fileURLToPath(import.meta.resolve('@iniz/ui/os.css'));
 let dir;
 let lowered;
 

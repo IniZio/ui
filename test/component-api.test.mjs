@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Button, EmptyState, ErrorState, Icon, PageHead, TableRow } from '@inizio/ui';
+import { Button, EmptyState, ErrorState, Icon, PageHead, TableRow } from '@iniz/ui';
 
 const html = (element) => renderToStaticMarkup(element);
 

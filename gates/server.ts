@@ -40,7 +40,7 @@ const themeImports = (source: string) =>
   );
 
 const packageImports = (source: string) =>
-  [...source.matchAll(/import '@inizio\/ui\/([^']+\.css)';/g)].map((m) => `/dist/${m[1]}`);
+  [...source.matchAll(/import '@iniz\/ui\/([^']+\.css)';/g)].map((m) => `/dist/${m[1]}`);
 
 /** Fonts and themes come from the Storybook preview, so both renderings load the same set. */
 function stylesheets(): string[] {

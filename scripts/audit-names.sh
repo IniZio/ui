@@ -10,6 +10,9 @@ any_case=(
   "sky""makers"
   "our""sky"
   "@inizio/design""-system"
+  "@iniz""io/ui"
+  "iniz""io-ui"
+  "INIZ""IO_UI"
   "github.com/[^ ]*/arti""facts"
 )
 exact_case=("h""r" "a""a")

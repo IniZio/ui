@@ -1,4 +1,4 @@
-# @inizio/ui
+# @iniz/ui
 
 One design system for several products. It ships tokens, one stylesheet, React components on Base UI and plain HTML renderings of the same components.
 
@@ -8,23 +8,16 @@ Run `make storybook` to browse every component. The docs are in [docs/](docs/). 
 
 ## Install
 
-Every release attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token. Replace `0.1.0` with the version you want.
+Install it by name from npm. This needs no token.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/v0.1.1/inizio-ui-0.1.1.tgz @base-ui/react react react-dom
+pnpm add @iniz/ui @base-ui/react react react-dom
 ```
 
-A release also publishes to npm when the repository holds an `NPM_TOKEN` secret. Once a version is there, install it by name. This needs no token either.
+Every release also attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token either. Replace `0.1.2` with the version you want.
 
 ```sh
-pnpm add @inizio/ui @base-ui/react react react-dom
-```
-
-Every release publishes to GitHub Packages too. That registry asks for a token with `read:packages`, even for a public package. Point the `@inizio` scope at it in the product's `.npmrc`, then install by name as above.
-
-```ini
-@inizio:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
+pnpm add https://github.com/IniZio/ui/releases/download/v0.1.2/iniz-ui-0.1.2.tgz @base-ui/react react react-dom
 ```
 
 ## Quick start
@@ -32,10 +25,10 @@ Every release publishes to GitHub Packages too. That registry asks for a token w
 React.
 
 ```tsx
-import '@inizio/ui/fonts.css';
-import '@inizio/ui/base.css';
-import '@inizio/ui/os.css';
-import { Button, PageHead } from '@inizio/ui';
+import '@iniz/ui/fonts.css';
+import '@iniz/ui/base.css';
+import '@iniz/ui/os.css';
+import { Button, PageHead } from '@iniz/ui';
 
 export function Runs() {
   return <PageHead title="Runs" actions={<Button variant="primary">New run</Button>} />;
@@ -58,9 +51,9 @@ The package loads in one of two ways.
 **As a guest**, beside a product's own styles. Load os.css only. It styles package elements and sets `--os-*` tokens on `:root`. It touches no other element, so the product's body font, buttons and links stay as they are. That holds inside a package element too. Take a paragraph, list, link or button that the product passes into a panel, table cell, dialog or sheet. It inherits the package font and colour. It keeps the product's margins, markers, link colour and focus ring.
 
 ```ts
-import '@inizio/ui/fonts.css'; // optional: Inter, Geist Mono and Newsreader
-import '@inizio/ui/os.css';
-import { Button } from '@inizio/ui';
+import '@iniz/ui/fonts.css'; // optional: Inter, Geist Mono and Newsreader
+import '@iniz/ui/os.css';
+import { Button } from '@iniz/ui';
 ```
 
 A product with its own cascade layers writes one line first in its entry stylesheet. It puts the package above the product's base and below its utilities. For Tailwind 4 it reads as follows.
@@ -76,9 +69,9 @@ Dark mode needs no bridge. The tokens use `light-dark()`, which follows `color-s
 **As the whole base**, for a product built only from the package. Load base.css too. It adds a reset, the page font, colour and background, the selection colour, link styles and the focus ring for every element.
 
 ```ts
-import '@inizio/ui/fonts.css';
-import '@inizio/ui/base.css';
-import '@inizio/ui/os.css';
+import '@iniz/ui/fonts.css';
+import '@iniz/ui/base.css';
+import '@iniz/ui/os.css';
 ```
 
 Plain HTML products load the same files and use the `os-*` class names directly.
@@ -148,7 +141,7 @@ Install the package with its peer dependencies, React 19, React DOM 19 and `@bas
 Import components by name from the package root.
 
 ```tsx
-import { Button, PageHead, Table, TableRow } from '@inizio/ui';
+import { Button, PageHead, Table, TableRow } from '@iniz/ui';
 ```
 
 The package declares no side effects beyond its stylesheets and the plain-HTML script. A bundler drops every component the product does not import. An entry that imports only `Button` bundles to about 1.2 kB gzip with no Base UI code.

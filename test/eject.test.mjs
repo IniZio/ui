@@ -8,7 +8,7 @@ import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const BIN = join(root, 'bin/inizio-ui.mjs');
+const BIN = join(root, 'bin/iniz-ui.mjs');
 
 let scratch;
 before(async () => {
@@ -21,7 +21,7 @@ function run(bin, cwd, args, cache = join(cwd, '.cache')) {
   const out = spawnSync(process.execPath, [bin, ...args], {
     cwd,
     encoding: 'utf8',
-    env: { ...process.env, INIZIO_UI_CACHE: cache },
+    env: { ...process.env, INIZ_UI_CACHE: cache },
   });
   return { code: out.status, out: out.stdout + out.stderr };
 }
@@ -36,8 +36,8 @@ async function product(dir) {
 async function fakePackage(version, change = (text) => text) {
   const dir = join(scratch, 'pkg-' + version);
   await mkdir(join(dir, 'bin'), { recursive: true });
-  await cp(BIN, join(dir, 'bin/inizio-ui.mjs'));
-  await writeFile(join(dir, 'package.json'), JSON.stringify({ name: '@inizio/ui', version }));
+  await cp(BIN, join(dir, 'bin/iniz-ui.mjs'));
+  await writeFile(join(dir, 'package.json'), JSON.stringify({ name: '@iniz/ui', version }));
   const from = join(root, 'src/components/Button');
   const to = join(dir, 'src/components/Button');
   await mkdir(to, { recursive: true });
@@ -45,10 +45,10 @@ async function fakePackage(version, change = (text) => text) {
     const text = await readFile(join(from, name), 'utf8');
     await writeFile(join(to, name), name === 'Button.tsx' ? change(text) : text);
   }
-  return { dir, bin: join(dir, 'bin/inizio-ui.mjs') };
+  return { dir, bin: join(dir, 'bin/iniz-ui.mjs') };
 }
 
-const manifestOf = async (dir) => JSON.parse(await readFile(join(dir, 'inizio-ui.json'), 'utf8'));
+const manifestOf = async (dir) => JSON.parse(await readFile(join(dir, 'iniz-ui.json'), 'utf8'));
 const buttonIn = (dir) => join(dir, 'src/ui/Button/Button.tsx');
 const replaceIn = async (path, from, to) => {
   const text = await readFile(path, 'utf8');
@@ -63,8 +63,8 @@ test('every component ejects for React and the copies type-check against the pub
   const dir = join(root, 'node_modules/.cache/eject-check');
   await rm(dir, { recursive: true, force: true });
   await product(dir);
-  await mkdir(join(dir, 'node_modules/@inizio'), { recursive: true });
-  await symlink(root, join(dir, 'node_modules/@inizio/ui'));
+  await mkdir(join(dir, 'node_modules/@iniz'), { recursive: true });
+  await symlink(root, join(dir, 'node_modules/@iniz/ui'));
   const names = run(BIN, dir, ['list', '--available']).out.trim().split('\n');
   assert.ok(names.includes('Button') && names.length > 40);
   for (const name of names) assert.equal(run(BIN, dir, ['eject', name]).code, 0, name);
@@ -81,7 +81,7 @@ test('every component ejects for React and the copies type-check against the pub
   const tsc = spawnSync(join(root, 'node_modules/.bin/tsc'), ['-p', dir], { encoding: 'utf8' });
   assert.equal(tsc.status, 0, tsc.stdout);
   const ejected = await readFile(join(dir, 'src/ui/Button/Button.tsx'), 'utf8');
-  assert.match(ejected, /from '@inizio\/ui'/);
+  assert.match(ejected, /from '@iniz\/ui'/);
   assert.doesNotMatch(ejected, /from '\.\.\//);
   await rm(dir, { recursive: true, force: true });
 });
@@ -104,7 +104,7 @@ test('an HTML eject renames the component classes and keyframes to the product p
   assert.doesNotMatch(html, /os-button/);
   const menu = run(BIN, dir, ['eject', 'Menu', '--html']);
   assert.equal(menu.code, 0, menu.out);
-  assert.match(await readFile(join(dir, 'src/ui/Menu/menu.ts'), 'utf8'), /from '@inizio\/ui'/);
+  assert.match(await readFile(join(dir, 'src/ui/Menu/menu.ts'), 'utf8'), /from '@iniz\/ui'/);
   assert.equal(run(BIN, dir, ['eject', 'Tabs', '--prefix', 'other']).code, 2);
 });
 
@@ -161,7 +161,7 @@ test('a conflicting upgrade leaves markers and the old stamp until the product r
   const marked = await readFile(buttonIn(dir), 'utf8');
   assert.match(
     marked,
-    /<{7} yours\n {2}type = 'submit',\n={7}\n {2}type = 'reset',\n>{7} inizio-ui 3\.0\.0/,
+    /<{7} yours\n {2}type = 'submit',\n={7}\n {2}type = 'reset',\n>{7} iniz-ui 3\.0\.0/,
   );
   let stamp = (await manifestOf(dir)).components.Button;
   assert.deepEqual([stamp.version, stamp.pending], ['1.0.0', '3.0.0']);
