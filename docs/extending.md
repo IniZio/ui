@@ -2,12 +2,12 @@
 
 A product changes a component in minutes and keeps an upgrade path. It never waits for a pull request to merge or a release to ship. There are four lanes. Pick one by what the product needs.
 
-| Lane                 | The product needs                                     | It does                                                   | It costs                                      |
-| -------------------- | ----------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
-| 1. Theme or override | a different colour, face, size or spacing             | sets knobs, passes `className`, writes product CSS        | nothing beyond the package                    |
-| 2. Compose           | a component the package lacks                         | builds it from package parts and `--os-*` tokens          | the product owns and tests it                 |
-| 3. Eject             | a package component that behaves or looks differently | copies its source with a stamp, changes the copy          | the copy drifts until the product runs `diff` |
-| 4. Upstream          | the change for every product                          | opens a pull request, installs its tarball by URL at once | review time, and none of the drift            |
+| Lane                 | The product needs                                     | It does                                                 | It costs                                      |
+| -------------------- | ----------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------- |
+| 1. Theme or override | a different colour, face, size or spacing             | sets knobs, passes `className`, writes product CSS      | nothing beyond the package                    |
+| 2. Compose           | a component the package lacks                         | builds it from package parts and `--os-*` tokens        | the product owns and tests it                 |
+| 3. Eject             | a package component that behaves or looks differently | copies its source with a stamp, changes the copy        | the copy drifts until the product runs `diff` |
+| 4. Upstream          | the change for every product                          | opens a pull request, installs its build by URL at once | review time, and none of the drift            |
 
 ## Which lane
 
@@ -17,7 +17,7 @@ flowchart TD
   Q1 -->|no| Q2{"Does the package have this component?"}
   Q2 -->|no| L2["2. Compose from parts and tokens"]
   Q2 -->|yes| Q3{"Would other products want the change?"}
-  Q3 -->|yes| L4["4. Upstream: pull request, install its tarball now"]
+  Q3 -->|yes| L4["4. Upstream: pull request, install its build now"]
   Q3 -->|no| L3["3. Eject the component"]
   L2 -.->|a second product builds it too| L4
   L3 -.->|the change is wanted upstream| L4
@@ -93,7 +93,7 @@ pnpm exec iniz-ui list --cwd packages/app
 
 When the product has Prettier, the merge first formats the stamped and the installed versions with it. A copy the product reformatted, such as with another quote style, then conflicts only where both sides really changed.
 
-`upgrade` refuses to merge when the installed package is older than the stamp. That happens when the lockfile is behind iniz-ui.json, for example after a pull that updated the manifest but not the install. Merging then would revert the upstream changes. It names both versions, changes nothing and exits with status 2. Install the stamped version or newer, then run it again. `diff` says the same and exits with status 1, and `list` shows `older than the stamp`. Versions compare as semver, so `1.0.0-rc.2` is older than `1.0.0-rc.10`, and both are older than `1.0.0`. Two build tarballs of one release, such as `0.1.2-pr.42.g1a2b3c4` and `0.1.2-main.g5d6e7f8`, name a branch and a commit, not an order. `upgrade` says it cannot tell which is newer and merges.
+`upgrade` refuses to merge when the installed package is older than the stamp. That happens when the lockfile is behind iniz-ui.json, for example after a pull that updated the manifest but not the install. Merging then would revert the upstream changes. It names both versions, changes nothing and exits with status 2. Install the stamped version or newer, then run it again. `diff` says the same and exits with status 1, and `list` shows `older than the stamp`. Versions compare as semver, so `1.0.0-rc.2` is older than `1.0.0-rc.10`, and both are older than `1.0.0`. A pull request build and a release both carry the version in package.json, so they compare as equal. Install the release, or a pkg.pr.new build of the commit you stamped from, to get a base the stamp can name.
 
 The stamped source comes from the installed package when the versions match. Otherwise iniz-ui tries these places in order:
 
@@ -124,16 +124,13 @@ Remove the component's entry from iniz-ui.json when you delete the copy.
 
 ## Lane 4. Upstream
 
-Open a pull request against this repository. Every pull request from a branch of this repository, and every commit on `main`, builds a tarball and attaches it to a prerelease. A product installs it by URL at once, with no token.
+Open a pull request against this repository. Every pull request, and every commit on `main`, is built and published to [pkg.pr.new](https://pkg.pr.new). The bot comments the install URL on the pull request. A product installs it at once, with no token. The URL names the commit, so a lockfile that pins one keeps working after the next push.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/pr-42/iniz-ui-0.1.3-pr.42.g1a2b3c4.tgz
-pnpm add https://github.com/IniZio/ui/releases/download/main/iniz-ui-0.1.3-main.g1a2b3c4.tgz
+pnpm add https://pkg.pr.new/IniZio/ui/@iniz/ui@1a2b3c4
 ```
 
-The notes of the prerelease named `pr-<number>` or `main` give the newest tarball. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push. Closing the pull request deletes its prerelease. [Tarball](../.github/workflows/tarball.yml) packs, and [Tarball publish](../.github/workflows/tarball-publish.yml) attaches.
-
-A pull request from a fork gets no tarball. Its build runs without a write token, as it must. The publish step could attach the fork's tarball without running its code. It does not, because that would serve unreviewed code from this repository's release URL. A maintainer who wants a fork's tarball pushes the branch to this repository.
+Nothing is tagged and no release is made. [Pre-release build](../.github/workflows/pkg-pr-new.yml) builds and publishes. A pull request from a fork builds with a read-only token and no secrets.
 
 ## Parts for composing
 
