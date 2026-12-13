@@ -168,8 +168,14 @@ export default {
       at: ['phone'],
     },
     {
-      name: 'Table list meta: 8px before and none after, in a compact table too',
-      selector: ".os-table[data-phone='list'] tbody td[data-part='meta']",
+      name: 'Table list meta: the first starts at the title edge, in a compact table too',
+      selector: ".os-table[data-phone='list'] tbody td:nth-child(1 of [data-part='meta'])",
+      padding: { left: 0, right: 0 },
+      at: ['phone'],
+    },
+    {
+      name: 'Table list meta: 8px before each later one and none after, in a compact table too',
+      selector: ".os-table[data-phone='list'] tbody td[data-part='meta'] ~ td[data-part='meta']",
       padding: { left: 8, right: 0 },
       at: ['phone'],
     },

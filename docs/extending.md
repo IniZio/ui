@@ -127,8 +127,8 @@ Remove the component's entry from iniz-ui.json when you delete the copy.
 Open a pull request against this repository. Every pull request from a branch of this repository, and every commit on `main`, builds a tarball and attaches it to a prerelease. A product installs it by URL at once, with no token.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/pr-42/iniz-ui-0.1.2-pr.42.g1a2b3c4.tgz
-pnpm add https://github.com/IniZio/ui/releases/download/main/iniz-ui-0.1.2-main.g1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/pr-42/iniz-ui-0.1.3-pr.42.g1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/main/iniz-ui-0.1.3-main.g1a2b3c4.tgz
 ```
 
 The notes of the prerelease named `pr-<number>` or `main` give the newest tarball. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push. Closing the pull request deletes its prerelease. [Tarball](../.github/workflows/tarball.yml) packs, and [Tarball publish](../.github/workflows/tarball-publish.yml) attaches.
@@ -141,7 +141,7 @@ A product builds its own component from these, and an ejected copy imports them.
 
 | Part                                                                                                                                                                              | What it gives                                                                                                                                                  | Kind   |
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `os-hit`                                                                                                                                                                          | Under a coarse pointer, a 44px square tap area around the element, as every package target has.                                                                | class  |
+| `os-hit`                                                                                                                                                                          | Under a coarse pointer, a 44px square tap area around the element, as every package target has. It does not restyle the element.                               | class  |
 | any `os-*` class on an element                                                                                                                                                    | The package element defaults from [`scope.css`](../src/styles/scope.css). These are border-box, the focus ring, and the package type on the outermost element. | rule   |
 | `os-scope`                                                                                                                                                                        | The same element defaults with no component rules, for an element that is not a package element. Every element of an ejected React copy carries it.            | class  |
 | `--os-control`, `--os-control-light`, `--os-control-light-hover`, `--os-control-light-pressed`, `--os-shadow-control`, `--os-shadow-control-hover`, `--os-shadow-control-pressed` | The raised texture of a button.                                                                                                                                | tokens |

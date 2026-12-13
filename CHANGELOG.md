@@ -1,0 +1,98 @@
+# Changelog
+
+All notable changes to `@iniz/ui` are listed here, newest first. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [Semantic Versioning](https://semver.org/). Before 1.0.0 a minor or patch release may break; every break is listed with what to do.
+
+A public name is a class, token or knob in [`public-api.lock`](public-api.lock). `test/changelog.test.mjs` fails when a name of the last release leaves the lock without a line under **Removed** in **Unreleased**.
+
+## [Unreleased]
+
+## [0.1.3] - 2026-12-13
+
+### Added
+
+- `os-scope`, a class with no rules of its own. An ejected copy carries it to keep the package focus ring and box sizing.
+- `iniz-ui --cwd <dir>` runs the command for another package of a monorepo.
+
+### Fixed
+
+- `iniz-ui upgrade` refuses when the installed package is older than the stamp. It used to merge the downgrade.
+- `iniz-ui.json` records a version and a URL, never a local path. A base that cannot be found names every place tried and `--base`.
+- `iniz-ui` finds its manifest from any folder below it, and says where it looked when there is none.
+- `iniz-ui eject` formats the copy with the product's Prettier, and `upgrade` merges through the same formatter, so a reformat alone never conflicts. Conflicts show the base.
+
+- `os-hit` no longer restyles the element it is on. It used to make the element a package element, so a product link took the package link colour, underline, focus ring and type. It now adds only the tap area, and a package element inside it takes the package type again.
+- Table `phone="list"`: a product link or button in any list-row cell keeps its 44px tap area. A meta cell clipped it to the line before.
+- Table `phone="list"`: the lead column and the row menu column exist only when a row of the table has that part. A table with neither starts at the pane padding and its trailing cell ends 16px from the row edge, like the start.
+- Table `phone="list"`: a meta line never widens the page. With a `truncate` meta cell, that cell gives way. With none, every meta cell gives way.
+- Table: `truncate` on a meta cell of a list table cuts it only in the list row. It used to cut the cell in the desktop table too.
+- Inbox screen: no empty band above the tabs on a phone.
+- Types: `TableCell kind="id"` says an id is in the text face with tabular figures, as it renders. `PageHead` says the title is 18px, 22px in a serif face. `Text` declares `ReactElement` as its return type instead of a 300-line inferred type.
+
+### Changed
+
+- README: a product theme sets knobs. Where no knob exists, as for the mono face, a product may override the public `--os-*` token, such as `--os-font-mono`.
+
+## [0.1.2] - 2026-12-13
+
+### Changed
+
+- **Breaking.** The package is renamed to `@iniz/ui`, and its command to `iniz-ui`. Change the dependency and every import from the old scope, as in `import { Button } from '@iniz/ui'` and `@import '@iniz/ui/os.css'`, and run `iniz-ui` for eject, diff and upgrade. No class, token or knob changed.
+
+## [0.1.1] - 2026-12-13
+
+### Added
+
+- `os-hit`, a utility class that gives a product element a 44px tap area under a coarse pointer.
+- `attachSheet`, which starts the bottom-sheet behaviour for React. A scrim tap closes the sheet and does not click the page.
+- SplitView: a collapsible side pane and a summary line (`os-split-view-block`, `os-split-view-summary`, `os-split-view-toggle`).
+- Composer `dock`, which docks it to the bottom on a phone, and PageHead `hideOnPhone`.
+- Table: sticky group headers in the phone list. Tabs fill the width on a phone and scroll sideways on their own.
+- Density rows read `color`, `background` and `edge` on every theme. The axe gate runs colour rules on every theme pair.
+- The `eject`, `diff` and `upgrade` commands, the four-lane extending guide, a tarball on every pull request and `main` commit, and npm publish on a release tag.
+
+### Fixed
+
+- Guest tokens under Vite's default CSS target. The build lowers `light-dark()`, so os.css now declares `--lightningcss-light` and `--lightningcss-dark` as well.
+- A tap on the filter sheet's scrim no longer clicks the page under it.
+
+## [0.1.0] - 2026-12-13
+
+The first release. A product that ran a pilot build from before 0.1.0 (its lock dates from 2026-12-09) meets these breaking changes. Check your theme and CSS against this list.
+
+### Added
+
+- Knobs `--k-accent-hue`, `--k-font-title` and `--k-title-serif`. See [Knobs](docs/design-language.md#knobs).
+
+### Changed
+
+- **Breaking.** The primary button is ink by default: `--k-primary` defaults to `--os-text`. It was the accent fill. To keep a coloured primary, set `--k-primary: var(--os-accent-fill)` or a colour of your own. Text on it turns dark when the fill is light.
+- **Breaking.** Table id cells (`kind="id"`) are muted text in the text face with tabular figures. They were mono. Set `font-family: var(--os-font-mono)` on the cell in your own CSS if you need mono.
+- **Breaking.** The page title is 18px at 560 weight, 22px at 500 with a serif title face. It was 28px. A product layout tuned to the larger title needs a look.
+- **Breaking.** Table rules: the column heads sit on a 1px hairline (`--os-line`), not a 2px rule. Rows on desktop and tablet have no line between them; they sit on a 36px pitch with a hover fill. A phone list row keeps a hairline (`--os-line-row`).
+
+### Removed
+
+Knobs. A theme that still sets one has no effect from it.
+
+- `--k-accent`: set `--k-accent-hue` to a hue angle (0 to 360) instead of a colour.
+- `--k-chrome`, `--k-depth`, `--k-paper`, `--k-radius`: no replacement. Surfaces, depth and corners are fixed rules now. Delete the line.
+- `--k-font-mono`: no replacement. Mono is Geist Mono. Override `--os-font-mono` if a product must keep its own.
+- `--k-font-brand`: no replacement. The brand uses the section-head type. Delete the line.
+- `--k-on-primary`: no replacement. Text on the primary fill picks dark or light from the fill. Delete the line.
+- `--k-ok`, `--k-bad`, `--k-warn`, `--k-info`: no replacement. The status hues are fixed. Read `--os-ok`, `--os-bad`, `--os-warn` and `--os-info`.
+
+Tokens. CSS that reads one gets nothing.
+
+- `--os-rule`, `--os-rule-heavy`, `--os-chrome-line`, `--os-band-line`: use `--os-line`, or `--os-line-row` between list rows.
+- `--os-primary-edge`, `--os-primary-pressed`, `--os-primary-away`: no replacement. Use Button with `variant="primary"`, which draws its own edge and states.
+- `--os-bad-fill-hover`, `--os-bad-fill-pressed`: no replacement. The solid danger button draws its own states.
+- `--os-current`: use `--os-nav-current` for the current sidebar item, or `--os-selected` for a selected row.
+- `--os-dur-fast`: use `--os-dur-state` (150ms).
+- `--os-radius-float`: use `--os-radius-sheet` (8px).
+- `--os-font-brand`: no replacement; see `--k-font-brand`.
+
+[Unreleased]: https://github.com/IniZio/ui/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/IniZio/ui/compare/v0.1.2...v0.1.3
+[0.1.2]: https://github.com/IniZio/ui/compare/v0.1.1...v0.1.2
+[0.1.1]: https://github.com/IniZio/ui/compare/v0.1.0...v0.1.1
+[0.1.0]: https://github.com/IniZio/ui/releases/tag/v0.1.0

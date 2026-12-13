@@ -17,7 +17,7 @@ pnpm add @iniz/ui @base-ui/react react react-dom
 Every release also attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token either. Replace `0.1.2` with the version you want.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/v0.1.2/iniz-ui-0.1.2.tgz @base-ui/react react react-dom
+pnpm add https://github.com/IniZio/ui/releases/download/v0.1.3/iniz-ui-0.1.3.tgz @base-ui/react react react-dom
 ```
 
 ## Quick start
@@ -98,7 +98,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 
 ## How the pieces fit
 
-- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs only.
+- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs. Where no knob exists, as for the mono face (`--os-font-mono`), a product may override the public `--os-*` token itself. Every public token is in [`public-api.lock`](public-api.lock), and [`CHANGELOG.md`](CHANGELOG.md) names each one a release removes.
 - Each component has one CSS Module. The build turns class `root` in [`Button.module.css`](src/components/Button/Button.module.css) into `os-button`. Any other class `x` becomes `os-button-x`. There are no hashes.
 - Variants are props that render data attributes, such as `data-variant`.
 - Every rule sits in one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Only base.css fills `os.base`. Unlayered product CSS wins without `!important`.
