@@ -1,5 +1,5 @@
 import { Dialog as BaseDialog } from '@base-ui/react/dialog';
-import { useRef, type ComponentProps, type ReactNode } from 'react';
+import { useRef, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { useInstant } from '../../motion';
 import { Kbd } from '../Kbd';
 import s from './Dialog.module.css';
@@ -21,6 +21,8 @@ export type DialogProps = {
   trigger?: ReactNode;
   /** Shows "Esc to cancel" at the start of the action row. A touch screen has no Esc key, so it is hidden there. */
   hint?: boolean;
+  /** The element that takes focus when the dialog opens, such as the first field. Without it focus goes to the first control from the keyboard, and to the dialog from a pointer. */
+  initialFocus?: RefObject<HTMLElement | null>;
 };
 
 /** Modal dialog with a title, text and an action row. Built on Base UI. */
@@ -33,6 +35,7 @@ export function Dialog({
   actions,
   trigger,
   hint = false,
+  initialFocus,
 }: DialogProps) {
   const popup = useRef<HTMLDivElement>(null);
   const instant = useInstant(open) ? '' : undefined;
@@ -45,7 +48,9 @@ export function Dialog({
           ref={popup}
           className={s.popup}
           data-instant={instant}
-          initialFocus={(openType) => (openType === 'keyboard' ? true : popup.current)}
+          initialFocus={
+            initialFocus ?? ((openType) => (openType === 'keyboard' ? true : popup.current))
+          }
         >
           <BaseDialog.Title className={s.title}>{title}</BaseDialog.Title>
           <BaseDialog.Description className={s.text}>{text}</BaseDialog.Description>
