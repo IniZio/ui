@@ -17,7 +17,7 @@ pnpm add @iniz/ui @base-ui/react react react-dom
 Every release also attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token either. Replace `0.1.2` with the version you want.
 
 ```sh
-pnpm add https://github.com/IniZio/ui/releases/download/v0.1.3/iniz-ui-0.1.3.tgz @base-ui/react react react-dom
+pnpm add https://github.com/IniZio/ui/releases/download/v0.1.4/iniz-ui-0.1.4.tgz @base-ui/react react react-dom
 ```
 
 ## Quick start

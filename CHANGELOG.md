@@ -6,6 +6,8 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-13
+
 ### Added
 
 - `Menu` takes `className` and puts it on the popup after its own class, to place it, such as a max width. `MenuGroup` and `MenuRadioGroup` take `className` for the group element.
