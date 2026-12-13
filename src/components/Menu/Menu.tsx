@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { cx } from '../../cx';
 import { useNarrow } from '../../narrow';
 import { isGlyphName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
 import { Icon } from '../Icon';
@@ -24,13 +25,15 @@ export type MenuProps = {
   defaultOpen?: boolean;
   /** Called with the next open state when the user opens or closes the menu. */
   onOpenChange?: (open: boolean) => void;
+  /** Classes added to the popup after its own, to place it, such as a max width. */
+  className?: string;
 };
 
 /** The open submenus of a menu, in the order they opened, each with the function that closes it. */
 const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
 
 /** A list of actions that floats under its trigger, or rises as a bottom sheet on a phone. Built on Base UI. */
-export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: MenuProps) {
+export function Menu({ trigger, children, open, defaultOpen, onOpenChange, className }: MenuProps) {
   const [submenus] = useState(() => new Map<string, () => void>());
   const narrow = useNarrow();
   return (
@@ -53,7 +56,7 @@ export function Menu({ trigger, children, open, defaultOpen, onOpenChange }: Men
       <BaseMenu.Portal>
         <BaseMenu.Backdrop className={s.backdrop} />
         <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
-          <BaseMenu.Popup className={s.popup}>
+          <BaseMenu.Popup className={cx(s.popup, className)}>
             <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
@@ -235,8 +238,8 @@ export function MenuCheckboxItem({
 }
 
 export type MenuRadioGroupProps = {
-  /** Heading shown above the items and used as the group's accessible name. */
-  label?: string;
+  /** Heading shown above the items. Its text is the group's accessible name. */
+  label?: ReactNode;
   /** The value of the selected item, for a controlled group. */
   value?: string;
   /** The value of the item selected first, for an uncontrolled group. */
@@ -245,6 +248,8 @@ export type MenuRadioGroupProps = {
   onValueChange?: (value: string) => void;
   /** The group's MenuRadioItem elements. */
   children: ReactNode;
+  /** Classes on the group element, to lay out its items. */
+  className?: string;
 };
 
 /** Radio items under an optional heading. One item is selected at a time. */
@@ -254,21 +259,22 @@ export function MenuRadioGroup({
   defaultValue,
   onValueChange,
   children,
+  className,
 }: MenuRadioGroupProps) {
   const id = useId();
   return (
     <BaseMenu.RadioGroup
-      className={s.group}
+      className={cx(s.group, className)}
       value={value}
       defaultValue={defaultValue}
       onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
       aria-labelledby={label ? id : undefined}
     >
-      {label && (
+      {label ? (
         <div className={s.heading} id={id} aria-hidden="true">
           {label}
         </div>
-      )}
+      ) : null}
       {children}
     </BaseMenu.RadioGroup>
   );
@@ -318,16 +324,18 @@ export function MenuSeparator() {
 }
 
 export type MenuGroupProps = {
-  /** Heading shown above the items and used as the group's accessible name. */
-  label: string;
+  /** Heading shown above the items. Its text is the group's accessible name. */
+  label: ReactNode;
   /** The group's MenuItem elements. */
   children: ReactNode;
+  /** Classes on the group element, to lay out its items. */
+  className?: string;
 };
 
 /** Items under a small heading. */
-export function MenuGroup({ label, children }: MenuGroupProps) {
+export function MenuGroup({ label, children, className }: MenuGroupProps) {
   return (
-    <BaseMenu.Group className={s.group}>
+    <BaseMenu.Group className={cx(s.group, className)}>
       <BaseMenu.GroupLabel className={s.heading}>{label}</BaseMenu.GroupLabel>
       {children}
     </BaseMenu.Group>

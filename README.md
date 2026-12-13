@@ -169,9 +169,10 @@ Every component whose root is one element takes `className` and puts it after it
 - Other props, such as `id`, `data-*` and `ref`, also reach the root.
 - `Select`, `Checkbox` and `Switch` have a wrapper and a native control. `className` goes to the wrapper and every other prop goes to the control.
 - `ListItem` has a wrapper and a row. `className` goes to the `li` and every other prop goes to the row, which is a link, a button or a `div`.
-- `Dialog`, `Sheet`, `Menu`, `Tooltip` and `ToastProvider` have no root of their own. Their prop types have no `className`, so TypeScript rejects one.
+- `Menu` has no root of its own. Its `className` goes to the popup, to place it, such as a max width. `MenuGroup` and `MenuRadioGroup` put theirs on the group element. These take no other props.
+- `Dialog`, `Sheet`, `Tooltip` and `ToastProvider` have no root of their own. Their prop types have no `className`, so TypeScript rejects one.
 
-[`test/class-name.test.mjs`](test/class-name.test.mjs) renders every export with a `className` and a `data-probe` attribute. It fails when a component drops either, and when an export has no entry in its table.
+[`test/class-name.test.mjs`](test/class-name.test.mjs) renders every export with a `className` and a `data-probe` attribute. It renders the Menu cases open in a browser and checks `className` alone. It fails when a component drops either, and when an export has no entry in its table.
 
 ### Focus the page heading after navigation
 
