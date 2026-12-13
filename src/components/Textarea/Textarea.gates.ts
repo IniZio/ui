@@ -17,6 +17,11 @@ export default {
       selector: '.os-textarea[data-state="disabled"]',
       color: 'disabled',
     },
+    {
+      name: 'Textarea invalid edge',
+      selector: '.os-textarea[data-state="invalid"]',
+      edge: 'bad',
+    },
   ],
   states: ['hover', 'focus'],
 } satisfies ComponentGates;

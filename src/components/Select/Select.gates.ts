@@ -42,6 +42,11 @@ export default {
       selector: '.os-select:has(.os-select-control[data-state="disabled"]) .os-select-glyph',
       color: 'disabled',
     },
+    {
+      name: 'Select invalid edge',
+      selector: '.os-select-control[data-invalid][data-state="rest"]',
+      edge: 'bad',
+    },
   ],
   states: ['hover', 'focus'],
   guestExceptions: [

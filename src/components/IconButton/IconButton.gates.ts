@@ -41,6 +41,11 @@ export default {
       selector: '.os-icon-button[data-state="disabled"]',
       color: 'disabled',
     },
+    {
+      name: 'IconButton on fill',
+      selector: '.os-icon-button[data-state="on"]',
+      background: 'selected',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
   guestExceptions: [

@@ -75,6 +75,18 @@ export default {
       selector: '.os-avatar[data-hue="teal"]',
       color: 'on-avatar-teal',
     },
+    {
+      name: 'Avatar neutral badge',
+      selector: '.os-avatar-badge[data-tone="neutral"]',
+      background: 'muted',
+      edge: 'raised',
+    },
+    {
+      name: 'Avatar bad badge',
+      selector: '.os-avatar-badge[data-tone="bad"]',
+      background: 'bad',
+      edge: 'raised',
+    },
   ],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

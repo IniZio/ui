@@ -29,6 +29,11 @@ export default {
       selector: '.os-input[data-state="disabled"]',
       color: 'disabled',
     },
+    {
+      name: 'Input invalid edge',
+      selector: '.os-input[data-state="invalid"]',
+      edge: 'bad',
+    },
   ],
   states: ['hover', 'focus'],
 } satisfies ComponentGates;

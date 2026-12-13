@@ -87,6 +87,16 @@ export default {
       height: 14,
       coarse: { height: 16 },
     },
+    {
+      name: 'Button primary fill',
+      selector: '.os-button[data-variant="primary"][data-state="rest"]',
+      background: 'primary',
+    },
+    {
+      name: 'Button destructive fill',
+      selector: '.os-button[data-variant="destructive"][data-state="rest"]',
+      background: 'bad-fill',
+    },
   ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;
