@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Badge } from '../Badge';
 import { PageHead } from '../PageHead';
 import { Text } from '../Text';
 import { SplitView } from './SplitView';
@@ -37,11 +38,36 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. It has no states of its own. */
+const summary = (
+  <>
+    <Badge tone="info" glyph="status-info">
+      Running
+    </Badge>
+    <Badge glyph="git-branch">main</Badge>
+  </>
+);
+
+/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. It has no states of its own. */
 export const AllVariants: Story = {
   render: () => (
-    <div className="specimen-split">
-      <SplitView head={head} main={main} side={side} sideLabel="Properties" />
+    <div className="specimen-splits">
+      <div className="specimen-split">
+        <SplitView head={head} main={main} side={side} sideLabel="Properties" />
+      </div>
+      <div className="specimen-split">
+        <SplitView
+          head={head}
+          summary={summary}
+          main={main}
+          side={
+            <Text as="h2" weight="strong">
+              Assignee and branch
+            </Text>
+          }
+          phone="collapse"
+          sideLabel="Details"
+        />
+      </div>
     </div>
   ),
   parameters: { controls: { disable: true } },

@@ -13,6 +13,12 @@ export default {
       phone: { padding: { top: 4, bottom: 4 } },
     },
     {
+      name: 'Theme list: fill="narrow" spans the 358px row of a phone',
+      selector: '.os-tabs[data-fill="narrow"] > .os-tabs-list',
+      width: 358,
+      at: ['phone'],
+    },
+    {
       name: 'Tab rest',
       selector: '.os-tabs[data-variant="underline"] .os-tabs-tab[data-state="rest"]',
       height: 28,
@@ -158,6 +164,12 @@ export default {
       name: 'Space selects the focused tab',
       do: [{ press: 'ArrowRight' }, { press: 'ArrowRight' }, { press: 'Space' }],
       expect: { shown: panel('Hover') },
+    },
+  ],
+  phoneKeyboard: [
+    {
+      name: 'a row of tabs wider than a phone scrolls sideways',
+      expect: { scrollsX: { role: 'tablist', name: 'Inbox views' } },
     },
   ],
   states: ['hover', 'pressed', 'focus'],

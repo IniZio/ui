@@ -128,11 +128,12 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
     >
       <div className="scr-inbox">
         <div className="scr-ask">
-          <PageHead title="Good afternoon, Sam" />
+          <PageHead title="Good afternoon, Sam" hideOnPhone />
           <Composer
             label="Ask for a review, a fix or a run"
             placeholder="Ask for a review, a fix or a run"
             hint
+            dock
             value={prompt}
             onChange={(event) => setPrompt(event.currentTarget.value)}
             start={
@@ -168,24 +169,22 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
           />
         </div>
         <div className="scr-ibar">
-          <div className="scr-scroll-x">
-            <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
-              <TabsList label="Inbox views">
-                <TabsTab value="all" count={count('all')}>
-                  All
-                </TabsTab>
-                <TabsTab value="needs" count={count('needs')}>
-                  Needs you
-                </TabsTab>
-                <TabsTab value="mentions" count={count('mentions')}>
-                  Mentions
-                </TabsTab>
-                <TabsTab value="failures" count={count('failures')}>
-                  Failures
-                </TabsTab>
-              </TabsList>
-            </Tabs>
-          </div>
+          <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)} variant="segmented">
+            <TabsList label="Inbox views">
+              <TabsTab value="all" count={count('all')}>
+                All
+              </TabsTab>
+              <TabsTab value="needs" count={count('needs')}>
+                Needs you
+              </TabsTab>
+              <TabsTab value="mentions" count={count('mentions')}>
+                Mentions
+              </TabsTab>
+              <TabsTab value="failures" count={count('failures')}>
+                Failures
+              </TabsTab>
+            </TabsList>
+          </Tabs>
           <span className="scr-ibar-end">
             <Button size="sm" shortcut={['F']} collapse>
               <Icon name="list-filter" />

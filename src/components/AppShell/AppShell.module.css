@@ -151,11 +151,16 @@
   }
 
   /* On a phone the page actions are a 52px bar on the bottom edge, so the pane keeps that much room under
-     its last row, and scrolling to a focused field clears the bar. */
+     its last row, and scrolling to a focused field clears the bar. A docked Composer keeps 136px for its
+     two rows. */
   @media (width < 640px) {
     .main:has([class~='os-page-actions']) {
       padding-bottom: calc(52px + var(--os-safe-bottom));
       scroll-padding-bottom: calc(52px + var(--os-safe-bottom));
+    }
+    .main:has([class~='os-composer'][data-dock]) {
+      padding-bottom: calc(136px + var(--os-safe-bottom));
+      scroll-padding-bottom: calc(136px + var(--os-safe-bottom));
     }
   }
 

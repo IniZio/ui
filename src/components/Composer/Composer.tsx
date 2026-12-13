@@ -24,6 +24,8 @@ export type ComposerProps = Omit<ComponentProps<'form'>, 'children' | 'onChange'
   end?: ReactNode;
   /** Shows the keys that submit, as a Kbd hint before the end slot. */
   hint?: boolean;
+  /** Docks the box to the bottom edge of the window, above the safe area, below 640px wide. The page scrolls under it. */
+  dock?: boolean;
 };
 
 const SUBMIT = 'Control+Enter Meta+Enter';
@@ -47,11 +49,17 @@ export function Composer({
   start,
   end,
   hint = false,
+  dock = false,
   className,
   ...rest
 }: ComposerProps) {
   return (
-    <form {...rest} className={cx(s.root, className)} data-disabled={disabled ? '' : undefined}>
+    <form
+      {...rest}
+      className={cx(s.root, className)}
+      data-disabled={disabled ? '' : undefined}
+      data-dock={dock ? '' : undefined}
+    >
       <textarea
         className={s.input}
         aria-label={label}

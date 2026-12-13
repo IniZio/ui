@@ -3,6 +3,13 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
+      name: 'PageHead marked hideOnPhone: a 1px clip on a phone, the title still in the page',
+      selector: ".os-page-head[data-phone='hidden']",
+      width: 1,
+      height: 1,
+      at: ['phone'],
+    },
+    {
       name: 'PageHead title',
       selector: '.os-page-head-title',
       height: 28,

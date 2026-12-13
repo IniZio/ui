@@ -327,12 +327,6 @@
   gap: var(--os-space-1);
 }
 
-/* A row of tabs that may be wider than the window scrolls sideways inside its slot. */
-.scr-scroll-x {
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
 .scr-ibar-end {
   display: flex;
   flex: none;

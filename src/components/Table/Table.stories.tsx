@@ -3,6 +3,7 @@ import { useState } from 'react';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
 import { Checkbox } from '../Checkbox';
+import { GroupHeader } from '../GroupHeader';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { Meter } from '../Meter';
@@ -11,7 +12,7 @@ import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
 import { VisuallyHidden } from '../VisuallyHidden';
-import { Table, TableCell, TableRow, TableTitle } from './Table';
+import { Table, TableCell, TableRow, TableTitle, type TableColumn } from './Table';
 
 type RunPick = {
   id: number;
@@ -218,103 +219,157 @@ const WIDTH_RUNS: WidthRun[] = [
   },
 ];
 
+const WIDTH_COLUMNS: readonly TableColumn[] = [
+  {},
+  {},
+  { hide: 'tablet' },
+  {},
+  {},
+  {},
+  { hide: 'tablet' },
+  { hide: 'tablet' },
+  {},
+  {},
+  {},
+];
+
+function WidthHead() {
+  return (
+    <thead>
+      <tr>
+        <TableCell header kind="select">
+          <VisuallyHidden>Select</VisuallyHidden>
+        </TableCell>
+        <TableCell header kind="mark">
+          <VisuallyHidden>Status</VisuallyHidden>
+        </TableCell>
+        <TableCell header kind="mark">
+          <VisuallyHidden>Priority</VisuallyHidden>
+        </TableCell>
+        <TableCell header>Run</TableCell>
+        <TableCell header>Title</TableCell>
+        <TableCell header>Branch</TableCell>
+        <TableCell header>Coverage</TableCell>
+        <TableCell header align="end">
+          Duration
+        </TableCell>
+        <TableCell header kind="mark">
+          <VisuallyHidden>Assignee</VisuallyHidden>
+        </TableCell>
+        <TableCell header align="end">
+          Updated
+        </TableCell>
+        <TableCell header kind="actions">
+          <VisuallyHidden>Actions</VisuallyHidden>
+        </TableCell>
+      </tr>
+    </thead>
+  );
+}
+
+function WidthRow({ run, id }: { run: WidthRun; id?: string }) {
+  return (
+    <TableRow id={id} interactive selected={run.selected}>
+      <TableCell kind="select">
+        <Checkbox aria-label={`Select run ${run.id}`} checked={run.selected} readOnly />
+      </TableCell>
+      <TableCell kind="mark" part="lead">
+        <Status tone={run.tone}>
+          <VisuallyHidden>{run.status}</VisuallyHidden>
+        </Status>
+      </TableCell>
+      <TableCell kind="mark">
+        <Priority level={run.priority} />
+      </TableCell>
+      <TableCell kind="id" part="meta">
+        #{run.id}
+      </TableCell>
+      <TableCell part="title">
+        <TableTitle labels={<Tag hue={run.hue}>{run.tag}</Tag>}>{run.name}</TableTitle>
+      </TableCell>
+      <TableCell part="meta" truncate>
+        <Tag glyph="git-branch">{run.branch}</Tag>
+      </TableCell>
+      <TableCell>
+        <Meter
+          kind="measure"
+          value={run.coverage ?? 0}
+          label={`Coverage of run ${run.id}`}
+          showValue
+          valueText={`${(run.coverage ?? 0).toFixed(1)}%`}
+        />
+      </TableCell>
+      <TableCell kind="muted" align="end" part="meta">
+        {run.duration}
+      </TableCell>
+      <TableCell kind="mark" part="trailing">
+        <Avatar name={run.who} size="sm" />
+      </TableCell>
+      <TableCell kind="muted" align="end" part="meta">
+        {run.updated}
+      </TableCell>
+      <TableCell kind="actions">
+        <IconButton icon="dots" label={`More actions for run ${run.id}`} size="sm" />
+      </TableCell>
+    </TableRow>
+  );
+}
+
 /** Priority, Coverage and Duration give way from 640 to 1023px wide; below 640px each row is a list row, and the selected row turns every lead into its checkbox. */
 function RunsByWidth() {
   return (
-    <Table
-      density="compact"
-      aria-label="Runs by width"
-      phone="list"
-      columns={[
-        {},
-        {},
-        { hide: 'tablet' },
-        {},
-        {},
-        {},
-        { hide: 'tablet' },
-        { hide: 'tablet' },
-        {},
-        {},
-        {},
-      ]}
-    >
-      <thead>
-        <tr>
-          <TableCell header kind="select">
-            <VisuallyHidden>Select</VisuallyHidden>
-          </TableCell>
-          <TableCell header kind="mark">
-            <VisuallyHidden>Status</VisuallyHidden>
-          </TableCell>
-          <TableCell header kind="mark">
-            <VisuallyHidden>Priority</VisuallyHidden>
-          </TableCell>
-          <TableCell header>Run</TableCell>
-          <TableCell header>Title</TableCell>
-          <TableCell header>Branch</TableCell>
-          <TableCell header>Coverage</TableCell>
-          <TableCell header align="end">
-            Duration
-          </TableCell>
-          <TableCell header kind="mark">
-            <VisuallyHidden>Assignee</VisuallyHidden>
-          </TableCell>
-          <TableCell header align="end">
-            Updated
-          </TableCell>
-          <TableCell header kind="actions">
-            <VisuallyHidden>Actions</VisuallyHidden>
-          </TableCell>
-        </tr>
-      </thead>
+    <Table density="compact" aria-label="Runs by width" phone="list" columns={WIDTH_COLUMNS}>
+      <WidthHead />
       <tbody>
         {WIDTH_RUNS.map((run) => (
-          <TableRow key={run.id} interactive selected={run.selected}>
-            <TableCell kind="select">
-              <Checkbox aria-label={`Select run ${run.id}`} checked={run.selected} readOnly />
-            </TableCell>
-            <TableCell kind="mark" part="lead">
-              <Status tone={run.tone}>
-                <VisuallyHidden>{run.status}</VisuallyHidden>
-              </Status>
-            </TableCell>
-            <TableCell kind="mark">
-              <Priority level={run.priority} />
-            </TableCell>
-            <TableCell kind="id" part="meta">
-              #{run.id}
-            </TableCell>
-            <TableCell part="title">
-              <TableTitle labels={<Tag hue={run.hue}>{run.tag}</Tag>}>{run.name}</TableTitle>
-            </TableCell>
-            <TableCell part="meta" truncate>
-              <Tag glyph="git-branch">{run.branch}</Tag>
-            </TableCell>
-            <TableCell>
-              <Meter
-                kind="measure"
-                value={run.coverage ?? 0}
-                label={`Coverage of run ${run.id}`}
-                showValue
-                valueText={`${(run.coverage ?? 0).toFixed(1)}%`}
-              />
-            </TableCell>
-            <TableCell kind="muted" align="end" part="meta">
-              {run.duration}
-            </TableCell>
-            <TableCell kind="mark" part="trailing">
-              <Avatar name={run.who} size="sm" />
-            </TableCell>
-            <TableCell kind="muted" align="end" part="meta">
-              {run.updated}
-            </TableCell>
-            <TableCell kind="actions">
-              <IconButton icon="dots" label={`More actions for run ${run.id}`} size="sm" />
-            </TableCell>
-          </TableRow>
+          <WidthRow key={run.id} run={run} />
         ))}
       </tbody>
+    </Table>
+  );
+}
+
+const rowId = (run: WidthRun) => `table-run-${run.id}`;
+
+const BY_STATUS = [
+  {
+    name: 'Failed',
+    glyph: 'circle-x',
+    runs: [1491, 1490, 1489].map((id) => ({ ...WIDTH_RUNS[1]!, id, selected: false })),
+  },
+  {
+    name: 'Canceled',
+    glyph: 'circle-dot',
+    runs: [1488, 1487, 1486].map((id) => ({
+      ...WIDTH_RUNS[0]!,
+      id,
+      name: 'Fraud rules backtest',
+      selected: false,
+    })),
+  },
+] as const;
+
+/** One body for each status, under a group header row. Below 640px wide a header sticks under the pane's title bar while its rows scroll past, and the next header takes its place. */
+function RunsByStatus() {
+  return (
+    <Table density="compact" aria-label="Runs by status" phone="list" columns={WIDTH_COLUMNS}>
+      <WidthHead />
+      {BY_STATUS.map((group) => (
+        <tbody key={group.name}>
+          <GroupHeader
+            as="row"
+            colSpan={11}
+            name={group.name}
+            glyph={group.glyph}
+            count={group.runs.length}
+            expanded
+            controls={group.runs.map(rowId).join(' ')}
+          />
+          {group.runs.map((run) => (
+            <WidthRow key={run.id} run={run} id={rowId(run)} />
+          ))}
+        </tbody>
+      ))}
     </Table>
   );
 }
@@ -494,7 +549,7 @@ export const Default: Story = {
   ),
 };
 
-/** A table with every column width and a truncating cell in each, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -537,6 +592,7 @@ export const AllVariants: Story = {
           </TableRow>
         </tbody>
       </Table>
+      <RunsByStatus />
       <Table {...args}>
         <Head />
         <tbody>

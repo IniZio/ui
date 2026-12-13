@@ -273,7 +273,8 @@
   /* Below 640px wide a table whose phone is list lays each row out as a list row on a grid: the lead
      glyph, the title over two lines at most, the trailing cell and the row menu on the first line; the
      meta cells on the second, apart by a dot; the labels on the third. The column heads go, a group
-     band spans the width, and the markup stays a table. */
+     band spans the width and sticks under the pane's title bar while its group scrolls, and the markup
+     stays a table. */
   @media (width < 640px) {
     .root[data-phone='list'],
     .root[data-phone='list'] > tbody {
@@ -285,6 +286,15 @@
     }
     .root[data-phone='list'] > tbody > tr:not(:has(> td)) {
       display: block;
+      position: sticky;
+      top: calc(var(--os-h-title-bar) + var(--os-safe-top));
+      z-index: var(--os-z-sticky);
+    }
+    :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+      .root[data-phone='list']
+      > tbody
+      > tr:not(:has(> td)) {
+      top: var(--os-h-title-bar);
     }
     .root[data-phone='list'] > tbody > tr:not(:has(> td)) > th {
       display: block;

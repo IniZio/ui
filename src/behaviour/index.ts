@@ -9,6 +9,7 @@ import { motion } from './motion';
 import { popover } from './popover';
 import { sheet } from './sheet';
 import { sidebar } from './sidebar';
+import { splitView } from './split-view';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
 import { toast } from './toast';
@@ -27,6 +28,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   popover,
   sheet,
   sidebar,
+  splitView,
   tableSelect,
   tabs,
   toast,

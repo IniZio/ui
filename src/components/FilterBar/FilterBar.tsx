@@ -1,6 +1,7 @@
-import { Children, useId, type ComponentProps, type ReactNode } from 'react';
+import { Children, useEffect, useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import { moveInBar } from '../../behaviour/filter';
+import { attachSheet } from '../../behaviour/sheet';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import s from './FilterBar.module.css';
@@ -24,7 +25,8 @@ export type FilterBarProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
  * A toolbar row for filter chips, with an add action, a match mode and a result count at the far end.
  * Arrow keys move between the chips and the controls, Home and End go to the first and last. The row
  * wraps when it is narrow. Below 640px wide the row holds a Filter button with the number of chips and
- * the count, and the chips, the add action and the match mode open in a bottom sheet.
+ * the count, and the chips, the add action and the match mode open in a bottom sheet. A tap on the
+ * scrim closes the sheet and does not click what is under it.
  */
 export function FilterBar({
   label,
@@ -38,6 +40,7 @@ export function FilterBar({
   ...rest
 }: FilterBarProps) {
   const sheet = useId();
+  useEffect(attachSheet, []);
   return (
     <div
       {...rest}

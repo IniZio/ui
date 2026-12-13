@@ -28,7 +28,9 @@ export type Action =
   /** A click on the page corner, outside any centred popup. */
   | { click: 'outside' }
   /** A finger tap at the top of the page, on the scrim above a bottom sheet. Needs a viewport with touch. */
-  | { tap: 'scrim' };
+  | { tap: 'scrim' }
+  /** Scrolls the page until the element sits at the top of the window. */
+  | { scrollTo: ByRole };
 
 export type Expectation =
   | { focused: ByRole }
@@ -46,6 +48,12 @@ export type Expectation =
   | { height: { of: ByRole; min?: number; max?: number } }
   /** The page has seen this many submit events since the table began. The runner stops them from navigating. */
   | { submits: number }
+  /** The element's top edge, in px from the top of the window, is at least min and at most max. */
+  | { top: { of: ByRole; min?: number; max?: number } }
+  /** The element's content is wider than the element and a finger can scroll it sideways. */
+  | { scrollsX: ByRole }
+  /** The page has seen this many clicks from a finger or a mouse reach the window since the table began. A click a scrim takes does not reach it. */
+  | { pointerClicks: number }
   /** The page address carries this fragment, including the #. */
   | { hash: string };
 
@@ -92,6 +100,10 @@ async function act(page: Page, action: Action) {
   else if ('hover' in action) await hover(page, action.hover);
   else if ('wait' in action) await page.waitForTimeout(action.wait);
   else if ('tap' in action) await page.touchscreen.tap(corner(page, 4).x, 4);
+  else if ('scrollTo' in action)
+    await find(page, action.scrollTo).evaluate((el) =>
+      el.scrollIntoView({ block: 'start', behavior: 'instant' }),
+    );
   else {
     const { x, y } = corner(page, 4);
     await page.mouse.click(x, y);
@@ -113,6 +125,29 @@ async function check(page: Page, want: Expectation, label: string) {
       [min, max],
     );
     return expect.soft(fits, label).resolves.toBe(true);
+  }
+  if ('top' in want) {
+    const { of, min = -1e9, max = 1e9 } = want.top;
+    const fits = find(page, of).evaluate(
+      (el, [lo, hi]) => {
+        const top = el.getBoundingClientRect().top;
+        return top >= (lo ?? -1e9) && top <= (hi ?? 1e9);
+      },
+      [min, max],
+    );
+    return expect.soft(fits, label).resolves.toBe(true);
+  }
+  if ('scrollsX' in want) {
+    const scrolls = find(page, want.scrollsX).evaluate(
+      (el) =>
+        el.scrollWidth > el.clientWidth &&
+        ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
+    );
+    return expect.soft(scrolls, label).resolves.toBe(true);
+  }
+  if ('pointerClicks' in want) {
+    const count = () => page.evaluate(() => (window as ClickCount).__osPointerClicks ?? 0);
+    return expect.soft.poll(count, { message: label }).toBe(want.pointerClicks);
   }
   if ('submits' in want) {
     const count = () => page.evaluate(() => (window as SubmitCount).__osSubmits ?? 0);
@@ -234,6 +269,18 @@ async function pageState(page: Page) {
 }
 
 type SubmitCount = Window & { __osSubmits?: number };
+type ClickCount = Window & { __osPointerClicks?: number };
+
+/** Counts clicks from a finger or a mouse (a keyboard click has no detail) that bubble up to the window. */
+async function countPointerClicks(page: Page) {
+  await page.evaluate(() => {
+    const seen = window as ClickCount;
+    seen.__osPointerClicks = 0;
+    window.addEventListener('click', (event) => {
+      if (event.detail > 0) seen.__osPointerClicks = (seen.__osPointerClicks ?? 0) + 1;
+    });
+  });
+}
 
 /** Counts submit events and stops them from navigating, so a form's Ctrl+Enter can be observed on a static page. */
 async function countSubmits(page: Page) {
@@ -254,6 +301,7 @@ async function countSubmits(page: Page) {
 /** Starts the page-side records a table's rows read: submits, popover toggles and timed overlays. */
 async function watch(page: Page, steps: readonly KeyStep[]) {
   if (steps.some((step) => 'submits' in step.expect)) await countSubmits(page);
+  if (steps.some((step) => 'pointerClicks' in step.expect)) await countPointerClicks(page);
   await page.evaluate(() => {
     const log: string[] = [];
     window.gatesToggles = log;

@@ -137,7 +137,7 @@
   display: grid;
   justify-items: start;
   gap: 32px;
-  width: 560px;
+  width: min(560px, calc(100vw - 32px));
 }
 
 .specimen-tabs > * {
@@ -146,6 +146,17 @@
 
 .specimen-tabs > [data-variant='segmented'] {
   justify-self: start;
+  max-width: 100%;
+}
+
+.specimen-tabs > [data-fill=''] {
+  justify-self: stretch;
+}
+
+@media (width < 640px) {
+  .specimen-tabs > [data-fill] {
+    justify-self: stretch;
+  }
 }
 
 .specimen-overlay {
@@ -314,6 +325,11 @@
     align-items: center;
     min-height: var(--os-hit);
   }
+}
+
+.specimen-splits {
+  display: grid;
+  gap: 24px;
 }
 
 .specimen-split {

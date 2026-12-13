@@ -39,6 +39,28 @@
   <div class="os-tabs-panel" role="tabpanel" id="os-tabs-layout-list-panel" aria-labelledby="os-tabs-layout-list" tabindex="0">List layout</div>
   <div class="os-tabs-panel" role="tabpanel" id="os-tabs-layout-board-panel" aria-labelledby="os-tabs-layout-board" tabindex="0" hidden>Board layout</div>
 </div>
+<div class="os-tabs" data-variant="segmented" data-fill="narrow">
+  <div class="os-tabs-list" role="tablist" aria-label="Theme">
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-theme-light" aria-controls="os-tabs-theme-light-panel" aria-selected="false" tabindex="-1">Light</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-theme-dark" aria-controls="os-tabs-theme-dark-panel" aria-selected="false" tabindex="-1">Dark</button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-theme-system" aria-controls="os-tabs-theme-system-panel" aria-selected="true">System</button>
+  </div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-theme-light-panel" aria-labelledby="os-tabs-theme-light" tabindex="0" hidden>Light theme</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-theme-dark-panel" aria-labelledby="os-tabs-theme-dark" tabindex="0" hidden>Dark theme</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-theme-system-panel" aria-labelledby="os-tabs-theme-system" tabindex="0">System theme</div>
+</div>
+<div class="os-tabs" data-variant="segmented">
+  <div class="os-tabs-list" role="tablist" aria-label="Inbox views">
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-inbox-all" aria-controls="os-tabs-inbox-all-panel" aria-selected="true">All<span class="os-tabs-count">12</span></button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-inbox-needs" aria-controls="os-tabs-inbox-needs-panel" aria-selected="false" tabindex="-1">Needs you<span class="os-tabs-count">4</span></button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-inbox-mentions" aria-controls="os-tabs-inbox-mentions-panel" aria-selected="false" tabindex="-1">Mentions<span class="os-tabs-count">3</span></button>
+    <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-inbox-failures" aria-controls="os-tabs-inbox-failures-panel" aria-selected="false" tabindex="-1">Failures<span class="os-tabs-count">2</span></button>
+  </div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-inbox-all-panel" aria-labelledby="os-tabs-inbox-all" tabindex="0">All inbox</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-inbox-needs-panel" aria-labelledby="os-tabs-inbox-needs" tabindex="0" hidden>Needs you inbox</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-inbox-mentions-panel" aria-labelledby="os-tabs-inbox-mentions" tabindex="0" hidden>Mentions inbox</div>
+  <div class="os-tabs-panel" role="tabpanel" id="os-tabs-inbox-failures-panel" aria-labelledby="os-tabs-inbox-failures" tabindex="0" hidden>Failures inbox</div>
+</div>
 <div class="os-tabs" data-variant="underline">
   <div class="os-tabs-list" role="tablist" aria-label="Run views, underline">
     <button type="button" class="os-tabs-tab" role="tab" id="os-tabs-views-underline-all" aria-controls="os-tabs-views-underline-all-panel" aria-selected="true">All<span class="os-tabs-count">30</span></button>

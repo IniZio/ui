@@ -153,6 +153,7 @@ function sentenceOf(a: Action): string {
       : `hover ${who(a.hover)}`;
   if ('wait' in a) return `wait ${a.wait} ms`;
   if ('tap' in a) return 'tap the scrim above the sheet';
+  if ('scrollTo' in a) return `scroll ${who(a.scrollTo)} to the top of the window`;
   return 'click outside the popup';
 }
 
@@ -167,6 +168,11 @@ function expectOf(e: Expectation): string {
     return `${who(e.height.of)} is ${e.height.min ?? 0} to ${e.height.max ?? 'any'} px tall`;
   if ('submits' in e) return `the form has been submitted ${e.submits} time(s)`;
   if ('hash' in e) return `the address ends in ${e.hash}`;
+  if ('top' in e)
+    return `${who(e.top.of)} sits ${e.top.min ?? 'any'} to ${e.top.max ?? 'any'} px from the top of the window`;
+  if ('scrollsX' in e) return `${who(e.scrollsX)} scrolls sideways`;
+  if ('pointerClicks' in e)
+    return `${e.pointerClicks} click(s) from a finger or mouse reached the page`;
   return `"${e.timedOut.name}" hides on its own after at least ${e.after} ms`;
 }
 

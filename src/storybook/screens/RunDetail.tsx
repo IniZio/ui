@@ -301,6 +301,24 @@ function Properties() {
   );
 }
 
+function RunChips() {
+  const who = PEOPLE[RUN.who];
+  return (
+    <>
+      <Badge tone={FEED_TONE[RUN.status]} glyph={`status-${TONE[RUN.status]}`}>
+        {STATUS_TEXT[RUN.status]}
+      </Badge>
+      <Badge glyph={<Priority level={PRIORITIES[RUN.priority]} />}>
+        {PRIORITY_NAME[RUN.priority]}
+      </Badge>
+      <Badge glyph={<Avatar name={who.name} initials={who.initials} hue={who.hue} size="xs" />}>
+        {who.name}
+      </Badge>
+      <Badge glyph="git-branch">{RUN.branch}</Badge>
+    </>
+  );
+}
+
 /** A run: header actions, the title and status line, a description, a steps list in a framed well, an activity timeline with a comment box, and the properties in a side pane. */
 export function RunDetailScreen() {
   const [subscribed, setSubscribed] = useState(false);
@@ -334,7 +352,9 @@ export function RunDetailScreen() {
       }
     >
       <SplitView
+        phone="collapse"
         head={<PageHead title={RUN.name} />}
+        summary={<RunChips />}
         main={
           <>
             <div className="scr-dov">

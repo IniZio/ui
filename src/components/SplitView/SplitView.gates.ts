@@ -1,4 +1,8 @@
 import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole } from '../../../gates/overlay.ts';
+
+const details: ByRole = { role: 'button', name: 'Details' };
+const block: ByRole = { role: 'heading', name: 'Assignee and branch' };
 
 export default {
   density: [
@@ -42,11 +46,45 @@ export default {
       at: ['phone'],
     },
     {
+      name: 'SplitView button for a collapsed pane: a 44px row on a phone, gone from 640px wide',
+      selector: '.os-split-view-toggle',
+      height: 0,
+      phone: { height: 44 },
+    },
+    {
+      name: 'SplitView summary chips sit under the head on a phone only',
+      selector: '.os-split-view-summary',
+      padding: { top: 0 },
+      phone: { padding: { top: 8 } },
+    },
+    {
       name: 'SplitView tabs on a phone',
       selector: '.os-split-view-tabs',
       padding: { top: 12, right: 0, bottom: 4, left: 0 },
       at: ['phone'],
     },
   ],
-  slots: ['.os-split-view-head', '.os-split-view-body', '.os-split-view-side'],
+  phoneKeyboard: [
+    {
+      name: 'the pane of a collapsed split view starts shut on a phone',
+      expect: { hidden: block },
+    },
+    {
+      name: 'Enter on its button opens the block',
+      do: [{ focus: details }, { press: 'Enter' }],
+      expect: { shown: block },
+    },
+    {
+      name: 'Enter again shuts it',
+      do: [{ press: 'Enter' }],
+      expect: { hidden: block },
+    },
+  ],
+  slots: [
+    '.os-split-view-head',
+    '.os-split-view-summary',
+    '.os-split-view-body',
+    '.os-split-view-side',
+    '.os-split-view-block',
+  ],
 } satisfies ComponentGates;

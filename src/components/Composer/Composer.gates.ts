@@ -34,6 +34,12 @@ export default {
       selector: '.os-composer-foot',
       padding: { top: 2, right: 6, bottom: 6, left: 6 },
     },
+    {
+      name: 'Composer docked: on a phone it sits 8px over the bottom edge of the window',
+      selector: '.os-composer[data-dock]',
+      bottom: 8,
+      at: ['phone'],
+    },
   ],
   keyboard: [
     {
