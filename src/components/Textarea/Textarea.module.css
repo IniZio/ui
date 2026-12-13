@@ -32,6 +32,48 @@
     box-shadow: var(--os-shadow-focus);
     transition-duration: 0s;
   }
+  /* The text sets the height, from one line to the cap, so there is nothing to drag. The cap is whole lines
+     plus the 12px of vertical padding, and a number is a data value because the package writes no inline style. */
+  .root[data-auto-grow] {
+    field-sizing: content;
+    resize: none;
+  }
+  .root[data-max-rows='1'] {
+    max-height: calc(1 * 1lh + 12px);
+  }
+  .root[data-max-rows='2'] {
+    max-height: calc(2 * 1lh + 12px);
+  }
+  .root[data-max-rows='3'] {
+    max-height: calc(3 * 1lh + 12px);
+  }
+  .root[data-max-rows='4'] {
+    max-height: calc(4 * 1lh + 12px);
+  }
+  .root[data-max-rows='5'] {
+    max-height: calc(5 * 1lh + 12px);
+  }
+  .root[data-max-rows='6'] {
+    max-height: calc(6 * 1lh + 12px);
+  }
+  .root[data-max-rows='7'] {
+    max-height: calc(7 * 1lh + 12px);
+  }
+  .root[data-max-rows='8'] {
+    max-height: calc(8 * 1lh + 12px);
+  }
+  .root[data-max-rows='9'] {
+    max-height: calc(9 * 1lh + 12px);
+  }
+  .root[data-max-rows='10'] {
+    max-height: calc(10 * 1lh + 12px);
+  }
+  .root[data-max-rows='11'] {
+    max-height: calc(11 * 1lh + 12px);
+  }
+  .root[data-max-rows='12'] {
+    max-height: calc(12 * 1lh + 12px);
+  }
   .root:disabled,
   .root[aria-disabled='true'],
   .root[data-disabled] {
