@@ -67,6 +67,10 @@ test('every component ejects for React and the copies type-check against the pub
   await symlink(root, join(dir, 'node_modules/@iniz/ui'));
   const names = run(BIN, dir, ['list', '--available']).out.trim().split('\n');
   assert.ok(names.includes('Button') && names.length > 40);
+  assert.ok(
+    !names.includes('Scope'),
+    'a component named Scope would take os-scope from ejected copies',
+  );
   for (const name of names) assert.equal(run(BIN, dir, ['eject', name]).code, 0, name);
   const compilerOptions = JSON.parse(
     await readFile(join(root, 'tsconfig.json'), 'utf8'),

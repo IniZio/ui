@@ -1,9 +1,10 @@
 /* Defaults for package elements only: an element that carries an os- class. Content a product
-   passes into a package element is the product's, so no rule here reaches past the element itself. */
+   passes into a package element is the product's, so no rule here reaches past the element itself.
+   os-scope has no rules of its own: an ejected copy's elements carry it to take these defaults. */
 @layer os.tokens {
-  :where([class^='os-'], [class*=' os-']),
-  :where([class^='os-'], [class*=' os-'])::before,
-  :where([class^='os-'], [class*=' os-'])::after {
+  :where([class^='os-'], [class*=' os-'], .os-scope),
+  :where([class^='os-'], [class*=' os-'], .os-scope)::before,
+  :where([class^='os-'], [class*=' os-'], .os-scope)::after {
     box-sizing: border-box;
   }
   :where([class^='os-'], [class*=' os-']):where(h1, h2, h3, p, ul, ol, pre, figure) {
