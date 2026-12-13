@@ -7,7 +7,10 @@ const BARE_MESSAGE =
 export default {
   extends: ['stylelint-config-recommended'],
   rules: {
-    'custom-property-pattern': ['(?:os|k)-.+', { message: BARE_MESSAGE }],
+    'custom-property-pattern': [
+      '(?:os|k)-.+|^lightningcss-(?:light|dark)$',
+      { message: BARE_MESSAGE },
+    ],
     'declaration-property-value-disallowed-list': [
       { '/.*/': [BARE_READ] },
       { message: BARE_MESSAGE },

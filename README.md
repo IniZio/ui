@@ -71,7 +71,7 @@ A product with its own cascade layers writes one line first in its entry stylesh
 
 Without that line the layer order follows import order. A base rule such as `button { border: 0 }` can then reach a package button.
 
-Dark mode needs no bridge. The tokens use `light-dark()`, which follows `color-scheme`. A product that toggles a class can keep it, as in `:root.dark { color-scheme: dark; }`. The package's own switch, `data-scheme="light"` or `"dark"` on `<html>`, works too. A guest page with neither stays light.
+Dark mode needs no bridge. The tokens use `light-dark()`, which follows `color-scheme`. A product that toggles a class can keep it, as in `:root.dark { color-scheme: dark; }`. The package's own switch, `data-scheme="light"` or `"dark"` on `<html>`, works too. A guest page with neither stays light. Declare the scheme in CSS or with `data-scheme`, not only with a `<meta name="color-scheme">` tag. A bundler that lowers `light-dark()`, as Vite 8 does at its default settings, sees only CSS, so a page with the tag alone stays light.
 
 **As the whole base**, for a product built only from the package. Load base.css too. It adds a reset, the page font, colour and background, the selection colour, link styles and the focus ring for every element.
 

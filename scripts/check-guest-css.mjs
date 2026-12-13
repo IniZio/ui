@@ -18,7 +18,12 @@ const isPackageClass = (node) =>
     ((node.operator === '^=' && node.value.startsWith('os-')) ||
       (node.operator === '*=' && node.value.startsWith(' os-'))));
 
-const isRoot = (node) => node.type === 'pseudo' && node.value === ':root';
+const isRoot = (node) =>
+  node.type === 'pseudo' &&
+  (node.value === ':root' ||
+    (node.value === ':where' &&
+      node.nodes.length > 0 &&
+      node.nodes.every((inner) => inner.nodes.length === 1 && isRoot(inner.nodes[0]))));
 
 /** :is() or :where() whose every argument needs a package element. */
 const isPackageGroup = (node) =>
