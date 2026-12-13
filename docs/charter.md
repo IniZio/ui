@@ -62,7 +62,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
 | 6 | Variants are typed props that render data attributes. | CSS selects one vocabulary for React and HTML. |
 | 7 | Compact defaults. Text is 13/18 in rows and 13/20 in prose, in Inter. Controls are 28px, small controls 24px, text inputs in a form 32px, rows 36px. Radius steps are 3, 4, 6, 8 and 12px for every theme. | Three products chose compact sizes independently. The numbers come from the design language. |
-| 8 | One versioned package. No copy-in registry. | Copy-in produced five diverging copies. |
+| 8 | One versioned package. No copy-in registry. 2026-12-13: decision 22 adds how a product extends it. | Copy-in produced five diverging copies. |
 | 9 | Light and dark are both required for every theme. | moor shipped without dark. Two products hand-tuned dark contrast. |
 | 10 | Storybook is the registry. Every component ships with stories that follow one Storybook standard: fixed sidebar groups, `Default` with controls, `AllVariants`. | Designers already review Storybooks that way. |
 | 11 | Out of scope: Figma sync, token export formats, marketing pages, terminal UI. Decision 19 brings phone and tablet in. | No product in the survey needs them from this system. |
@@ -76,6 +76,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | 19 | 2026-12-12. Phone and tablet are in scope. Layout follows the width: phone under 640px, tablet from 640 to 1023px. Sizes follow the pointer: a coarse pointer gets touch sizes and 44px hit areas at any width. | The owner asked how the look adapts on mobile and accepted the adapted layouts. |
 | 20 | 2026-12-12. The package publishes to GitHub Packages first, under the owner's scope. npm comes later with the same name. | A product can install it as soon as the repository exists. Moving to npm later changes one registry line. 2026-12-13: a release also attaches the tarball to its GitHub release and publishes to npm when the `NPM_TOKEN` secret is present, because GitHub's registry asks for a token even for a public package. |
 | 21 | 2026-12-12. Geometry gates run on the pairs that cover every geometry knob. Colour gates run on every pair. | The gate map showed geometry measured twelve times for no new information. |
+| 22 | 2026-12-13. A product extends the package in four lanes, chosen by need. It themes or overrides, composes from exported parts and tokens, ejects one component with a version stamp, or sends a pull request whose tarball it installs at once. See [extending.md](extending.md). | A product that waits on a release is slower than one that copies code in. A stamped copy is as fast as copy-in and keeps the upgrade path, because the stamp gives the merge its base. |
 
 ## Prototype comparison
 

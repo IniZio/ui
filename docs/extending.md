@@ -1,0 +1,98 @@
+# Extending the package
+
+A product changes a component in minutes and keeps an upgrade path. It never waits for a pull request to merge or a release to ship. There are four lanes. Pick one by what the product needs.
+
+| Lane                 | The product needs                                     | It does                                                   | It costs                                      |
+| -------------------- | ----------------------------------------------------- | --------------------------------------------------------- | --------------------------------------------- |
+| 1. Theme or override | a different colour, face, size or spacing             | sets knobs, passes `className`, writes product CSS        | nothing beyond the package                    |
+| 2. Compose           | a component the package lacks                         | builds it from package parts and `--os-*` tokens          | the product owns and tests it                 |
+| 3. Eject             | a package component that behaves or looks differently | copies its source with a stamp, changes the copy          | the copy drifts until the product runs `diff` |
+| 4. Upstream          | the change for every product                          | opens a pull request, installs its tarball by URL at once | review time, and none of the drift            |
+
+## Which lane
+
+```mermaid
+flowchart TD
+  Q1{"Does a knob, className or a product rule do it?"} -->|yes| L1["1. Theme or override"]
+  Q1 -->|no| Q2{"Does the package have this component?"}
+  Q2 -->|no| L2["2. Compose from parts and tokens"]
+  Q2 -->|yes| Q3{"Would other products want the change?"}
+  Q3 -->|yes| L4["4. Upstream: pull request, install its tarball now"]
+  Q3 -->|no| L3["3. Eject the component"]
+  L2 -.->|a second product builds it too| L4
+  L3 -.->|the change is wanted upstream| L4
+```
+
+Start at lane 1 and move down only when the lane above cannot do it. Each lane down costs more to keep.
+
+## Lane 1. Theme or override
+
+The product sets knobs in its theme file, passes `className` to a component, or writes CSS that matches `os-*` classes and data attributes. Every package rule sits in the `os` cascade layer, so an unlayered product rule wins without `!important`. See [Use it](../README.md#use-it).
+
+It costs nothing to keep. A class or token the product reads is in [`public-api.lock`](../public-api.lock), so a release that removes it is a breaking change.
+
+## Lane 2. Compose
+
+The product builds its own component from package components, the helpers the package exports and `--os-*` tokens. It looks native because it reads the same tokens and recipes as the package.
+
+It costs what any product component costs. The package gates do not check it. Move it upstream when a second product builds the same thing.
+
+## Lane 3. Eject
+
+The product copies one component's source into its own tree, then changes the copy. A manifest records the package version each copy came from. A second command shows what changed upstream since then, and a third merges it.
+
+```sh
+pnpm exec inizio-ui eject Button --to src/ui
+pnpm exec inizio-ui list
+pnpm exec inizio-ui diff Button
+pnpm exec inizio-ui upgrade Button
+```
+
+The rest of the product keeps using the package's own component. An ejected Button changes only the places that import the copy.
+
+### What it copies
+
+For React, eject copies `<Name>.tsx` and `<Name>.module.css`. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@inizio/ui`. The copy imports other package components from the package, not from other copies.
+
+With `--html`, eject copies what a plain HTML page runs. That is `<Name>.css`, the fixture as `<Name>.html`, and the component's behaviour script when it has one. The class names take the product's prefix. The rule is the build's rule with `os` replaced. Class `root` becomes `<prefix>-<name>` and class `x` becomes `<prefix>-<name>-x`. Set the prefix with `--prefix` on the first eject. It defaults to `app`. Classes of other package components, such as `os-icon`, stay as they are.
+
+Stories and gate rows are not copied. They run against the package's Storybook, which the product does not have.
+
+### The stamp
+
+The manifest is inizio-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering, the folder, and a hash of each file as written. A hash that no longer matches means the product changed the file.
+
+### Upgrading
+
+`diff` compares the stamped version of the component with the installed one. It shows only what changed upstream, so a product edit never shows up as an upstream change.
+
+`upgrade` runs a three-way merge per file, with the stamped version as the base. A clean merge advances the stamp. A conflict leaves `<<<<<<<` markers in the file and keeps the old stamp. Resolve the markers, then run `upgrade` again to advance the stamp.
+
+The stamped source comes from the installed package when the versions match. Otherwise it comes from a local cache that `eject` fills, then from the tarball the stamp names. Pass `--base <tarball>` to name it yourself.
+
+### What it costs
+
+An ejected component is the product's code. This package's gates do not prove it. Parity, contrast, density, keyboard and hit-area checks all run on the package's copy, not on yours. The copy drifts from upstream until the product runs `diff`. Run it whenever the package version changes.
+
+### Back to the package
+
+Delete the copy and import the package's component again when one of these holds.
+
+- `diff` shows that upstream now does what the copy was for.
+- The change went upstream through lane 4 and shipped.
+- The copy's change is small enough for a `className` or product rule.
+
+Remove the component's entry from inizio-ui.json when you delete the copy.
+
+## Lane 4. Upstream
+
+Open a pull request against this repository. Every pull request from a branch of this repository, and every commit on `main`, builds a tarball and attaches it to a prerelease. A product installs it by URL at once, with no token.
+
+```sh
+pnpm add https://github.com/IniZio/ui/releases/download/pr-42/inizio-ui-0.1.0-pr.42.1a2b3c4.tgz
+pnpm add https://github.com/IniZio/ui/releases/download/main/inizio-ui-0.1.0-main.1a2b3c4.tgz
+```
+
+The prerelease named `pr-<number>` or `main` lists the newest tarball first. Each tarball has its own version and file name, so a lockfile that pins one keeps working after the next push.
+
+A pull request from a fork gets no tarball. Its build runs without a write token, and the step that could publish it must not run a fork's code with one. A maintainer who wants a fork's tarball pushes the branch to this repository.
