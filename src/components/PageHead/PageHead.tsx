@@ -19,7 +19,7 @@ export type PageHeadProps = Omit<ComponentProps<'div'>, 'title' | 'children'> & 
   hideOnPhone?: boolean;
 };
 
-/** The 24px page title with a one-line subtitle on its baseline, an optional description under it, and the page actions on the right. */
+/** The page title, 18px or 22px in a serif title face, with a one-line subtitle on its baseline, an optional description under it, and the page actions on the right. */
 export function PageHead({
   title,
   titleRef,

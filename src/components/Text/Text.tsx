@@ -1,4 +1,4 @@
-import { createElement, type ComponentProps } from 'react';
+import { createElement, type ComponentProps, type ReactElement } from 'react';
 import { cx } from '../../cx';
 import s from './Text.module.css';
 
@@ -24,7 +24,7 @@ export function Text({
   truncate = false,
   className,
   ...rest
-}: TextProps) {
+}: TextProps): ReactElement {
   return createElement(as, {
     ...rest,
     className: cx(s.root, className),
