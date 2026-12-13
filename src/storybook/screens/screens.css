@@ -305,6 +305,13 @@
   margin-top: var(--os-space-4);
   padding: 0 var(--os-pad-pane) var(--os-space-2);
 }
+/* On a phone the ask block above holds nothing in flow: its page head hides and its composer docks
+   to the bottom. The tabs then start at the pane padding, with no band where the head was. */
+@media (width < 640px) {
+  .scr-ibar {
+    margin-top: 0;
+  }
+}
 .scr-empty {
   padding: var(--os-space-6) 0;
   text-align: center;
