@@ -6,6 +6,11 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
+### Added
+
+- `Menu` takes `className` and puts it on the popup after its own class, to place it, such as a max width. `MenuGroup` and `MenuRadioGroup` take `className` for the group element.
+- `MenuGroup` and `MenuRadioGroup` take a node as `label`, such as a span with a `title`. The label's text stays the group's accessible name.
+
 ### Fixed
 
 - `useMedia` returns false where `matchMedia` is absent, as on the server. A Menu with an `IconButton` trigger threw "matchMedia is not a function" in a jsdom test that stubs it.
