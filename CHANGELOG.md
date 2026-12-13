@@ -6,40 +6,30 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ## [Unreleased]
 
-### Fixed
-
-- Titles set their own colour, so a host rule on `h1` to `h6` cannot recolour them: `PageHead`, `Dialog`, `Sheet`, `Popover`, `EmptyState` and `ErrorState` titles read `--os-text`, and a `Text` heading (`as="h2"` to `"h4"`) keeps the colour it inherits. The guest-mode gate host now colours every heading.
-
 ### Added
 
 - `@iniz/ui/tokens.css`, `dist/tokens.css`: every `--os-*` token for light and dark and the `--k-*` knobs, in `:root` rules only, for a page that cannot load os.css, such as a sandboxed iframe.
 - `AppShell` takes `fill`. The main region then neither scrolls nor keeps `scrollbar-gutter: stable`, and its one child stretches to the pane, as an iframe viewer does. It sets `data-fill` on the frame.
-
-### Changed
-
-- Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.
-### Added
-
 - `Dialog` takes `initialFocus`, a ref to the element that takes focus when the dialog opens, such as the first field.
 - `ErrorState` takes `action`, a node shown in the action row after the retry button, or alone when there is no `onRetry`.
 - `Button` and `IconButton` render an `<a>` when given `href`, with `download`, `target`, `rel` and the other link attributes. The look, focus ring and knobs are the button's. A link that is `disabled` or `aria-disabled` drops its `href`, keeps `aria-disabled` and `role="link"`, and ignores presses.
-
-### Fixed
-
-- A key cap inside a `Button` is 12px, as the language says, not 11px.
-### Added
-
 - Glyphs `panel-right`, `git-pull-request-closed`, `code`, `map-pin`, `eye-off`, `layers`, `unlink`, `file-x` and `message-square-plus`, from Lucide.
 - `Textarea` takes `autoGrow` to grow with its text, and `maxRows` (1 to 12, default 8) to cap it. Past the cap it scrolls.
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
 - `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
 - `MenuRadioItem` takes `note`, a muted note after the label such as "Latest". It is apart from `value`, which the group reports, and it is part of the item's name.
 
+### Changed
+
+- Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.
+
 ### Fixed
 
+- Titles set their own colour, so a host rule on `h1` to `h6` cannot recolour them: `PageHead`, `Dialog`, `Sheet`, `Popover`, `EmptyState` and `ErrorState` titles read `--os-text`, and a `Text` heading (`as="h2"` to `"h4"`) keeps the colour it inherits. The guest-mode gate host now colours every heading.
+- A key cap inside a `Button` is 12px, as the language says, not 11px.
 - The `status-info` glyph is an i in a disc, as the design language says. It was a dashed ring.
 - `Field` lays out a 96px label column and a 12px gap, as the design language says. It was 150px and 16px.
-- `Field` stacks the label over the control when its own container is under 360px wide, not only inside a dialog. It is now a size container (`container-type: inline-size`), so it takes its width from its parent and cannot size to its content in a shrink-to-fit parent.
+- `Field` stacks the label over the control when its own container is under 360px wide, not only inside a dialog. It takes the full width its parent offers.
 
 ## [0.1.4] - 2026-12-13
 
