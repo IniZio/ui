@@ -8,13 +8,7 @@ Run `make storybook` to browse every component. The docs are in [docs/](docs/). 
 
 ## Install
 
-Install it by name from npm. This needs no token.
-
-```sh
-pnpm add @iniz/ui @base-ui/react react react-dom
-```
-
-Every release also attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token either. Replace `0.1.2` with the version you want.
+The package is not on npm yet, so `pnpm add @iniz/ui` finds nothing. Install the tarball that every [GitHub release](https://github.com/IniZio/ui/releases) attaches. It needs no token. Replace `0.1.4` with the version you want.
 
 ```sh
 pnpm add https://github.com/IniZio/ui/releases/download/v0.1.4/iniz-ui-0.1.4.tgz @base-ui/react react react-dom
@@ -73,6 +67,8 @@ import '@iniz/ui/fonts.css';
 import '@iniz/ui/base.css';
 import '@iniz/ui/os.css';
 ```
+
+The package owns the `--os-*` prefix. A product must not declare its own `--os-*` tokens. They would collide with the package's, or the package would overwrite them. Name the product's own properties otherwise, and set the package's look through `--k-*` knobs.
 
 A page that needs the tokens and no component rule, such as a sandboxed iframe that cannot load os.css, loads `@iniz/ui/tokens.css`. It declares every `--os-*` token for light and dark, and holds only `:root` rules.
 
