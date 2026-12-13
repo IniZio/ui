@@ -9,6 +9,8 @@ const add = button('Add filter');
 const mode: ByRole = { role: 'combobox', name: 'Match filters' };
 const wide: ByRole = { role: 'toolbar', name: 'Filters' };
 const narrow: ByRole = { role: 'toolbar', name: 'Filters, narrow' };
+const filterButton: ByRole = { role: 'button', name: 'Filter 4' };
+const done: ByRole = { role: 'button', name: 'Done' };
 
 export default {
   density: [
@@ -138,6 +140,26 @@ export default {
     {
       name: 'focus moves to the next chip',
       expect: { focused: author },
+    },
+  ],
+  phoneKeyboard: [
+    {
+      name: 'Enter on the Filter button opens the sheet',
+      do: [{ focus: filterButton }, { press: 'Enter' }],
+      expect: { shown: done },
+    },
+    {
+      name: 'a scrim tap closes the sheet',
+      do: [{ tap: 'scrim' }],
+      expect: { hidden: done },
+    },
+    {
+      name: 'the scrim tap clicks nothing under the sheet',
+      expect: { pointerClicks: 0 },
+    },
+    {
+      name: 'focus returns to the Filter button',
+      expect: { focused: filterButton },
     },
   ],
   guestExceptions: [

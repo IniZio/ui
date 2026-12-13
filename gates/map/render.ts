@@ -167,6 +167,8 @@ function expectOf(e: Expectation): string {
     return `${who(e.height.of)} is ${e.height.min ?? 0} to ${e.height.max ?? 'any'} px tall`;
   if ('submits' in e) return `the form has been submitted ${e.submits} time(s)`;
   if ('hash' in e) return `the address ends in ${e.hash}`;
+  if ('scrollsX' in e) return `${who(e.scrollsX)} scrolls sideways`;
+  if ('pointerClicks' in e) return `${e.pointerClicks} click(s) from a finger or mouse reached the page`;
   return `"${e.timedOut.name}" hides on its own after at least ${e.after} ms`;
 }
 

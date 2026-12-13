@@ -87,6 +87,7 @@ const BARS: readonly BarSpec[] = [
       { property: 'Priority', glyph: 'pr-3', operator: 'is', value: 'High' },
       { property: 'Label', glyph: 'tag', operator: 'is', value: 'flaky' },
       { property: 'Runner', glyph: 'bot', operator: 'equals', value: 'linux' },
+      { property: 'Owner', glyph: 'user', operator: 'is', value: 'sam' },
     ],
   },
 ];
