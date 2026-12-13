@@ -26,7 +26,9 @@ const titleColours = async (selector, html, host) => {
   await page.setContent(
     withStyles(`<html data-scheme="light"><head>${head}</head><body>${html}</body></html>`, css),
   );
-  return page.locator(selector).evaluateAll((els) => els.map((el) => getComputedStyle(el).color));
+  return page
+    .locator(selector)
+    .evaluateAll((els) => els.map((el) => el.ownerDocument.defaultView.getComputedStyle(el).color));
 };
 
 // Every heading its fixture renders: the four titles of the pilot issue, and the other library headings.
@@ -42,13 +44,13 @@ for (const component of [
 ]) {
   const selector = 'h1, h2, h3, h4, h5, h6';
   {
-  test(`${component}: a host colour rule on h1..h6 does not change the title colour`, async () => {
-    const html = await fixture(component);
-    const alone = await titleColours(selector, html, false);
-    const hosted = await titleColours(selector, html, true);
-    assert.ok(alone.length > 0, 'the fixture has a title');
-    assert.ok(!alone.includes('rgb(255, 0, 170)'));
-    assert.deepEqual(hosted, alone);
-  });
+    test(`${component}: a host colour rule on h1..h6 does not change the title colour`, async () => {
+      const html = await fixture(component);
+      const alone = await titleColours(selector, html, false);
+      const hosted = await titleColours(selector, html, true);
+      assert.ok(alone.length > 0, 'the fixture has a title');
+      assert.ok(!alone.includes('rgb(255, 0, 170)'));
+      assert.deepEqual(hosted, alone);
+    });
   }
 }

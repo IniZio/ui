@@ -29,14 +29,17 @@ after(() => browser?.close());
 
 const load = (props) =>
   page.setContent(
-    withStyles(`<html data-scheme="light"><body style="margin:0">${shell(props)}</body></html>`, css),
+    withStyles(
+      `<html data-scheme="light"><body style="margin:0">${shell(props)}</body></html>`,
+      css,
+    ),
   );
 
 const measure = () =>
   page.locator('main').evaluate((main) => {
     const frame = main.querySelector('iframe').getBoundingClientRect();
     const pane = main.getBoundingClientRect();
-    const style = getComputedStyle(main);
+    const style = main.ownerDocument.defaultView.getComputedStyle(main);
     return {
       pane: { width: pane.width, height: pane.height },
       frame: { width: frame.width, height: frame.height },

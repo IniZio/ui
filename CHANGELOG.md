@@ -12,6 +12,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 
 ### Added
 
+- `@iniz/ui/tokens.css`, `dist/tokens.css`: every `--os-*` token for light and dark and the `--k-*` knobs, in `:root` rules only, for a page that cannot load os.css, such as a sandboxed iframe.
 - `AppShell` takes `fill`. The main region then neither scrolls nor keeps `scrollbar-gutter: stable`, and its one child stretches to the pane, as an iframe viewer does. It sets `data-fill` on the frame.
 
 ### Changed

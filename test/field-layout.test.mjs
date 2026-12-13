@@ -26,17 +26,19 @@ before(async () => {
 after(() => browser?.close());
 
 const boxes = (host, kind) =>
-  page.locator(`#${host} .os-field${kind === 'group' ? '[data-group]' : ':not([data-group])'}`).evaluate((root) => {
-    const rect = (el) => el.getBoundingClientRect();
-    const label = rect(root.querySelector('.os-field-label'));
-    const control = rect(root.querySelector('.os-input, .os-field-group'));
-    const help = rect(root.querySelector('.os-field-help'));
-    return {
-      label: { left: label.left, right: label.right, bottom: label.bottom, width: label.width },
-      control: { left: control.left, top: control.top, width: control.width },
-      help: { left: help.left },
-    };
-  });
+  page
+    .locator(`#${host} .os-field${kind === 'group' ? '[data-group]' : ':not([data-group])'}`)
+    .evaluate((root) => {
+      const rect = (el) => el.getBoundingClientRect();
+      const label = rect(root.querySelector('.os-field-label'));
+      const control = rect(root.querySelector('.os-input, .os-field-group'));
+      const help = rect(root.querySelector('.os-field-help'));
+      return {
+        label: { left: label.left, right: label.right, bottom: label.bottom, width: label.width },
+        control: { left: control.left, top: control.top, width: control.width },
+        help: { left: help.left },
+      };
+    });
 
 for (const kind of ['field', 'group']) {
   test(`${kind}: a wide container puts a 96px label beside the control, 12px apart`, async () => {

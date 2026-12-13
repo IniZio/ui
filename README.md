@@ -74,6 +74,12 @@ import '@iniz/ui/base.css';
 import '@iniz/ui/os.css';
 ```
 
+A page that needs the tokens and no component rule, such as a sandboxed iframe that cannot load os.css, loads `@iniz/ui/tokens.css`. It declares every `--os-*` token for light and dark, and holds only `:root` rules.
+
+```html
+<link rel="stylesheet" href="/static/os/tokens.css" />
+```
+
 Plain HTML products load the same files and use the `os-*` class names directly.
 
 ```html
