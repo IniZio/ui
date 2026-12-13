@@ -4,9 +4,9 @@
    A utility class from parts.css, such as os-hit, does not make an element a package element: it
    goes on a product element and must not restyle it. */
 @layer os.tokens {
-  :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)),
-  :where(:is([class^='os-'], [class*=' os-']):not(.os-hit))::before,
-  :where(:is([class^='os-'], [class*=' os-']):not(.os-hit))::after {
+  :where(:is([class^='os-'], [class*=' os-'], .os-scope):not(.os-hit)),
+  :where(:is([class^='os-'], [class*=' os-'], .os-scope):not(.os-hit))::before,
+  :where(:is([class^='os-'], [class*=' os-'], .os-scope):not(.os-hit))::after {
     box-sizing: border-box;
   }
   :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)):where(
