@@ -1,3 +1,4 @@
 @layer os.base, os.tokens, os.components;
 @import './tokens.css';
 @import './scope.css';
+@import './parts.css';

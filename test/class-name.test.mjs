@@ -128,7 +128,7 @@ const EXCEPTIONS = {
 };
 
 const exported = Object.keys(design)
-  .filter((name) => /^[A-Z]/.test(name))
+  .filter((name) => /^[A-Z]/.test(name) && design[name] instanceof Function)
   .sort();
 
 /** The opening tags of a markup string, in document order. */

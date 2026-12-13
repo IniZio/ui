@@ -57,3 +57,4 @@ export * from './components/Tooltip';
 export * from './components/TopBar';
 export * from './components/VisuallyHidden';
 export * from './components/WorkspaceSwitcher';
+export * from './parts';

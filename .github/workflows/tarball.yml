@@ -1,0 +1,51 @@
+name: Tarball
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: package.json
+
+      - run: corepack enable
+      - run: make setup
+      - run: make build
+
+      - name: Pack with a version for this commit
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          base="$(node -p "require('./package.json').version")"
+          if [ -n "$PR" ]; then
+            version="$base-pr.$PR.g${SHA:0:7}"
+          else
+            version="$base-main.g${SHA:0:7}"
+          fi
+          npm pkg set version="$version"
+          pnpm pack --pack-destination pack
+          test -f "pack/inizio-ui-$version.tgz"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: tarball
+          path: pack/*.tgz
+          if-no-files-found: error
+          retention-days: 7

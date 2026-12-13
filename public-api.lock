@@ -83,6 +83,7 @@ os-group-header-label
 os-group-header-name
 os-group-header-row
 os-group-header-toggle
+os-hit
 os-icon
 os-icon-button
 os-input
