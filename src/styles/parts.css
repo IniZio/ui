@@ -1,0 +1,21 @@
+/* Utility classes for a product's own components built from package parts. See docs/extending.md.
+   An element that carries one is a package element to scope.css, so it takes border-box, the focus
+   ring, and the package type when it is outermost. */
+@layer os.components {
+  /* Under a coarse pointer the element takes taps in a 44px square around its centre, as every
+     package target does. */
+  @media (pointer: coarse) {
+    .os-hit {
+      position: relative;
+    }
+    .os-hit::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+}
