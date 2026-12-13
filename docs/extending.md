@@ -52,29 +52,65 @@ pnpm exec iniz-ui upgrade Button
 
 The rest of the product keeps using the package's own component. An ejected Button changes only the places that import the copy.
 
+### What the copy does not get
+
+Read this before you eject.
+
+- The package's gates. Parity, contrast, density, keyboard, hit-area and accessibility checks run on the package's component, not on the copy.
+- Fixes that land upstream after the stamp. The copy gets them only when the product runs `upgrade`.
+- Stories and gate rows. They run in the package's Storybook, which the product does not have.
+- A product rule that wins over the copy. The copy's rules stay in the `os.components` layer, as the package's do, so an unlayered product rule beats them.
+
+The copy does keep the package element defaults. These are border-box, the focus ring and the package type on the outermost element. See [What it copies](#what-it-copies).
+
 ### What it copies
 
 For React, eject copies `<Name>.tsx` and `<Name>.module.css`. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@iniz/ui`. The copy imports other package components from the package, not from other copies.
 
-With `--html`, eject copies what a plain HTML page runs. That is `<Name>.css`, the fixture as `<Name>.html`, and the component's behaviour script when it has one. The class names take the product's prefix. The rule is the build's rule with `os` replaced. Class `root` becomes `<prefix>-<name>` and class `x` becomes `<prefix>-<name>-x`. Set the prefix with `--prefix` on the first eject. It defaults to `app`. Classes of other package components, such as `os-icon`, stay as they are.
+The package element defaults in [`scope.css`](../src/styles/scope.css) match elements with an `os-*` class, and a scoped name is not one. So eject starts the copied module with one rule per class, `composes: os-scope from global`. Every element of the copy then also carries `os-scope`, a public class with no rules of its own. Without it, the copy takes box-sizing and the focus ring from whatever the product's CSS sets. Vite, webpack's css-loader and Lightning CSS all support `composes` from global. Keep those rules when you edit the copy.
 
-Stories and gate rows are not copied. They run against the package's Storybook, which the product does not have.
+When the product has Prettier, eject formats the copy with it and the product's config. The first commit of the copy then has no formatting noise.
+
+With `--html`, eject copies what a plain HTML page runs. That is `<Name>.css`, the fixture as `<Name>.html`, and the component's behaviour script when it has one. The class names take the product's prefix. The rule is the build's rule with `os` replaced. Class `root` becomes `<prefix>-<name>` and class `x` becomes `<prefix>-<name>-x`. Set the prefix with `--prefix` on the first eject. It defaults to `app`. Classes of other package components, such as `os-icon`, stay as they are. A class attribute in the markup that names the component's root and no `os-*` class also gains `os-scope`, for the element defaults. An element that a behaviour script creates does not.
 
 ### The stamp
 
-The manifest is iniz-ui.json, beside the product's package.json. Commit it. For each ejected component it holds the package version, the rendering and the folder. It also holds a hash of each file as that version of the package wrote it. A file whose hash no longer matches carries a product change.
+The manifest is iniz-ui.json. Commit it. For each ejected component it holds the package version, the rendering and the folder. It also holds a hash of each file as that version of the package wrote it. A file whose hash no longer matches carries a product change.
+
+When the product's package.json installs the package from an `http(s)` URL, the entry also records that URL as `source`. It never records a local path. A registry install or a local tarball records the version alone, which is enough to find the release on any machine.
+
+Every command finds the manifest the same way. It looks in the folder it runs in, then in each folder above, up to the repository root, and the first iniz-ui.json wins. So it works from any folder inside the product, and from a nested package such as an `e2e` folder. When there is none, `eject` creates it beside the nearest package.json. `list`, `diff` and `upgrade` exit with status 2 and say which folders they searched. They also name any iniz-ui.json up to four levels below. From a monorepo root, run the command in the package that ejected, or pass `--cwd`.
+
+```sh
+pnpm exec iniz-ui list --cwd packages/app
+```
 
 ### Upgrading
 
 `diff` compares the stamped version of the component with the installed one. It shows only what changed upstream, so a product edit never shows up as an upstream change.
 
-`upgrade` runs a three-way merge per file, with the stamped version as the base. A clean merge advances the stamp. A conflict leaves `<<<<<<<` markers in the file and keeps the old stamp. Resolve the markers, then run `upgrade` again to advance the stamp.
+`upgrade` runs a three-way merge per file, with the stamped version as the base. A clean merge advances the stamp. A conflict leaves markers in the file and keeps the old stamp. The markers show three sections. Yours comes first, then the stamped version after `|||||||`, then the installed version. Resolve the markers, then run `upgrade` again to advance the stamp.
 
-The stamped source comes from the installed package when the versions match. Otherwise it comes from a local cache that `eject` fills, then from the tarball the stamp names. Pass `--base <tarball>` to name it yourself.
+When the product has Prettier, the merge first formats the stamped and the installed versions with it. A copy the product reformatted, such as with another quote style, then conflicts only where both sides really changed.
+
+`upgrade` refuses to merge when the installed package is older than the stamp. That happens when the lockfile is behind iniz-ui.json, for example after a pull that updated the manifest but not the install. Merging then would revert the upstream changes. It names both versions, changes nothing and exits with status 2. Install the stamped version or newer, then run it again. `diff` says the same and exits with status 1, and `list` shows `older than the stamp`. Versions compare as semver, so `1.0.0-rc.2` is older than `1.0.0-rc.10`, and both are older than `1.0.0`. Two build tarballs of one release, such as `0.1.2-pr.42.g1a2b3c4` and `0.1.2-main.g5d6e7f8`, name a branch and a commit, not an order. `upgrade` says it cannot tell which is newer and merges.
+
+The stamped source comes from the installed package when the versions match. Otherwise iniz-ui tries these places in order:
+
+1. The local cache, which `eject` and `upgrade` fill. This is how a local tarball keeps working.
+2. The URL in `source`, when the manifest has one.
+3. The tarball on the version's GitHub release.
+4. The npm registry, for a version with no prerelease tag.
+
+When none has it, the message names the version, each place it tried and why that place failed. Pass `--base <tarball or URL>` to name the source yourself, such as the tarball a teammate installed from. iniz-ui checks that it holds the stamped version.
 
 ### What it costs
 
 An ejected component is the product's code. This package's gates do not prove it. Parity, contrast, density, keyboard and hit-area checks all run on the package's copy, not on yours. The copy drifts from upstream until the product runs `diff`. Run it whenever the package version changes.
+
+### Blocking a Switch while busy
+
+Switch has no `busy` or `readOnly` prop, and `readOnly` does not stop a checkbox from toggling. Do not copy Button's way of ignoring presses. Calling `preventDefault` in a checkbox's `onClick` puts the box back. But React still calls `onChange` with the new value, so the state and the box disagree. Keep `checked` controlled and return early from `onChange` while the action runs. React then puts the box back, and focus stays on it.
 
 ### Back to the package
 
@@ -107,6 +143,7 @@ A product builds its own component from these, and an ejected copy imports them.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | `os-hit`                                                                                                                                                                          | Under a coarse pointer, a 44px square tap area around the element, as every package target has.                                                                | class  |
 | any `os-*` class on an element                                                                                                                                                    | The package element defaults from [`scope.css`](../src/styles/scope.css). These are border-box, the focus ring, and the package type on the outermost element. | rule   |
+| `os-scope`                                                                                                                                                                        | The same element defaults with no component rules, for an element that is not a package element. Every element of an ejected React copy carries it.            | class  |
 | `--os-control`, `--os-control-light`, `--os-control-light-hover`, `--os-control-light-pressed`, `--os-shadow-control`, `--os-shadow-control-hover`, `--os-shadow-control-pressed` | The raised texture of a button.                                                                                                                                | tokens |
 | `--os-well`, `--os-shadow-well`                                                                                                                                                   | The recessed texture of a segmented well.                                                                                                                      | tokens |
 | `--os-raised`, `--os-shadow-pane`, `--os-radius-pane`                                                                                                                             | A raised pane, as for a card.                                                                                                                                  | tokens |
