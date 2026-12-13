@@ -15,6 +15,8 @@ export type PageHeadProps = Omit<ComponentProps<'div'>, 'title' | 'children'> & 
   actions?: ReactNode;
   /** start sets the title at the left. center sets it in the middle, for a greeting. */
   align?: 'start' | 'center';
+  /** Hides the head below 640px wide, where the app bar already names the page. The title stays in the accessibility tree. */
+  hideOnPhone?: boolean;
 };
 
 /** The 24px page title with a one-line subtitle on its baseline, an optional description under it, and the page actions on the right. */
@@ -25,6 +27,7 @@ export function PageHead({
   description,
   actions,
   align = 'start',
+  hideOnPhone = false,
   className,
   ...rest
 }: PageHeadProps) {
@@ -33,6 +36,7 @@ export function PageHead({
       {...rest}
       className={cx(s.root, className)}
       data-align={align === 'center' ? 'center' : undefined}
+      data-phone={hideOnPhone ? 'hidden' : undefined}
     >
       <div>
         <h1 ref={titleRef} tabIndex={-1} className={s.title}>

@@ -86,6 +86,7 @@ export const AllVariants: Story = {
         }
         data-example="long"
       />
+      <PageHead {...args} title="Inbox" subtitle={undefined} hideOnPhone />
     </div>
   ),
   parameters: { controls: { disable: true } },

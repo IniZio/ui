@@ -100,5 +100,17 @@
     .start {
       flex-wrap: wrap;
     }
+    .root[data-dock] {
+      position: fixed;
+      inset-inline: calc(var(--os-space-3) + var(--os-safe-left))
+        calc(var(--os-space-3) + var(--os-safe-right));
+      bottom: calc(var(--os-space-2) + var(--os-safe-bottom));
+      z-index: var(--os-z-sticky);
+      background: linear-gradient(var(--os-field), var(--os-field)), var(--os-raised);
+      box-shadow: var(--os-shadow-float);
+    }
+    .root[data-dock]:is(:focus-visible, :has(.input:focus-visible)) {
+      box-shadow: var(--os-shadow-focus);
+    }
   }
 }

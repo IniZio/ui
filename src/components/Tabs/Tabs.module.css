@@ -130,6 +130,16 @@
   /* Below 640px wide a row of tabs that does not fit scrolls sideways under a finger, with no bar and
      no fade at its edge. A list marked fill="narrow" spans its container here and not on a wide screen. */
   @media (width < 640px) {
+    .list {
+      box-sizing: border-box;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .root:not([data-variant='segmented']) .list {
+      margin-block: calc((var(--os-h-control) - var(--os-hit)) / 2);
+      padding-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
+    }
     .root[data-fill='narrow'] {
       width: 100%;
     }
@@ -140,16 +150,6 @@
     .root[data-fill='narrow'] .tab {
       flex: 1 1 0;
       justify-content: center;
-    }
-    .list {
-      box-sizing: border-box;
-      max-width: 100%;
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .root:not([data-variant='segmented']) .list {
-      margin-block: calc((var(--os-h-control) - var(--os-hit)) / 2);
-      padding-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
     }
   }
 }

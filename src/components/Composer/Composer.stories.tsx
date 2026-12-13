@@ -106,6 +106,14 @@ export const AllVariants: Story = {
       />
       <Composer
         {...args}
+        label="Message, docked"
+        hint={false}
+        dock
+        start={<Button variant="quiet">Attach</Button>}
+        end={<Button variant="primary">Send</Button>}
+      />
+      <Composer
+        {...args}
         label="Message, disabled"
         hint={false}
         disabled

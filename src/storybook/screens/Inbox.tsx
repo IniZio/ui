@@ -128,11 +128,12 @@ export function InboxScreen({ overlay }: InboxScreenProps) {
     >
       <div className="scr-inbox">
         <div className="scr-ask">
-          <PageHead title="Good afternoon, Sam" />
+          <PageHead title="Good afternoon, Sam" hideOnPhone />
           <Composer
             label="Ask for a review, a fix or a run"
             placeholder="Ask for a review, a fix or a run"
             hint
+            dock
             value={prompt}
             onChange={(event) => setPrompt(event.currentTarget.value)}
             start={

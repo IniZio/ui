@@ -199,11 +199,14 @@ os-sidebar-text
 os-sidebar-toggle
 os-skeleton
 os-split-view
+os-split-view-block
 os-split-view-body
 os-split-view-head
 os-split-view-main
 os-split-view-side
+os-split-view-summary
 os-split-view-tabs
+os-split-view-toggle
 os-stat
 os-stat-delta
 os-stat-figure

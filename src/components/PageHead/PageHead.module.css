@@ -74,4 +74,19 @@
     margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
   }
+
+  /* Below 640px wide a head marked hideOnPhone gives up its place: the app bar already names the page.
+     The title stays in the accessibility tree. */
+  @media (width < 640px) {
+    .root[data-phone='hidden'] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+  }
 }

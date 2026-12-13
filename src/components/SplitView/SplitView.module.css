@@ -117,12 +117,6 @@
       position: static;
       display: none;
     }
-    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .body {
-      display: none;
-    }
-    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .side {
-      display: block;
-    }
 
     /* With phone="collapse" the column and the pane are one flow under the head: the summary chips, the
        pane's button and its block, shut at first, then the body. The column gives its children to the
@@ -158,11 +152,17 @@
     .root[data-phone='collapse'] .toggle {
       display: flex;
     }
+    .root[data-phone='collapse'] .block {
+      padding-top: var(--os-space-3);
+    }
     .root[data-phone='collapse'] .side:has(> .toggle[aria-expanded='false']) > .block {
       display: none;
     }
-    .root[data-phone='collapse'] .block {
-      padding-top: var(--os-space-3);
+    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .body {
+      display: none;
+    }
+    .root:has(.tabs [role='tab']:nth-child(2 of [role='tab'])[aria-selected='true']) .side {
+      display: block;
     }
   }
 }
