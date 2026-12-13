@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 
@@ -13,9 +14,12 @@ const ROWS = [
   ['selected-interactive', 'aria-selected="true" data-selected="" data-interactive=""'],
   ['disabled-interactive', 'aria-disabled="true" data-disabled="" data-interactive=""'],
 ];
-const markup = `<html data-scheme="light"><body><table class="os-table"><tbody>${ROWS.map(
-  ([id, attrs]) => `<tr id="${id}" ${attrs}><td>${id}</td><td>x</td></tr>`,
-).join('')}</tbody></table></body></html>`;
+const markup = withStyles(
+  `<html data-scheme="light"><body><table class="os-table"><tbody>${ROWS.map(
+    ([id, attrs]) => `<tr id="${id}" ${attrs}><td>${id}</td><td>x</td></tr>`,
+  ).join('')}</tbody></table></body></html>`,
+  css,
+);
 
 let browser;
 let page;
@@ -23,7 +27,6 @@ before(async () => {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   page = await browser.newPage({ reducedMotion: 'reduce' });
   await page.setContent(markup);
-  await page.addStyleTag({ content: css });
 });
 after(() => browser?.close());
 

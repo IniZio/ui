@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const fixture = await readFile(
@@ -16,9 +17,8 @@ before(async () => {
   browser = await chromium.launch({ channel: 'chrome', headless: true });
   page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
   await page.setContent(
-    `<html data-scheme="light"><body style="margin:0">${fixture}</body></html>`,
+    withStyles(`<html data-scheme="light"><body style="margin:0">${fixture}</body></html>`, css),
   );
-  await page.addStyleTag({ content: css });
 });
 after(() => browser?.close());
 

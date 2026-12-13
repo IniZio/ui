@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 
@@ -57,9 +58,11 @@ const open = async (viewport, touch) => {
   const context = await browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
   const page = await context.newPage();
   await page.setContent(
-    `<html data-scheme="light"><head><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:40px 0">${BODY}</body></html>`,
+    withStyles(
+      `<html data-scheme="light"><head><meta name="viewport" content="width=device-width"></head><body style="margin:0;padding:40px 0">${BODY}</body></html>`,
+      css,
+    ),
   );
-  await page.addStyleTag({ content: css });
   return page;
 };
 let phone;
