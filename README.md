@@ -8,17 +8,23 @@ Run `make storybook` to browse every component. The docs are in [docs/](docs/). 
 
 ## Install
 
-The package publishes to GitHub Packages. Point the `@inizio` scope at it in the product's `.npmrc`.
+Every release attaches the package tarball to its [GitHub release](https://github.com/IniZio/ui/releases). Install it by URL. This needs no token. Replace `0.1.0` with the version you want.
+
+```sh
+pnpm add https://github.com/IniZio/ui/releases/download/v0.1.0/inizio-ui-0.1.0.tgz @base-ui/react react react-dom
+```
+
+A release also publishes to npm when the repository holds an `NPM_TOKEN` secret. Once a version is there, install it by name. This needs no token either.
+
+```sh
+pnpm add @inizio/ui @base-ui/react react react-dom
+```
+
+Every release publishes to GitHub Packages too. That registry asks for a token with `read:packages`, even for a public package. Point the `@inizio` scope at it in the product's `.npmrc`, then install by name as above.
 
 ```ini
 @inizio:registry=https://npm.pkg.github.com
 //npm.pkg.github.com/:_authToken=${GITHUB_TOKEN}
-```
-
-GitHub Packages asks for a token with `read:packages`, even for a public package. Then install the package with its peers.
-
-```sh
-pnpm add @inizio/ui @base-ui/react react react-dom
 ```
 
 ## Quick start
