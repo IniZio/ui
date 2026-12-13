@@ -10,9 +10,9 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 async function partRows() {
   const doc = await readFile(root + 'docs/extending.md', 'utf8');
   const section = doc.split('## Parts for composing')[1];
-  return [...section.matchAll(/^\| (.+?) +\| .+? \| (\w+) +\|$/gm)]
-    .map(([, names, kind]) => ({ names: [...names.matchAll(/`([^`]+)`/g)].map((m) => m[1]), kind }))
-    .filter((row) => row.kind !== 'Kind');
+  return [...section.matchAll(/^\| (.+?) +\| .+? \| (\w+) +\|$/gm)].flatMap(([, names, kind]) =>
+    kind === 'Kind' ? [] : [{ names: [...names.matchAll(/`([^`]+)`/g)].map((m) => m[1]), kind }],
+  );
 }
 
 test('every export the parts table names is a runtime export of the package', async () => {
