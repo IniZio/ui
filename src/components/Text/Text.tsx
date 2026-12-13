@@ -13,6 +13,8 @@ export type TextProps = ComponentProps<'span'> & {
   weight?: 'normal' | 'strong' | 'head';
   /** Cuts a line that does not fit with an ellipsis. A span needs a parent that gives it a width. */
   truncate?: boolean;
+  /** normal breaks lines at spaces. anywhere also breaks inside a long unbroken value, such as a hash, a path or a URL, so it wraps in its box instead of running past it. Truncate wins over it. */
+  wrap?: 'normal' | 'anywhere';
 };
 
 /** Text with a tone, size and weight from the design language, so product code never writes a colour or a font size. */
@@ -22,6 +24,7 @@ export function Text({
   size = 'body',
   weight = 'normal',
   truncate = false,
+  wrap = 'normal',
   className,
   ...rest
 }: TextProps): ReactElement {
@@ -32,5 +35,6 @@ export function Text({
     'data-size': size,
     'data-weight': weight,
     'data-truncate': truncate ? '' : undefined,
+    'data-wrap': wrap === 'anywhere' ? wrap : undefined,
   });
 }

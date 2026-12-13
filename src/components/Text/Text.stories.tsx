@@ -15,6 +15,7 @@ const meta = {
     size: 'body',
     weight: 'normal',
     truncate: false,
+    wrap: 'normal',
   },
   argTypes: {
     children: { control: 'text' },
@@ -23,6 +24,7 @@ const meta = {
     size: { control: 'inline-radio', options: SIZES },
     weight: { control: 'inline-radio', options: ['normal', 'strong'] },
     truncate: { control: 'boolean' },
+    wrap: { control: 'inline-radio', options: ['normal', 'anywhere'] },
   },
 } satisfies Meta<typeof Text>;
 
@@ -32,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every tone at both sizes in normal and strong weight, then a long block that is cut at the end of its line. */
+/** Every tone at both sizes in normal and strong weight, then a long block that is cut at the end of its line, and a long value that wraps anywhere. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-text">
@@ -51,6 +53,11 @@ export const AllVariants: Story = {
       <Text as="p" tone="muted" truncate>
         Needs a decision on the shipping fee, and whether gift cards are refunded as cash, before
         the refund can go out.
+      </Text>
+      <span />
+      <span>wrap anywhere</span>
+      <Text as="p" tone="muted" wrap="anywhere">
+        4f2a9c1e7b3d5a60c8e1f9d2b4a7c3e5f0a8d6b1c9e2f4a7d3b5c8e0f1a2b3c4
       </Text>
       <span />
       <span>code</span>

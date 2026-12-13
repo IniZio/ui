@@ -37,6 +37,10 @@
     font-size: var(--os-text-small);
     line-height: inherit;
   }
+  .root[data-wrap='anywhere'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .root[data-truncate] {
     display: block;
     max-width: 100%;
