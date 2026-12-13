@@ -1,6 +1,7 @@
 /* Utility classes for a product's own components built from package parts. See docs/extending.md.
-   An element that carries one is a package element to scope.css, so it takes border-box, the focus
-   ring, and the package type when it is outermost. */
+   A utility only adds what it names. scope.css leaves an element that carries one alone, so it keeps
+   the product's colour, type, decoration and focus ring. Put it on a product element; a package
+   element already has its tap area. */
 @layer os.components {
   /* Under a coarse pointer the element takes taps in a 44px square around its centre, as every
      package target does. */
