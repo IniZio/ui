@@ -1,6 +1,7 @@
 {
   "name": "@inizio/ui",
   "version": "0.1.0",
+  "license": "MIT",
   "type": "module",
   "description": "One stylesheet and a typed React layer for several products.",
   "packageManager": "pnpm@10.29.2",
