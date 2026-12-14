@@ -69,10 +69,10 @@ export default {
     },
     {
       name: 'Sidebar branch link',
-      selector: '.os-sidebar[data-full] .os-sidebar-branch > .os-sidebar-link',
+      selector: '.os-sidebar[data-full] .os-sidebar-branch:not(.os-sidebar-nest *) > .os-sidebar-link',
       height: 28,
-      padding: { left: 6, right: 26 },
-      coarse: { height: 40, padding: { left: 6, right: 38 } },
+      padding: { left: 20, right: 6 },
+      coarse: { height: 40, padding: { left: 24, right: 6 } },
     },
     {
       name: 'Sidebar nested link',

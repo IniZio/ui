@@ -33,7 +33,7 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> & {
   unread?: boolean;
 } & DataAttributes;
 
-/** A link. With links of its own, such as a project's folders, it is a branch: a chevron button after it shows and hides them without following the link, and each level indents so a child's glyph sits under its parent's label. The rail shows the top level only. */
+/** A link. With links of its own, such as a project's folders, it is a branch: a chevron button at the start of its row, where a group heading's chevron is, shows and hides them without following the link, and each level indents so a child's glyph sits under its parent's label. The rail shows the top level only. */
 export type SidebarLink =
   | (LinkBase & { links?: undefined })
   | (LinkBase & {

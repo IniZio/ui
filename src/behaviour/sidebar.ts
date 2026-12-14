@@ -1,6 +1,6 @@
 import type { Behaviour } from './behaviour';
 
-const TOGGLE = '.os-sidebar-toggle';
+const TOGGLE = '.os-sidebar-toggle, .os-sidebar-disclosure';
 const NAMED = '.os-sidebar-link, .os-sidebar-label, .os-sidebar-toggle';
 
 /** The title this module set on each row, so one the page set itself is never touched. */
@@ -24,8 +24,8 @@ function titleWhenCut(row: HTMLElement, text: HTMLElement) {
 }
 
 /**
- * A press on a sidebar group's heading flips aria-expanded and hides or shows the list it controls.
- * aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
+ * A press on a sidebar group's heading, or on a branch's chevron, flips aria-expanded and hides or
+ * shows the list it controls. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
  */
 export const sidebar: Behaviour = {
   click(event) {
