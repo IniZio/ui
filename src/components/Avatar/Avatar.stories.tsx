@@ -50,7 +50,7 @@ export const Default: Story = {};
 /** Every size, with initials from one, two and three word names, accents and an explicit override, an agent beside them, a row of corner badges and a row of person hues. No interactive states. */
 export const AllVariants: Story = {
   render: () => (
-    <div className="specimen-grid">
+    <div className="specimen-grid" data-cols="7">
       <span />
       {PEOPLE.map(({ label }) => (
         <span key={label}>{label}</span>
@@ -69,12 +69,14 @@ export const AllVariants: Story = {
           <Avatar name="Priya Nair" size="md" badge={{ glyph, label: text, ...badge }} />
         </span>
       ))}
+      <span />
       <span>hue</span>
       {HUES.map((hue) => (
         <span key={hue} className="specimen-cell">
           <Avatar name="Priya Nair" size="md" hue={hue} />
         </span>
       ))}
+      <span />
       <span>teal</span>
       <span className="specimen-cell">
         <Avatar
