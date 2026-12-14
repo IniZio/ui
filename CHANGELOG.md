@@ -18,9 +18,12 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
 - `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
 - `MenuRadioItem` takes `note`, a muted note after the label such as "Latest". It is apart from `value`, which the group reports, and it is part of the item's name.
+- A `Sidebar` link takes `links`, the links under it, such as a project's folders, to any depth. A chevron button after the link (`os-sidebar-disclosure`, `aria-expanded`) shows and hides them without following the link, as the WAI disclosure pattern does. `expanded` with `onExpandedChange` holds the state; `defaultExpanded` defaults to open when a link under it is current; `toggleLabel` names the chevron. Each level (`os-sidebar-nest`) indents so a child's glyph sits under its parent's label. The rail shows the top level only.
+- `ListItem` takes `current` (`true`, `"page"`, `"step"` or `"location"`), which renders `aria-current` on the row. A row with `aria-current` or `aria-selected="true"` takes the soft selection fill, `--os-selected`, stepping to `--os-selected-hover` and `--os-selected-pressed` on a link or button row.
 
 ### Changed
 
+- `ListItem` puts `data-*` attributes (but `data-state`) and event handlers on the item, the `listitem` that also holds the row's actions, so a hook or a handler such as `onContextMenu` covers the whole row. They went to the inner row before. Other attributes still go to the row.
 - Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.
 
 ### Fixed
