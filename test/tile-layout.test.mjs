@@ -162,3 +162,66 @@ test("the frame's corner runs concentric with the tile's", async () => {
   const p = await parts('rest');
   assert.equal(p.frameRadius + p.padding, p.radius);
 });
+
+// A phone shows two tiles a row, as Finder and Files do, not one near-empty frame per row. The grid
+// holds its minimum tile width on a wide container and gives way to two columns on a narrow one.
+
+const many = (label, density) =>
+  h(
+    TileGrid,
+    { 'data-case': label, density },
+    ...Array.from({ length: 6 }, (_, i) =>
+      h(Tile, { key: i, thumbnail: h(Icon, { name: 'file-text' }), name: `Item ${i}`, meta: 'v1' }),
+    ),
+  );
+const gridMarkup = renderToStaticMarkup(
+  h(
+    'body',
+    { style: { margin: 0 } },
+    h(
+      'div',
+      { 'data-case': 'wide', style: { width: '900px' } },
+      many('wide-default'),
+      many('wide-compact', 'compact'),
+    ),
+    h(
+      'div',
+      { 'data-case': 'phone', style: { padding: '0 16px' } },
+      many('phone-default'),
+      many('phone-compact', 'compact'),
+    ),
+  ),
+);
+
+/** Columns and tile widths of one grid at a viewport width. */
+const columns = async (viewport, grid) => {
+  const context = await browser.newContext({ viewport: { width: viewport, height: 900 } });
+  try {
+    const p = await context.newPage();
+    await p.setContent(
+      withStyles(`<!doctype html><html data-scheme="light">${gridMarkup}</html>`, css),
+    );
+    return await p.locator(`[data-case="${grid}"]`).evaluate((el) => ({
+      columns: globalThis.getComputedStyle(el).gridTemplateColumns.split(' ').length,
+      tile: el.firstElementChild.getBoundingClientRect().width,
+    }));
+  } finally {
+    await context.close();
+  }
+};
+
+test('a 390px phone shows two tiles a row, however dense', async () => {
+  const [def, compact] = [await columns(390, 'phone-default'), await columns(390, 'phone-compact')];
+  assert.equal(def.columns, 2, 'default columns at 390');
+  assert.ok(
+    compact.columns >= 2 && compact.columns <= 3,
+    `compact columns at 390: ${compact.columns}`,
+  );
+  assert.ok(def.tile < 200, `default tile at 390 is ${def.tile}px wide`);
+});
+
+test('a wide grid keeps its minimum tile width', async () => {
+  const [def, compact] = [await columns(1280, 'wide-default'), await columns(1280, 'wide-compact')];
+  assert.equal(def.columns, 4, 'default columns at 1280');
+  assert.equal(compact.columns, 5, 'compact columns at 1280');
+});
