@@ -293,6 +293,47 @@ describe('React', () => {
     assert.deepEqual(await paint(row), current);
     await page.mouse.move(1200, 880);
   });
+
+  test('a click on a branch label selects it and toggles it', async () => {
+    await calls();
+    const was = await item('docs').getAttribute('aria-expanded');
+    await item('docs').locator(':scope > .os-tree-row > .os-tree-text').click();
+    assert.equal(await item('docs').getAttribute('aria-selected'), 'true');
+    assert.notEqual(await item('docs').getAttribute('aria-expanded'), was);
+    const got = await calls();
+    assert.deepEqual(got[0], ['selected', 'docs']);
+    assert.equal(got[1][0], 'expanded');
+    assert.equal(got[1][1].includes('docs'), was === 'false');
+    assert.equal(await focused(page), 'docs');
+  });
+
+  test('Enter on a branch toggles it and does not activate', async () => {
+    await calls();
+    await item('docs').focus();
+    const was = await item('docs').getAttribute('aria-expanded');
+    await page.keyboard.press('Enter');
+    assert.notEqual(await item('docs').getAttribute('aria-expanded'), was);
+    await page.keyboard.press('Enter');
+    assert.equal(await item('docs').getAttribute('aria-expanded'), was);
+    const got = await calls();
+    assert.deepEqual(
+      got.map(([name]) => name),
+      ['expanded', 'expanded'],
+    );
+  });
+
+  test('Space on a branch selects it and toggles it', async () => {
+    await item('README.md').locator('.os-tree-text').click();
+    await calls();
+    await item('docs').focus();
+    const was = await item('docs').getAttribute('aria-expanded');
+    await page.keyboard.press(' ');
+    assert.equal(await item('docs').getAttribute('aria-selected'), 'true');
+    assert.notEqual(await item('docs').getAttribute('aria-expanded'), was);
+    const got = await calls();
+    assert.deepEqual(got[0], ['selected', 'docs']);
+    assert.equal(got[1][0], 'expanded');
+  });
 });
 
 describe('plain HTML', () => {
@@ -362,5 +403,26 @@ describe('plain HTML', () => {
     await open.locator(':scope > .os-tree-row > .os-tree-chevron').click();
     assert.equal(await open.getAttribute('aria-expanded'), 'false');
     assert.notEqual(await open.getAttribute('aria-selected'), 'true');
+  });
+
+  test('os.js selects and toggles a branch on a label click, Space and Enter', async () => {
+    await page.evaluate(() => window.activated.splice(0));
+    const branch = tree().locator('[role="treeitem"][aria-expanded]').first();
+    const flip = (v) => (v === 'true' ? 'false' : 'true');
+    const was = await branch.getAttribute('aria-expanded');
+    await branch.locator(':scope > .os-tree-row > .os-tree-text').click();
+    assert.equal(await branch.getAttribute('aria-selected'), 'true');
+    assert.equal(await branch.getAttribute('aria-expanded'), flip(was));
+    assert.equal(await branch.evaluate((el) => el === document.activeElement), true);
+    await page.keyboard.press('Enter');
+    assert.equal(await branch.getAttribute('aria-expanded'), was);
+    assert.deepEqual(await page.evaluate(() => window.activated), [], 'Enter on a branch toggles');
+    const leaf = tree().locator('[role="treeitem"]:not([aria-expanded])').last();
+    await leaf.locator('.os-tree-text').click();
+    await branch.focus();
+    await page.keyboard.press(' ');
+    assert.equal(await branch.getAttribute('aria-selected'), 'true');
+    assert.equal(await leaf.getAttribute('aria-selected'), 'false');
+    assert.equal(await branch.getAttribute('aria-expanded'), flip(was));
   });
 });

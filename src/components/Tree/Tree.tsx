@@ -36,9 +36,9 @@ export type TreeProps = Omit<ComponentProps<'ul'>, 'children' | 'aria-label'> & 
   onExpandedChange?: (expanded: string[]) => void;
   /** The value of the selected node, when the caller holds it. */
   selected?: string;
-  /** Called with the value a click or Space selects. */
+  /** Called with the value a click or Space selects. On a branch they also open or close it. */
   onSelectedChange?: (value: string) => void;
-  /** Called with the value of a node on Enter or a double click, such as to open a file. */
+  /** Called with the value of a node on a double click, or of a leaf on Enter, such as to open a file. */
   onActivate?: (value: string) => void;
 };
 
@@ -104,7 +104,7 @@ function Item({
   );
 }
 
-/** A file or folder tree, the WAI-ARIA tree pattern: one tab stop, arrows over the visible rows, Right and Left to open and close, type-ahead, a click to select and Enter or a double click to activate. */
+/** A file or folder tree, the WAI-ARIA tree pattern: one tab stop, arrows over the visible rows, Right and Left to open and close, type-ahead, a click or Space to select and open or close a branch, Enter to open or close a branch, and Enter on a leaf or a double click to activate. */
 export function Tree({
   nodes,
   expanded: held,
@@ -148,9 +148,11 @@ export function Tree({
     if (!item || value === undefined || event.defaultPrevented) return;
     setActive(value);
     const chevron = (event.target as Element).closest(`.${s.chevron}`);
-    if (chevron && item.hasAttribute('aria-expanded')) return toggle(value, !open.has(value));
+    const branch = item.hasAttribute('aria-expanded');
+    if (chevron && branch) return toggle(value, !open.has(value));
     if (event.detail === 2) return onActivate?.(value);
     select(value);
+    if (branch) toggle(value, !open.has(value));
   };
   const keyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(event);
@@ -163,7 +165,12 @@ export function Tree({
     event.preventDefault();
     if (action.type === 'expand') return toggle(value, true);
     if (action.type === 'collapse') return toggle(value, false);
-    if (action.type === 'select') return select(value);
+    if (action.type === 'toggle') return toggle(value, !open.has(value));
+    if (action.type === 'select') {
+      select(value);
+      if (action.toggle) toggle(value, !open.has(value));
+      return;
+    }
     if (action.type === 'activate') return onActivate?.(value);
     const to = items[action.to];
     if (!to) return;

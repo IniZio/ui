@@ -8,7 +8,8 @@ export type TreeAction =
   | { type: 'focus'; to: number }
   | { type: 'expand' }
   | { type: 'collapse' }
-  | { type: 'select' }
+  | { type: 'toggle' }
+  | { type: 'select'; toggle: boolean }
   | { type: 'activate' };
 
 type Keys = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKey'>;
@@ -42,7 +43,8 @@ function across(right: boolean, rows: readonly TreeRow[], at: number, row: TreeR
 /**
  * The WAI-ARIA tree keys on the visible row at. Down and Up step, Home and End go to the ends, Right
  * opens a closed branch or moves into an open one, Left closes an open branch or climbs to the parent,
- * Enter activates, Space selects, and a printable letter moves to the next row that starts with it.
+ * Enter toggles a branch and activates a leaf, Space selects the row and toggles a branch, and a
+ * printable letter moves to the next row that starts with it.
  */
 export function treeKey(event: Keys, rows: readonly TreeRow[], at: number): TreeAction | undefined {
   const row = rows[at];
@@ -61,9 +63,9 @@ export function treeKey(event: Keys, rows: readonly TreeRow[], at: number): Tree
     case 'ArrowLeft':
       return across(event.key === 'ArrowRight', rows, at, row);
     case 'Enter':
-      return { type: 'activate' };
+      return row.expanded === undefined ? { type: 'activate' } : { type: 'toggle' };
     case ' ':
-      return { type: 'select' };
+      return { type: 'select', toggle: row.expanded !== undefined };
     default:
       return event.key.length === 1 && event.key.trim() !== ''
         ? { type: 'focus', to: typeAhead(rows, at, event.key) }
@@ -109,6 +111,9 @@ function setExpanded(item: HTMLElement, expanded: boolean) {
   if (group) group.hidden = !expanded;
 }
 
+const toggle = (item: HTMLElement) =>
+  setExpanded(item, item.getAttribute('aria-expanded') !== 'true');
+
 function select(tree: Element, item: HTMLElement) {
   for (const other of tree.querySelectorAll(TREE_ITEM))
     other.setAttribute('aria-selected', String(other === item));
@@ -118,8 +123,9 @@ const activate = (item: HTMLElement) =>
   item.dispatchEvent(new CustomEvent('os-activate', { bubbles: true }));
 
 /**
- * Plain-HTML trees: the keys of treeKey, a click to select and focus a row, a click on the chevron to
- * fold a branch, and Enter or a double click to send a bubbling os-activate event from the treeitem.
+ * Plain-HTML trees: the keys of treeKey, a click to select and focus a row and toggle a branch, a click
+ * on the chevron to toggle a branch alone, and Enter on a leaf or a double click to send a bubbling
+ * os-activate event from the treeitem.
  */
 export const tree: Behaviour = {
   click(event) {
@@ -127,12 +133,10 @@ export const tree: Behaviour = {
     if (!at || event.defaultPrevented) return;
     focusItem(at.tree, at.item);
     const branch = at.item.hasAttribute('aria-expanded');
-    if (branch && at.element?.closest('.os-tree-chevron')) {
-      setExpanded(at.item, at.item.getAttribute('aria-expanded') !== 'true');
-      return;
-    }
+    if (branch && at.element?.closest('.os-tree-chevron')) return toggle(at.item);
     if (event.detail === 2) return activate(at.item);
     select(at.tree, at.item);
+    if (branch) toggle(at.item);
   },
   keydown(event) {
     const at = itemOf(event);
@@ -143,7 +147,12 @@ export const tree: Behaviour = {
     event.preventDefault();
     if (action.type === 'expand') return setExpanded(at.item, true);
     if (action.type === 'collapse') return setExpanded(at.item, false);
-    if (action.type === 'select') return select(at.tree, at.item);
+    if (action.type === 'toggle') return toggle(at.item);
+    if (action.type === 'select') {
+      select(at.tree, at.item);
+      if (action.toggle) toggle(at.item);
+      return;
+    }
     if (action.type === 'activate') return activate(at.item);
     const to = items[action.to];
     if (to) focusItem(at.tree, to);
