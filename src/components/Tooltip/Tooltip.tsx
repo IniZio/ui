@@ -20,12 +20,14 @@ const warm = () => shown.size > 0 || performance.now() - closedAt < WARM;
 export type TooltipProps = {
   /** Short plain text that names or explains the control. */
   label: string;
+  /** Which side of the control it opens on. `end` is the inline end, to the right in a left-to-right page, as a rail's tooltip needs so it covers no control. Defaults to `top`. */
+  side?: 'top' | 'end';
   /** The control it describes, such as a Button. It must pass DOM props and a ref through. */
   children: ReactElement<{ 'data-popup-open'?: string }>;
 };
 
-/** A short label above a control, shown on hover after a delay and on keyboard focus; under a coarse pointer, on keyboard focus only. Built on Base UI. */
-export function Tooltip({ label, children }: TooltipProps) {
+/** A short label above a control (or beside it with `side="end"`), shown on hover after a delay and on keyboard focus; under a coarse pointer, on keyboard focus only. Built on Base UI. */
+export function Tooltip({ label, side = 'top', children }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -84,7 +86,12 @@ export function Tooltip({ label, children }: TooltipProps) {
         aria-describedby={open ? id : undefined}
       />
       <BaseTooltip.Portal>
-        <BaseTooltip.Positioner className={s.positioner} side="top" align="center" sideOffset={6}>
+        <BaseTooltip.Positioner
+          className={s.positioner}
+          side={side === 'end' ? 'inline-end' : 'top'}
+          align="center"
+          sideOffset={6}
+        >
           <BaseTooltip.Popup
             ref={popup}
             className={s.popup}

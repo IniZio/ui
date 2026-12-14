@@ -19,8 +19,10 @@ function placeSide(popover: HTMLElement) {
   if (!found || !popover.id) return;
   const trigger = document.querySelector(found[1](CSS.escape(popover.id)));
   if (!trigger) return;
-  const below = popover.getBoundingClientRect().top >= trigger.getBoundingClientRect().bottom - 1;
-  popover.dataset.side = below ? 'bottom' : 'top';
+  const box = popover.getBoundingClientRect();
+  const at = trigger.getBoundingClientRect();
+  const below = box.top >= at.bottom - 1;
+  popover.dataset.side = box.left >= at.right - 1 ? 'inline-end' : below ? 'bottom' : 'top';
 }
 
 /**

@@ -31,6 +31,9 @@
   .popup[data-side='bottom'] {
     transform-origin: top center;
   }
+  .popup[data-side='inline-end'] {
+    transform-origin: left center;
+  }
   .popup:is([data-open], :popover-open) {
     transition-duration: var(--os-dur-tip);
   }
@@ -67,5 +70,11 @@
     margin: 0 5px 6px;
     position-area: top;
     position-try-fallbacks: flip-block;
+  }
+  /* data-place="end" opens it beside the control instead, centred on it, as a rail's tooltip does. */
+  .popup:popover-open[data-place='end'] {
+    margin: 5px 5px 5px 6px;
+    position-area: inline-end;
+    position-try-fallbacks: flip-inline;
   }
 }

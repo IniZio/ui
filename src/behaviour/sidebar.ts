@@ -1,10 +1,31 @@
 import type { Behaviour } from './behaviour';
 
-const TOGGLE = '.os-sidebar-toggle';
+const TOGGLE = '.os-sidebar-toggle, .os-sidebar-disclosure';
+const NAMED = '.os-sidebar-link, .os-sidebar-label, .os-sidebar-toggle';
+
+/** The title this module set on each row, so one the page set itself is never touched. */
+const given = new WeakMap<HTMLElement, string>();
 
 /**
- * A press on a sidebar group's heading flips aria-expanded and hides or shows the list it controls.
- * aria-controls is the list's id.
+ * Gives a row the full name as a native title while its text is cut short by the row's width, and
+ * takes that title off again once the text fits. A title the page set itself stays. Text drawn out of
+ * sight, as the rail does, is not cut, because the rail names a link with its tooltip.
+ */
+function titleWhenCut(row: HTMLElement, text: HTMLElement) {
+  const ours = given.get(row);
+  if (row.title !== '' && row.title !== ours) return;
+  if (text.offsetWidth > 1 && text.scrollWidth > text.clientWidth) {
+    row.title = text.textContent ?? '';
+    given.set(row, row.title);
+  } else if (ours !== undefined) {
+    row.removeAttribute('title');
+    given.delete(row);
+  }
+}
+
+/**
+ * A press on a sidebar group's heading, or on a branch's chevron, flips aria-expanded and hides or
+ * shows the list it controls. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
  */
 export const sidebar: Behaviour = {
   click(event) {
@@ -15,5 +36,9 @@ export const sidebar: Behaviour = {
     toggle.setAttribute('aria-expanded', String(expanded));
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
     if (list) list.hidden = !expanded;
+  },
+  mouseover(event) {
+    const row = event.target instanceof Element ? event.target.closest<HTMLElement>(NAMED) : null;
+    if (row) titleWhenCut(row, row.querySelector<HTMLElement>('.os-sidebar-text') ?? row);
   },
 };
