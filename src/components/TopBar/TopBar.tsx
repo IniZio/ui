@@ -32,6 +32,8 @@ export type TopBarPaneProps = TopBarBase & {
   variant: 'pane';
   /** Left-hand slot, such as a sidebar toggle, a Breadcrumb and a favourite button. */
   start?: ReactNode;
+  /** When the bottom hairline shows. `scroll` draws it once content has moved under the bar. `always` draws a ring hairline at every scroll position on opaque pane paper, for a bar over a Stage. */
+  edge?: 'scroll' | 'always';
 };
 
 export type TopBarProps = TopBarCanvasProps | TopBarPaneProps;
@@ -39,9 +41,14 @@ export type TopBarProps = TopBarCanvasProps | TopBarPaneProps;
 /** A 48px bar. On the canvas it carries the brand and main navigation. In the pane it is the page's header: a start slot, an end slot and a hairline that shows only after the pane scrolls. */
 export function TopBar(props: TopBarProps) {
   if (props.variant === 'pane') {
-    const { variant, start, end, className, ...rest } = props;
+    const { variant, start, end, edge = 'scroll', className, ...rest } = props;
     return (
-      <header {...rest} className={cx(s.root, className)} data-variant={variant}>
+      <header
+        {...rest}
+        className={cx(s.root, className)}
+        data-variant={variant}
+        data-edge={edge === 'always' ? edge : undefined}
+      >
         <div className={s.inner}>
           {start && <div className={s.start}>{start}</div>}
           {end && <div className={s.end}>{end}</div>}

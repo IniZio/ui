@@ -212,6 +212,8 @@ os-split-view-side
 os-split-view-summary
 os-split-view-tabs
 os-split-view-toggle
+os-stage
+os-stage-sheet
 os-stat
 os-stat-delta
 os-stat-figure
@@ -453,6 +455,8 @@ os-workspace-switcher-name
 --os-shadow-modal
 --os-shadow-nav-current
 --os-shadow-pane
+--os-shadow-pane-end
+--os-shadow-pane-start
 --os-shadow-primary
 --os-shadow-primary-hover
 --os-shadow-primary-pressed
@@ -478,6 +482,7 @@ os-workspace-switcher-name
 --os-space-6
 --os-space-7
 --os-space-8
+--os-stage
 --os-sunken
 --os-switch-h
 --os-switch-knob

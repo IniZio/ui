@@ -13,6 +13,21 @@ export default {
       coarse: { fontSize: 16 },
     },
     {
+      name: 'Textarea bare',
+      selector: '.os-textarea[data-bare][data-state="rest"]',
+      fontSize: 13,
+      lineHeight: 20,
+      border: 0,
+      padding: { top: 6, bottom: 6 },
+      radius: 'control',
+      coarse: { fontSize: 16 },
+    },
+    {
+      name: 'Textarea bare invalid edge',
+      selector: '.os-textarea[data-bare][data-state="invalid"]',
+      edge: 'bad',
+    },
+    {
       name: 'Textarea disabled',
       selector: '.os-textarea[data-state="disabled"]',
       color: 'disabled',

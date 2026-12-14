@@ -14,6 +14,12 @@ export default {
       height: 48,
     },
     {
+      name: 'TopBar pane bar with a fixed edge',
+      selector: '.os-top-bar[data-variant="pane"][data-edge="always"]',
+      height: 48,
+      background: 'raised',
+    },
+    {
       name: 'TopBar pane bar padding',
       selector: '.os-top-bar[data-variant="pane"] .os-top-bar-inner',
       padding: { left: 10, right: 16, top: 0, bottom: 0 },

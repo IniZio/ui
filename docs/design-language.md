@@ -32,6 +32,12 @@ The contrast gate holds every theme in light and dark.
 - A mark that alone carries meaning, such as the breadcrumb slash, uses `--os-line-strong` and holds 3:1.
 - Top-bar steps hold 1.12:1 or more against the step under them.
 
+### Stage
+
+A viewer page puts its content on a stage (`Stage`, `--os-stage`), one step under the well. The content sits on it as raised sheets (`StageSheet`), with the pane paper, the sheet shadow and corner. A document is a page sheet, 760px at most, 32px under the top. A build in an iframe or an editor is a sheet framed 8px in. Below 640px wide the sheets meet the edges with no corner or shadow.
+
+The header and the side panes stay on the pane. The header draws its hairline at all times (`TopBar` `edge="always"`). A side pane casts the shadow of its side onto the stage (`--os-shadow-pane-start` or `--os-shadow-pane-end`). An editor in a sheet is a bare `Textarea`.
+
 ## Building a screen
 
 Product code composes components. It writes no colour, font size, border or pixel gap of its own. It reads `--os-space-*` for a gap and `Text` for secondary text.
@@ -155,6 +161,7 @@ Components read only these. A theme never sets one.
 |           | `--os-sunken`, `--os-hover`, `--os-pressed`                                                                                                      | The ink at 3, 4.5 and 9% (dark 3, 6 and 12%). Disabled fills, hover, press.                                                              |
 |           | `--os-control`, `--os-chip`                                                                                                                      | Raised button and key fill. White, dark the pane.                                                                                        |
 |           | `--os-field`, `--os-well`                                                                                                                        | Recessed fills: a field at 1.6% of the ink and a segment well at 4% (dark black at 11 and 18%).                                          |
+|           | `--os-stage`                                                                                                                                     | Viewer stage, one step under the well: the ink at about 6.9% (dark black at about 27%).                                                  |
 |           | `--os-frame`, `--os-frame-ring`                                                                                                                  | The 4px frame round a panel, stat card or dialog, and its hairline.                                                                      |
 |           | `--os-nav-current`                                                                                                                               | The current sidebar item. White, dark a lighter step of the page.                                                                        |
 |           | `--os-badge`, `--os-badge-ring`                                                                                                                  | Badge tint and its inset ring, the text at 4 and 7%.                                                                                     |
@@ -194,6 +201,7 @@ Components read only these. A theme never sets one.
 |           | `--os-shadow-track`, `--os-shadow-track-on`, `--os-knob`, `--os-shadow-knob`, `--os-knob-on`, `--os-shadow-knob-on`                              | Switch track off and on, and its raised knob per state.                                                                                  |
 |           | `--os-key`, `--os-shadow-key`                                                                                                                    | The light and edge of a key.                                                                                                             |
 |           | `--os-shadow-pane`, `--os-shadow-sheet`, `--os-shadow-framed`                                                                                    | App pane: ring and three layers. Card: ring and four layers. Panel and stat: the card inside its frame.                                  |
+|           | `--os-shadow-pane-start`, `--os-shadow-pane-end`                                                                                                 | A side pane casting onto a stage, away from itself. Three well layers: hair/2, 2/4 and 4/12px.                                           |
 |           | `--os-shadow-float`                                                                                                                              | Menu and toast. The ring, a top highlight and five layers.                                                                               |
 |           | `--os-shadow-modal`                                                                                                                              | Dialog and side sheet. The float stack and a wide 10% drop.                                                                              |
 |           | `--os-tip`, `--os-tip-light`, `--os-on-tip`, `--os-shadow-tip`                                                                                   | Tooltip. Ink with a soft light in light, a float in dark.                                                                                |
