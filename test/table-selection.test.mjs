@@ -126,6 +126,27 @@ test('Shift click selects the range from the last row clicked, and a new Shift c
   assert.deepEqual(await selected(), ['alpha', 'bravo']);
 });
 
+test('Shift click on a table given a selection starts the range from the selected row', async () => {
+  await open('charlie');
+  await cell('alpha').click({ modifiers: ['Shift'] });
+  assert.deepEqual(await selected(), ['alpha', 'bravo', 'charlie']);
+});
+
+test('with several rows selected up front, Shift click starts from the first in table order', async () => {
+  await open('delta bravo');
+  await cell('charlie').click({ modifiers: ['Shift'] });
+  assert.deepEqual(await selected(), ['bravo', 'charlie']);
+});
+
+test('Shift with an arrow on a table given a selection extends from the selected row', async () => {
+  await open('bravo');
+  await page.locator('tbody tr', { hasText: 'bravo' }).focus();
+  assert.equal(await focused(), 'row bravo');
+  await page.keyboard.press('Shift+ArrowDown');
+  assert.equal(await focused(), 'row charlie');
+  assert.deepEqual(await selected(), ['bravo', 'charlie']);
+});
+
 test('the arrow keys move focus and the selection with it, and Shift extends it', async () => {
   await cell('alpha').click();
   await page.keyboard.press('ArrowDown');

@@ -156,6 +156,27 @@ describe('React', () => {
     assert.deepEqual(await selected(), ['tile 3', 'tile 4', 'tile 5', 'tile 6']);
   });
 
+  test('Shift click on a grid given a selection starts the range from the selected tile', async () => {
+    await open('tile 3');
+    await tile('tile 6').click({ modifiers: ['Shift'] });
+    assert.deepEqual(await selected(), ['tile 3', 'tile 4', 'tile 5', 'tile 6']);
+  });
+
+  test('with several tiles selected up front, Shift click starts from the first in grid order', async () => {
+    await open('tile 6,tile 3');
+    await tile('tile 1').click({ modifiers: ['Shift'] });
+    assert.deepEqual(await selected(), ['tile 1', 'tile 2', 'tile 3']);
+  });
+
+  test('Shift with an arrow on a grid given a selection extends from the selected tile', async () => {
+    await open('tile 3');
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), 'tile 3');
+    await page.keyboard.press('Shift+ArrowRight');
+    assert.deepEqual(await selected(), ['tile 3', 'tile 4']);
+  });
+
   test('the tiles are one tab stop, on the selected tile', async () => {
     await open('tile 5');
     const stops = [];
@@ -280,6 +301,16 @@ describe('plain HTML', () => {
       ),
       ['tile 5v1'],
     );
+  });
+
+  test('Shift click and Shift with an arrow start from the tile the markup selected', async () => {
+    await tile('tile 5').click({ modifiers: ['Shift'] });
+    assert.deepEqual(await selected(), ['tile 2', 'tile 3', 'tile 4', 'tile 5']);
+    await openPlain();
+    await page.locator('#before').focus();
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+ArrowRight');
+    assert.deepEqual(await selected(), ['tile 2', 'tile 3']);
   });
 
   test('the tiles are one tab stop, on the selected tile', async () => {
