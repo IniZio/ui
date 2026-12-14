@@ -201,6 +201,15 @@ export default {
       height: 20,
       at: ['phone'],
     },
+    {
+      name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
+      selector: '.os-table a.os-table-title-text',
+      height: 18,
+      fontSize: 13,
+      lineHeight: 18,
+      color: 'text',
+      coarse: { height: 44, fontSize: 15, lineHeight: 20 },
+    },
   ],
   align: [
     {
@@ -266,6 +275,13 @@ export default {
       row: '.os-table tbody tr:has(.os-table-title-text):has(.os-avatar)',
       mark: '.os-avatar',
       label: '.os-table-title-text',
+    },
+    {
+      name: 'Table linked title starts on its column head',
+      check: 'column',
+      table: '.os-table:has(a.os-table-title-text)',
+      head: 'thead th',
+      body: 'tbody tr > td',
     },
     {
       name: 'Table group glyph on its name',

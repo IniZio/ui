@@ -69,6 +69,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A Skeleton has no text to size a title by, so a title that holds one takes the free width as a
+     summary does, and the placeholder's length is a share of it. */
+  .title:has(> [class~='os-skeleton']) {
+    flex: 1 1 0;
+  }
   .summary {
     flex: 1 1 0;
     min-width: 0;

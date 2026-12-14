@@ -4,6 +4,7 @@ import { Avatar } from '../Avatar';
 import { Badge } from '../Badge';
 import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
+import { Skeleton } from '../Skeleton';
 import { Status } from '../Status';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { List, ListItem } from './List';
@@ -124,6 +125,8 @@ export const AllVariants: Story = {
           summary="A row that leads with an avatar and ends with a count."
           meta="12"
         />
+        <ListItem title={<Skeleton length="long" />} />
+        <ListItem title={<Skeleton length="short" />} summary={<Skeleton length="long" />} />
         <ListItem
           layout="stacked"
           leading={<Avatar name="Jordan Alvarez" size="sm" />}
