@@ -25,6 +25,7 @@ export const GATES = [
   'G7 keyboard',
   'G8 guest',
   'G9 hit-area',
+  'G10 align',
 ] as const;
 export type Gate = (typeof GATES)[number];
 
@@ -79,6 +80,7 @@ export const PAIR_SCOPE = {
   'G4 contrast': 'every',
   'G6 density': 'geometry',
   'G6 colour': 'every',
+  'G10 align': 'geometry',
 } as const satisfies Partial<Record<Gate, PairScope>>;
 export type PairGate = keyof typeof PAIR_SCOPE;
 
@@ -124,6 +126,7 @@ function pairChecks(c: Exclude<Component, { kind: 'broken' }>, viewport: Viewpor
       : []),
     ...(c.gates.density.length > 0 ? each('G6 density') : []),
     ...(readsColourOf(c) ? each('G6 colour') : []),
+    ...((c.gates.align ?? []).length > 0 ? each('G10 align') : []),
   ];
 }
 

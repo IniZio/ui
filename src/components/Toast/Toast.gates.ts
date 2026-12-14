@@ -67,6 +67,30 @@ export default {
       color: 'bad',
     },
   ],
+  align: [
+    {
+      name: 'Toast glyph on its text',
+      check: 'on-text',
+      row: '.os-toast',
+      mark: ':scope > svg.os-icon',
+      label: '.os-toast-text',
+    },
+    {
+      name: 'Toast action on its text',
+      check: 'on-text',
+      row: '.os-toast:has(.os-toast-action)',
+      mark: '.os-toast-action',
+      label: '.os-toast-text',
+    },
+    {
+      name: 'Toast close on its text',
+      check: 'on-text',
+      row: '.os-toast',
+      mark: '.os-toast-close',
+      label: '.os-toast-text',
+    },
+    { name: 'Toast close glyph centred', check: 'centred', control: '.os-toast-close' },
+  ],
   open: { activate: trigger, shows: viewLog },
   keyboard: [
     {

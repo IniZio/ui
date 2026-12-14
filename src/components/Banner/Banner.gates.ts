@@ -47,6 +47,22 @@ export default {
       color: 'ok',
     },
   ],
+  align: [
+    {
+      name: 'Banner glyph on its text',
+      check: 'on-text',
+      row: '.os-banner:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      label: '.os-banner-text',
+    },
+    {
+      name: 'Banner action on its text',
+      check: 'on-text',
+      row: '.os-banner:has(.os-banner-action)',
+      mark: '.os-banner-link',
+      label: '.os-banner-text',
+    },
+  ],
   states: ['hover', 'pressed', 'focus'],
   slots: ['.os-banner-text', '.os-banner-action'],
 } satisfies ComponentGates;

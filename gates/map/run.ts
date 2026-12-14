@@ -73,6 +73,7 @@ export function checkOf(key: string): Check {
 
 const GATE_DATA_KINDS = [
   'density',
+  'align',
   'parity',
   'hit-area',
   'axe',

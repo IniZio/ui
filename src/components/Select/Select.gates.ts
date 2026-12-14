@@ -48,6 +48,15 @@ export default {
       edge: 'bad',
     },
   ],
+  align: [
+    {
+      name: 'Select chevron centred on the field',
+      check: 'centred',
+      control: '.os-select',
+      axis: 'y',
+    },
+    { name: 'Select chevron centred in its slot', check: 'centred', control: '.os-select-glyph' },
+  ],
   states: ['hover', 'focus'],
   guestExceptions: [
     {

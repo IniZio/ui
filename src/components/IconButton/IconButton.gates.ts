@@ -47,6 +47,7 @@ export default {
       background: 'selected',
     },
   ],
+  align: [{ name: 'IconButton glyph centred', check: 'centred', control: '.os-icon-button' }],
   states: ['hover', 'pressed', 'focus'],
   guestExceptions: [
     {

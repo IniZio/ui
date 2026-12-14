@@ -61,6 +61,16 @@ export default {
       phone: { height: 58 },
     },
   ],
+  align: [
+    { name: 'Dialog actions', check: 'bar', bar: '.os-dialog-actions' },
+    {
+      name: 'Dialog hint key on its text',
+      check: 'on-text',
+      row: '.os-dialog-hint:has(.os-kbd)',
+      mark: '.os-kbd',
+      at: ['desktop'],
+    },
+  ],
   open: { activate: trigger, shows: dialog },
   keyboard: [
     {
