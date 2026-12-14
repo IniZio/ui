@@ -20,8 +20,8 @@ export type SplitViewProps = Omit<ComponentProps<'div'>, 'children'> & {
   summary?: ReactNode;
   /** The main column: the page's own content. */
   main: ReactNode;
-  /** The side pane, such as a Panel of properties. It sticks under the header bar as the page scrolls. */
-  side: ReactNode;
+  /** The side pane, such as a Panel of properties. It sticks under the header bar as the page scrolls. Leave it out, or pass null, for the main region alone at full width: the pane opens and closes beside the same main region, which stays mounted, so its focus and state survive. */
+  side?: ReactNode;
   /** What the side pane becomes below 640px wide: a second tab beside the main column, or a block under the head that a button opens and closes, shut at first. */
   phone?: 'tabs' | 'collapse';
   /** The name of the main column's tab on a phone. */
@@ -75,23 +75,13 @@ export function SplitView({
   style,
   ...rest
 }: SplitViewProps) {
-  const [open, setOpen] = useState(false);
-  const [ownWidth, setOwnWidth] = useState(defaultSideWidth);
-  const width = sideWidth === undefined ? ownWidth : sideWidth;
-  const setWidth = (next: number | null) => {
-    if (sideWidth === undefined) setOwnWidth(next);
-    onSideWidthChange?.(next);
-  };
-  const laidOut = useLaidOutWidth(resizable);
-  const blockId = useId();
-  const sideId = useId();
+  const [width, setWidth] = useSideWidth(sideWidth, defaultSideWidth, onSideWidthChange);
+  const paned = shows(side);
   const collapse = phone === 'collapse';
-  const sized: CSSProperties | undefined =
-    width === null ? style : { ...style, ['--os-split-view-side' as string]: `${width}px` };
   return (
     <div
       {...rest}
-      style={sized}
+      style={withSideWidth(style, width)}
       className={cx(s.root, className)}
       data-phone={collapse ? 'collapse' : undefined}
       data-fill={fill ? '' : undefined}
@@ -100,51 +90,128 @@ export function SplitView({
       <div className={s.main}>
         {head ? <div className={s.head}>{head}</div> : null}
         {summary ? <div className={s.summary}>{summary}</div> : null}
-        {collapse ? null : (
+        {paned && !collapse ? (
           <Tabs variant="segmented" defaultValue="main" className={s.tabs}>
             <TabsList label={tabsLabel}>
               <TabsTab value="main">{mainLabel}</TabsTab>
               <TabsTab value="side">{sideLabel}</TabsTab>
             </TabsList>
           </Tabs>
-        )}
+        ) : null}
         <div className={s.body}>{main}</div>
       </div>
-      {resizable ? (
+      {paned ? (
+        <SidePane
+          label={sideLabel}
+          collapse={collapse}
+          handle={
+            resizable
+              ? {
+                  label: resizeLabel,
+                  width,
+                  min: minSideWidth,
+                  max: maxSideWidth,
+                  onChange: setWidth,
+                  onReset: () => setWidth(defaultSideWidth),
+                }
+              : undefined
+          }
+        >
+          {side}
+        </SidePane>
+      ) : null}
+    </div>
+  );
+}
+
+/** The pane's width, the caller's when it controls the view, and the setter the handle calls. */
+function useSideWidth(
+  controlled: number | null | undefined,
+  initial: number | null,
+  onChange: ((width: number | null) => void) | undefined,
+) {
+  const [own, setOwn] = useState(initial);
+  const set = (next: number | null) => {
+    if (controlled === undefined) setOwn(next);
+    onChange?.(next);
+  };
+  return [controlled === undefined ? own : controlled, set] as const;
+}
+
+/** The style with the pane's width as --os-split-view-side, or as it is for the layout's own width. */
+const withSideWidth = (style: CSSProperties | undefined, width: number | null) =>
+  width === null ? style : { ...style, ['--os-split-view-side' as string]: `${width}px` };
+
+/** Whether a side was given: a node React renders, not undefined, null or false. */
+const shows = (side: ReactNode) => side !== undefined && side !== null && side !== false;
+
+type PaneHandle = {
+  /** Defaults to "Resize" and the pane's label. */
+  label: string | undefined;
+  /** The width the view sets, or null for the layout's own. */
+  width: number | null;
+  min: number;
+  max: number;
+  onChange: (width: number | null) => void;
+  onReset: () => void;
+};
+
+/** The side pane and, when the view is resizable, the handle on its edge. It comes and goes after the main column, so the column stays mounted. */
+function SidePane({
+  label,
+  collapse,
+  handle,
+  children,
+}: {
+  label: string;
+  collapse: boolean;
+  handle: PaneHandle | undefined;
+  children: ReactNode;
+}) {
+  const laidOut = useLaidOutWidth(handle !== undefined);
+  const sideId = useId();
+  return (
+    <>
+      {handle ? (
         <SeparatorHandle
           className={s.handle}
-          aria-label={resizeLabel ?? `Resize ${sideLabel}`}
+          aria-label={handle.label ?? `Resize ${label}`}
           aria-controls={sideId}
-          value={width ?? laidOut.width}
-          min={minSideWidth}
-          max={maxSideWidth}
+          value={handle.width ?? laidOut.width}
+          min={handle.min}
+          max={handle.max}
           pane="after"
-          onValueChange={setWidth}
-          onReset={() => setWidth(defaultSideWidth)}
+          onValueChange={handle.onChange}
+          onReset={handle.onReset}
         />
       ) : null}
-      <aside className={s.side} aria-label={sideLabel} id={sideId} ref={laidOut.ref}>
-        {collapse ? (
-          <>
-            <button
-              type="button"
-              className={s.toggle}
-              aria-expanded={open}
-              aria-controls={blockId}
-              onClick={() => setOpen(!open)}
-            >
-              <span>{sideLabel}</span>
-              <Icon name="chevron-down" />
-            </button>
-            <div className={s.block} id={blockId}>
-              {side}
-            </div>
-          </>
-        ) : (
-          side
-        )}
+      <aside className={s.side} aria-label={label} id={sideId} ref={laidOut.ref}>
+        {collapse ? <CollapsedPane label={label}>{children}</CollapsedPane> : children}
       </aside>
-    </div>
+    </>
+  );
+}
+
+/** The pane's content behind a button that opens and closes it on a phone, shut at first. */
+function CollapsedPane({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const blockId = useId();
+  return (
+    <>
+      <button
+        type="button"
+        className={s.toggle}
+        aria-expanded={open}
+        aria-controls={blockId}
+        onClick={() => setOpen(!open)}
+      >
+        <span>{label}</span>
+        <Icon name="chevron-down" />
+      </button>
+      <div className={s.block} id={blockId}>
+        {children}
+      </div>
+    </>
   );
 }
 

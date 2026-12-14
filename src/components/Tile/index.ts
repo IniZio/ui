@@ -1,1 +1,9 @@
-export { Tile, TileGrid, type TileGridProps, type TileProps } from './Tile';
+export {
+  Tile,
+  TileGrid,
+  TileGroups,
+  type TileGridProps,
+  type TileGroupsProps,
+  type TileProps,
+  type TileSelection,
+} from './Tile';

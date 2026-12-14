@@ -38,6 +38,18 @@ export default {
       coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'List title holding a Skeleton takes the free width, not its empty content',
+      selector:
+        '.os-list-row[data-layout="row"]:not(:has(> .os-list-summary)) > .os-list-title:has(> .os-skeleton)',
+      width: 624,
+    },
+    {
+      name: 'List title Skeleton beside a summary shares the free width with it',
+      selector:
+        '.os-list-row[data-layout="row"]:has(> .os-list-summary) > .os-list-title:has(> .os-skeleton)',
+      width: 306,
+    },
+    {
       name: 'List summary',
       selector: '[data-layout="row"] .os-list-summary',
       fontSize: 13,

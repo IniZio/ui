@@ -308,6 +308,80 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Enter and Space select the focused tab, because a tab is a button.
 - Tabs and panels are separate elements, so the list can sit in a panel head and the panels below it.
 
+## Tile grid selection
+
+```html
+<div
+  class="os-tile-grid"
+  role="grid"
+  aria-multiselectable="true"
+  aria-label="Files"
+  data-selectable=""
+>
+  <div class="os-tile-row" role="row">
+    <div class="os-tile" role="gridcell" tabindex="0" aria-selected="true" data-selected="">
+      <div class="os-tile-frame">…</div>
+      <div class="os-tile-label">
+        <span class="os-tile-text"
+          ><span class="os-tile-name">Brief</span
+          ><span class="os-tile-meta">v1 · 1h ago</span></span
+        ><span class="os-tile-actions"
+          ><button
+            class="os-icon-button"
+            type="button"
+            tabindex="-1"
+            aria-label="Actions for Brief"
+          >
+            …
+          </button></span
+        >
+      </div>
+    </div>
+    <div class="os-tile" role="gridcell" tabindex="-1" aria-selected="false">…</div>
+  </div>
+</div>
+```
+
+- `data-selectable` and `role="grid"` on the grid, one `os-tile-row` with `role="row"` inside it, and `role="gridcell"` on each tile turn on the selection. The row wraps with the grid's columns. Write one tile with `tabindex="0"`, the selected one or else the first, and the rest with `-1`.
+- A click selects one tile, Cmd or Ctrl adds or drops one, Shift selects the range from the last tile picked.
+- Left and Right step in reading order. Up and Down move one row in the columns the grid shows at its width, to the nearest tile on a short row. Home and End go to the ends. The selection follows focus, Shift extends it, and Cmd or Ctrl moves focus alone.
+- Space toggles the focused tile, Cmd or Ctrl A selects every tile, and Escape clears them.
+- os.js keeps `aria-selected`, `data-selected` and the roving `tabindex` in step.
+- Enter or a double click sends a bubbling `os-activate` event from the tile. Listen for it on the page to open the item.
+- A press on a button or link inside a tile is its own, and leaves the selection alone.
+- The tiles are one tab stop, so write `tabindex="-1"` on a tile's actions button. The button stays for the pointer. Put the same items in a context menu on the tile, which opens on a right-click, Shift+F10 and the ContextMenu key.
+
+### Groups of tiles
+
+```html
+<div class="os-tile-groups" data-selectable="">
+  <div class="os-group-header">…Today…</div>
+  <div
+    class="os-tile-grid"
+    role="grid"
+    aria-multiselectable="true"
+    aria-label="Today"
+    data-selectable=""
+  >
+    <div class="os-tile-row" role="row">…</div>
+  </div>
+  <div class="os-group-header">…Earlier…</div>
+  <div
+    class="os-tile-grid"
+    role="grid"
+    aria-multiselectable="true"
+    aria-label="Earlier"
+    data-selectable=""
+  >
+    <div class="os-tile-row" role="row">…</div>
+  </div>
+</div>
+```
+
+- The grids inside an `os-tile-groups` marked `data-selectable` are one selection with one tab stop. Write `tabindex="0"` on one tile across all of them.
+- The arrows cross between the grids. Down from a group's last row goes to the nearest column of the next group's first row, and Up mirrors it. Left and Right step on in reading order.
+- A Shift range, select all, Home and End span every group.
+
 ## Toast
 
 ```html

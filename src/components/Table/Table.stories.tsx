@@ -557,7 +557,45 @@ export const Default: Story = {
   ),
 };
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+const LINKED = [
+  { state: 'rest', name: 'Ledger migration plan.pdf', kind: 'PDF' },
+  { state: 'hover', name: 'Refund webhooks notes.md', kind: 'Markdown' },
+  { state: 'pressed', name: 'Design review, December.board', kind: 'Board' },
+  { state: 'focus', name: 'checkout-web build log.txt', kind: 'Text' },
+  {
+    state: 'rest',
+    name: 'Quarterly reconciliation across every merchant region and settlement window, replayed.pdf',
+    kind: 'PDF',
+  },
+] as const;
+
+/** Titles that are links: each keeps the title's look and ellipsis, and underlines on hover. The row stays the caller's. */
+function LinkedFiles() {
+  return (
+    <Table aria-label="Linked files">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Kind</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {LINKED.map((file) => (
+          <TableRow key={file.name}>
+            <TableCell part="title">
+              <TableTitle href={`#${file.state}`} data-state={file.state}>
+                {file.name}
+              </TableTitle>
+            </TableCell>
+            <TableCell kind="muted">{file.kind}</TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -625,6 +663,7 @@ export const AllVariants: Story = {
       </Table>
       <SelectableRuns />
       <RunsByWidth />
+      <LinkedFiles />
     </div>
   ),
   parameters: {

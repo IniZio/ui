@@ -9,7 +9,9 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
+import { nextSelection, type SelectionGesture } from '../../selection';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
@@ -19,60 +21,6 @@ export type TableColumn = {
   /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
   hide?: 'tablet';
 };
-
-/** Which rows of a selection table are selected, and the row a Shift range starts from. */
-type SelectionState = {
-  selected: ReadonlySet<string>;
-  /** The last row picked without Shift. A Shift pick selects from here to the row picked. */
-  anchor: string | undefined;
-};
-
-/**
- * What a person did. pick is a click or an arrow key on a row: alone it selects that row only,
- * with toggle (Cmd or Ctrl, a row checkbox, Space) it adds or drops the row, and with extend
- * (Shift) it selects the range from the anchor, added to the rest when toggle is held too.
- */
-type Gesture =
-  | { type: 'pick'; row: string; toggle?: boolean; extend?: boolean }
-  | { type: 'all' }
-  | { type: 'none' };
-
-function range(rows: readonly string[], from: string | undefined, to: string) {
-  const end = rows.indexOf(to);
-  const start = from === undefined ? -1 : rows.indexOf(from);
-  if (start < 0) return [to];
-  return rows.slice(Math.min(start, end), Math.max(start, end) + 1);
-}
-
-/** The state after a gesture, over the rows in the order they show. */
-function select(rows: readonly string[], state: SelectionState, gesture: Gesture): SelectionState {
-  switch (gesture.type) {
-    case 'all':
-      return { ...state, selected: new Set(rows) };
-    case 'none':
-      return { ...state, selected: new Set() };
-    case 'pick':
-      return gesture.extend ? extendTo(rows, state, gesture) : pick(state, gesture);
-  }
-}
-
-function extendTo(
-  rows: readonly string[],
-  state: SelectionState,
-  { row, toggle }: { row: string; toggle?: boolean },
-): SelectionState {
-  const span = range(rows, state.anchor, row);
-  const selected = toggle ? new Set([...state.selected, ...span]) : new Set(span);
-  return { selected, anchor: state.anchor ?? row };
-}
-
-function pick(state: SelectionState, { row, toggle }: { row: string; toggle?: boolean }) {
-  if (!toggle) return { selected: new Set([row]), anchor: row };
-  const selected = new Set(state.selected);
-  if (selected.has(row)) selected.delete(row);
-  else selected.add(row);
-  return { selected, anchor: row };
-}
 
 /** The rows a person can select, kept by the product. Each selectable TableRow names its value. */
 export type TableSelection = {
@@ -107,7 +55,7 @@ type SelectionModel = {
   rows: readonly string[];
   /** The row that is the tab stop. */
   stop: string | undefined;
-  apply: (gesture: Gesture) => void;
+  apply: (gesture: SelectionGesture<string>) => void;
   /** Makes the row the tab stop and focuses it. */
   focus: (row: string) => void;
   place: (row: string, element: HTMLTableRowElement | null) => void;
@@ -130,7 +78,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
         ? focused
         : (rows.find((row) => selected.has(row)) ?? rows[0]),
     apply(gesture) {
-      const next = select(rows, { selected, anchor: anchor.current }, gesture);
+      const next = nextSelection(rows, { selected, anchor: anchor.current }, gesture);
       anchor.current = next.anchor;
       onSelectedChange(next.selected);
     },
@@ -217,23 +165,71 @@ export function Table({
   return model ? <SelectionContext value={model}>{table}</SelectionContext> : table;
 }
 
-export type TableTitleProps = Omit<ComponentProps<'span'>, 'children'> & {
-  /** The title, such as a link to the row's page. It ends in an ellipsis where it does not fit. */
-  children: ReactNode;
-  /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
-  labels?: ReactNode;
-};
+/** What makes a TableTitle a link. They go to the title's a, and onClick goes there too, so a router can take the press. */
+export type TableTitleLink = Pick<
+  ComponentProps<'a'>,
+  'href' | 'target' | 'rel' | 'download' | 'hrefLang' | 'referrerPolicy'
+>;
 
-/** The content of a title cell: the title, then its labels. */
-export function TableTitle({ children, labels, className, ...rest }: TableTitleProps) {
+export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick'> &
+  TableTitleLink & {
+    /** The title. It ends in an ellipsis where it does not fit. */
+    children: ReactNode;
+    /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
+    labels?: ReactNode;
+    /** With an href, a press on the link; without one, a press on the title. */
+    onClick?: (event: MouseEvent<HTMLElement>) => void;
+  };
+
+/**
+ * The content of a title cell: the title, then its labels. With an href the title is a link that keeps
+ * the title's look and ellipsis, underlined on hover; the labels stay outside it. The row is not a link,
+ * so a click elsewhere on it is the row's. data-state names the link's state, so it goes to the link.
+ */
+export function TableTitle({
+  children,
+  labels,
+  className,
+  href,
+  target,
+  rel,
+  download,
+  hrefLang,
+  referrerPolicy,
+  onClick,
+  ...rest
+}: TableTitleProps) {
+  const link = href !== undefined;
+  const { 'data-state': state, ...span } = rest as typeof rest & { 'data-state'?: string };
   return (
-    <span {...rest} className={cx(s.title, className)}>
-      <span className={s.titleText}>{children}</span>
+    <span
+      {...(link ? span : rest)}
+      className={cx(s.title, className)}
+      onClick={link ? undefined : onClick}
+    >
+      {link ? (
+        <a
+          data-state={state}
+          className={s.titleText}
+          href={href}
+          target={target}
+          rel={rel}
+          download={download}
+          hrefLang={hrefLang}
+          referrerPolicy={referrerPolicy}
+          onClick={onClick}
+        >
+          {children}
+        </a>
+      ) : (
+        <span className={s.titleText}>{children}</span>
+      )}
       {Children.count(labels) > 0 && <span className={s.labels}>{labels}</span>}
     </span>
   );
 }
 
+/** Hands element to the caller's ref, and returns what lets it go again. */
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
@@ -266,7 +262,7 @@ function SelectableRow({
     if (event.defaultPrevented || (control && event.currentTarget.contains(control))) return;
     apply({
       type: 'pick',
-      row: value,
+      item: value,
       toggle: event.metaKey || event.ctrlKey,
       extend: event.shiftKey,
     });
@@ -283,10 +279,10 @@ function SelectableRow({
       if (to === undefined || to === value) return;
       focus(to);
       if (!toggle || event.shiftKey)
-        apply({ type: 'pick', row: to, toggle, extend: event.shiftKey });
+        apply({ type: 'pick', item: to, toggle, extend: event.shiftKey });
     } else if (event.key === ' ') {
       event.preventDefault();
-      apply({ type: 'pick', row: value, toggle: true });
+      apply({ type: 'pick', item: value, toggle: true });
     } else if (toggle && event.key.toLowerCase() === 'a') {
       event.preventDefault();
       apply({ type: 'all' });
@@ -298,7 +294,11 @@ function SelectableRow({
         {...rest}
         ref={(element: HTMLTableRowElement | null) => {
           model.place(value, element);
-          return () => model.place(value, null);
+          const release = attachRef(rest.ref, element);
+          return () => {
+            model.place(value, null);
+            release();
+          };
         }}
         tabIndex={model.stop === value ? 0 : -1}
         selected={model.selected.has(value)}
@@ -436,7 +436,7 @@ export function TableSelectCell({ label, ...rest }: TableSelectCellProps) {
         disabled={!model.rows.includes(row)}
         checked={model.selected.has(row)}
         onChange={() => {
-          model.apply({ type: 'pick', row, toggle: true });
+          model.apply({ type: 'pick', item: row, toggle: true });
           model.focus(row);
         }}
       />

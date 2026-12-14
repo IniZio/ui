@@ -20,6 +20,16 @@
   .grid[data-density='compact'] {
     --os-tile-min: 160px;
   }
+  /* A grid with selection holds its tiles in one row, for the grid role, that the layout looks through. */
+  .row {
+    display: contents;
+  }
+  /* Several grids under their headers that select as one. */
+  .groups {
+    display: grid;
+    align-content: start;
+    gap: var(--os-space-3);
+  }
   .root {
     display: grid;
     align-content: start;

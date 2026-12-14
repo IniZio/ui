@@ -12,5 +12,6 @@ export {
   type TableSelectAllProps,
   type TableSelectCellProps,
   type TableSelection,
+  type TableTitleLink,
   type TableTitleProps,
 } from './Table';

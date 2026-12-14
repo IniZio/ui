@@ -24,8 +24,8 @@ export type FilterBarProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
 /**
  * A toolbar row for filter chips, with an add action, a match mode and a result count at the far end.
  * Arrow keys move between the chips and the controls, Home and End go to the first and last. The row
- * wraps when it is narrow. Below 640px wide the row holds a Filter button with the number of chips and
- * the count, and the chips, the add action and the match mode open in a bottom sheet. A tap on the
+ * wraps when it is narrow. Below 640px wide the row holds a Filter button with the number of chips
+ * (left out when there are none) and the count, and the chips, the add action and the match mode open in a bottom sheet. A tap on the
  * scrim closes the sheet and does not click what is under it.
  */
 export function FilterBar({
@@ -40,6 +40,7 @@ export function FilterBar({
   ...rest
 }: FilterBarProps) {
   const sheet = useId();
+  const chips = Children.toArray(children).length;
   useEffect(attachSheet, []);
   return (
     <div
@@ -56,7 +57,7 @@ export function FilterBar({
       <Button className={s.open} popoverTarget={sheet}>
         <Icon name="funnel" />
         Filter
-        <span className={s.badge}>{Children.toArray(children).length}</span>
+        {chips > 0 && <span className={s.badge}>{chips}</span>}
       </Button>
       <div className={s.sheet} id={sheet} popover="auto">
         <div className={s.head}>

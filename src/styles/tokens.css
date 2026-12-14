@@ -1034,6 +1034,8 @@
       oklch(0.27 min(0.11, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.16),
       oklch(0 0 0 / 0.55)
     );
+    /* Over content that a drop target takes over: the page at 88%, so what lies beneath reads as a faint ghost. */
+    --os-wash: color-mix(in srgb, var(--os-bg) 88%, transparent);
     --os-grabber: color-mix(in oklab, var(--os-icon) 45%, transparent);
     /* ---- motion. State changes take 150ms: fills and colours on the standard curve, movement on the
        strong ease-out. A press scales to 0.97. Overlays enter on the ease-out and leave faster. ---- */

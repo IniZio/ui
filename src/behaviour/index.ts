@@ -2,6 +2,7 @@ import { appShell } from './app-shell';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
+import { dropOverlay } from './drop-overlay';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
 import { menu } from './menu';
@@ -13,6 +14,7 @@ import { sidebar } from './sidebar';
 import { splitView } from './split-view';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
+import { tileSelect } from './tile-select';
 import { toast } from './toast';
 import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
@@ -23,6 +25,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   appShell,
   composer,
   dialog,
+  dropOverlay,
   filter,
   groupHeader,
   menu,
@@ -33,6 +36,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   splitView,
   tableSelect,
   tabs,
+  tileSelect,
   toast,
   toggleChip,
   tooltip,

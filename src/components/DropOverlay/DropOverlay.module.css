@@ -1,0 +1,76 @@
+@layer os.components {
+  /* Covers the positioned container it sits in, taking its corner, under a near-opaque wash of the page, so the
+     content beneath reads as a ghost and only the target reads. Idle it is transparent
+     and takes no pointer events, so the container works as it did. Active it takes them, so a drop lands
+     on it. The live region stays in the accessibility tree throughout, as one that is hidden when it
+     changes is not announced. */
+  .root {
+    position: absolute;
+    inset: 0;
+    z-index: var(--os-z-sticky);
+    border-radius: inherit;
+    background: var(--os-wash);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .root[data-fixed] {
+    position: fixed;
+    z-index: var(--os-z-modal);
+    border-radius: 0;
+  }
+  .root[data-active] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* A plain fade over the state duration. Reduced motion shows and hides it at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .root {
+      transition: opacity var(--os-dur-state) var(--os-ease);
+    }
+  }
+  /* The dashed accent outline sits 8px in, at the sheet corner, with a faint accent tint inside it, and holds
+     the label at its centre. */
+  .frame {
+    position: absolute;
+    inset: var(--os-space-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--os-accent);
+    border-radius: var(--os-radius-sheet);
+    background: color-mix(in srgb, var(--os-accent) 6%, transparent);
+  }
+  /* The glyph and the label share the first row, so the glyph stays on the label when a description sits under it. */
+  .card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    max-width: calc(100% - var(--os-space-6));
+    padding: 8px 16px;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-float);
+  }
+  .card > svg {
+    grid-area: 1 / 1;
+    margin-inline-end: var(--os-space-2);
+    color: var(--os-accent);
+  }
+  .label {
+    grid-area: 1 / 2;
+    min-width: 0;
+    font-weight: var(--os-weight-head);
+    overflow-wrap: anywhere;
+  }
+  .description {
+    grid-area: 2 / 2;
+    min-width: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    overflow-wrap: anywhere;
+  }
+}

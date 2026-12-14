@@ -16,9 +16,16 @@ export default {
   density: [
     {
       name: 'FilterBar wide row',
-      selector: '.specimen-stack > .os-filter-bar',
+      selector: '.specimen-stack > .os-filter-bar:has(.os-filter-bar-mode)',
       height: 40,
       coarse: { height: 60 },
+      phone: { height: 52 },
+    },
+    {
+      name: 'FilterBar wide row at rest: no match mode, so no 44px select to hold the row up',
+      selector: '.specimen-stack > .os-filter-bar:not(:has(.os-filter-bar-mode))',
+      height: 40,
+      coarse: { height: 52 },
       phone: { height: 52 },
     },
     {
