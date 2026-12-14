@@ -7,7 +7,7 @@ export default {
       selector: '.os-tile',
       padding: 8,
       border: 0,
-      radius: 'sheet',
+      radius: 'pane',
       fontSize: 13,
       lineHeight: 20,
       coarse: { fontSize: 15, lineHeight: 20 },
@@ -16,7 +16,7 @@ export default {
       name: 'Tile thumbnail frame',
       selector: '.os-tile-frame',
       border: 0,
-      radius: 'control',
+      radius: 'mark',
       background: 'bg',
     },
     {
@@ -46,7 +46,6 @@ export default {
       name: 'Tile selected fill',
       selector: '.os-tile[data-selected]:not([data-state])',
       background: 'selected',
-      edge: 'selected-line',
     },
     {
       name: 'Tile grid',

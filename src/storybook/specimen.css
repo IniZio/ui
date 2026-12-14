@@ -127,6 +127,11 @@
   width: 720px;
 }
 
+/* Fits a phone, in any host: the viewport less a 16px margin each side, as .specimen-tabs does. */
+.specimen-well-fluid {
+  max-width: calc(100vw - 32px);
+}
+
 .specimen-foot {
   display: flex;
   align-items: center;

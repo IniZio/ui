@@ -3,9 +3,9 @@ import { cx } from '../../cx';
 import s from './Tile.module.css';
 
 export type TileProps = Omit<ComponentProps<'div'>, 'children'> & {
-  /** The picture of the item, such as an img or a scaled iframe. It sits in a 16 by 10 frame with the framed shadow. Leave it out for an item with no picture, such as a folder. */
+  /** The picture of the item, such as an img or a scaled iframe. It sits in a 16 by 10 frame with the framed shadow, and a lone glyph sits in its middle at 32px. Leave it out for an item with no picture, such as a folder: the frame then holds the glyph. */
   thumbnail?: ReactNode;
-  /** A glyph before the name, such as the item's kind. */
+  /** The item's kind, such as a code or folder glyph. It sits before the name on the name's line, or in the frame when there is no thumbnail. */
   glyph?: ReactNode;
   /** The item's name, on one line, cut short where it does not fit. */
   name: ReactNode;
@@ -35,9 +35,9 @@ export function Tile({
       data-selected={selected ? '' : undefined}
       aria-selected={rest.role ? selected : undefined}
     >
-      {thumbnail !== undefined && <div className={s.frame}>{thumbnail}</div>}
+      <div className={s.frame}>{thumbnail ?? glyph}</div>
       <div className={s.label}>
-        {glyph !== undefined && <span className={s.glyph}>{glyph}</span>}
+        {thumbnail !== undefined && glyph !== undefined && <span className={s.glyph}>{glyph}</span>}
         <span className={s.text}>
           <span className={s.name}>{name}</span>
           {meta !== undefined && <span className={s.meta}>{meta}</span>}

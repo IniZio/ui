@@ -42,7 +42,7 @@ export const Default: Story = {
 /** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a folder with no thumbnail, then a compact grid of 160px columns. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
-    <div className="specimen-well">
+    <div className="specimen-well specimen-well-fluid">
       <TileGrid aria-label="Artifacts">
         <Tile data-state="rest" thumbnail={thumbnail} name="Rest" meta="v3 · 2h ago" />
         <Tile data-state="hover" thumbnail={thumbnail} name="Hover" meta="v1 · 5m ago" />

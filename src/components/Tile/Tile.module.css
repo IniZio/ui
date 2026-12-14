@@ -1,7 +1,10 @@
 @layer os.components {
-  /* A tile is the grid view's row: an 8px inset on the sheet corner, a framed thumbnail over a name line.
-     It fills like an interactive table row: hover at once, press deeper, selection the soft ink fill with
-     the selected tile edge. The frame is the panel's framed shadow on the page fill, at the control corner. */
+  /* A tile is the grid view's row: an 8px inset on the 12px corner, a framed thumbnail over a name line.
+     It fills like an interactive table row: hover at once, press deeper, selection the soft ink fill alone.
+     The frame is the panel's framed shadow on the page fill, at the 4px corner, so 8 + 4 meets the tile's
+     12 and the corners stay concentric. A glyph in the frame, the placeholder for an item with no picture,
+     sits in its middle at 32px. The name, and the glyph before it, start at the frame's edge, and the
+     glyph and the actions sit on the name's line. */
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -16,7 +19,7 @@
     gap: var(--os-space-2);
     min-width: 0;
     padding: var(--os-space-2);
-    border-radius: var(--os-radius-sheet);
+    border-radius: var(--os-radius-pane);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -33,7 +36,6 @@
   }
   .root[data-selected] {
     background-color: var(--os-selected);
-    box-shadow: inset 0 0 0 var(--os-hair) var(--os-selected-line);
   }
   .root[data-selected]:hover {
     background-color: var(--os-selected-hover);
@@ -46,19 +48,23 @@
     display: grid;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: var(--os-radius-control);
+    border-radius: var(--os-radius-mark);
     background: var(--os-bg);
     box-shadow: var(--os-shadow-framed);
   }
+  .frame > svg {
+    --os-glyph: var(--os-space-7);
+    place-self: center;
+    color: var(--os-muted);
+  }
   .label {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
+    display: flex;
+    align-items: flex-start;
     gap: var(--os-space-2);
   }
   .text {
     display: grid;
-    grid-column: 2;
+    flex: 1;
     min-width: 0;
   }
   .name,
@@ -75,13 +81,14 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
   }
-  .glyph {
-    display: flex;
-    grid-column: 1;
-    color: var(--os-muted);
-  }
+  .glyph,
   .actions {
     display: flex;
-    grid-column: 3;
+    flex: none;
+    align-items: center;
+    height: var(--os-lh-body);
+  }
+  .glyph {
+    color: var(--os-muted);
   }
 }
