@@ -94,11 +94,6 @@
     right: calc(var(--os-split-view-side) - var(--os-space-2) / 2 + 0.5px);
     z-index: 1;
   }
-  @media (pointer: coarse) {
-    .handle {
-      right: calc(var(--os-split-view-side) - var(--os-hit) / 2 + 0.5px);
-    }
-  }
 
   /* A filled view takes the height of its parent. The main region drops the column and its padding, and
      its one child stretches to the region, even a replaced element such as an iframe. The side pane

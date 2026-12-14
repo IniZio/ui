@@ -65,10 +65,10 @@ export default {
       padding: 0,
     },
     {
-      name: 'SplitView resize handle: an 8px grip, a full tap wide under a finger',
+      name: 'SplitView resize handle: an 8px grip at every pointer, its 44px tap square a pseudo-element',
       selector: '.os-split-view-handle',
       width: 8,
-      coarse: { width: 44 },
+      coarse: { width: 8 },
       at: ['desktop', 'tablet'],
     },
     {

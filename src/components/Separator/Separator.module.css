@@ -20,7 +20,7 @@
   }
 
   /* A handle is a grip 8px across with the line at its centre. It takes the pointer for a drag, so a
-     finger moves the line and not the page. Under a coarse pointer the grip is a full tap wide. */
+     finger moves the line and not the page. It stays 8px in layout at every pointer. */
   .handle {
     position: relative;
     display: flex;
@@ -51,15 +51,9 @@
   .handle:active > .root {
     background: var(--os-ring);
   }
-  /* Under a coarse pointer the grip takes taps in a 44px square around its centre too, so a short
-     handle still takes a finger without growing its pane. */
+  /* Under a coarse pointer the grip takes taps in a 44px square around its centre, so a finger finds it
+     without the grip growing its pane. */
   @media (pointer: coarse) {
-    .handle[data-orientation='vertical'] {
-      width: var(--os-hit);
-    }
-    .handle[data-orientation='horizontal'] {
-      height: var(--os-hit);
-    }
     .handle::before {
       content: '';
       position: absolute;
