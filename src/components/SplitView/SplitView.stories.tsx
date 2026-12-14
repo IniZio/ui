@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Badge } from '../Badge';
 import { PageHead } from '../PageHead';
+import { Stage, StageSheet } from '../Stage';
 import { Text } from '../Text';
 import { SplitView } from './SplitView';
 
@@ -74,7 +75,7 @@ export const FillResizable: Story = {
   ],
 };
 
-/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. The third fills its main region with no column or padding and resizes its pane from a handle on the hairline. The fourth has no side: the main region alone at full width, as a browser shows before a preview pane opens. */
+/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. The third fills its main region with no column or padding and resizes its pane from a handle on the hairline. The fourth has no side: the main region alone at full width, as a browser shows before a preview pane opens. The fifth puts a Stage in the main region: the pane lifts, casting a soft shadow onto the stage in place of the hairline, from 640px wide. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-splits">
@@ -108,6 +109,21 @@ export const AllVariants: Story = {
         <SplitView
           main={<div className="specimen-split-text">{main}</div>}
           sideLabel="Preview"
+          fill
+          resizable
+        />
+      </div>
+      <div className="specimen-split">
+        <SplitView
+          main={
+            <Stage measure="fill">
+              <StageSheet>
+                <div className="specimen-split-text">{main}</div>
+              </StageSheet>
+            </Stage>
+          }
+          side={side}
+          sideLabel="Comments"
           fill
           resizable
         />
