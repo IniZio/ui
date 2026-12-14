@@ -63,15 +63,17 @@ const bundle = async () => {
 
 /** The same grid written as plain HTML, the third tile selected. */
 const PLAIN = `<button id="before">Before</button>
-<div class="os-tile-grid" role="listbox" aria-multiselectable="true" aria-label="Files" data-selectable="">
+<div class="os-tile-grid" role="grid" aria-multiselectable="true" aria-label="Files" data-selectable="">
+<div class="os-tile-row" role="row">
 ${NAMES.map(
   (
     name,
     i,
-  ) => `<div class="os-tile" role="option" tabindex="${i === 2 ? 0 : -1}" aria-selected="${i === 2}"${i === 2 ? ' data-selected=""' : ''}>
+  ) => `<div class="os-tile" role="gridcell" tabindex="${i === 2 ? 0 : -1}" aria-selected="${i === 2}"${i === 2 ? ' data-selected=""' : ''}>
 <div class="os-tile-frame"></div>
 <div class="os-tile-label"><span class="os-tile-text"><span class="os-tile-name">${name}</span><span class="os-tile-meta">v1</span></span></div></div>`,
 ).join('\n')}
+</div>
 </div>
 <output id="opened"></output>
 <button id="after">After</button>`;
@@ -99,7 +101,7 @@ async function open(initial = '') {
     ),
   );
   await page.addScriptTag({ content: script });
-  await page.getByRole('listbox').waitFor();
+  await page.getByRole('grid').waitFor();
 }
 
 async function openPlain() {
@@ -115,15 +117,15 @@ async function openPlain() {
   );
 }
 
-const tile = (name) => page.getByRole('option', { name: new RegExp('^' + name + ' ') });
+const tile = (name) => page.getByRole('gridcell', { name: new RegExp('^' + name + ' ') });
 const selected = () =>
-  page.$$eval('[role="option"][aria-selected="true"]', (tiles) =>
+  page.$$eval('[role="gridcell"][aria-selected="true"]', (tiles) =>
     tiles.map((el) => el.querySelector('.os-tile-name').textContent),
   );
 const focused = () =>
   page.evaluate(() => {
     const el = globalThis.document.activeElement;
-    return el?.getAttribute('role') === 'option'
+    return el?.getAttribute('role') === 'gridcell'
       ? el.querySelector('.os-tile-name').textContent
       : el?.getAttribute('aria-label') || el?.id || el?.tagName;
   });
@@ -132,10 +134,10 @@ const opened = () => page.locator('#opened').textContent();
 describe('React', () => {
   beforeEach(() => open());
 
-  test('the grid is a multi-select listbox and each tile an option that shows its selection', async () => {
+  test('the grid is a multi-select grid and each tile a cell that shows its selection', async () => {
     await open('tile 1');
-    assert.equal(await page.getByRole('listbox').getAttribute('aria-multiselectable'), 'true');
-    assert.equal(await page.getByRole('option').count(), 10);
+    assert.equal(await page.getByRole('grid').getAttribute('aria-multiselectable'), 'true');
+    assert.equal(await page.getByRole('gridcell').count(), 10);
     assert.deepEqual(await selected(), ['tile 1']);
     assert.equal(await tile('tile 1').getAttribute('data-selected'), '');
     assert.equal(await tile('tile 0').getAttribute('data-selected'), null);
@@ -158,14 +160,14 @@ describe('React', () => {
     await open('tile 5');
     const stops = [];
     await page.locator('#before').focus();
-    for (let i = 0; i < 4; i += 1) {
+    for (let i = 0; i < 3; i += 1) {
       await page.keyboard.press('Tab');
       stops.push(await focused());
     }
     assert.deepEqual(
       stops,
-      ['Actions for tile 2', 'tile 5', 'after', 'BODY'],
-      'a tile button stays a stop',
+      ['tile 5', 'after', 'BODY'],
+      'a tile button is not a stop: its menu opens from the tile',
     );
   });
 
@@ -273,7 +275,7 @@ describe('plain HTML', () => {
     await tile('tile 5').click({ modifiers: ['Shift'] });
     assert.deepEqual(await selected(), ['tile 3', 'tile 4', 'tile 5']);
     assert.deepEqual(
-      await page.$$eval('[role="option"][tabindex="0"]', (t) =>
+      await page.$$eval('[role="gridcell"][tabindex="0"]', (t) =>
         t.map((el) => el.textContent.trim()),
       ),
       ['tile 5v1'],
