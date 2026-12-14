@@ -41,6 +41,7 @@ export * from './components/Sheet';
 export * from './components/Sidebar';
 export * from './components/Skeleton';
 export * from './components/SplitView';
+export * from './components/Stage';
 export * from './components/Stat';
 export * from './components/Status';
 export * from './components/StatusDot';
