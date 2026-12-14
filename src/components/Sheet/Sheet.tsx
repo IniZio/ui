@@ -26,11 +26,11 @@ type SheetBase = {
   trigger?: ReactNode;
 };
 
-/** Which edge the sheet is docked to. Only a sheet on the end edge has a width to choose. */
+/** Which edge the sheet is docked to. Only a sheet on the start or end edge has a width to choose. */
 type SheetEdge =
   | {
-      /** The end edge, full height: a side sheet. */
-      side?: 'end';
+      /** The end edge, full height: a side sheet. 'start' is its mirror, docked to the start edge. */
+      side?: 'end' | 'start';
       /** Width of the sheet: 360, 480 or 640px, never wider than the window less 32px. */
       size?: 'sm' | 'md' | 'lg';
     }
@@ -47,7 +47,7 @@ type SheetEdge =
 export type SheetProps = SheetBase & SheetEdge;
 
 /**
- * A modal panel that slides in from the end edge and spans the window height, or rises from the bottom
+ * A modal panel that slides in from the end edge (or the start edge) and spans the window height, or rises from the bottom
  * edge as a bottom sheet. Built on Base UI.
  */
 export function Sheet({
@@ -73,7 +73,7 @@ export function Sheet({
           initialFocus={body}
           className={s.popup}
           data-side={side}
-          data-size={side === 'end' ? size : undefined}
+          data-size={side === 'bottom' ? undefined : size}
           data-fill={fill ? '' : undefined}
           data-instant={instant}
         >
