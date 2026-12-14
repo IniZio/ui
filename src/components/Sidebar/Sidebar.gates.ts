@@ -10,7 +10,8 @@ export default {
     },
     {
       name: 'Sidebar nav glyph',
-      selector: '.os-sidebar-list:not([hidden]) .os-sidebar-link > svg',
+      selector:
+        '.os-sidebar-list:not([hidden]) .os-sidebar-link:not(.os-sidebar-nest[hidden] *, .os-sidebar[data-rail] .os-sidebar-nest *) > svg',
       height: 14,
       coarse: { height: 18 },
     },
@@ -67,9 +68,37 @@ export default {
       coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Sidebar branch link',
+      selector: '.os-sidebar[data-full] .os-sidebar-branch > .os-sidebar-link',
+      height: 28,
+      padding: { left: 6, right: 26 },
+      coarse: { height: 40, padding: { left: 6, right: 38 } },
+    },
+    {
+      name: 'Sidebar nested link',
+      selector: '.os-sidebar[data-full] .os-sidebar-nest:not([hidden]) .os-sidebar-link',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Sidebar disclosure',
+      selector: '.os-sidebar[data-full] .os-sidebar-disclosure',
+      width: 20,
+      height: 20,
+      border: 0,
+      padding: 0,
+      radius: 'mark',
+      color: 'icon',
+      coarse: { width: 32, height: 32 },
+    },
+    {
       name: 'Sidebar rail link',
       selector:
-        '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link',
+        '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link:not(.os-sidebar-nest *)',
       height: 28,
       width: 40,
       coarse: { height: 40 },

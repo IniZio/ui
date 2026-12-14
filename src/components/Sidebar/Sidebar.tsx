@@ -18,7 +18,7 @@ export type SidebarDot = {
   label: string;
 };
 
-export type SidebarLink = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> & {
+type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> & {
   /** Link text. */
   label: string;
   /** Marks the page the person is on. Renders aria-current="page". */
@@ -32,6 +32,26 @@ export type SidebarLink = Omit<ComponentProps<'a'>, 'children' | 'aria-current'>
   /** The count is unread items. It is drawn as a badge, and as a dot in the rail. */
   unread?: boolean;
 } & DataAttributes;
+
+/** A link. With links of its own, such as a project's folders, it is a branch: a chevron button after it shows and hides them without following the link, and each level indents so a child's glyph sits under its parent's label. The rail shows the top level only. */
+export type SidebarLink =
+  | (LinkBase & { links?: undefined })
+  | (LinkBase & {
+      /** Links under this one, in order. They may hold links of their own. */
+      links: SidebarLink[];
+      /** The accessible name of the chevron. Defaults to "Links under" and the label. Its state is aria-expanded, so the name says no state. */
+      toggleLabel?: string;
+      /** Whether the links are shown, when the caller holds the state. Pair it with onExpandedChange. */
+      expanded?: boolean;
+      /** Whether the links are shown at first, when the Sidebar holds the state. Defaults to true when a link under it is current. */
+      defaultExpanded?: boolean;
+      /** Called with the next state when the chevron is pressed. */
+      onExpandedChange?: (expanded: boolean) => void;
+    });
+
+/** Whether the link or one under it is the current page. */
+const holdsCurrent = (link: SidebarLink): boolean =>
+  Boolean(link.current) || (link.links?.some(holdsCurrent) ?? false);
 
 type GroupBase = {
   /** Links in the group, in order. */
@@ -74,6 +94,11 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
 
 /** `rail`: the rail shows now, so the link carries its label as a tooltip. `wrap`: the rail can show, so the label sits in a span it can hide. */
 function LinkRow({ link, rail, wrap }: { link: SidebarLink; rail: boolean; wrap: boolean }) {
+  if (link.links) return <BranchRow link={link} rail={rail} wrap={wrap} />;
+  return <li>{linkAnchor(link, rail, wrap)}</li>;
+}
+
+function linkAnchor(link: LinkBase, rail: boolean, wrap: boolean) {
   const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
   const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
   const anchor = (
@@ -93,7 +118,40 @@ function LinkRow({ link, rail, wrap }: { link: SidebarLink; rail: boolean; wrap:
       )}
     </a>
   );
-  return <li>{rail ? <Tooltip label={text}>{anchor}</Tooltip> : anchor}</li>;
+  return rail ? <Tooltip label={text}>{anchor}</Tooltip> : anchor;
+}
+
+type Branch = Extract<SidebarLink, { links: SidebarLink[] }>;
+
+function BranchRow({ link, rail, wrap }: { link: Branch; rail: boolean; wrap: boolean }) {
+  const { links, toggleLabel, expanded: held, defaultExpanded, onExpandedChange, ...anchor } = link;
+  const id = useId();
+  const [open, setOpen] = useState(() => defaultExpanded ?? links.some(holdsCurrent));
+  const expanded = held ?? open;
+  const toggle = () => {
+    if (held === undefined) setOpen(!expanded);
+    onExpandedChange?.(!expanded);
+  };
+  return (
+    <li className={s.branch}>
+      {linkAnchor(anchor, rail, wrap)}
+      <button
+        type="button"
+        className={s.disclosure}
+        aria-label={toggleLabel ?? `Links under ${link.label}`}
+        aria-expanded={expanded}
+        aria-controls={id}
+        onClick={toggle}
+      >
+        <Icon name="chevron-down" />
+      </button>
+      <ul className={s.nest} id={id} hidden={!expanded}>
+        {links.map((child) => (
+          <LinkRow key={child.label} link={child} rail={false} wrap={wrap} />
+        ))}
+      </ul>
+    </li>
+  );
 }
 
 function Section({ group, rail, wrap }: { group: SidebarGroup; rail: boolean; wrap: boolean }) {

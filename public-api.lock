@@ -186,7 +186,9 @@ os-sheet-head
 os-sheet-popup
 os-sheet-title
 os-sidebar
+os-sidebar-branch
 os-sidebar-count
+os-sidebar-disclosure
 os-sidebar-foot
 os-sidebar-group
 os-sidebar-groups
@@ -194,6 +196,7 @@ os-sidebar-head
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-sidebar-nest
 os-sidebar-person
 os-sidebar-person-actions
 os-sidebar-person-name

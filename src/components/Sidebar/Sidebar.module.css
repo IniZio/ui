@@ -120,6 +120,59 @@
     height: var(--os-glyph);
     color: var(--os-icon);
   }
+  /* A branch: the link, a chevron button over its end, and its links on the rows below. A child's glyph
+     sits under its parent's label, so each level indents by the glyph and the gap. */
+  .branch {
+    position: relative;
+  }
+  .branch > .link {
+    padding-inline-end: calc(var(--os-h-nav) - 2px);
+  }
+  .disclosure {
+    position: absolute;
+    top: 4px;
+    inset-inline-end: 4px;
+    display: grid;
+    place-items: center;
+    width: calc(var(--os-h-nav) - 8px);
+    height: calc(var(--os-h-nav) - 8px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-icon);
+    cursor: default;
+    transition: background-color var(--os-dur-state) var(--os-ease);
+  }
+  .disclosure > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .disclosure[aria-expanded='false'] > svg {
+    transform: rotate(-90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .disclosure > svg {
+      transition: none;
+    }
+  }
+  .disclosure:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .disclosure:active {
+    background: var(--os-pressed);
+  }
+  .nest {
+    display: grid;
+    gap: 0;
+    margin-inline-start: calc(var(--os-glyph) + 8px);
+  }
+  .nest[hidden] {
+    display: none;
+  }
   .toggle[aria-expanded='false'] > svg {
     transform: rotate(-90deg);
   }
@@ -198,6 +251,10 @@
   .root[data-rail] .list[hidden] {
     display: grid;
   }
+  .root[data-rail] .nest,
+  .root[data-rail] .disclosure {
+    display: none;
+  }
   .root[data-rail] .head [class~='os-workspace-switcher'] {
     justify-content: center;
     padding: 0;
@@ -219,6 +276,9 @@
   .root[data-rail] .link {
     justify-content: center;
     padding: 0;
+  }
+  .root[data-rail] .branch > .link {
+    padding-inline-end: 0;
   }
   .root[data-rail] .count[data-unread] {
     top: 5px;
@@ -260,8 +320,22 @@
       height: max(100%, var(--os-hit));
       transform: translate(-50%, -50%);
     }
-    .list {
+    .list,
+    .nest {
       gap: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .nest {
+      margin-top: calc(var(--os-hit) - var(--os-h-nav));
+      margin-inline-start: calc(18px + 8px);
+    }
+    .disclosure::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--os-hit);
+      height: var(--os-hit);
+      transform: translate(-50%, -50%);
     }
     .toggle {
       margin-bottom: calc(var(--os-hit) - var(--os-h-nav));
@@ -338,6 +412,11 @@
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link {
       justify-content: center;
       padding: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .nest,
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .disclosure {
+      display: none;
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .count[data-unread] {
