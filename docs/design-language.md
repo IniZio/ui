@@ -36,7 +36,7 @@ The contrast gate holds every theme in light and dark.
 
 A viewer page puts its content on a stage (`Stage`, `--os-stage`), one step under the well. The content sits on it as raised sheets (`StageSheet`), with the pane paper, the sheet shadow and corner. A document is a page sheet, 760px at most, 32px under the top. A build in an iframe or an editor is a sheet framed 8px in. Below 640px wide the sheets meet the edges with no corner or shadow.
 
-The header and the side panes stay on the pane. The header draws its hairline at all times (`TopBar` `edge="always"`). A side pane casts the shadow of its side onto the stage (`--os-shadow-pane-start` or `--os-shadow-pane-end`). An editor in a sheet is a bare `Textarea`.
+The header and the side panes stay on the pane. The header draws its hairline at all times (`TopBar` `edge="always"`). A side pane casts the shadow of its side onto the stage (`--os-shadow-pane-start` or `--os-shadow-pane-end`). `SplitView` does this by itself from 640px wide. The side pane casts when the main region holds a stage. In a filled view the main region casts when the side pane holds one. The hairline between them goes. An editor in a sheet is a bare `Textarea`.
 
 ## Building a screen
 
