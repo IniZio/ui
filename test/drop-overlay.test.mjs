@@ -16,6 +16,7 @@ const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
 const LABEL = 'Drop to upload to Reports';
+const DESCRIPTION = 'A file with the same name gets a new version';
 
 const SOURCE = `import { createElement as h, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -25,9 +26,10 @@ const onDrop = (files) => globalThis.dropped.push(...files.map((file) => file.na
 function Zone() {
   const ref = useRef(null);
   const active = useFileDrag(ref);
+  const description = globalThis.described ? ${JSON.stringify(DESCRIPTION)} : undefined;
   return h('div', { id: 'zone', ref },
     h('p', { id: 'inside' }, 'Reports'),
-    h(DropOverlay, { active, label: ${JSON.stringify(LABEL)}, onDrop }),
+    h(DropOverlay, { active, label: ${JSON.stringify(LABEL)}, description, onDrop }),
   );
 }
 function Window() {
@@ -63,9 +65,9 @@ const LAYOUT =
   '<style>body{margin:0}#zone{position:relative;width:400px;height:240px;margin:40px}</style>';
 const GLYPH =
   '<svg class="os-icon" aria-hidden="true" data-glyph="upload"><use href="#x"></use></svg>';
-const PLAIN = (fixed) => `<div id="zone"><p id="inside">Reports</p>
+const PLAIN = (fixed, described = false) => `<div id="zone"><p id="inside">Reports</p>
   <div class="os-drop-overlay"${fixed ? ' data-fixed=""' : ''}>
-    <div class="os-drop-overlay-frame" aria-hidden="true"><div class="os-drop-overlay-card">${GLYPH}<span class="os-drop-overlay-label">${LABEL}</span></div></div>
+    <div class="os-drop-overlay-frame" aria-hidden="true"><div class="os-drop-overlay-card">${GLYPH}<span class="os-drop-overlay-label">${LABEL}</span>${described ? `<span class="os-drop-overlay-description">${DESCRIPTION}</span>` : ''}</div></div>
     <span class="os-visually-hidden" role="status" aria-live="polite"></span>
   </div></div>`;
 
@@ -77,7 +79,7 @@ before(async () => {
 });
 after(() => browser?.close());
 
-const open = async ({ mode = 'zone', reducedMotion = 'no-preference', html } = {}) => {
+const open = async ({ mode = 'zone', reducedMotion = 'no-preference', html, described = false } = {}) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion });
   page.setDefaultTimeout(5000);
   const body = html ?? '<div id="root"></div>';
@@ -85,7 +87,13 @@ const open = async ({ mode = 'zone', reducedMotion = 'no-preference', html } = {
     withStyles('<html><head>' + LAYOUT + '</head><body>' + body + '</body></html>', css),
   );
   if (html === undefined) {
-    await page.evaluate((m) => (globalThis.mode = m), mode);
+    await page.evaluate(
+      ([m, d]) => {
+        globalThis.mode = m;
+        globalThis.described = d;
+      },
+      [mode, described],
+    );
     await page.addScriptTag({ content: code });
   } else {
     await page.addScriptTag({ content: script });
@@ -265,6 +273,46 @@ test('the label and glyph sit at the centre of the container', async () => {
   }
 });
 
+test('a description sits under the label in the same card, and is announced with it', async () => {
+  const page = await open({ described: true });
+  try {
+    await fire(page, '#inside', 'dragenter');
+    const label = await page.locator('.os-drop-overlay-label').boundingBox();
+    const description = page.locator('.os-drop-overlay-card .os-drop-overlay-description');
+    assert.equal((await description.textContent()).trim(), DESCRIPTION);
+    const box = await description.boundingBox();
+    assert.ok(box.y >= label.y + label.height - 0.5, 'below the label');
+    assert.ok(Math.abs(box.x - label.x) < 0.5, 'starts where the label starts');
+    assert.equal(await page.locator('.os-drop-overlay-card').count(), 1);
+    assert.equal(await description.evaluate((el) => el.getAttribute('aria-hidden')), null);
+    assert.equal(await status(page), LABEL + '. ' + DESCRIPTION);
+    const muted = await description.evaluate((el) => {
+      const probe = globalThis.document.createElement('i');
+      probe.style.color = 'var(--os-muted)';
+      globalThis.document.body.append(probe);
+      const colour = globalThis.getComputedStyle(probe).color;
+      probe.remove();
+      return globalThis.getComputedStyle(el).color === colour;
+    });
+    assert.equal(muted, true, 'muted ink');
+    await fire(page, '#zone', 'dragleave');
+    assert.equal(await status(page), '');
+  } finally {
+    await page.close();
+  }
+});
+
+test('without a description the card holds the label alone', async () => {
+  const page = await open();
+  try {
+    await fire(page, '#inside', 'dragenter');
+    assert.equal(await page.locator('.os-drop-overlay-description').count(), 0);
+    assert.equal(await status(page), LABEL);
+  } finally {
+    await page.close();
+  }
+});
+
 test('it fades in over the state duration, and not at all under reduced motion', async () => {
   const read = (page) =>
     overlay(page).evaluate((el) => {
@@ -310,6 +358,18 @@ test('plain HTML: os.js toggles data-active and fills the live region for a file
     assert.equal(await isActive(page), true);
     await fire(page, '#zone', 'dragleave');
     assert.equal(await isActive(page), false);
+    assert.equal(await status(page), '');
+  } finally {
+    await page.close();
+  }
+});
+
+test('plain HTML: the live region carries the description after the label', async () => {
+  const page = await open({ html: PLAIN(false, true) });
+  try {
+    await fire(page, '#inside', 'dragenter');
+    assert.equal(await status(page), LABEL + '. ' + DESCRIPTION);
+    await fire(page, '#inside', 'dragleave');
     assert.equal(await status(page), '');
   } finally {
     await page.close();
