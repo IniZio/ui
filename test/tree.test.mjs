@@ -253,7 +253,10 @@ describe('React', () => {
     const turn = (name) =>
       item(name)
         .locator(':scope > .os-tree-row > .os-tree-chevron svg')
-        .evaluate((el) => window.getComputedStyle(el).transform);
+        .evaluate(async (el) => {
+          await Promise.all(el.getAnimations().map((a) => a.finished));
+          return window.getComputedStyle(el).transform;
+        });
     assert.equal(await turn('src'), 'none');
     assert.match(await turn('docs'), /^matrix\(0, -1, 1, 0/);
   });
