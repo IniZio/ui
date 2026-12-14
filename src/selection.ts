@@ -22,6 +22,14 @@ function range<T>(items: readonly T[], from: T | undefined, to: T): T[] {
   return items.slice(Math.min(start, end), Math.max(start, end) + 1);
 }
 
+/**
+ * Where a Shift range starts when no item has been picked yet but the product handed over a selection,
+ * from a URL say: the first selected item in the order shown. Undefined when nothing selected shows.
+ */
+export function seedAnchor<T>(items: readonly T[], selected: ReadonlySet<T>): T | undefined {
+  return items.find((item) => selected.has(item));
+}
+
 /** The state after a gesture, over the items in the order they show. */
 export function nextSelection<T>(
   items: readonly T[],
@@ -32,9 +40,10 @@ export function nextSelection<T>(
   if (gesture.type === 'none') return { ...state, selected: new Set() };
   const { item, toggle, extend } = gesture;
   if (extend) {
-    const span = range(items, state.anchor, item);
+    const from = state.anchor ?? seedAnchor(items, state.selected);
+    const span = range(items, from, item);
     const selected = toggle ? new Set([...state.selected, ...span]) : new Set(span);
-    return { selected, anchor: state.anchor ?? item };
+    return { selected, anchor: from ?? item };
   }
   if (!toggle) return { selected: new Set([item]), anchor: item };
   const selected = new Set(state.selected);
