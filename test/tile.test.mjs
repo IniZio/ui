@@ -75,9 +75,13 @@ const columns = (grid) =>
     return tops.filter((t) => t === tops[0]).length;
   });
 
-test('the grid fits as many 200px columns as its width holds, 12px apart', async () => {
+test('the grid fits as many 200px columns as its width holds, 12px apart, and never fewer than two', async () => {
   assert.equal(await columns('wide'), 4, '900px holds four 200px columns and three 12px gaps');
-  assert.equal(await columns('narrow'), 1, '400px holds one');
+  assert.equal(
+    await columns('narrow'),
+    2,
+    '400px holds two narrower columns, as Files does on a phone',
+  );
 });
 
 test('a compact grid fits 160px columns', async () => {

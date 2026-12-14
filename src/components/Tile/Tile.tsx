@@ -49,7 +49,7 @@ export function Tile({
 }
 
 export type TileGridProps = ComponentProps<'div'> & {
-  /** default fits 200px columns, compact 160px, such as beside a preview pane. Either way the grid fits as many as its own width holds, 12px apart. */
+  /** default fits 200px columns, compact 160px, such as beside a preview pane. Either way the grid fits as many as its own width holds, 12px apart, and never fewer than two. */
   density?: 'default' | 'compact';
 };
 
