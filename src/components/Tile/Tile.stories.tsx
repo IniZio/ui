@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
+import { GroupHeader } from '../GroupHeader';
 import { IconButton } from '../IconButton';
-import { Tile, TileGrid } from './Tile';
+import { ContextMenu, MenuItem } from '../Menu';
+import { Tile, TileGrid, TileGroups } from './Tile';
 
 const thumbnail = <Icon name="file-text" />;
 
@@ -48,33 +50,50 @@ const PICKS = [
   { name: 'Retro', meta: 'v3 · Dec 1' },
 ] as const;
 
-/** A grid with selection: Ledger notes is selected and the tab stop, Launch plan shows keyboard focus. */
-function SelectableTiles({ label }: { label: string }) {
+const GROUPS = [
+  { name: 'Today', picks: PICKS.slice(0, 3) },
+  { name: 'Earlier', picks: PICKS.slice(3) },
+] as const;
+
+/** Two groups with one selection: Ledger notes is selected and the tab stop, Launch plan shows keyboard focus. Each tile's actions button is for the pointer, out of the tab order. */
+function SelectableTiles() {
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Ledger notes']));
   return (
-    <TileGrid
-      aria-label={label}
+    <TileGroups
       selection={{
         tiles: PICKS.map((pick) => pick.name),
         selected,
         onSelectedChange: setSelected,
       }}
     >
-      {PICKS.map((pick) => (
-        <Tile
-          key={pick.name}
-          value={pick.name}
-          data-state={pick.name === 'Launch plan' ? 'focus' : undefined}
-          thumbnail={thumbnail}
-          name={pick.name}
-          meta={pick.meta}
-        />
+      {GROUPS.map((group) => (
+        <Fragment key={group.name}>
+          <GroupHeader
+            name={group.name}
+            count={group.picks.length}
+            expanded
+            controls={`tiles-${group.name}`}
+          />
+          <TileGrid id={`tiles-${group.name}`} aria-label={group.name}>
+            {group.picks.map((pick) => (
+              <Tile
+                key={pick.name}
+                value={pick.name}
+                data-state={pick.name === 'Launch plan' ? 'focus' : undefined}
+                thumbnail={thumbnail}
+                name={pick.name}
+                meta={pick.meta}
+                actions={<IconButton icon="dots" size="sm" label={`Actions for ${pick.name}`} />}
+              />
+            ))}
+          </TileGrid>
+        </Fragment>
       ))}
-    </TileGrid>
+    </TileGroups>
   );
 }
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns, then a grid with selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -124,7 +143,7 @@ export const AllVariants: Story = {
         <Tile thumbnail={thumbnail} name="Compact four" meta="v4 · 4h ago" />
         <Tile thumbnail={thumbnail} name="Compact five" meta="v5 · 5h ago" />
       </TileGrid>
-      <SelectableTiles label="Selectable artifacts" />
+      <SelectableTiles />
     </div>
   ),
   parameters: {
@@ -137,7 +156,7 @@ export const AllVariants: Story = {
   },
 };
 
-/** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Narrow the window and Up and Down follow the new columns. */
+/** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Narrow the window and Up and Down follow the new columns. Each tile's menu opens from its actions button, a right-click, or Shift+F10 and the ContextMenu key on the focused tile. */
 export const Selection: Story = {
   render: () => <FileTiles />,
   parameters: { controls: { disable: true } },
@@ -161,17 +180,84 @@ function FileTiles() {
         }}
       >
         {names.map((name) => (
-          <Tile
+          <ContextMenu
             key={name}
-            value={name}
-            thumbnail={thumbnail}
-            glyph={<Icon name="file-text" />}
-            name={name}
-            meta={`${selected.has(name) ? 'Selected' : 'v1'}${opened === name ? ' · Opened' : ''}`}
-            actions={<IconButton icon="dots" size="sm" label={`Actions for ${name}`} />}
-          />
+            target={
+              <Tile
+                value={name}
+                thumbnail={thumbnail}
+                glyph={<Icon name="file-text" />}
+                name={name}
+                meta={`${selected.has(name) ? 'Selected' : 'v1'}${opened === name ? ' · Opened' : ''}`}
+                actions={<IconButton icon="dots" size="sm" label={`Actions for ${name}`} />}
+              />
+            }
+          >
+            <MenuItem onClick={() => setOpened(name)}>Open</MenuItem>
+            <MenuItem>Rename</MenuItem>
+            <MenuItem tone="danger">Delete</MenuItem>
+          </ContextMenu>
         ))}
       </TileGrid>
+    </div>
+  );
+}
+
+/** A browse screen groups its tiles under headers, as a file browser groups by date. TileGroups holds one selection for every grid inside it, and the tiles are one tab stop. Down from the last row of Today goes to the nearest column of Earlier's first row, Up comes back, and Left and Right step on in reading order. */
+export const Groups: Story = {
+  render: () => <GroupedFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+const DATED = [
+  { name: 'Today', files: ['Brief', 'Wireframes', 'Ledger notes', 'Launch plan', 'Retro'] },
+  { name: 'Earlier this week', files: ['Personas', 'Roadmap', 'Pricing'] },
+  { name: 'Last month', files: ['Kickoff deck', 'Research notes', 'Budget', 'Hiring plan'] },
+] as const;
+
+function GroupedFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Wireframes']));
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <TileGroups
+        selection={{
+          tiles: DATED.flatMap((group) => group.files),
+          selected,
+          onSelectedChange: setSelected,
+        }}
+      >
+        {DATED.map((group, i) => (
+          <Fragment key={group.name}>
+            <GroupHeader
+              name={group.name}
+              count={group.files.length}
+              expanded
+              controls={`dated-${i}`}
+            />
+            <TileGrid id={`dated-${i}`} aria-label={group.name}>
+              {group.files.map((name) => (
+                <ContextMenu
+                  key={name}
+                  target={
+                    <Tile
+                      value={name}
+                      thumbnail={thumbnail}
+                      glyph={<Icon name="file-text" />}
+                      name={name}
+                      meta={selected.has(name) ? 'Selected' : 'v1'}
+                      actions={<IconButton icon="dots" size="sm" label={`Actions for ${name}`} />}
+                    />
+                  }
+                >
+                  <MenuItem>Open</MenuItem>
+                  <MenuItem>Rename</MenuItem>
+                  <MenuItem tone="danger">Delete</MenuItem>
+                </ContextMenu>
+              ))}
+            </TileGrid>
+          </Fragment>
+        ))}
+      </TileGroups>
     </div>
   );
 }

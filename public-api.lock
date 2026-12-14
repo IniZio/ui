@@ -258,9 +258,11 @@ os-tile-actions
 os-tile-frame
 os-tile-glyph
 os-tile-grid
+os-tile-groups
 os-tile-label
 os-tile-meta
 os-tile-name
+os-tile-row
 os-tile-text
 os-timeline
 os-timeline-glyph

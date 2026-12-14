@@ -9,11 +9,12 @@ import {
   type ReactNode,
 } from 'react';
 import { tileKey } from '../../behaviour/tile-select';
+import { attach } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import s from './Tile.module.css';
 
-/** The tiles a person can select, kept by the product, as a table's selection is. Each selectable Tile names its value. */
+/** The tiles a person can select, kept by the product, as a table's selection is. Each selectable Tile names its value. A TileGroups holds one for the TileGrids inside it. */
 export type TileSelection = {
   /** Every selectable tile's value, in the order the tiles show. Shift ranges and select all read it. */
   tiles: readonly string[];
@@ -81,17 +82,22 @@ export type TileProps = Omit<ComponentProps<'div'>, 'children'> & {
   name: ReactNode;
   /** Muted text under the name, such as a version and a time, on one line. */
   meta?: ReactNode;
-  /** Controls at the end of the name line, such as the item's menu button. */
+  /** Controls at the end of the name line, such as the item's menu button. In a grid with selection they are for the pointer and leave the tab order: the tiles are one tab stop, so put the tile in a ContextMenu with the same items, which opens on Shift+F10, the ContextMenu key and a right-click. */
   actions?: ReactNode;
-  /** Draws the selected fill. Give the tile a role that takes aria-selected, such as option, and it also sets aria-selected. */
+  /** Draws the selected fill. Give the tile a role that takes aria-selected, such as gridcell, and it also sets aria-selected. */
   selected?: boolean;
-  /** The tile's value in a grid with selection. The grid then sets selected, the option role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
+  /** The tile's value in a grid with selection. The grid then sets selected, the gridcell role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
   value?: string;
 };
 
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
+
+/** The controls in a selectable tile's actions, which leave the tab order to the tile. */
+const ACTIONS = CONTROL.split(', ')
+  .map((control) => `.${s.actions} ${control}`)
+  .join(', ');
 
 function SelectableTile({
   model,
@@ -140,9 +146,15 @@ function SelectableTile({
       {...rest}
       ref={(element: HTMLDivElement | null) => {
         model.place(value, element);
-        return () => model.place(value, null);
+        for (const control of element?.querySelectorAll<HTMLElement>(ACTIONS) ?? [])
+          control.tabIndex = -1;
+        const release = attach(rest.ref, element);
+        return () => {
+          model.place(value, null);
+          release();
+        };
       }}
-      role="option"
+      role="gridcell"
       tabIndex={model.stop === value ? 0 : -1}
       selected={selection.selected.has(value)}
       onClick={onClick}
@@ -208,22 +220,60 @@ export type TileGridProps = ComponentProps<'div'> & {
    * row in the columns the grid shows at its width, Home and End go to the ends, and the selection follows.
    * Shift extends it, Cmd or Ctrl moves focus alone, Space toggles the focused tile, Cmd or Ctrl A selects
    * every tile and Escape clears them. Enter or a double click calls onActivate. Give each Tile its value.
+   * Leave it out in a TileGroups, which holds the selection of every grid inside it.
    */
   selection?: TileSelection;
 };
 
-/** Lays tiles out in as many equal columns as its width holds, reflowing when its container narrows. With a selection it is a listbox of its tiles. */
-export function TileGrid({ density = 'default', selection, className, ...rest }: TileGridProps) {
-  const model = useTileModel(selection);
+/** Lays tiles out in as many equal columns as its width holds, reflowing when its container narrows. With a selection, or in a TileGroups, it is a grid whose tiles are its cells, in one row that wraps. */
+export function TileGrid({
+  density = 'default',
+  selection,
+  className,
+  children,
+  ...rest
+}: TileGridProps) {
+  const own = useTileModel(selection);
+  const model = own ?? use(TileContext);
   const grid = (
     <div
-      role={model ? 'listbox' : undefined}
+      role={model ? 'grid' : undefined}
       aria-multiselectable={model ? true : undefined}
       {...rest}
       className={cx(s.grid, className)}
       data-density={density === 'compact' ? density : undefined}
       data-selectable={model ? '' : undefined}
-    />
+    >
+      {model ? (
+        <div role="row" className={s.row}>
+          {children}
+        </div>
+      ) : (
+        children
+      )}
+    </div>
   );
-  return model ? <TileContext value={model}>{grid}</TileContext> : grid;
+  return own ? <TileContext value={own}>{grid}</TileContext> : grid;
+}
+
+export type TileGroupsProps = ComponentProps<'div'> & {
+  /** The tiles of every group, in the order they show across the groups, and the values selected. */
+  selection: TileSelection;
+};
+
+/**
+ * Several TileGrids under group headers that select as one grid, as a file browser groups its items by
+ * date or kind. Put each group's header and its TileGrid inside, and name the grid by its header with
+ * aria-labelledby. The tiles of every group are one tab stop. The arrows cross from one grid into the
+ * next: Down from a group's last row goes to the nearest column of the next group's first row, Up
+ * mirrors it, and Left and Right step on in reading order. Ranges, select all and Home and End span
+ * every group.
+ */
+export function TileGroups({ selection, className, ...rest }: TileGroupsProps) {
+  const model = useTileModel(selection);
+  return (
+    <TileContext value={model}>
+      <div {...rest} className={cx(s.groups, className)} data-selectable="" />
+    </TileContext>
+  );
 }

@@ -87,14 +87,18 @@ const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
 
 const GRID = '.os-tile-grid[data-selectable]';
-const TILE = '.os-tile[role="option"]';
+const GROUPS = '.os-tile-groups[data-selectable]';
+const TILE = '.os-tile[role="gridcell"]';
 
-/** The tile a Shift range starts from, per grid. */
+/** The element that holds a tile's selection: its groups when it has them, else its grid. */
+const scopeOf = (tile: Element) => tile.closest(GROUPS) ?? tile.closest(GRID);
+
+/** The tile a Shift range starts from, per selection. */
 const anchors = new WeakMap<Element, HTMLElement>();
 
-function tilesOf(grid: Element) {
-  return [...grid.querySelectorAll<HTMLElement>(TILE)].filter(
-    (tile) => tile.closest(GRID) === grid && tile.getAttribute('aria-disabled') !== 'true',
+function tilesOf(scope: Element) {
+  return [...scope.querySelectorAll<HTMLElement>(TILE)].filter(
+    (tile) => scopeOf(tile) === scope && tile.getAttribute('aria-disabled') !== 'true',
   );
 }
 
@@ -126,7 +130,7 @@ function focusTile(tiles: HTMLElement[], tile: HTMLElement) {
 function target(event: Event) {
   const element = event.target instanceof Element ? event.target : null;
   const tile = element?.closest<HTMLElement>(TILE);
-  const grid = tile?.closest(GRID);
+  const grid = tile && scopeOf(tile);
   const control = element?.closest(CONTROL);
   if (!tile || !grid || (control && tile.contains(control))) return null;
   const tiles = tilesOf(grid);
@@ -137,8 +141,9 @@ const activate = (tile: HTMLElement) =>
   tile.dispatchEvent(new CustomEvent('os-activate', { bubbles: true }));
 
 /**
- * Plain-HTML tile grids marked data-selectable: the tiles with role option select as a table's rows
- * do, and Enter or a double click sends a bubbling os-activate event from the tile.
+ * Plain-HTML tile grids marked data-selectable: the tiles with role gridcell select as a table's rows
+ * do, and Enter or a double click sends a bubbling os-activate event from the tile. The grids inside
+ * an os-tile-groups marked data-selectable are one selection, and the arrows cross between them.
  */
 export const tileSelect: Behaviour = {
   click(event) {
