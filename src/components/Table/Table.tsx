@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
+  type Ref,
 } from 'react';
 import { cx } from '../../cx';
 import { Checkbox } from '../Checkbox';
@@ -217,21 +218,83 @@ export function Table({
   return model ? <SelectionContext value={model}>{table}</SelectionContext> : table;
 }
 
-export type TableTitleProps = Omit<ComponentProps<'span'>, 'children'> & {
-  /** The title, such as a link to the row's page. It ends in an ellipsis where it does not fit. */
-  children: ReactNode;
-  /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
-  labels?: ReactNode;
-};
+/** What makes a TableTitle a link. They go to the title's a, and onClick goes there too, so a router can take the press. */
+export type TableTitleLink = Pick<
+  ComponentProps<'a'>,
+  'href' | 'target' | 'rel' | 'download' | 'hrefLang' | 'referrerPolicy'
+>;
 
-/** The content of a title cell: the title, then its labels. */
-export function TableTitle({ children, labels, className, ...rest }: TableTitleProps) {
+export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick'> &
+  TableTitleLink & {
+    /** The title. It ends in an ellipsis where it does not fit. */
+    children: ReactNode;
+    /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
+    labels?: ReactNode;
+    /** With an href, a press on the link; without one, a press on the title. */
+    onClick?: (event: MouseEvent<HTMLElement>) => void;
+  };
+
+/**
+ * The content of a title cell: the title, then its labels. With an href the title is a link that keeps
+ * the title's look and ellipsis, underlined on hover; the labels stay outside it. The row is not a link,
+ * so a click elsewhere on it is the row's. data-state names the link's state, so it goes to the link.
+ */
+export function TableTitle({
+  children,
+  labels,
+  className,
+  href,
+  target,
+  rel,
+  download,
+  hrefLang,
+  referrerPolicy,
+  onClick,
+  ...rest
+}: TableTitleProps) {
+  const link = href !== undefined;
+  const { 'data-state': state, ...span } = rest as typeof rest & { 'data-state'?: string };
   return (
-    <span {...rest} className={cx(s.title, className)}>
-      <span className={s.titleText}>{children}</span>
+    <span
+      {...(link ? span : rest)}
+      className={cx(s.title, className)}
+      onClick={link ? undefined : onClick}
+    >
+      {link ? (
+        <a
+          data-state={state}
+          className={s.titleText}
+          href={href}
+          target={target}
+          rel={rel}
+          download={download}
+          hrefLang={hrefLang}
+          referrerPolicy={referrerPolicy}
+          onClick={onClick}
+        >
+          {children}
+        </a>
+      ) : (
+        <span className={s.titleText}>{children}</span>
+      )}
       {Children.count(labels) > 0 && <span className={s.labels}>{labels}</span>}
     </span>
   );
+}
+
+/** Hands element to the caller's ref, and returns what lets it go again. */
+function attach<T>(ref: Ref<T> | undefined, element: T): () => void {
+  if (typeof ref === 'function') {
+    const cleanup = ref(element);
+    return typeof cleanup === 'function' ? cleanup : () => ref(null);
+  }
+  if (ref) {
+    ref.current = element;
+    return () => {
+      ref.current = null;
+    };
+  }
+  return () => {};
 }
 
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
@@ -298,7 +361,11 @@ function SelectableRow({
         {...rest}
         ref={(element: HTMLTableRowElement | null) => {
           model.place(value, element);
-          return () => model.place(value, null);
+          const release = attach(rest.ref, element);
+          return () => {
+            model.place(value, null);
+            release();
+          };
         }}
         tabIndex={model.stop === value ? 0 : -1}
         selected={model.selected.has(value)}
