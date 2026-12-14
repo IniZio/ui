@@ -1,5 +1,8 @@
 import type { ComponentGates } from '../../../gates/density.ts';
 
+const option = (name: string) => ({ role: 'option' as const, name });
+const SELECTED = 'Ledger notes v7 · Just now';
+
 export default {
   density: [
     {
@@ -53,6 +56,17 @@ export default {
       padding: 0,
       border: 0,
     },
+    {
+      name: 'Tile option selected fill',
+      selector: '.os-tile-grid[data-selectable] .os-tile[aria-selected="true"]:not([data-state])',
+      background: 'selected',
+    },
+    {
+      name: 'Tile option at rest',
+      selector: '.os-tile-grid[data-selectable] .os-tile[aria-selected="false"]:not([data-state])',
+      padding: 8,
+      radius: 'pane',
+    },
   ],
   align: [
     {
@@ -80,6 +94,33 @@ export default {
       control: '.os-tile-actions .os-icon-button',
     },
   ],
-  states: ['hover', 'pressed'],
+  keyboard: [
+    {
+      name: 'Tab reaches the selected tile, the one tab stop of a selectable grid',
+      do: [{ focus: option('Brief v1 · 1h ago') }, { press: 'Shift+Tab' }, { press: 'Tab' }],
+      expect: { focused: option(SELECTED) },
+    },
+    {
+      name: 'ArrowRight moves to the next tile in reading order',
+      do: [{ focus: option(SELECTED) }, { press: 'ArrowRight' }],
+      expect: { focused: option('Launch plan v2 · Mon') },
+    },
+    {
+      name: 'Home moves to the first tile',
+      do: [{ press: 'Home' }],
+      expect: { focused: option('Brief v1 · 1h ago') },
+    },
+    {
+      name: 'End moves to the last tile',
+      do: [{ press: 'End' }],
+      expect: { focused: option('Retro v3 · Dec 1') },
+    },
+    {
+      name: 'ArrowLeft moves back a tile, and Escape leaves focus there',
+      do: [{ press: 'ArrowLeft' }, { press: 'Escape' }],
+      expect: { focused: option('Launch plan v2 · Mon') },
+    },
+  ],
+  states: ['hover', 'pressed', 'focus'],
   slots: ['.os-tile-frame', '.os-tile-glyph', '.os-tile-name', '.os-tile-meta', '.os-tile-actions'],
 } satisfies ComponentGates;
