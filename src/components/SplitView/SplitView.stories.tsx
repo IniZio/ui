@@ -78,7 +78,7 @@ export const AllVariants: Story = {
         />
       </div>
       <div className="specimen-split">
-        <SplitView main={main} side={side} sideLabel="Properties" fill resizable />
+        <SplitView main={main} side={side} sideLabel="Inspector" fill resizable />
       </div>
     </div>
   ),

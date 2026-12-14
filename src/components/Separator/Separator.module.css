@@ -41,12 +41,23 @@
   .handle > .root[data-orientation='vertical'] {
     min-height: 0;
   }
+  /* Under a coarse pointer the grip takes taps in a 44px square around its centre too, so a short
+     handle still takes a finger without growing its pane. */
   @media (pointer: coarse) {
     .handle[data-orientation='vertical'] {
       width: var(--os-hit);
     }
     .handle[data-orientation='horizontal'] {
       height: var(--os-hit);
+    }
+    .handle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
     }
   }
 }
