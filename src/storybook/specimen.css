@@ -337,3 +337,8 @@
   overflow: auto;
   outline: 1px dashed var(--os-line-strong);
 }
+
+/* A filled view's main region has no padding of its own, so a specimen that puts text in it pads the text. */
+.specimen-split-text {
+  padding: var(--os-pad-pane);
+}

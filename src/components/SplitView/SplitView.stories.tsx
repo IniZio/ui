@@ -96,7 +96,13 @@ export const AllVariants: Story = {
         />
       </div>
       <div className="specimen-split">
-        <SplitView main={main} side={side} sideLabel="Inspector" fill resizable />
+        <SplitView
+          main={<div className="specimen-split-text">{main}</div>}
+          side={side}
+          sideLabel="Inspector"
+          fill
+          resizable
+        />
       </div>
     </div>
   ),
