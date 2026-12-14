@@ -69,7 +69,8 @@ export default {
     },
     {
       name: 'Sidebar branch link',
-      selector: '.os-sidebar[data-full] .os-sidebar-branch:not(.os-sidebar-nest *) > .os-sidebar-link',
+      selector:
+        '.os-sidebar[data-full] .os-sidebar-branch:not(.os-sidebar-nest *) > .os-sidebar-link',
       height: 28,
       padding: { left: 20, right: 6 },
       coarse: { height: 40, padding: { left: 24, right: 6 } },
@@ -165,6 +166,25 @@ export default {
     },
   ],
   align: [
+    {
+      name: 'Sidebar disclosure glyph centred',
+      check: 'centred',
+      control: '.os-sidebar:not([data-rail]) .os-sidebar-disclosure',
+    },
+    {
+      name: 'Sidebar disclosure on its link label',
+      check: 'on-text',
+      row: '.os-sidebar:not([data-rail]) .os-sidebar-branch',
+      mark: ':scope > .os-sidebar-disclosure svg.os-icon',
+      label: ':scope > .os-sidebar-link .os-sidebar-text',
+    },
+    {
+      name: 'Sidebar tree folder glyph on its label',
+      check: 'on-text',
+      row: '.os-sidebar:not([data-rail]) .os-sidebar-nest .os-sidebar-link:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      label: '.os-sidebar-text',
+    },
     {
       name: 'Sidebar link glyph on its label',
       check: 'on-text',
