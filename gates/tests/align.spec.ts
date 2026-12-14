@@ -15,6 +15,17 @@ const CASES: { row: AlignRow; aligned: string; moved: string }[] = [
     moved: `<button class="os-x" style="display:grid;place-items:center;width:28px;height:28px;padding:0 0 0 2px;border:0">${glyph()}</button>`,
   },
   {
+    row: {
+      name: 'hairline',
+      check: 'centred',
+      control: '.os-x',
+      glyph: '.os-line',
+      hairlines: true,
+    },
+    aligned: `<div class="os-x" style="position:relative;width:9px;height:40px"><i class="os-line" style="position:absolute;left:4px;top:8px;width:1px;height:24px"></i></div>`,
+    moved: `<div class="os-x" style="position:relative;width:9px;height:40px"><i class="os-line" style="position:absolute;left:6px;top:8px;width:1px;height:24px"></i></div>`,
+  },
+  {
     row: { name: 'on-text', check: 'on-text', row: '.os-x', mark: 'svg', label: 'span' },
     aligned: `<div class="os-x" style="display:flex;align-items:center;gap:8px;font:13px/20px sans-serif">${glyph()}<span>Label</span></div>`,
     moved: `<div class="os-x" style="display:flex;align-items:center;gap:8px;font:13px/20px sans-serif">${glyph('margin-top:2px')}<span>Label</span></div>`,
@@ -30,6 +41,15 @@ const CASES: { row: AlignRow; aligned: string; moved: string }[] = [
     moved: `<table class="os-x" style="border-collapse:collapse"><thead><tr><th style="text-align:left;padding:4px">Run</th></tr></thead><tbody><tr><td style="padding:4px 4px 4px 6px">#1491</td></tr></tbody></table>`,
   },
 ];
+
+test('G10 align self-test: a hairline is skipped unless the row opts in', async ({ page }) => {
+  const [, hairline] = CASES;
+  if (!hairline || hairline.row.check !== 'centred') throw new Error('the hairline case moved');
+  await page.setContent(hairline.aligned);
+  const plain: AlignRow = { ...hairline.row, hairlines: undefined };
+  const { found } = await measureAlign(page, [plain], 'desktop');
+  expect(found.map((m) => m.label)).toEqual(['hairline: content']);
+});
 
 for (const { row, aligned, moved } of CASES) {
   test(`G10 align self-test: ${row.name} passes in line and fails out of line`, async ({

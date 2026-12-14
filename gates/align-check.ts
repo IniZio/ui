@@ -14,7 +14,8 @@ type Measured = { count: number; offsets: Offset[] };
 
 /**
  * Measures every row in the page. Runs inside the browser, so it holds everything it needs.
- * Elements with no box, a box of 1px or less (visually hidden text) or a hidden visibility do not count.
+ * Elements with no box, a box of 1px or less (visually hidden text) or a hidden visibility do not count,
+ * except for a row with `hairlines`, which counts a box that is 1px or less on one side only.
  */
 function measureInPage({
   rows,
@@ -26,12 +27,15 @@ function measureInPage({
   step: number;
 }): Measured[] {
   type Rect = { left: number; right: number; top: number; bottom: number };
-  const shown = (el: Element) => {
+  const shown = (el: Element, hairlines = false) => {
     const r = el.getBoundingClientRect();
-    return r.width > 1 && r.height > 1 && getComputedStyle(el).visibility !== 'hidden';
+    const sized = hairlines
+      ? r.width > 0 && r.height > 0 && (r.width > 1 || r.height > 1)
+      : r.width > 1 && r.height > 1;
+    return sized && getComputedStyle(el).visibility !== 'hidden';
   };
-  const all = (root: ParentNode, selector: string) =>
-    [...root.querySelectorAll(selector)].filter(shown);
+  const all = (root: ParentNode, selector: string, hairlines = false) =>
+    [...root.querySelectorAll(selector)].filter((el) => shown(el, hairlines));
   const cx = (r: Rect) => (r.left + r.right) / 2;
   const cy = (r: Rect) => (r.top + r.bottom) / 2;
   const round = (n: number) => Math.round(n * 100) / 100;
@@ -101,9 +105,9 @@ function measureInPage({
       : [...(cell.parentElement?.children ?? [])].indexOf(cell);
 
   const centred = (row: Extract<AlignRow, { check: 'centred' }>): Measured => {
-    const controls = all(document, row.control);
+    const controls = all(document, row.control, row.hairlines);
     const offsets = controls.flatMap((control, element): Offset[] => {
-      const glyphs = all(control, row.glyph ?? glyph);
+      const glyphs = all(control, row.glyph ?? glyph, row.hairlines);
       const words = texts(control)
         .filter((t) => !glyphs.some((g) => g.contains(t)))
         .map((t) => t.data.trim());
