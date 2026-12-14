@@ -61,5 +61,6 @@ export * from './components/Toast';
 export * from './components/ToggleChips';
 export * from './components/Tooltip';
 export * from './components/TopBar';
+export * from './components/Tree';
 export * from './components/VisuallyHidden';
 export * from './components/WorkspaceSwitcher';
