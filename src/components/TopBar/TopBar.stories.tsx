@@ -104,7 +104,13 @@ export const AllVariants: Story = {
         <TopBar
           variant="pane"
           edge="always"
-          start={<Breadcrumb items={[{ label: 'Artifacts', href: '#' }]} current="Launch plan" />}
+          start={
+            <Breadcrumb
+              aria-label="Artifact breadcrumb"
+              items={[{ label: 'Artifacts', href: '#' }]}
+              current="Launch plan"
+            />
+          }
         />
       </main>
     </>
