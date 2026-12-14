@@ -53,6 +53,33 @@ export default {
       height: 36,
     },
   ],
+  align: [
+    {
+      name: 'SelectionBar bar',
+      check: 'bar',
+      bar: '.os-selection-bar',
+      freeGaps: 'the bulk actions sit at the far end of the bar',
+    },
+    { name: 'SelectionBar actions', check: 'bar', bar: '.os-selection-bar-actions' },
+    {
+      name: 'SelectionBar clear glyph centred',
+      check: 'centred',
+      control: '.os-selection-bar > .os-icon-button',
+    },
+    {
+      name: 'SelectionBar action glyph on its label',
+      check: 'on-text',
+      row: '.os-selection-bar-actions .os-button:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'SelectionBar collapsed action glyph centred',
+      check: 'centred',
+      control: '.os-selection-bar-actions .os-button:has(> svg.os-icon)',
+      at: ['phone'],
+    },
+  ],
   keyboard: [
     { name: 'the bar is a toolbar', expect: { shown: bar } },
     {
