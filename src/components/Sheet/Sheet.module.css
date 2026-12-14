@@ -152,8 +152,8 @@
     border-top: 1px solid var(--os-line);
   }
 
-  /* Below 640px wide the sheet takes the whole width at every size, with no corner, and its head and foot
-     clear the safe area. */
+  /* Below 640px wide the side sheet takes the whole width at every size, with no corner, and its head and
+     foot clear the safe area. */
   @media (width < 640px) {
     .popup,
     .popup[data-size] {
@@ -166,5 +166,71 @@
     .foot {
       padding-bottom: calc(12px + var(--os-safe-bottom));
     }
+  }
+
+  /* A filled body has no padding. Its one child stretches to it, even a replaced element such as an
+     iframe, and scrolls itself. */
+  .popup[data-fill] .body {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  /* A bottom sheet spans the width on the bottom edge at any width, with the dialog corner on top and the
+     float shadow. It fits its body and stops 48px short of the top, where its body scrolls. A 36 by 4
+     grabber sits 8px from its top, over the head. Its foot clears the safe area, or its body when it has no foot. */
+  .popup[data-side='bottom'] {
+    inset: auto 0 0;
+    width: 100%;
+    height: auto;
+    max-height: calc(100dvh - var(--os-sheet-gap));
+    border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+    box-shadow: var(--os-shadow-float);
+  }
+  .popup[data-side='bottom']::after {
+    content: '';
+    position: absolute;
+    top: var(--os-space-2);
+    left: 50%;
+    width: var(--os-grabber-w);
+    height: var(--os-grabber-h);
+    margin-left: calc(var(--os-grabber-w) / -2);
+    border-radius: calc(var(--os-grabber-h) / 2);
+    background: var(--os-grabber);
+    pointer-events: none;
+  }
+  .popup[data-side='bottom'] .head {
+    padding-top: var(--os-space-2);
+  }
+  .popup[data-side='bottom'] .foot {
+    padding-bottom: calc(12px + var(--os-safe-bottom));
+  }
+  .popup[data-side='bottom']:not(:has(> .foot)) .body {
+    padding-bottom: calc(var(--os-pad-dialog) + var(--os-safe-bottom));
+  }
+  /* It rises 16px as it fades, on the sheet's timing. Under reduced motion it only fades. */
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-side='bottom']:is([data-starting-style], [data-ending-style]),
+    dialog.popup[data-side='bottom']:not([open]) {
+      transform: translateY(var(--os-sheet-rise));
+      opacity: 0;
+    }
+    @starting-style {
+      dialog.popup[data-side='bottom'][open] {
+        transform: translateY(var(--os-sheet-rise));
+        opacity: 0;
+      }
+    }
+  }
+
+  /* A filled bottom sheet takes its full height, since a viewer has none of its own. */
+  .popup[data-side='bottom'][data-fill] {
+    height: calc(100dvh - var(--os-sheet-gap));
+  }
+  .popup[data-side='bottom'][data-fill]:not(:has(> .foot)) .body {
+    padding-bottom: var(--os-safe-bottom);
   }
 }

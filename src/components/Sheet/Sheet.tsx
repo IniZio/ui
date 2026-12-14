@@ -4,7 +4,7 @@ import { IconButton } from '../IconButton/IconButton';
 import { useInstant } from '../../motion';
 import s from './Sheet.module.css';
 
-export type SheetProps = {
+type SheetBase = {
   /** Whether the sheet is shown. */
   open: boolean;
   /** Called with the next open state when the user closes or opens the sheet. */
@@ -15,22 +15,49 @@ export type SheetProps = {
   children: ReactNode;
   /** Buttons in the foot, right aligned. Without them there is no foot. */
   actions?: ReactNode;
-  /** Width of the sheet: 360, 480 or 640px, never wider than the window less 32px. */
-  size?: 'sm' | 'md' | 'lg';
+  /**
+   * The body has no padding and its one child stretches to it, even an iframe, and scrolls itself, as a
+   * viewer does.
+   */
+  fill?: boolean;
   /** Accessible name and tooltip of the close button. */
   closeLabel?: string;
   /** A SheetTrigger that opens the sheet and gets focus back when it closes. */
   trigger?: ReactNode;
 };
 
-/** A modal panel that slides in from the end edge and spans the window height. Built on Base UI. */
+/** Which edge the sheet is docked to. Only a sheet on the end edge has a width to choose. */
+type SheetEdge =
+  | {
+      /** The end edge, full height: a side sheet. */
+      side?: 'end';
+      /** Width of the sheet: 360, 480 or 640px, never wider than the window less 32px. */
+      size?: 'sm' | 'md' | 'lg';
+    }
+  | {
+      /**
+       * The bottom edge, full width: a bottom sheet with a grabber, as on a phone. It fits its body, stops 48px
+       * short of the top of the window, and clears the bottom safe area.
+       */
+      side: 'bottom';
+      size?: never;
+    };
+
+export type SheetProps = SheetBase & SheetEdge;
+
+/**
+ * A modal panel that slides in from the end edge and spans the window height, or rises from the bottom
+ * edge as a bottom sheet. Built on Base UI.
+ */
 export function Sheet({
   open,
   onOpenChange,
   title,
   children,
   actions,
+  side = 'end',
   size = 'md',
+  fill = false,
   closeLabel = 'Close',
   trigger,
 }: SheetProps) {
@@ -44,7 +71,9 @@ export function Sheet({
         <BaseDialog.Popup
           initialFocus={body}
           className={s.popup}
-          data-size={size}
+          data-side={side}
+          data-size={side === 'end' ? size : undefined}
+          data-fill={fill ? '' : undefined}
           data-instant={instant}
         >
           <div className={s.head}>

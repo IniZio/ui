@@ -4,6 +4,7 @@ import '../../storybook/specimen.css';
 import { Button } from '../Button/Button';
 import { Sheet, SheetClose, SheetTrigger, type SheetProps } from './Sheet';
 
+const SIDES = ['end', 'bottom'] as const;
 const SIZES = ['sm', 'md', 'lg'] as const;
 
 const FACTS = [
@@ -93,7 +94,9 @@ const meta = {
   argTypes: {
     open: { control: 'boolean' },
     title: { control: 'text' },
+    side: { control: 'inline-radio', options: SIDES },
     size: { control: 'inline-radio', options: SIZES },
+    fill: { control: 'boolean' },
     closeLabel: { control: 'text' },
     children: { control: false },
     actions: { control: false },
@@ -113,6 +116,24 @@ function SheetFromArgs(args: SheetProps) {
 
 /** Play with every prop via controls. Closing the sheet sets open to false. */
 export const Default: Story = { render: SheetFromArgs };
+
+/** A bottom sheet, as a phone shows a pane: full width on the bottom edge, with a grabber. It fits its body and stops 48px short of the top. */
+export const Bottom: Story = {
+  args: { side: 'bottom', size: undefined },
+  render: SheetFromArgs,
+};
+
+/** A filled sheet holds a viewer: no body padding, and the viewer bleeds to the edges. */
+export const Fill: Story = {
+  args: {
+    fill: true,
+    size: 'lg',
+    actions: undefined,
+    title: 'Preview',
+    children: <iframe title="Preview of run 4182" srcDoc="<p>Run 4182 passed.</p>" />,
+  },
+  render: SheetFromArgs,
+};
 
 /** The trigger with the sheet closed, as a page shows it. The gates open it from the trigger. */
 export const AllVariants: Story = {
