@@ -169,7 +169,10 @@
   }
 
   /* A filled body has no padding. Its one child stretches to it, even a replaced element such as an
-     iframe, and scrolls itself. */
+     iframe, and scrolls itself. A viewer has no border of the user agent's own. */
+  .popup[data-fill] .body > iframe {
+    border: 0;
+  }
   .popup[data-fill] .body {
     display: grid;
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
@@ -179,9 +182,10 @@
     overflow: hidden;
   }
 
-  /* A bottom sheet spans the width on the bottom edge at any width, with the dialog corner on top and the
+  /* A bottom sheet spans the width on the bottom edge up to a tablet, with the dialog corner on top and the
      float shadow. It fits its body and stops 48px short of the top, where its body scrolls. A 36 by 4
-     grabber sits 8px from its top, over the head. Its foot clears the safe area, or its body when it has no foot. */
+     grabber sits 8px from its top, over the head, and the title sits 12px under it, level with Close. Its
+     foot clears the safe area, or its body when it has no foot. */
   .popup[data-side='bottom'] {
     inset: auto 0 0;
     width: 100%;
@@ -203,7 +207,21 @@
     pointer-events: none;
   }
   .popup[data-side='bottom'] .head {
-    padding-top: var(--os-space-2);
+    min-height: 56px;
+    padding-top: var(--os-space-3);
+  }
+  /* A desktop window is wider than any pane, so the sheet is a centred 640px card there. Its grabber
+     invites a drag that a mouse cannot make, so it shows under a coarse pointer only. */
+  @media (width >= 1024px) {
+    .popup[data-side='bottom'] {
+      width: min(640px, 100%);
+      margin-inline: auto;
+    }
+  }
+  @media (width >= 1024px) and (pointer: fine) {
+    .popup[data-side='bottom']::after {
+      content: none;
+    }
   }
   .popup[data-side='bottom'] .foot {
     padding-bottom: calc(12px + var(--os-safe-bottom));

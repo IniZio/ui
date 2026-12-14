@@ -37,7 +37,8 @@ type SheetEdge =
   | {
       /**
        * The bottom edge, full width: a bottom sheet with a grabber, as on a phone. It fits its body, stops 48px
-       * short of the top of the window, and clears the bottom safe area.
+       * short of the top of the window, and clears the bottom safe area. From 1024px wide it is a centred 640px
+       * card, and its grabber shows under a touch screen only.
        */
       side: 'bottom';
       size?: never;

@@ -65,9 +65,14 @@ after(() => browser?.close());
 
 const open = async (
   sheet,
-  { viewport = PHONE, reducedMotion = 'no-preference', head = '' } = {},
+  { viewport = PHONE, reducedMotion = 'no-preference', head = '', touch = false } = {},
 ) => {
-  const page = await browser.newPage({ viewport, reducedMotion });
+  const page = await browser.newPage({
+    viewport,
+    reducedMotion,
+    hasTouch: touch,
+    isMobile: touch,
+  });
   await page.setContent(
     withStyles(`<html><head>${head}</head><body><div id="root"></div></body></html>`, css),
   );
@@ -244,5 +249,91 @@ test('the plain HTML bottom sheet sits on the bottom edge with its grabber', asy
   assert.equal(m.sheet.width, PHONE.width);
   assert.deepEqual(m.corners, ['12px', '12px', '0px', '0px']);
   assert.deepEqual([m.grabber.width, m.grabber.height], ['36px', '4px']);
+  await page.close();
+});
+
+// The look of the bottom sheet's head and the filled viewer, as measured on the page.
+const DESKTOP = { width: 1280, height: 800 };
+
+const headOf = (page) =>
+  page.getByRole('dialog', { name: 'Run details' }).evaluate((sheet) => {
+    const doc = sheet.ownerDocument;
+    const text = (el) => {
+      const range = doc.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+    };
+    const title = sheet.querySelector('h2');
+    const close = sheet.querySelector('button');
+    const popup = sheet.getBoundingClientRect();
+    const grabber = doc.defaultView.getComputedStyle(sheet, '::after');
+    const t = text(title);
+    const c = close.getBoundingClientRect();
+    return {
+      grabberBottom: parseFloat(grabber.top) + parseFloat(grabber.height),
+      gapToTitle: t.top - popup.top - (parseFloat(grabber.top) + parseFloat(grabber.height)),
+      closeVsTitle: c.top + c.height / 2 - (t.top + t.height / 2),
+    };
+  });
+
+for (const touch of [false, true]) {
+  test(`a bottom sheet's title sits 12px under the grabber, level with Close (${touch ? 'touch' : 'mouse'})`, async () => {
+    const page = await open({ side: 'bottom', body: 'short' }, { touch });
+    const m = await headOf(page);
+    assert.ok(Math.abs(m.gapToTitle - 12) <= 0.5, `grabber to title ${m.gapToTitle}px`);
+    assert.ok(Math.abs(m.closeVsTitle) <= 0.5, `Close is ${m.closeVsTitle}px off the title`);
+    await page.close();
+  });
+}
+
+test('on a desktop window a bottom sheet is a centred 640px card with no grabber for a mouse', async () => {
+  const page = await open({ side: 'bottom', body: 'short' }, { viewport: DESKTOP });
+  const m = await read(page);
+  assert.equal(m.sheet.width, 640);
+  assert.equal(m.sheet.left, 320);
+  assert.equal(m.sheet.bottom, DESKTOP.height);
+  assert.equal(m.grabber.content, 'none');
+  await page.close();
+});
+
+test('on a desktop-wide touch screen a bottom sheet keeps its grabber', async () => {
+  const page = await open({ side: 'bottom', body: 'short' }, { viewport: DESKTOP, touch: true });
+  const m = await read(page);
+  assert.notEqual(m.grabber.content, 'none');
+  await page.close();
+});
+
+for (const side of ['end', 'bottom']) {
+  test(`a filled ${side} sheet's viewer has no border`, async () => {
+    const page = await open({ side, fill: true, body: 'viewer', foot: true });
+    const border = await page
+      .getByRole('dialog', { name: 'Run details' })
+      .locator('iframe')
+      .evaluate((el) => {
+        const s = el.ownerDocument.defaultView.getComputedStyle(el);
+        return [s.borderTopWidth, s.borderLeftWidth, s.borderRightWidth, s.borderBottomWidth];
+      });
+    assert.deepEqual(border, ['0px', '0px', '0px', '0px']);
+    await page.close();
+  });
+}
+
+test('the plain HTML filled sheet has no border on its viewer', async () => {
+  const page = await browser.newPage({ viewport: PHONE });
+  await page.setContent(
+    withStyles(
+      `<html><body><dialog class="os-sheet-popup" data-fill aria-labelledby="t">
+        <div class="os-sheet-head"><h2 class="os-sheet-title" id="t">Run details</h2></div>
+        <div class="os-sheet-body" tabindex="-1"><iframe title="Viewer" srcdoc="<p>viewer</p>"></iframe></div>
+      </dialog></body></html>`,
+      css,
+    ),
+  );
+  await page.evaluate(() => globalThis.document.querySelector('dialog').showModal());
+  const border = await page.locator('iframe').evaluate((el) => {
+    const s = el.ownerDocument.defaultView.getComputedStyle(el);
+    return [s.borderTopWidth, s.borderLeftWidth];
+  });
+  assert.deepEqual(border, ['0px', '0px']);
   await page.close();
 });
