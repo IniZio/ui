@@ -19,7 +19,7 @@ export type DropOverlayProps = Omit<ComponentProps<'div'>, 'children' | 'onDrop'
 };
 
 /**
- * A scrim with an inset dashed accent outline over a positioned container, or over the window with
+ * A near-opaque wash of the page with an inset dashed accent outline over a positioned container, or over the window with
  * fixed, while files are dragged over it. It takes no pointer events while idle. Put it inside the
  * container useFileDrag watches.
  */

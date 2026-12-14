@@ -1,5 +1,6 @@
 @layer os.components {
-  /* Covers the positioned container it sits in, taking its corner, under a scrim. Idle it is transparent
+  /* Covers the positioned container it sits in, taking its corner, under a near-opaque wash of the page, so the
+     content beneath reads as a ghost and only the target reads. Idle it is transparent
      and takes no pointer events, so the container works as it did. Active it takes them, so a drop lands
      on it. The live region stays in the accessibility tree throughout, as one that is hidden when it
      changes is not announced. */
@@ -8,7 +9,7 @@
     inset: 0;
     z-index: var(--os-z-sticky);
     border-radius: inherit;
-    background: var(--os-scrim);
+    background: var(--os-wash);
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
@@ -30,7 +31,8 @@
       transition: opacity var(--os-dur-state) var(--os-ease);
     }
   }
-  /* The dashed accent outline sits 8px in, at the sheet corner, and holds the label at its centre. */
+  /* The dashed accent outline sits 8px in, at the sheet corner, with a faint accent tint inside it, and holds
+     the label at its centre. */
   .frame {
     position: absolute;
     inset: var(--os-space-2);
@@ -39,6 +41,7 @@
     justify-content: center;
     border: 2px dashed var(--os-accent);
     border-radius: var(--os-radius-sheet);
+    background: color-mix(in srgb, var(--os-accent) 6%, transparent);
   }
   .card {
     display: flex;

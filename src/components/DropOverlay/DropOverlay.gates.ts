@@ -3,9 +3,9 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
-      name: 'DropOverlay scrim',
+      name: 'DropOverlay wash',
       selector: '.os-drop-overlay[data-active]',
-      background: 'scrim',
+      background: 'wash',
     },
     {
       name: 'DropOverlay outline: dashed, at the sheet corner',
