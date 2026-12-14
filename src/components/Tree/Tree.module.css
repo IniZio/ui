@@ -2,7 +2,8 @@
   /* A tree row is a Sidebar nest row: the nav height, the chevron column at the start, a glyph and the
      label, full width so a hover or selected fill is as wide at each level. Each level steps the content
      in by the glyph and the gap, so a child's glyph sits under its parent's label. Eight levels indent;
-     a deeper one stays at eight. The treeitem holds its children, so the row draws the states. */
+     a deeper one stays at eight. The treeitem holds its children, so the row draws the states. The tree
+     insets its rows by the sidebar's side padding, so the selected row is a chip with room each side. */
   .root,
   .group {
     display: grid;
@@ -10,6 +11,7 @@
     gap: 0;
   }
   .root {
+    padding-inline: var(--os-pad-side);
     color: var(--os-text);
   }
   .group[hidden] {

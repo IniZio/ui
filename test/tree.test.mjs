@@ -334,6 +334,19 @@ describe('React', () => {
     assert.deepEqual(got[0], ['selected', 'docs']);
     assert.equal(got[1][0], 'expanded');
   });
+
+  test('the tree sits inset by the Sidebar side padding, so a selected row is a chip', async () => {
+    const box = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+    const nav = page.getByRole('navigation', { name: 'Nav' });
+    const sidebar = await box(nav);
+    const link = await box(nav.getByRole('link', { name: 'Atlas' }));
+    const inset = link.left - sidebar.left;
+    assert.ok(inset > 0, 'the Sidebar insets its links');
+    const root = await box(tree());
+    const row = await box(item('src').locator(':scope > .os-tree-row'));
+    assert.equal(row.left - root.left, inset);
+    assert.equal(root.right - row.right, inset);
+  });
 });
 
 describe('plain HTML', () => {

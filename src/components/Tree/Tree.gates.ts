@@ -4,6 +4,11 @@ export default {
   // Rows inside a closed branch are not rendered, so they have no size to measure.
   density: [
     {
+      name: 'Tree inset',
+      selector: '.os-tree',
+      padding: { left: 8, right: 8 },
+    },
+    {
       name: 'Tree row',
       selector: '.os-tree-row:not([aria-expanded="false"] *)',
       height: 28,
