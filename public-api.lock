@@ -504,6 +504,7 @@ os-workspace-switcher-name
 --os-text-small
 --os-text-title
 --os-thumb
+--os-tile-min
 --os-tip
 --os-tip-light
 --os-title-shift
