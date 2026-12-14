@@ -35,6 +35,7 @@ export * from './components/PropertyList';
 export * from './components/SaveBar';
 export * from './components/Section';
 export * from './components/Select';
+export * from './components/SelectionBar';
 export * from './components/Separator';
 export * from './components/SettingRow';
 export * from './components/Sheet';

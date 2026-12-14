@@ -2,6 +2,7 @@
 export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
+export { moveInSelection } from './behaviour/selection-bar';
 export { attachSheet, isNarrow } from './behaviour/sheet';
 export { controlElement, type ControlProps } from './control-element';
 export { cx } from './cx';

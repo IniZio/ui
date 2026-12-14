@@ -170,6 +170,9 @@ os-section-title
 os-select
 os-select-control
 os-select-glyph
+os-selection-bar
+os-selection-bar-actions
+os-selection-bar-count
 os-separator
 os-setting-row
 os-setting-row-control

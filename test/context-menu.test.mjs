@@ -97,10 +97,14 @@ test('an item runs and closes the menu', async () => {
 
 test('the page does not show its own context menu over the target', async () => {
   const prevented = await page.evaluate(() => {
-    const event = new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 });
+    const event = new globalThis.MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 20,
+      clientY: 20,
+    });
     globalThis.document.getElementById('row').dispatchEvent(event);
     return event.defaultPrevented;
   });
   assert.equal(prevented, true);
 });
-
