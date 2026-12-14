@@ -44,7 +44,7 @@ export const Default: Story = {};
 /** The bar as it takes a filter row's place: clear, the count, then quiet actions with the danger action last. Below 640px wide each action keeps its glyph alone. It has no states of its own. */
 export const AllVariants: Story = {
   render: () => (
-    <div className="specimen-stack">
+    <div className="specimen-stack specimen-stack-fluid">
       <SelectionBar count={3} onClear={() => {}}>
         {actions}
       </SelectionBar>

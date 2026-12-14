@@ -47,6 +47,9 @@
   display: grid;
   gap: 24px;
   width: 1120px;
+}
+
+.specimen-stack-fluid {
   max-width: 100%;
 }
 
