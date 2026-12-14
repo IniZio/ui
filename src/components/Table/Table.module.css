@@ -104,6 +104,10 @@
   .root :is(th, td)[data-width='fill'] {
     width: 100%;
   }
+  /* A title asks the table for no width of its own, so its column takes what the others leave. */
+  .root td:has(> .title) {
+    width: 100%;
+  }
   /* In a list table a truncate meta cell gives way only in the list row, so it stays whole as a table cell. */
   .root:not([data-phone='list']) :is(th, td)[data-truncate],
   .root[data-phone='list'] :is(th, td)[data-truncate]:not([data-part='meta']) {
@@ -127,6 +131,14 @@
     width: 28px;
     padding: 0 4px;
     text-align: center;
+  }
+  /* A mark or a checkbox centres on the row, as the title does, rather than sit on the text baseline. */
+  .root td:is([data-kind='mark'], [data-kind='select']) {
+    line-height: 0;
+  }
+  .root td:is([data-kind='mark'], [data-kind='select']) > * {
+    line-height: var(--os-lh-row);
+    vertical-align: top;
   }
   /* The row menu column is as wide as its small button and 4px after it, so a row has no blank column
      at its end while the menu hides. */
@@ -381,7 +393,7 @@
       justify-self: start;
       place-items: center;
       width: 20px;
-      height: var(--os-lh-body);
+      height: var(--os-lh-row);
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='title'] {
       grid-area: 1 / 2 / 2 / 9;
@@ -394,6 +406,7 @@
     .root[data-phone='list'] .titleText {
       display: -webkit-box;
       grid-area: 1 / 2 / 2 / 9;
+      align-self: start;
       white-space: normal;
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
@@ -418,8 +431,11 @@
       height: var(--os-h-badge);
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='trailing'] {
+      display: flex;
       grid-area: 1 / 9;
       align-self: start;
+      align-items: center;
+      height: var(--os-lh-row);
       padding-inline-end: var(--os-space-2);
     }
     .root[data-phone='list'] > tbody > tr > td[data-kind='actions'] {
@@ -485,11 +501,12 @@
       display: grid;
       grid-area: 1 / 1;
       align-self: start;
+      align-content: center;
       z-index: 1;
       justify-self: start;
       place-items: center;
       width: 20px;
-      height: var(--os-lh-body);
+      height: var(--os-lh-row);
     }
     .root[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))
       > tbody

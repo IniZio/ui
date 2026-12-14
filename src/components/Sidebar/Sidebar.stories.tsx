@@ -49,7 +49,17 @@ const FULL: SidebarGroup[] = [
     links: [
       { label: 'Inbox', href: '#', icon: 'inbox', count: 3, unread: true },
       { label: 'Runs', href: '#', icon: 'play', count: 36, current: true },
-      { label: 'Artifacts', href: '#', icon: 'box', count: 12 },
+      {
+        label: 'Artifacts',
+        href: '#',
+        icon: 'box',
+        count: 12,
+        defaultExpanded: true,
+        links: [
+          { label: 'Builds', href: '#', icon: 'folder' },
+          { label: 'Reports', href: '#', icon: 'folder' },
+        ],
+      },
     ],
   },
   {
@@ -106,7 +116,7 @@ function Frame({ rail, label }: { rail: boolean; label: string }) {
   );
 }
 
-/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. Then the full sidebar with counts, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. */
+/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-sidebars">
@@ -126,6 +136,49 @@ export const AllVariants: Story = {
               { label: 'Hover', href: '#', 'data-state': 'hover' },
               { label: 'Pressed', href: '#', 'data-state': 'pressed' },
               { label: 'Focus', href: '#', 'data-state': 'focus' },
+            ],
+          },
+          {
+            label: 'Tree',
+            links: [
+              {
+                label: 'Atlas',
+                href: '#',
+                icon: 'folder',
+                defaultExpanded: true,
+                links: [
+                  {
+                    label: 'Docs',
+                    href: '#',
+                    icon: 'folder',
+                    defaultExpanded: true,
+                    links: [{ label: 'Drafts', href: '#', icon: 'folder' }],
+                  },
+                  { label: 'Builds', href: '#', icon: 'folder' },
+                  {
+                    label: 'Customer onboarding and identity verification flows',
+                    href: '#',
+                    icon: 'folder',
+                  },
+                ],
+              },
+              {
+                label: 'Borealis',
+                href: '#',
+                icon: 'folder',
+                links: [{ label: 'Specs', href: '#', icon: 'folder' }],
+              },
+            ],
+          },
+          {
+            label: 'Payments reconciliation and settlement archive',
+            links: [
+              {
+                label: 'Quarterly payments reconciliation service archive',
+                href: '#',
+                icon: 'folder',
+                count: 128,
+              },
             ],
           },
         ]}

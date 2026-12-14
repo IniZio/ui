@@ -98,5 +98,26 @@ export default {
       background: 'bad-fill',
     },
   ],
+  align: [
+    {
+      name: 'Button glyph on its label',
+      check: 'on-text',
+      row: '.os-button:not([data-collapse]):has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+    },
+    {
+      name: 'Button collapsing glyph on its label',
+      check: 'on-text',
+      row: '.os-button[data-collapse]:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'Button collapsed glyph centred',
+      check: 'centred',
+      control: '.os-button[data-collapse]:has(> svg.os-icon)',
+      at: ['phone'],
+    },
+  ],
   states: ['hover', 'pressed', 'focus'],
 } satisfies ComponentGates;

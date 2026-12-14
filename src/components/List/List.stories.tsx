@@ -59,7 +59,7 @@ export const Default: Story = {
   ),
 };
 
-/** Static, link and button rows, a long title and summary that are cut, a Badge and an Avatar at the lead, a stacked item for comments, two inbox rows with a mark, a time and row actions, and one row per forced state. Only a link or a button row fills on hover and press. */
+/** Static, link and button rows, a long title and summary that are cut, a Badge and an Avatar at the lead, a stacked item for comments, two inbox rows with a mark, a time and row actions, one row per forced state, and the current row in the selection fill. Only a link or a button row fills on hover and press. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-list">
@@ -95,6 +95,15 @@ export const AllVariants: Story = {
           title="Focus"
           summary="A link row with keyboard focus."
           meta="Fri"
+        />
+        <ListItem
+          data-state="current"
+          current="page"
+          href="#current"
+          leading={<Icon name="status-ok" />}
+          title="Current"
+          summary="The open row, in the soft selection fill."
+          meta="Thu"
         />
         <ListItem
           onClick={() => {}}

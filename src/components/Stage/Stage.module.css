@@ -1,0 +1,62 @@
+@layer os.components {
+  /* The stage is a fill one step under the well, and it holds raised sheets. A page stage centres a document
+     page; a fill stage frames its sheets 8px in, side by side, and each stretches its one child. */
+  .root {
+    min-height: 100%;
+    background: var(--os-stage);
+  }
+  .root[data-measure='page'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--os-space-7);
+    padding: var(--os-space-7) var(--os-space-5) var(--os-space-8);
+  }
+  .root[data-measure='fill'] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--os-space-2);
+    height: 100%;
+    padding: var(--os-space-2);
+  }
+  .sheet {
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
+  }
+  .root[data-measure='page'] > .sheet {
+    width: 100%;
+    max-width: 760px;
+    padding: var(--os-space-8);
+  }
+  .root[data-measure='fill'] > .sheet {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: stretch;
+    overflow: hidden;
+  }
+
+  /* Below 640px wide there is no inset: the sheets meet the edges of the stage with no corner or shadow, and
+     a fill stage stacks them. */
+  @media (width < 640px) {
+    .root[data-measure] {
+      gap: 0;
+      padding: 0;
+    }
+    .root[data-measure='fill'] {
+      grid-auto-flow: row;
+      grid-auto-rows: minmax(0, 1fr);
+      grid-template-rows: none;
+    }
+    .root[data-measure] > .sheet {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .root[data-measure='page'] > .sheet {
+      max-width: none;
+      padding: var(--os-space-4);
+    }
+  }
+}

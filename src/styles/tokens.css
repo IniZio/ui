@@ -539,6 +539,12 @@
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.04),
       oklch(0 0 0 / 0.18)
     );
+    /* The stage a viewer puts its content on: one step under the well, the sunken step over it in light
+       (ink 4% then 3%, about 6.9%) and the field step in dark (black 18% then 11%, about 27%). */
+    --os-stage: light-dark(
+      oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.069),
+      oklch(0 0 0 / 0.27)
+    );
     --os-shadow-well:
       inset 0 0 0 1px
         light-dark(
@@ -786,6 +792,13 @@
         light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.02), transparent),
       0 2px 2px -1px
         light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.18));
+    /* A side pane beside a stage casts onto it, away from the pane: a pane at the inline start casts toward
+       the end, a pane at the end toward the start. Three layers of the well, hair/2px, 2px/4px, 4px/12px. */
+    --os-shadow-pane-start:
+      var(--os-hair) 0 2px var(--os-well), 2px 0 4px var(--os-well), 4px 0 12px var(--os-well);
+    --os-shadow-pane-end:
+      calc(var(--os-hair) * -1) 0 2px var(--os-well), -2px 0 4px var(--os-well),
+      -4px 0 12px var(--os-well);
     --os-shadow-sheet:
       0 0 0 var(--os-hair)
         light-dark(
@@ -1038,8 +1051,8 @@
     --os-dur-toast: 400ms;
     --os-dur-toast-exit: 200ms;
     --os-z-sticky: 10;
-    --os-z-pop: 50;
     --os-z-modal: 100;
+    --os-z-pop: 150;
     --os-z-toast: 200;
   }
   @media (min-resolution: 2dppx) {

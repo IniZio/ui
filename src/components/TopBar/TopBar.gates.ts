@@ -14,6 +14,12 @@ export default {
       height: 48,
     },
     {
+      name: 'TopBar pane bar with a fixed edge',
+      selector: '.os-top-bar[data-variant="pane"][data-edge="always"]',
+      height: 48,
+      background: 'raised',
+    },
+    {
       name: 'TopBar pane bar padding',
       selector: '.os-top-bar[data-variant="pane"] .os-top-bar-inner',
       padding: { left: 10, right: 16, top: 0, bottom: 0 },
@@ -76,6 +82,45 @@ export default {
       fontWeight: 400,
       radius: 'control',
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
+    },
+  ],
+  align: [
+    { name: 'TopBar start', check: 'bar', bar: '.os-top-bar-start' },
+    { name: 'TopBar end', check: 'bar', bar: '.os-top-bar-end' },
+    { name: 'TopBar nav', check: 'bar', bar: '.os-top-bar-nav' },
+    {
+      name: 'TopBar edge pane start',
+      check: 'bar',
+      bar: '.os-top-bar[data-edge="always"] .os-top-bar-start',
+    },
+    {
+      name: 'TopBar bar',
+      check: 'bar',
+      bar: '.os-top-bar-inner',
+      freeGaps: 'the start and the end of the bar sit at its two ends',
+    },
+    {
+      name: 'TopBar icon button glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-icon-button',
+    },
+    {
+      name: 'TopBar search glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-input-group-start',
+    },
+    {
+      name: 'TopBar button glyph on its label',
+      check: 'on-text',
+      row: '.os-top-bar .os-button:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'TopBar collapsed button glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-button:has(> svg.os-icon)',
+      at: ['phone'],
     },
   ],
   states: ['hover', 'pressed', 'focus'],

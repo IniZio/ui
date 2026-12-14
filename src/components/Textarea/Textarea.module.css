@@ -89,6 +89,21 @@
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
   }
+  /* A bare text area is an editor filling a sheet: no fill, ring or resize grip until focus. An invalid ring stays.
+     Each state is a positive selector after the bare rule, since a forced :focus-visible cannot match a :not(). */
+  .root[data-bare] {
+    resize: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .root[data-bare]:is([aria-invalid='true'], [data-invalid]) {
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-invalid);
+  }
+  .root[data-bare]:focus-visible {
+    background: var(--os-field);
+    box-shadow: var(--os-shadow-focus);
+  }
   .root:is([aria-invalid='true'], [data-invalid]):focus-visible {
     box-shadow: var(--os-shadow-invalid-focus);
   }

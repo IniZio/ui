@@ -123,7 +123,7 @@ function overview(model: Model): string {
     : '';
   const body = `<h1 style="font-size:20px;margin:0 0 10px">What the gates check</h1>
 <div class="scope ${s.partial ? 'partial' : ''}">${partial}<ul class="muted">${runs}</ul>${s.extra > 0 ? `<p>${s.extra} recorded checks are not in the plan and are left out.</p>` : ''}</div>
-<h2 id="gates">The nine gates</h2><div class="gates">${gates}</div>
+<h2 id="gates">The ten gates</h2><div class="gates">${gates}</div>
 <h2 id="matrix">Component by gate, per viewport</h2>
 <p class="muted">Columns are D desktop, T tablet, P phone. A cell shows checks run and seconds, and links to the component page.</p>
 ${matrixHtml(model, '')}

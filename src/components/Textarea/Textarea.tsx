@@ -13,6 +13,8 @@ export type TextareaProps = ComponentProps<'textarea'> & {
   autoGrow?: boolean;
   /** With `autoGrow`, the most lines to grow to, a whole number from 1 to 12. Defaults to 8. */
   maxRows?: number;
+  /** Draws no fill or ring until it has focus, for an editor that fills a sheet. The focus ring and an invalid ring still show. */
+  bare?: boolean;
 };
 
 /** Multi-line text entry. Renders a native textarea with the same shape as Input. */
@@ -20,6 +22,7 @@ export function Textarea({
   invalid = false,
   autoGrow = false,
   maxRows = DEFAULT_MAX_ROWS,
+  bare = false,
   className,
   ...rest
 }: TextareaProps) {
@@ -35,6 +38,7 @@ export function Textarea({
       data-invalid={invalid ? '' : undefined}
       data-auto-grow={autoGrow ? '' : undefined}
       data-max-rows={autoGrow ? maxRows : undefined}
+      data-bare={bare ? '' : undefined}
       aria-invalid={invalid ? true : rest['aria-invalid']}
     />
   );

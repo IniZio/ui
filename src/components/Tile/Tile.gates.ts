@@ -54,6 +54,32 @@ export default {
       border: 0,
     },
   ],
+  align: [
+    {
+      name: 'Tile glyph centred in its thumbnail',
+      check: 'centred',
+      control: '.os-tile-frame',
+    },
+    {
+      name: 'Tile glyph on its name',
+      check: 'on-text',
+      row: '.os-tile-label:has(> .os-tile-glyph)',
+      mark: '.os-tile-glyph svg.os-icon',
+      label: '.os-tile-name',
+    },
+    {
+      name: 'Tile actions on its name',
+      check: 'on-text',
+      row: '.os-tile-label:has(> .os-tile-actions)',
+      mark: '.os-tile-actions .os-icon-button',
+      label: '.os-tile-name',
+    },
+    {
+      name: 'Tile action glyph centred',
+      check: 'centred',
+      control: '.os-tile-actions .os-icon-button',
+    },
+  ],
   states: ['hover', 'pressed'],
   slots: ['.os-tile-frame', '.os-tile-glyph', '.os-tile-name', '.os-tile-meta', '.os-tile-actions'],
 } satisfies ComponentGates;

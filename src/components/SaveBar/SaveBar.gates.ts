@@ -26,4 +26,19 @@ export default {
       coarse: { fontSize: 15, lineHeight: 20 },
     },
   ],
+  align: [
+    {
+      name: 'SaveBar glyph on its message',
+      check: 'on-text',
+      row: '.os-save-bar-message:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+    },
+    { name: 'SaveBar actions', check: 'bar', bar: '.os-save-bar-actions' },
+    {
+      name: 'SaveBar',
+      check: 'bar',
+      bar: '.os-save-bar',
+      freeGaps: 'the message and the actions sit at the two ends',
+    },
+  ],
 } satisfies ComponentGates;

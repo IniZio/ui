@@ -62,7 +62,6 @@ const CASES = {
   ListItem: {
     props: { title: 'Run', href: '#run' },
     wrap: (el) => h(design.List, null, el),
-    control: 'a',
   },
   Page: { props: { children: 'Body' } },
   PageHead: { props: { title: 'Runs' } },
@@ -125,6 +124,12 @@ const CASES = {
  * class for the component under test. own: the component's own class on that element, if it has one.
  */
 const POPUP = {
+  ContextMenu: {
+    render: (cls) =>
+      h(design.ContextMenu, { open: true, target: h('div', null, 'Area'), className: cls }, item()),
+    role: 'menu',
+    own: 'os-menu-popup',
+  },
   Menu: {
     render: (cls) =>
       h(design.Menu, { open: true, trigger: h('button', null, 'Open'), className: cls }, item()),

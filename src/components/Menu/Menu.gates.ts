@@ -14,6 +14,10 @@ const radio = (name: string): ByRole => ({ role: 'menuitemradio', name });
 const checkbox = (name: string): ByRole => ({ role: 'menuitemcheckbox', name });
 const PAUSE = 700;
 const OPEN_MENU = '.os-menu-popup:is(:popover-open, [data-open])';
+/** The open top menu. The page also holds the run link's context menu, closed. */
+const OPEN_TOP = `${OPEN_MENU}:not([data-submenu])`;
+const run: ByRole = { role: 'link', name: 'Run 4182' };
+const contextMenu: ByRole = { role: 'menu' };
 
 /** At phone width the menu and its submenu are bottom sheets, one over the other. */
 const phoneKeyboard: readonly KeyStep[] = [
@@ -194,6 +198,22 @@ const keyboard: readonly KeyStep[] = [
   },
   { name: 'Escape closes the menu', do: [{ press: 'Escape' }], expect: { hidden: menu } },
   { name: 'focus returns to the trigger once more', expect: { focused: trigger } },
+  {
+    name: 'Shift+F10 on the run link opens its context menu',
+    do: [{ focus: run }, { press: 'Shift+F10' }],
+    expect: { shown: contextMenu },
+  },
+  {
+    name: 'ArrowDown moves to the first context item',
+    do: [{ press: 'ArrowDown' }],
+    expect: { focused: item('Open run') },
+  },
+  {
+    name: 'Escape closes the context menu',
+    do: [{ press: 'Escape' }],
+    expect: { hidden: contextMenu },
+  },
+  { name: 'focus returns to the run link', expect: { focused: run } },
 ];
 
 export default {
@@ -208,7 +228,7 @@ export default {
     },
     {
       name: 'Menu popup width',
-      selector: '.os-menu-popup:not([data-submenu])',
+      selector: OPEN_TOP,
       width: 224,
       phone: { width: 390 },
     },
@@ -229,7 +249,7 @@ export default {
     },
     {
       name: 'Menu item',
-      selector: '.os-menu-popup:not([data-submenu]) .os-menu-item:not(:has(.os-menu-description))',
+      selector: `${OPEN_TOP} .os-menu-item:not(:has(.os-menu-description))`,
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -238,7 +258,7 @@ export default {
     },
     {
       name: 'Menu danger item',
-      selector: '.os-menu-item[data-tone="danger"]',
+      selector: `${OPEN_MENU} .os-menu-item[data-tone="danger"]`,
       height: 28,
       color: 'bad',
       coarse: { height: 44 },
@@ -308,7 +328,7 @@ export default {
       height: 14,
       coarse: { height: 16, width: 16 },
     },
-    { name: 'Menu separator', selector: '.os-menu-separator', height: 2 },
+    { name: 'Menu separator', selector: `${OPEN_MENU} .os-menu-separator`, height: 2 },
     {
       name: 'Menu group label',
       selector: '.os-menu-heading',
@@ -316,6 +336,53 @@ export default {
       lineHeight: 16,
       fontWeight: 480,
       coarse: { fontSize: 13, lineHeight: 18 },
+    },
+  ],
+  align: [
+    {
+      name: 'Menu item glyph on its label',
+      check: 'on-text',
+      row: '.os-menu-item:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      label: '.os-menu-label',
+    },
+    {
+      name: 'Menu item check on its label',
+      check: 'on-text',
+      row: '.os-menu-item[aria-checked="true"]:has(.os-menu-check)',
+      mark: '.os-menu-check svg',
+      label: '.os-menu-label',
+    },
+    {
+      name: 'Menu item shortcut on its label',
+      check: 'on-text',
+      row: '.os-menu-item:has(.os-menu-shortcut)',
+      mark: '.os-menu-shortcut .os-kbd',
+      label: '.os-menu-label',
+      at: ['desktop'],
+    },
+    {
+      name: 'Menu item chevron on its label',
+      check: 'on-text',
+      row: '.os-menu-item:has(.os-menu-chevron)',
+      mark: '.os-menu-chevron',
+      label: '.os-menu-label',
+    },
+  ],
+  guestExceptions: [
+    {
+      selector: '.os-hit',
+      props: [
+        'color',
+        'font-family',
+        'font-size',
+        'line-height',
+        'height',
+        'text-decoration-thickness',
+        'text-underline-offset',
+      ],
+      reason:
+        "The run link is the product's own link with the os-hit utility, which adds a tap area and nothing else, so on a host page it keeps the host's link type and colour by design.",
     },
   ],
   open: { activate: trigger, shows: menu },

@@ -46,6 +46,11 @@
   button.row:active {
     background: var(--os-pressed);
   }
+  /* The open row: aria-current or aria-selected takes the soft selection fill, ink 6.5%, with ink text. */
+  .row:is([aria-current]:not([aria-current='false']), [aria-selected='true']) {
+    background: var(--os-selected);
+    color: var(--os-on-selected);
+  }
   a.row:focus-visible,
   button.row:focus-visible {
     outline: 2px solid var(--os-focus);
@@ -96,7 +101,7 @@
   .row[data-layout='stacked'] .leading {
     grid-area: lead;
     min-width: 18px;
-    padding-top: 2px;
+    height: var(--os-lh-row);
   }
   .row[data-layout='stacked'] .leading svg {
     width: var(--os-glyph);
@@ -142,6 +147,13 @@
     border-end-start-radius: var(--os-radius-sheet);
     border-end-end-radius: var(--os-radius-sheet);
   }
+  /* Hovered and pressed, the open row steps to 8 and 10%. */
+  :is(a, button).row:is([aria-current]:not([aria-current='false']), [aria-selected='true']):hover {
+    background: var(--os-selected-hover);
+  }
+  :is(a, button).row:is([aria-current]:not([aria-current='false']), [aria-selected='true']):active {
+    background: var(--os-selected-pressed);
+  }
   .row[data-layout='step']:not(:has(> .code)) {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
   }
@@ -177,6 +189,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) 20px auto;
     grid-template-areas: 'lead title status meta' 'lead summary status meta';
+    align-content: center;
     align-items: center;
     column-gap: 12px;
     row-gap: 0;
@@ -184,8 +197,11 @@
     padding: 0 var(--os-pad-pane);
     border-radius: 0;
   }
+  /* The mark sits on the title's line, as in a mail list, and the unread dot beside it. */
   .row[data-layout='inbox'] .leading {
     grid-area: lead;
+    align-self: start;
+    height: var(--os-lh-row);
   }
   .row[data-layout='inbox'] .title {
     grid-area: title;
@@ -210,10 +226,13 @@
   }
   .unread {
     position: absolute;
-    top: 50%;
+    top: calc(50% - var(--os-lh-small) / 2);
     left: 1px;
     translate: 0 -50%;
     pointer-events: none;
+  }
+  .item:not(:has(.summary)) > .unread {
+    top: 50%;
   }
   .actions {
     position: absolute;
@@ -288,12 +307,17 @@
     .item[data-actions] .row[data-layout='inbox'] {
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas: 'lead title' 'lead summary';
+      align-content: start;
       align-items: start;
       min-height: 76px;
       padding: 12px 16px;
     }
     .row[data-layout='inbox'] .title {
       padding-right: 96px;
+    }
+    .unread,
+    .item:not(:has(.summary)) > .unread {
+      top: calc(12px + var(--os-lh-row) / 2);
     }
     .row[data-layout='inbox'] .summary {
       display: -webkit-box;

@@ -1,4 +1,5 @@
 export {
+  ContextMenu,
   Menu,
   MenuCheckboxItem,
   MenuGroup,
@@ -7,6 +8,7 @@ export {
   MenuRadioItem,
   MenuSeparator,
   MenuSubmenu,
+  type ContextMenuProps,
   type MenuCheckboxItemProps,
   type MenuGroupProps,
   type MenuItemProps,

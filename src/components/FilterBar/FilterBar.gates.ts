@@ -84,6 +84,40 @@ export default {
       at: ['phone'],
     },
   ],
+  align: [
+    {
+      name: 'FilterBar',
+      check: 'bar',
+      bar: '.os-filter-bar',
+      items: ':scope > :not(.os-filter-bar-count)',
+    },
+    {
+      name: 'FilterBar count on the centre line',
+      check: 'bar',
+      bar: '.os-filter-bar',
+      freeGaps: 'the count sits at the end of the bar on a phone',
+    },
+    {
+      name: 'FilterBar open glyph on its label',
+      check: 'on-text',
+      row: '.os-filter-bar-open',
+      mark: ':scope > svg.os-icon',
+      at: ['phone'],
+    },
+    {
+      name: 'FilterBar open badge on its label',
+      check: 'on-text',
+      row: '.os-filter-bar-open:has(.os-filter-bar-badge)',
+      mark: '.os-filter-bar-badge',
+      at: ['phone'],
+    },
+    {
+      name: 'FilterBar chip remove glyph centred',
+      check: 'centred',
+      control: '.os-filter-bar .os-filter-chip-remove',
+      at: ['desktop', 'tablet'],
+    },
+  ],
   keyboard: [
     {
       name: 'the bar is a toolbar',

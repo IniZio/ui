@@ -35,6 +35,15 @@ export default {
       width: 1,
     },
   ],
+  align: [
+    {
+      name: 'Separator handle grip line centred in its handle',
+      check: 'centred',
+      control: '.os-separator-handle[data-orientation="vertical"]',
+      glyph: '.os-separator',
+      hairlines: true,
+    },
+  ],
   states: ['focus'],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

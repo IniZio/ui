@@ -95,6 +95,17 @@ Add a row to `<Name>.gates.ts` for every fixed size the [design language](design
 - A selector must contain the component's class, such as `.os-input[data-size="md"]`. A bare `[data-size="md"]` also matches a component nested in the story.
 - A selector that must skip some elements says so, such as `.os-icon[data-glyph="bell"]:not(.specimen-zoom *)`.
 
+## Alignment
+
+Add an `align` row to `<Name>.gates.ts` for every shape the component lines up, typed by [`gates/align.ts`](../gates/align.ts). The alignment gate, G10, measures each row on the geometry pairs, in both renderings, at every viewport. It reads bounding boxes and text ranges, and every offset must be within 0.5px.
+
+- `centred` is for a control whose only content is one glyph, such as an icon button, a menu trigger or a close button. The glyph's centre is the control's centre. `axis: 'y'` reads only the vertical centre, for a glyph at one end of a field.
+- `on-text` centres a leading glyph, checkbox, avatar or status dot in a row on the first line of the row's label. A label that wraps keeps its mark on the first line.
+- `bar` holds the items of a toolbar or a row of actions on one centre line. The gap between neighbours sits on the 4px scale. `freeGaps` gives the reason a bar spreads its items apart.
+- `column` lines up the content of a table's head cell and body cells on the start edge. Where the body aligns to the end, they share the end edge. A cell's content is its text, its leaf elements and any box it paints, such as a tag. `content` names what to measure instead, such as the checkbox of a selection column.
+- A row's main selector contains the component's class, as for density. `at` limits a row to the viewports where the shape shows, such as a key hint that a finger never sees.
+- A row that finds nothing visible fails, so a row cannot pass by matching nothing.
+
 ## Touch
 
 A coarse pointer re-values the size tokens. See [Touch and width](design-language.md#touch-and-width).
@@ -164,7 +175,7 @@ A partial run is fine. The overview says which part of the plan it covered. Comp
 
 How to read it:
 
-- **Overview.** One card per gate kind, G1 to G9. Each has one sentence on what it asserts and what it stands on. Each also has the checks in the plan, how many passed, failed and sit on the pending list, and the seconds in this run.
+- **Overview.** One card per gate kind, G1 to G10. Each has one sentence on what it asserts and what it stands on. Each also has the checks in the plan, how many passed, failed and sit on the pending list, and the seconds in this run.
 - **Matrix.** Components run down and gate kinds across, split into desktop, tablet and phone. A cell shows checks run and seconds, coloured by result, and links to the component page. A hatched cell marked _gap_ is a place a gate could apply and nothing is checked. Hover it for the reason. A dot is not applicable by design, because the plan puts that gate at other viewports.
 - **Where nothing is checked.** Every gap is derived from the code, never from a hand-kept list. A matrix cell is a gap when the plan has no check for a component that could have one. Examples are no density row, no keyboard table on a fixture with interactive elements, and no phone table on an overlay. A component page lists more. One is a class the stylesheet defines that no density row selects. Another is a `data-*` attribute or value in the fixture that no row names. A third is a fixture with interactive elements where the hit-area gate found no target. The page says how each was derived.
 - **Component page.** It shows the story and the fixture at each viewport, with every density row drawn on the picture and numbered. The elements no row touches stand out. Below it are the row table with expected and measured values at three viewports and the keyboard rows as sentences. It also draws the hit-area targets with their 44 by 44 areas. It also has the parity ratio, the axe scope with the rules switched off, the pending entries with their reasons, and the time by gate.

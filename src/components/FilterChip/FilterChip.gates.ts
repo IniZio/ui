@@ -86,6 +86,20 @@ export default {
       color: 'disabled',
     },
   ],
+  align: [
+    { name: 'FilterChip parts', check: 'bar', bar: '.os-filter-chip' },
+    {
+      name: 'FilterChip property glyph on its label',
+      check: 'on-text',
+      row: '.os-filter-chip-property:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+    },
+    {
+      name: 'FilterChip remove glyph centred',
+      check: 'centred',
+      control: '.os-filter-chip-remove',
+    },
+  ],
   keyboard: [
     {
       name: 'Tab moves from the property to the operator',

@@ -6,7 +6,7 @@ import { Button } from '../Button';
 import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
 import { InputGroup } from '../InputGroup';
-import { TopBar, type TopBarCanvasProps } from './TopBar';
+import { TopBar, type TopBarCanvasProps, type TopBarPaneProps } from './TopBar';
 
 const meta = {
   title: 'Base Components/Navigation/TopBar',
@@ -36,10 +36,11 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-function PaneBar() {
+function PaneBar({ edge }: Pick<TopBarPaneProps, 'edge'>) {
   return (
     <TopBar
       variant="pane"
+      edge={edge}
       start={
         <>
           <IconButton label="Toggle sidebar" icon="panel-left" />
@@ -72,7 +73,13 @@ export const Pane: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** One bar with a link in each state: current, rest, hover, pressed and focus, then the pane header bar. */
+/** The pane header over a Stage, with `edge="always"`: opaque pane paper and a ring hairline at every scroll position, so the header stays on the pane while the content sits on the stage. */
+export const PaneOverStage: Story = {
+  render: () => <PaneBar edge="always" />,
+  parameters: { controls: { disable: true } },
+};
+
+/** One bar with a link in each state: current, rest, hover, pressed and focus, then the pane header bar, then a pane bar with `edge="always"`. */
 export const AllVariants: Story = {
   render: (args) => (
     <>
@@ -94,6 +101,17 @@ export const AllVariants: Story = {
       />
       <main>
         <PaneBar />
+        <TopBar
+          variant="pane"
+          edge="always"
+          start={
+            <Breadcrumb
+              aria-label="Artifact breadcrumb"
+              items={[{ label: 'Artifacts', href: '#' }]}
+              current="Launch plan"
+            />
+          }
+        />
       </main>
     </>
   ),

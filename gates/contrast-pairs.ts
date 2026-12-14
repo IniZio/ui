@@ -8,7 +8,7 @@ export const SURFACES = ['bg', 'raised', 'float', 'sunken', 'hover', 'pressed'] 
 export const TONE_SURFACES = ['ok-surface', 'warn-surface', 'bad-surface', 'info-surface'] as const;
 
 /** Recessed grounds: a field, a segmented well, a nested frame, the current sidebar item and a badge. */
-export const RECESSED = ['field', 'well', 'frame', 'nav-current', 'badge'] as const;
+export const RECESSED = ['field', 'well', 'frame', 'nav-current', 'badge', 'stage'] as const;
 
 /** Bands and tinted frames under text: a group header band and the danger section frame. */
 export const BANDS = ['band', 'bad-frame'] as const;

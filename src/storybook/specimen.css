@@ -49,6 +49,10 @@
   width: 1120px;
 }
 
+.specimen-stack-fluid {
+  max-width: 100%;
+}
+
 .specimen-surfaces {
   display: inline-grid;
   grid-template-columns: 160px 560px;
@@ -125,6 +129,15 @@
   display: grid;
   gap: 12px;
   width: 720px;
+}
+
+/* The Stage specimen: fluid under a phone, with a fill stage given the height a screen would give it. */
+.specimen-stage-well {
+  max-width: 100%;
+}
+
+.specimen-stage-fill {
+  height: 200px;
 }
 
 /* Fits a phone, in any host: the viewport less a 16px margin each side, as .specimen-tabs does. */

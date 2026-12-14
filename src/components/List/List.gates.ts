@@ -19,6 +19,15 @@ export default {
       padding: { top: 0, right: 8, bottom: 0, left: 8 },
       coarse: { height: 44 },
     },
+    {
+      name: 'List current row',
+      selector: '.os-list-row[aria-current="page"]',
+      height: 36,
+      radius: 'sheet',
+      background: 'selected',
+      color: 'on-selected',
+      coarse: { height: 44 },
+    },
     { name: 'List hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
     {
       name: 'List title',
@@ -120,6 +129,27 @@ export default {
       at: ['desktop', 'tablet'],
     },
     { name: 'List step hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
+  ],
+  align: [
+    {
+      name: 'List leading mark on the title',
+      check: 'on-text',
+      row: '.os-list-row:has(.os-list-leading)',
+      mark: '.os-list-leading > *',
+      label: '.os-list-title',
+    },
+    {
+      name: 'List unread dot on the title',
+      check: 'on-text',
+      row: '.os-list-item:has(.os-list-unread)',
+      mark: '.os-list-unread',
+      label: '.os-list-title',
+    },
+    {
+      name: 'List icon button glyph centred',
+      check: 'centred',
+      control: '.os-list .os-icon-button',
+    },
   ],
   keyboard: [
     {

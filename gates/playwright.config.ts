@@ -2,8 +2,8 @@ import { defineConfig } from '@playwright/test';
 import { resolve } from 'node:path';
 import { ORIGIN, PATHS, VIEWPORTS, WORKERS } from './env.ts';
 
-/** Gates that do not depend on the viewport run once, on desktop. The hit-area gate needs a finger. The keyboard gate runs on desktop and, for the phone tables, on phone. */
-const DESKTOP_ONLY = /\/(contrast|coverage|csp)\.spec\.ts$/;
+/** Gates that do not depend on the viewport run once, on desktop, as does the alignment gate's self-test. The hit-area gate needs a finger. The keyboard gate runs on desktop and, for the phone tables, on phone. */
+const DESKTOP_ONLY = /\/(align|contrast|coverage|csp)\.spec\.ts$/;
 const COARSE_ONLY = /\/hit-area\.spec\.ts$/;
 const KEYBOARD = /\/keyboard\.spec\.ts$/;
 const IGNORE = {

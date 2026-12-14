@@ -1,3 +1,4 @@
+import type { AlignRow } from './align.ts';
 import type { KeyStep, OpenStep } from './overlay.ts';
 import type { Theme, ViewportName } from './env.ts';
 import type { ForcedState } from './pseudo.ts';
@@ -127,6 +128,8 @@ export type GuestException = { selector: string; props: readonly string[]; reaso
  */
 export type ComponentGates = {
   density: readonly DensityRow[];
+  /** The alignments the alignment gate measures, typed in gates/align.ts. */
+  align?: readonly AlignRow[];
   reactOnly?: string;
   /**
    * The states AllVariants forces, each as a data-state cell. Leave it out for a static component.

@@ -44,8 +44,13 @@
       inset 0 var(--os-hair) 0 var(--os-etch-top),
       inset 0 calc(var(--os-hair) * 2) 0 var(--os-etch-bottom);
   }
+  /* A name past the row's width is cut to one line with an ellipsis, so the row keeps its height. The
+     glyph, count and chevron are fixed size, and the grid tracks and the text may shrink to make room. */
   .label {
+    overflow: hidden;
     padding: 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
@@ -55,6 +60,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    max-width: 100%;
     height: var(--os-h-nav);
     padding: 0 6px;
     border: 0;
@@ -92,6 +98,7 @@
   }
   .list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .list[hidden] {
@@ -120,17 +127,88 @@
     height: var(--os-glyph);
     color: var(--os-icon);
   }
+  /* A list with a branch keeps the chevron's column on every row, so the glyphs line up. */
+  :where(.list:has(> .branch)) > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph));
+  }
+  /* A branch: the link, a chevron button over the start of its row, where a group heading's chevron is,
+     and its links on the rows below. Every row spans the full width, so a count ends on one edge and a
+     hover or current fill is as wide at each level. Only the content steps in, by the glyph and the
+     gap, so a child's glyph sits under its parent's label. Six levels indent; a deeper one stays at six. */
+  .branch {
+    position: relative;
+  }
+  .disclosure {
+    position: absolute;
+    top: 4px;
+    inset-inline-start: calc(6px - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2);
+    display: grid;
+    place-items: center;
+    width: calc(var(--os-h-nav) - 8px);
+    height: calc(var(--os-h-nav) - 8px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-icon);
+    cursor: default;
+    transition: background-color var(--os-dur-state) var(--os-ease);
+  }
+  .disclosure > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .disclosure[aria-expanded='false'] > svg {
+    transform: rotate(-90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .disclosure > svg {
+      transition: none;
+    }
+  }
+  .disclosure:hover {
+    background: var(--os-hover);
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .disclosure:active {
+    background: var(--os-pressed);
+  }
+  .nest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .nest[hidden] {
+    display: none;
+  }
   .toggle[aria-expanded='false'] > svg {
     transform: rotate(-90deg);
   }
   .text {
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* A pinned link whose name wraps grows, and its status dot stays on the first line. */
+  .link:has(> [class~='os-status-dot']) {
+    box-sizing: border-box;
+    align-items: flex-start;
+    height: auto;
+    min-height: var(--os-h-nav);
+    padding-block: calc((var(--os-h-nav) - var(--os-lh-row)) / 2);
+  }
+  .link > [class~='os-status-dot'] {
+    margin-block: calc((var(--os-lh-row) - 7px) / 2);
   }
   /* A count is plain numerals. An unread count is a pill of the badge tint, with a ring on the current link, where the tint alone would not show. */
   .count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     box-sizing: border-box;
     height: var(--os-h-badge);
     margin-left: auto;
@@ -166,6 +244,16 @@
   .link[aria-current='page'] .count[data-unread] {
     box-shadow: inset 0 0 0 1px var(--os-badge-ring);
   }
+  /* A row steps its content in by level and keeps the full width. The step is the glyph and the gap; a list
+     with a branch keeps the chevron's column on every row, and a nested list always does. Six levels. */
+  .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 1 * (var(--os-glyph) + 8px));
+  }
+  .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 1 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
   /* The person: avatar, name and trailing icon buttons. The foot pads 6px at the sides, so the row takes it back at the end edge. */
   .person {
     display: flex;
@@ -197,6 +285,10 @@
   }
   .root[data-rail] .list[hidden] {
     display: grid;
+  }
+  .root[data-rail] .nest,
+  .root[data-rail] .disclosure {
+    display: none;
   }
   .root[data-rail] .head [class~='os-workspace-switcher'] {
     justify-content: center;
@@ -260,8 +352,21 @@
       height: max(100%, var(--os-hit));
       transform: translate(-50%, -50%);
     }
-    .list {
+    .list,
+    .nest {
       gap: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .nest {
+      margin-top: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .disclosure::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: var(--os-hit);
+      height: var(--os-hit);
+      transform: translate(-50%, -50%);
     }
     .toggle {
       margin-bottom: calc(var(--os-hit) - var(--os-h-nav));
@@ -274,6 +379,17 @@
     }
   }
   @media (pointer: coarse) {
+    :where(.list:has(> .branch)) > li > .link {
+      padding-inline-start: calc(6px + 18px);
+    }
+    .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 1 * (18px + 8px));
+    }
+    .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 1 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
+    }
     .link > svg {
       width: 18px;
       height: 18px;
@@ -336,8 +452,14 @@
       clip-path: inset(50%);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link {
+      align-items: center;
       justify-content: center;
       padding: 0;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .nest,
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .disclosure {
+      display: none;
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .count[data-unread] {
@@ -372,6 +494,90 @@
       .list
       [class~='os-tooltip-popup'] {
       display: none;
+    }
+  }
+
+  /* Deeper levels come last, as they outrank the rail's rules, which hide a nested list. */
+  .nest .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 2 * (var(--os-glyph) + 8px));
+  }
+  .nest .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 2 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
+  .nest .nest .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 3 * (var(--os-glyph) + 8px));
+  }
+  .nest .nest .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 3 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
+  .nest .nest .nest .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 4 * (var(--os-glyph) + 8px));
+  }
+  .nest .nest .nest .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 4 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
+  .nest .nest .nest .nest .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 5 * (var(--os-glyph) + 8px));
+  }
+  .nest .nest .nest .nest .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 5 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
+  .nest .nest .nest .nest .nest .nest > li > .link {
+    padding-inline-start: calc(6px + var(--os-glyph) + 6 * (var(--os-glyph) + 8px));
+  }
+  .nest .nest .nest .nest .nest .nest > .branch > .disclosure {
+    inset-inline-start: calc(
+      6px + 6 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+    );
+  }
+  @media (pointer: coarse) {
+    .nest .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 2 * (18px + 8px));
+    }
+    .nest .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 2 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
+    }
+    .nest .nest .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 3 * (18px + 8px));
+    }
+    .nest .nest .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 3 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
+    }
+    .nest .nest .nest .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 4 * (18px + 8px));
+    }
+    .nest .nest .nest .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 4 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
+    }
+    .nest .nest .nest .nest .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 5 * (18px + 8px));
+    }
+    .nest .nest .nest .nest .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 5 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
+    }
+    .nest .nest .nest .nest .nest .nest > li > .link {
+      padding-inline-start: calc(6px + 18px + 6 * (18px + 8px));
+    }
+    .nest .nest .nest .nest .nest .nest > .branch > .disclosure {
+      inset-inline-start: calc(
+        6px + 6 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      );
     }
   }
 }

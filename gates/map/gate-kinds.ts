@@ -1,4 +1,4 @@
-/** The nine gate kinds in plain words: what each asserts and what it stands on. */
+/** The ten gate kinds in plain words: what each asserts and what it stands on. */
 export type GateKind = { id: string; title: string; says: string; stands: string };
 
 export const GATE_KINDS: readonly GateKind[] = [
@@ -59,5 +59,12 @@ export const GATE_KINDS: readonly GateKind[] = [
     says: 'Every button, link and field has a 44 by 44 tap area on a touch screen.',
     stands:
       'Probes with elementFromPoint outwards from each target on the tablet and phone viewports.',
+  },
+  {
+    id: 'G10',
+    title: 'Alignment',
+    says: 'A lone glyph sits in the centre of its control, a leading mark on the first line of its label, a bar on one centre line with gaps on the 4px scale, and a table column on one edge.',
+    stands:
+      'Bounding boxes of elements and text ranges, read with getBoundingClientRect, within 0.5px.',
   },
 ];
