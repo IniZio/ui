@@ -62,7 +62,8 @@ type BarSpec = {
   label: string;
   className?: string;
   add: string;
-  match: string;
+  /** The label of the match mode Select. A bar with no chips has none to set. */
+  match?: string;
   count: number;
   chips: readonly Chip[];
 };
@@ -90,6 +91,13 @@ const BARS: readonly BarSpec[] = [
       { property: 'Owner', glyph: 'user', operator: 'is', value: 'sam' },
     ],
   },
+  {
+    key: 'rest',
+    label: 'Filters, at rest',
+    add: 'Add a filter',
+    count: 128,
+    chips: [],
+  },
 ];
 
 function Bar({ spec }: { spec: BarSpec }) {
@@ -105,10 +113,12 @@ function Bar({ spec }: { spec: BarSpec }) {
         </Button>
       }
       mode={
-        <Select size="sm" aria-label={spec.match} defaultValue="all">
-          <option value="all">Match all</option>
-          <option value="any">Match any</option>
-        </Select>
+        spec.match && (
+          <Select size="sm" aria-label={spec.match} defaultValue="all">
+            <option value="all">Match all</option>
+            <option value="any">Match any</option>
+          </Select>
+        )
       }
     >
       {spec.chips.flatMap((chip) =>
@@ -127,7 +137,7 @@ function Bar({ spec }: { spec: BarSpec }) {
   return spec.className ? <div className={spec.className}>{bar}</div> : bar;
 }
 
-/** A bar on a wide row, and one on a narrow row where the chips wrap and the count stays at the end of its line. On a phone each row is a Filter button with the number of chips and the count, and the chips open in a bottom sheet. Arrow keys move between the chips and the controls. Backspace removes a focused chip. */
+/** A bar on a wide row, one on a narrow row where the chips wrap and the count stays at the end of its line, and one at rest with no filter set. On a phone each row is a Filter button with the number of chips (none at rest) and the count, and the chips open in a bottom sheet. Arrow keys move between the chips and the controls. Backspace removes a focused chip. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-stack">
