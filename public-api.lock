@@ -289,6 +289,12 @@ os-top-bar-inner
 os-top-bar-link
 os-top-bar-nav
 os-top-bar-start
+os-tree
+os-tree-chevron
+os-tree-group
+os-tree-item
+os-tree-row
+os-tree-text
 os-visually-hidden
 os-workspace-switcher
 os-workspace-switcher-mark
