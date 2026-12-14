@@ -43,7 +43,7 @@ check-glyphs: build
 	node scripts/check-glyphs.mjs
 
 gates: build storybook-build
-	pnpm gates $(if $(G),-g '(^| )($(G))(:| |$$)') $(if $(V),--project=$(V))
+	pnpm gates $(if $(G),-g '(^| )($(G))(:| |$$)') $(if $(V),--project=$(V)) $(if $(SHARD),--shard=$(SHARD))
 
 list-checks: storybook-build
 	pnpm list-checks
