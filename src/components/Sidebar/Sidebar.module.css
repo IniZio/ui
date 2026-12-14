@@ -126,6 +126,17 @@
   .text {
     min-width: 0;
   }
+  /* A pinned link whose name wraps grows, and its status dot stays on the first line. */
+  .link:has(> [class~='os-status-dot']) {
+    box-sizing: border-box;
+    align-items: flex-start;
+    height: auto;
+    min-height: var(--os-h-nav);
+    padding-block: calc((var(--os-h-nav) - var(--os-lh-row)) / 2);
+  }
+  .link > [class~='os-status-dot'] {
+    margin-block: calc((var(--os-lh-row) - 7px) / 2);
+  }
   /* A count is plain numerals. An unread count is a pill of the badge tint, with a ring on the current link, where the tint alone would not show. */
   .count {
     display: inline-flex;
@@ -336,6 +347,7 @@
       clip-path: inset(50%);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link {
+      align-items: center;
       justify-content: center;
       padding: 0;
     }
