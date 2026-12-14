@@ -41,6 +41,16 @@
   .handle > .root[data-orientation='vertical'] {
     min-height: 0;
   }
+  /* The line lifts under a pointer and while it is pressed, so the grip reads as something to take. Focus
+     takes the page's focus ring on the grip. */
+  @media (hover: hover) {
+    .handle:hover > .root {
+      background: var(--os-line-strong);
+    }
+  }
+  .handle:active > .root {
+    background: var(--os-ring);
+  }
   /* Under a coarse pointer the grip takes taps in a 44px square around its centre too, so a short
      handle still takes a finger without growing its pane. */
   @media (pointer: coarse) {

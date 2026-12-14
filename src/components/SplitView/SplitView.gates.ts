@@ -8,16 +8,30 @@ export default {
   density: [
     {
       name: 'SplitView side pane',
-      selector: '.os-split-view-side',
+      selector: '.os-split-view:not([data-fill]) .os-split-view-side',
       width: 260,
       padding: { top: 0, right: 16, bottom: 16, left: 16 },
       at: ['desktop'],
     },
     {
       name: 'SplitView side pane on a tablet',
-      selector: '.os-split-view-side',
+      selector: '.os-split-view:not([data-fill]) .os-split-view-side',
       width: 240,
       padding: { top: 0, right: 16, bottom: 16, left: 16 },
+      at: ['tablet'],
+    },
+    {
+      name: 'SplitView side pane of a filled view starts a pane padding under the top',
+      selector: '.os-split-view[data-fill] .os-split-view-side',
+      width: 260,
+      padding: { top: 16, right: 16, bottom: 16, left: 16 },
+      at: ['desktop'],
+    },
+    {
+      name: 'SplitView side pane of a filled view on a tablet',
+      selector: '.os-split-view[data-fill] .os-split-view-side',
+      width: 240,
+      padding: { top: 16, right: 16, bottom: 16, left: 16 },
       at: ['tablet'],
     },
     {

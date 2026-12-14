@@ -82,20 +82,21 @@
     padding: 0 16px 16px;
   }
 
-  /* A resizable view draws its hairline in the handle, centred on the same pixel column. A width the
-     handle sets arrives as --os-split-view-side on the root, over the layout's own. */
+  /* A resizable view draws its line in the handle, which ends half a pixel inside the pane's edge so the 1px
+     line fills the pixel column just before it, whole device pixels at any scale. A width the handle sets
+     arrives as --os-split-view-side on the root, over the layout's own. */
   .root[data-resizable]::before {
     display: none;
   }
   .handle {
     position: absolute;
     inset-block: 0;
-    right: calc(var(--os-split-view-side) - var(--os-space-2) / 2 + var(--os-hair) / 2);
+    right: calc(var(--os-split-view-side) - var(--os-space-2) / 2 + 0.5px);
     z-index: 1;
   }
   @media (pointer: coarse) {
     .handle {
-      right: calc(var(--os-split-view-side) - var(--os-hit) / 2 + var(--os-hair) / 2);
+      right: calc(var(--os-split-view-side) - var(--os-hit) / 2 + 0.5px);
     }
   }
 
@@ -125,6 +126,7 @@
   .root[data-fill] .side {
     position: static;
     min-height: 0;
+    padding-top: var(--os-pad-pane);
     overflow-y: auto;
   }
 

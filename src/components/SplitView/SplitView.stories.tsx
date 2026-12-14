@@ -17,6 +17,12 @@ const main = (
 );
 const side = <Text as="p">Status, priority, assignee and branch.</Text>;
 
+/** The viewer page follows the scheme of the page around it and sets its own text face and margin. */
+const VIEWER =
+  '<!doctype html><meta name="color-scheme" content="light dark">' +
+  '<style>body{margin:0;padding:16px;font:13px/20px Inter,system-ui,sans-serif}p{margin:0}</style>' +
+  '<p>A viewer fills the main region.</p>';
+
 const meta = {
   title: 'Base Components/Navigation/SplitView',
   component: SplitView,
@@ -55,13 +61,7 @@ const summary = (
 export const FillResizable: Story = {
   args: {
     head: undefined,
-    main: (
-      <iframe
-        title="Viewer"
-        style={{ border: 0 }}
-        srcDoc="<p style='font:14px system-ui;margin:16px'>A viewer fills the main region.</p>"
-      />
-    ),
+    main: <iframe title="Viewer" style={{ border: 0 }} srcDoc={VIEWER} />,
     fill: true,
     resizable: true,
   },
