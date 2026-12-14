@@ -43,9 +43,13 @@ test('the chevron folds the links under it in plain HTML, without following the 
   assert.equal(await list.isVisible(), true);
 });
 
-/** Left and right edges in the page, of the parts a row is made of. */
+/**
+ * Left and right edges in the page, of the parts a row is made of. A chevron turns over
+ * --os-dur-state when it folds, and a turned glyph has a wider box, so the read waits for the turn.
+ */
 const edges = () =>
-  nav().evaluate((root) => {
+  nav().evaluate(async (root) => {
+    await Promise.all(root.getAnimations({ subtree: true }).map((a) => a.finished));
     const box = (el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, width: r.width };
