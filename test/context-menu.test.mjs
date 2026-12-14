@@ -2,6 +2,7 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, beforeEach, test } from 'node:test';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'vite';
 import { withStyles } from './support/styled-html.mjs';
@@ -107,4 +108,41 @@ test('the page does not show its own context menu over the target', async () => 
     return event.defaultPrevented;
   });
   assert.equal(prevented, true);
+});
+
+const fixture = await readFile(
+  join(import.meta.dirname, '../src/components/Menu/Menu.html'),
+  'utf8',
+);
+const script = await readFile(join(import.meta.dirname, '../dist/os.js'), 'utf8');
+
+test('plain HTML: a right-click on the area opens its menu at the pointer', async () => {
+  const plain = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await plain.setContent(withStyles(`<html><body>${fixture}</body></html>`, css));
+  await plain.addScriptTag({ content: script });
+  const link = await plain.getByRole('link', { name: 'Run 4182' }).boundingBox();
+  const at = { x: link.x + 10, y: link.y + 6 };
+  await plain.mouse.click(at.x, at.y, { button: 'right' });
+  const menu = plain.getByRole('menu');
+  await menu.waitFor();
+  await plain.waitForTimeout(300);
+  const box = await menu.boundingBox();
+  assert.ok(Math.abs(box.x - at.x) <= 8, `menu left ${box.x}, click ${at.x}`);
+  assert.ok(Math.abs(box.y - at.y) <= 8, `menu top ${box.y}, click ${at.y}`);
+  await plain.close();
+});
+
+test('plain HTML: Shift+F10 opens the menu, ArrowDown reaches the first item, Escape gives focus back', async () => {
+  const plain = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await plain.setContent(withStyles(`<html><body>${fixture}</body></html>`, css));
+  await plain.addScriptTag({ content: script });
+  await plain.getByRole('link', { name: 'Run 4182' }).focus();
+  await plain.keyboard.press('Shift+F10');
+  await plain.getByRole('menu').waitFor();
+  await plain.keyboard.press('ArrowDown');
+  await plain.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Open run');
+  await plain.keyboard.press('Escape');
+  await plain.getByRole('menu').waitFor({ state: 'hidden' });
+  await plain.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Run 4182');
+  await plain.close();
 });

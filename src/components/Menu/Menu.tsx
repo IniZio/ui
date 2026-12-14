@@ -4,7 +4,9 @@ import {
   createContext,
   useContext,
   useId,
+  useRef,
   useState,
+  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -40,9 +42,19 @@ const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
 
 type Details = { reason: string; cancel: () => void };
 
-/** The open state handler of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu closes and its menu stays. */
+/**
+ * The open state handler of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu
+ * closes and its menu stays. Tab closes the whole menu and focus goes back to what opened it, as the
+ * plain-HTML menu does, rather than on to the next element on the page.
+ */
 function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
   const [submenus] = useState(() => new Map<string, () => void>());
+  const actions = useRef<BaseMenu.Root.Actions | null>(null);
+  const closeOnTab = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    actions.current?.close();
+  };
   const narrow = useNarrow();
   const change = (next: boolean, details: Details) => {
     const top = [...submenus.values()].at(-1);
@@ -53,23 +65,25 @@ function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
     }
     onOpenChange?.(next);
   };
-  return { submenus, change };
+  return { submenus, change, actions, closeOnTab };
 }
 
 /** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
 function Layers({
   anchor,
   submenus,
+  onKeyDown,
   className,
   children,
 }: {
   anchor: 'trigger' | 'point';
   submenus: Map<string, () => void>;
+  onKeyDown: (event: KeyboardEvent) => void;
   className?: string;
   children: ReactNode;
 }) {
   const popup = (
-    <BaseMenu.Popup className={cx(s.popup, className)}>
+    <BaseMenu.Popup className={cx(s.popup, className)} onKeyDown={onKeyDown}>
       <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
     </BaseMenu.Popup>
   );
@@ -89,11 +103,17 @@ function Layers({
 
 /** A list of actions that floats under its trigger, or rises as a bottom sheet on a phone. Built on Base UI. */
 export function Menu({ trigger, children, open, defaultOpen, onOpenChange, className }: MenuProps) {
-  const { submenus, change } = useSheetLayers(onOpenChange);
+  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
   return (
-    <BaseMenu.Root modal={false} open={open} defaultOpen={defaultOpen} onOpenChange={change}>
+    <BaseMenu.Root
+      modal={false}
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={change}
+      actionsRef={actions}
+    >
       <BaseMenu.Trigger render={trigger} />
-      <Layers anchor="trigger" submenus={submenus} className={className}>
+      <Layers anchor="trigger" submenus={submenus} onKeyDown={closeOnTab} className={className}>
         {children}
       </Layers>
     </BaseMenu.Root>
@@ -109,11 +129,16 @@ export function ContextMenu({
   onOpenChange,
   className,
 }: ContextMenuProps) {
-  const { submenus, change } = useSheetLayers(onOpenChange);
+  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
   return (
-    <BaseContextMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={change}>
+    <BaseContextMenu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={change}
+      actionsRef={actions}
+    >
       <BaseContextMenu.Trigger render={target} />
-      <Layers anchor="point" submenus={submenus} className={className}>
+      <Layers anchor="point" submenus={submenus} onKeyDown={closeOnTab} className={className}>
         {children}
       </Layers>
     </BaseContextMenu.Root>

@@ -114,11 +114,10 @@ export const AtThePointer: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** The trigger with the menu closed, as a page shows it, and a run link that opens a ContextMenu at the pointer. The gates open the menu from the trigger. In plain HTML the link opens nothing yet. */
+/** A run link that opens a ContextMenu at the pointer, then the trigger with the menu closed, as a page shows them. The gates open the menu from the trigger and the context menu from the link. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-overlay specimen-bar">
-      <Menu {...args} />
       <ContextMenu
         target={
           <a className="os-hit" href="#run-4182">
@@ -128,6 +127,7 @@ export const AllVariants: Story = {
       >
         {runItems}
       </ContextMenu>
+      <Menu {...args} />
     </div>
   ),
   parameters: { controls: { disable: true } },

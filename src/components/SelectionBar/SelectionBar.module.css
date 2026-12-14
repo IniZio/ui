@@ -24,4 +24,10 @@
     gap: var(--os-space-1);
     margin-inline-start: auto;
   }
+  /* Under a coarse pointer the actions sit a tap apart, so the glyph squares on a phone do not share a tap area. */
+  @media (pointer: coarse) {
+    .actions {
+      gap: calc(var(--os-hit) - var(--os-h-control));
+    }
+  }
 }
