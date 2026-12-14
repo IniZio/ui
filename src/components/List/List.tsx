@@ -1,5 +1,6 @@
-import type { ComponentProps, HTMLAttributes, ReactNode } from 'react';
+import type { AriaAttributes, ComponentProps, HTMLAttributes, ReactNode } from 'react';
 import { cx } from '../../cx';
+import type { Dataset } from '../../dataset';
 import { StatusDot } from '../StatusDot';
 import s from './List.module.css';
 
@@ -34,14 +35,33 @@ export type ListItemProps = Omit<HTMLAttributes<HTMLElement>, 'title' | 'childre
   rel?: string;
   /** Makes the whole row a button. Ignored when href is set. */
   onClick?: ComponentProps<'button'>['onClick'];
+  /** Marks the row that is open, such as the current version or the message the detail shows. Renders aria-current on the row ("page" for a link to the page the person is on, true otherwise) and the soft selection fill. A row given aria-selected takes the same fill. */
+  current?: boolean | 'page' | 'step' | 'location';
 };
+
+type Attributes = HTMLAttributes<HTMLElement> & Dataset;
+
+const ariaCurrentOf = (current: ListItemProps['current']): AriaAttributes['aria-current'] =>
+  current === true ? 'true' : current || undefined;
+
+/** data-* attributes and event handlers go to the item, so a hook or a handler covers the row and its actions. data-state names the row's own state, so it stays on the row. */
+const forItem = (name: string) =>
+  name !== 'data-state' && (name.startsWith('data-') || /^on[A-Z]/.test(name));
+
+function split(props: Attributes) {
+  const entries = Object.entries(props);
+  return {
+    item: Object.fromEntries(entries.filter(([name]) => forItem(name))),
+    row: Object.fromEntries(entries.filter(([name]) => !forItem(name))),
+  };
+}
 
 /** Rows on one sheet, split by hairlines. Each row is at least 40px high. */
 export function List({ className, ...rest }: ListProps) {
   return <div {...rest} role="list" className={cx(s.root, className)} />;
 }
 
-/** One row of a List. It is static, a link when it has an href, or a button when it has onClick. className goes to the item, other props to the row. */
+/** One row of a List. It is static, a link when it has an href, or a button when it has onClick. className, data-* attributes (but data-state) and event handlers go to the item, other props to the row. */
 export function ListItem({
   leading,
   title,
@@ -57,6 +77,7 @@ export function ListItem({
   target,
   rel,
   onClick,
+  current,
   className,
   ...rest
 }: ListItemProps) {
@@ -71,9 +92,16 @@ export function ListItem({
       {trailing ? <span className={s.trailing}>{trailing}</span> : null}
     </>
   );
-  const row = { ...rest, className: s.row, 'data-layout': layout };
+  const props = split(rest);
+  const row = {
+    ...props.row,
+    className: s.row,
+    'data-layout': layout,
+    'aria-current': ariaCurrentOf(current),
+  };
   return (
     <div
+      {...props.item}
       role="listitem"
       className={cx(s.item, className)}
       data-layout={layout}

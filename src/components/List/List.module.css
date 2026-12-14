@@ -46,6 +46,11 @@
   button.row:active {
     background: var(--os-pressed);
   }
+  /* The open row: aria-current or aria-selected takes the soft selection fill, ink 6.5%, with ink text. */
+  .row:is([aria-current]:not([aria-current='false']), [aria-selected='true']) {
+    background: var(--os-selected);
+    color: var(--os-on-selected);
+  }
   a.row:focus-visible,
   button.row:focus-visible {
     outline: 2px solid var(--os-focus);
@@ -141,6 +146,13 @@
   .item[data-layout='step']:last-child .row {
     border-end-start-radius: var(--os-radius-sheet);
     border-end-end-radius: var(--os-radius-sheet);
+  }
+  /* Hovered and pressed, the open row steps to 8 and 10%. */
+  :is(a, button).row:is([aria-current]:not([aria-current='false']), [aria-selected='true']):hover {
+    background: var(--os-selected-hover);
+  }
+  :is(a, button).row:is([aria-current]:not([aria-current='false']), [aria-selected='true']):active {
+    background: var(--os-selected-pressed);
   }
   .row[data-layout='step']:not(:has(> .code)) {
     grid-template-columns: auto minmax(0, 1fr) auto auto;
