@@ -4,16 +4,17 @@ import { isNarrow } from './sheet';
 const MENU = '[role="menu"][popover]';
 const ITEM = '[role^="menuitem"]';
 const SUBMENU_TRIGGER = '[role="menuitem"][aria-haspopup="menu"]';
+const CONTEXT_AREA = '[data-context-menu]';
 const TYPEAHEAD_RESET = 500;
 
 const itemsOf = (menu: Element) => [...menu.querySelectorAll<HTMLElement>(ITEM)];
 
-/** The button with popovertarget, or the item with aria-controls, that opens a menu. */
+/** The button with popovertarget, the item with aria-controls, or the area with data-context-menu, that opens a menu. */
 const invokerOf = (menu: HTMLElement) => {
   if (!menu.id) return null;
   const id = CSS.escape(menu.id);
   return document.querySelector<HTMLElement>(
-    `[popovertarget="${id}"], ${SUBMENU_TRIGGER}[aria-controls="${id}"]`,
+    `[popovertarget="${id}"], ${SUBMENU_TRIGGER}[aria-controls="${id}"], [data-context-menu="${id}"]`,
   );
 };
 
@@ -168,6 +169,22 @@ function onMenu(event: KeyboardEvent, menu: HTMLElement, target: Element) {
  * radio items keep the menu open. On a phone a submenu is a second sheet, and hover does not open or close it.
  */
 export const menu: Behaviour = {
+  contextmenu(event) {
+    const area = event.target instanceof Element ? event.target.closest(CONTEXT_AREA) : null;
+    const open = document.getElementById(area?.getAttribute('data-context-menu') ?? '');
+    if (!open?.matches(MENU)) return;
+    event.preventDefault();
+    if (open.matches(':popover-open')) open.hidePopover();
+    const at = isNarrow()
+      ? { left: '', top: '' }
+      : {
+          left: `${event.clientX}px`,
+          top: `${event.clientY}px`,
+        };
+    Object.assign(open.style, at, { margin: isNarrow() ? '' : '0' });
+    open.showPopover();
+    open.focus();
+  },
   keydown(event) {
     const target = event.target;
     if (event.defaultPrevented || !(target instanceof Element)) return;
@@ -180,9 +197,10 @@ export const menu: Behaviour = {
     if (!(menu instanceof HTMLElement) || !menu.matches(MENU)) return;
     const opened = (event as ToggleEvent).newState === 'open';
     const invoker = invokerOf(menu);
-    invoker?.setAttribute('aria-expanded', String(opened));
+    const context = invoker?.matches(CONTEXT_AREA) ?? false;
+    if (!context) invoker?.setAttribute('aria-expanded', String(opened));
     const submenu = menu.hasAttribute('data-submenu');
-    if (!opened && submenu) {
+    if (!opened && (submenu || context)) {
       const active = document.activeElement;
       if (!active || active === document.body || menu.contains(active)) invoker?.focus();
     }

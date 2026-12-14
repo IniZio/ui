@@ -55,6 +55,7 @@ test('the ./os.js export is a classic script that only adds listeners on documen
   new Script(code).runInContext(createContext({ document }));
   assert.deepEqual([...listened.keys()].sort(), [
     'click',
+    'contextmenu',
     'focusin',
     'focusout',
     'keydown',

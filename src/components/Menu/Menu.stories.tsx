@@ -3,6 +3,7 @@ import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar/Avatar';
 import { Button } from '../Button/Button';
 import {
+  ContextMenu,
   Menu,
   MenuCheckboxItem,
   MenuGroup,
@@ -84,10 +85,48 @@ type Story = StoryObj<typeof meta>;
 /** Play with the props via controls. */
 export const Default: Story = {};
 
-/** The trigger with the menu closed, as a page shows it. The gates open it from the trigger. */
+const runItems = (
+  <>
+    <MenuItem icon="external-link">Open run</MenuItem>
+    <MenuItem icon="link">Copy link</MenuItem>
+    <MenuSeparator />
+    <MenuItem icon="trash" tone="danger">
+      Move to Trash
+    </MenuItem>
+  </>
+);
+
+/** A ContextMenu over a run link: a right-click opens it at the pointer, and Shift+F10 or the ContextMenu key at the focused link. */
+export const AtThePointer: Story = {
+  render: () => (
+    <div className="specimen-overlay">
+      <ContextMenu
+        target={
+          <a className="os-hit" href="#run-4182">
+            Run 4182
+          </a>
+        }
+      >
+        {runItems}
+      </ContextMenu>
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** A run link that opens a ContextMenu at the pointer, then the trigger with the menu closed, as a page shows them. The gates open the menu from the trigger and the context menu from the link. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="specimen-overlay">
+    <div className="specimen-overlay specimen-bar">
+      <ContextMenu
+        target={
+          <a className="os-hit" href="#run-4182">
+            Run 4182
+          </a>
+        }
+      >
+        {runItems}
+      </ContextMenu>
       <Menu {...args} />
     </div>
   ),

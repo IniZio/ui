@@ -1,9 +1,12 @@
+import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
 import {
   createContext,
   useContext,
   useId,
+  useRef,
   useState,
+  type KeyboardEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
@@ -29,39 +32,118 @@ export type MenuProps = {
   className?: string;
 };
 
+export type ContextMenuProps = Omit<MenuProps, 'trigger'> & {
+  /** The area the menu belongs to, such as a table row or a tile. A right-click, a long press, or Shift+F10 or the ContextMenu key while it has focus opens the menu at that point. It is rendered as given, with the handlers added. */
+  target: ReactElement;
+};
+
 /** The open submenus of a menu, in the order they opened, each with the function that closes it. */
 const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
 
+type Details = { reason: string; cancel: () => void };
+
+/**
+ * The open state handler of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu
+ * closes and its menu stays. Tab closes the whole menu and focus goes back to what opened it, as the
+ * plain-HTML menu does, rather than on to the next element on the page.
+ */
+function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
+  const [submenus] = useState(() => new Map<string, () => void>());
+  const actions = useRef<BaseMenu.Root.Actions | null>(null);
+  const closeOnTab = (event: KeyboardEvent) => {
+    if (event.key !== 'Tab') return;
+    event.preventDefault();
+    actions.current?.close();
+  };
+  const narrow = useNarrow();
+  const change = (next: boolean, details: Details) => {
+    const top = [...submenus.values()].at(-1);
+    if (!next && narrow && details.reason === 'outside-press' && top) {
+      details.cancel();
+      top();
+      return;
+    }
+    onOpenChange?.(next);
+  };
+  return { submenus, change, actions, closeOnTab };
+}
+
+/** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
+function Layers({
+  anchor,
+  submenus,
+  onKeyDown,
+  className,
+  children,
+}: {
+  anchor: 'trigger' | 'point';
+  submenus: Map<string, () => void>;
+  onKeyDown: (event: KeyboardEvent) => void;
+  className?: string;
+  children: ReactNode;
+}) {
+  const popup = (
+    <BaseMenu.Popup className={cx(s.popup, className)} onKeyDown={onKeyDown}>
+      <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
+    </BaseMenu.Popup>
+  );
+  return (
+    <BaseMenu.Portal>
+      <BaseMenu.Backdrop className={s.backdrop} />
+      {anchor === 'point' ? (
+        <BaseContextMenu.Positioner className={s.positioner} sideOffset={0} alignOffset={0}>
+          {popup}
+        </BaseContextMenu.Positioner>
+      ) : (
+        <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
+          {popup}
+        </BaseMenu.Positioner>
+      )}
+    </BaseMenu.Portal>
+  );
+}
+
 /** A list of actions that floats under its trigger, or rises as a bottom sheet on a phone. Built on Base UI. */
 export function Menu({ trigger, children, open, defaultOpen, onOpenChange, className }: MenuProps) {
-  const [submenus] = useState(() => new Map<string, () => void>());
-  const narrow = useNarrow();
+  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
   return (
     <BaseMenu.Root
       modal={false}
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={(next, details) => {
-        // On a phone a scrim tap closes the top sheet alone, so a submenu closes and this menu stays.
-        const top = [...submenus.values()].at(-1);
-        if (!next && narrow && details.reason === 'outside-press' && top) {
-          details.cancel();
-          top();
-          return;
-        }
-        onOpenChange?.(next);
-      }}
+      onOpenChange={change}
+      actionsRef={actions}
     >
       <BaseMenu.Trigger render={trigger} />
-      <BaseMenu.Portal>
-        <BaseMenu.Backdrop className={s.backdrop} />
-        <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
-          <BaseMenu.Popup className={cx(s.popup, className)}>
-            <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
-          </BaseMenu.Popup>
-        </BaseMenu.Positioner>
-      </BaseMenu.Portal>
+      <Layers anchor="trigger" submenus={submenus} onKeyDown={closeOnTab} className={className}>
+        {children}
+      </Layers>
     </BaseMenu.Root>
+  );
+}
+
+/** The same list of actions, opened at the pointer over its target instead of under a button, as a right-click on a row does. On a phone it is the same bottom sheet. Built on Base UI. */
+export function ContextMenu({
+  target,
+  children,
+  open,
+  defaultOpen,
+  onOpenChange,
+  className,
+}: ContextMenuProps) {
+  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
+  return (
+    <BaseContextMenu.Root
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={change}
+      actionsRef={actions}
+    >
+      <BaseContextMenu.Trigger render={target} />
+      <Layers anchor="point" submenus={submenus} onKeyDown={closeOnTab} className={className}>
+        {children}
+      </Layers>
+    </BaseContextMenu.Root>
   );
 }
 
