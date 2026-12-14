@@ -14,7 +14,7 @@ const meta = {
     meta: 'v3 · 2h ago',
     selected: false,
     thumbnail,
-    glyph: <Icon name="code" />,
+    glyph: <Icon name="file-text" />,
     actions: <IconButton icon="dots" size="sm" label="Actions for Checkout flow, Android" />,
   },
   argTypes: {
@@ -57,7 +57,7 @@ export const AllVariants: Story = {
         />
         <Tile
           thumbnail={thumbnail}
-          glyph={<Icon name="code" />}
+          glyph={<Icon name="file-text" />}
           name="Checkout flow regression across every supported browser"
           meta="v12 · 3 days ago · Ines Varga"
           actions={<IconButton icon="dots" size="sm" label="Actions for Checkout flow" />}
