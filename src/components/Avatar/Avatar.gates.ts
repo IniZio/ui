@@ -49,6 +49,11 @@ export default {
       color: 'raised',
       coarse: { height: 10, width: 10 },
     },
+    {
+      name: 'Avatar agent glyph',
+      selector: '.os-avatar[data-kind="agent"] > .os-icon',
+      color: 'text',
+    },
     { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
     {
       name: 'Avatar amber initials',
@@ -86,6 +91,13 @@ export default {
       selector: '.os-avatar-badge[data-tone="bad"]',
       background: 'bad',
       edge: 'raised',
+    },
+  ],
+  align: [
+    {
+      name: 'Avatar agent glyph',
+      check: 'centred',
+      control: '.os-avatar[data-kind="agent"]',
     },
   ],
   parityCells: '.specimen-cell',
