@@ -166,7 +166,7 @@ export const LEFT_OUT: readonly { token: string; reason: string }[] = [
   },
   { token: 'halo', reason: 'Soft glow outside the focus ring. The ring is measured as focus.' },
   {
-    token: 'scrim, shadow-*, primary-light',
+    token: 'scrim, wash, shadow-*, primary-light',
     reason: 'Overlay, shadows and the light on a lit button, neither text nor a boundary.',
   },
 ];

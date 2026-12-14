@@ -56,6 +56,10 @@ test('the ./os.js export is a classic script that only adds listeners on documen
   assert.deepEqual([...listened.keys()].sort(), [
     'click',
     'contextmenu',
+    'dragenter',
+    'dragleave',
+    'dragover',
+    'drop',
     'focusin',
     'focusout',
     'keydown',

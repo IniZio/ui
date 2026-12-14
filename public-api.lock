@@ -45,6 +45,10 @@ os-dialog-hint
 os-dialog-popup
 os-dialog-text
 os-dialog-title
+os-drop-overlay
+os-drop-overlay-card
+os-drop-overlay-frame
+os-drop-overlay-label
 os-empty-state
 os-empty-state-action
 os-empty-state-text
@@ -496,8 +500,8 @@ os-workspace-switcher-name
 --os-space-6
 --os-space-7
 --os-space-8
---os-stage
 --os-split-view-side
+--os-stage
 --os-sunken
 --os-switch-h
 --os-switch-knob
@@ -527,6 +531,7 @@ os-workspace-switcher-name
 --os-warn
 --os-warn-line
 --os-warn-surface
+--os-wash
 --os-weight-head
 --os-weight-strong
 --os-weight-title
