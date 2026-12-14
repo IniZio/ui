@@ -91,7 +91,9 @@ function Layers({
     <BaseMenu.Portal>
       <BaseMenu.Backdrop className={s.backdrop} />
       {anchor === 'point' ? (
-        <BaseContextMenu.Positioner className={s.positioner}>{popup}</BaseContextMenu.Positioner>
+        <BaseContextMenu.Positioner className={s.positioner} sideOffset={0} alignOffset={0}>
+          {popup}
+        </BaseContextMenu.Positioner>
       ) : (
         <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
           {popup}

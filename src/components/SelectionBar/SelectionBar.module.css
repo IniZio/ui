@@ -24,6 +24,39 @@
     gap: var(--os-space-1);
     margin-inline-start: auto;
   }
+  /* The danger action is a quiet button in the danger tone, as a toolbar's danger text is: no fill, no ring,
+     no shadow, the hover fill of its quiet neighbours. A raised button among them would be the only box. */
+  .actions > [class~='os-button'][data-variant='danger'] {
+    gap: 4px;
+    min-width: 0;
+    background: transparent;
+    box-shadow: none;
+    font-weight: var(--os-weight-ui);
+  }
+  .actions
+    > [class~='os-button'][data-variant='danger']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):hover {
+    padding-top: 0;
+    background: var(--os-hover);
+    box-shadow: none;
+  }
+  .actions
+    > [class~='os-button'][data-variant='danger']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):active {
+    padding-top: 0;
+    background: var(--os-pressed);
+    box-shadow: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .actions
+      > [class~='os-button'][data-variant='danger']:where(
+        :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+      ):active {
+      transform: scale(var(--os-press));
+    }
+  }
   /* Under a coarse pointer the actions sit a tap apart, so the glyph squares on a phone do not share a tap area. */
   @media (pointer: coarse) {
     .actions {

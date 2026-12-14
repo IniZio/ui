@@ -140,3 +140,43 @@ test('plain HTML: arrow keys move through the bar the same way', async () => {
   assert.equal(await named(), 'Clear selection');
   await plain.close();
 });
+
+// The danger action is a quiet button in the danger tone, like its neighbours: no fill, no ring, no shadow.
+const quietDanger = (button) =>
+  button.evaluate((el) => {
+    const s = globalThis.getComputedStyle(el);
+    const probe = globalThis.document.createElement('span');
+    probe.style.color = 'var(--os-bad)';
+    globalThis.document.body.append(probe);
+    const bad = globalThis.getComputedStyle(probe).color;
+    probe.remove();
+    return {
+      color: s.color,
+      bad,
+      backgroundColor: s.backgroundColor,
+      backgroundImage: s.backgroundImage,
+      boxShadow: s.boxShadow,
+    };
+  });
+
+const assertQuietDanger = (look) => {
+  assert.equal(look.color, look.bad, 'the label is not in the danger tone');
+  assert.equal(look.backgroundColor, 'rgba(0, 0, 0, 0)', 'the danger action has a fill');
+  assert.equal(look.backgroundImage, 'none', 'the danger action has a light');
+  assert.equal(look.boxShadow, 'none', 'the danger action is raised');
+};
+
+test('the danger action is a quiet button with danger text, never raised', async () => {
+  assertQuietDanger(await quietDanger(bar().getByRole('button', { name: 'Move to Trash' })));
+});
+
+test('plain HTML: the danger action is a quiet button with danger text, never raised', async () => {
+  const fixture = await readFile(
+    join(import.meta.dirname, '../src/components/SelectionBar/SelectionBar.html'),
+    'utf8',
+  );
+  const plain = await browser.newPage({ viewport: { width: 1280, height: 768 } });
+  await plain.setContent(withStyles(`<html><body>${fixture}</body></html>`, css));
+  assertQuietDanger(await quietDanger(plain.getByRole('button', { name: 'Move to Trash' })));
+  await plain.close();
+});

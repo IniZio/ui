@@ -39,6 +39,13 @@ export default {
       coarse: { height: 36 },
     },
     {
+      name: 'SelectionBar danger action: danger text, no raised box',
+      selector: '.os-selection-bar-actions .os-button[data-variant="danger"]',
+      height: 24,
+      color: 'bad',
+      coarse: { height: 36 },
+    },
+    {
       name: 'SelectionBar action on a phone: its glyph alone in a control square',
       selector: '.os-selection-bar-actions .os-button',
       at: ['phone'],

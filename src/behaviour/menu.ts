@@ -5,8 +5,6 @@ const MENU = '[role="menu"][popover]';
 const ITEM = '[role^="menuitem"]';
 const SUBMENU_TRIGGER = '[role="menuitem"][aria-haspopup="menu"]';
 const CONTEXT_AREA = '[data-context-menu]';
-/** Where Base UI puts a context menu against the pointer: 2px right of it and 5px up, so the pointer lands on the first item. */
-const POINTER_OFFSET = { x: 2, y: -5 };
 const TYPEAHEAD_RESET = 500;
 
 const itemsOf = (menu: Element) => [...menu.querySelectorAll<HTMLElement>(ITEM)];
@@ -180,8 +178,8 @@ export const menu: Behaviour = {
     const at = isNarrow()
       ? { left: '', top: '' }
       : {
-          left: `${event.clientX + POINTER_OFFSET.x}px`,
-          top: `${event.clientY + POINTER_OFFSET.y}px`,
+          left: `${event.clientX}px`,
+          top: `${event.clientY}px`,
         };
     Object.assign(open.style, at, { margin: isNarrow() ? '' : '0' });
     open.showPopover();

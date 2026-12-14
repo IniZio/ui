@@ -39,7 +39,16 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** Play with every prop via controls. */
-export const Default: Story = {};
+export const Default: Story = {
+  decorators: [
+    (Story) => (
+      <div className="specimen-stack specimen-stack-fluid">
+        <Story />
+      </div>
+    ),
+  ],
+  parameters: { layout: 'padded' },
+};
 
 /** The bar as it takes a filter row's place: clear, the count, then quiet actions with the danger action last. Below 640px wide each action keeps its glyph alone. It has no states of its own. */
 export const AllVariants: Story = {

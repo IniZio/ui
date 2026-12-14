@@ -146,3 +146,32 @@ test('plain HTML: Shift+F10 opens the menu, ArrowDown reaches the first item, Es
   await plain.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Run 4182');
   await plain.close();
 });
+
+// A context menu has its top-left corner at the pointer, as the Finder's does, so the first item sits
+// below the pointer rather than under it.
+test('a right-click puts the menu corner on the pointer within half a pixel', async () => {
+  const row = await page.locator('#row').boundingBox();
+  const at = { x: row.x + 40, y: row.y + 6 };
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await menu().waitFor();
+  await page.waitForTimeout(300);
+  const box = await menu().boundingBox();
+  assert.ok(Math.abs(box.x - at.x) <= 0.5, `menu left ${box.x}, click ${at.x}`);
+  assert.ok(Math.abs(box.y - at.y) <= 0.5, `menu top ${box.y}, click ${at.y}`);
+});
+
+test('plain HTML: a right-click puts the menu corner on the pointer within half a pixel', async () => {
+  const plain = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await plain.setContent(withStyles(`<html><body>${fixture}</body></html>`, css));
+  await plain.addScriptTag({ content: script });
+  const link = await plain.getByRole('link', { name: 'Run 4182' }).boundingBox();
+  const at = { x: link.x + 10, y: link.y + 6 };
+  await plain.mouse.click(at.x, at.y, { button: 'right' });
+  const popup = plain.getByRole('menu');
+  await popup.waitFor();
+  await plain.waitForTimeout(300);
+  const box = await popup.boundingBox();
+  assert.ok(Math.abs(box.x - at.x) <= 0.5, `menu left ${box.x}, click ${at.x}`);
+  assert.ok(Math.abs(box.y - at.y) <= 0.5, `menu top ${box.y}, click ${at.y}`);
+  await plain.close();
+});
