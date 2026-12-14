@@ -1,0 +1,61 @@
+@layer os.components {
+  /* Covers the positioned container it sits in, taking its corner, under a scrim. Idle it is transparent
+     and takes no pointer events, so the container works as it did. Active it takes them, so a drop lands
+     on it. The live region stays in the accessibility tree throughout, as one that is hidden when it
+     changes is not announced. */
+  .root {
+    position: absolute;
+    inset: 0;
+    z-index: var(--os-z-sticky);
+    border-radius: inherit;
+    background: var(--os-scrim);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .root[data-fixed] {
+    position: fixed;
+    z-index: var(--os-z-modal);
+    border-radius: 0;
+  }
+  .root[data-active] {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  /* A plain fade over the state duration. Reduced motion shows and hides it at once. */
+  @media (prefers-reduced-motion: no-preference) {
+    .root {
+      transition: opacity var(--os-dur-state) var(--os-ease);
+    }
+  }
+  /* The dashed accent outline sits 8px in, at the sheet corner, and holds the label at its centre. */
+  .frame {
+    position: absolute;
+    inset: var(--os-space-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px dashed var(--os-accent);
+    border-radius: var(--os-radius-sheet);
+  }
+  .card {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    max-width: calc(100% - var(--os-space-6));
+    padding: 8px 16px;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-float);
+  }
+  .card > svg {
+    color: var(--os-accent);
+  }
+  .label {
+    min-width: 0;
+    font-weight: var(--os-weight-head);
+    overflow-wrap: anywhere;
+  }
+}

@@ -1,6 +1,7 @@
 /** Helpers the components are built from, public so a product composes its own or edits an ejected copy. */
 export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
+export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { moveInSelection } from './behaviour/selection-bar';
 export { attachSheet, isNarrow } from './behaviour/sheet';
