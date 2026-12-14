@@ -308,6 +308,36 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Enter and Space select the focused tab, because a tab is a button.
 - Tabs and panels are separate elements, so the list can sit in a panel head and the panels below it.
 
+## Tile grid selection
+
+```html
+<div
+  class="os-tile-grid"
+  role="listbox"
+  aria-multiselectable="true"
+  aria-label="Files"
+  data-selectable=""
+>
+  <div class="os-tile" role="option" tabindex="0" aria-selected="true" data-selected="">
+    <div class="os-tile-frame">…</div>
+    <div class="os-tile-label">
+      <span class="os-tile-text"
+        ><span class="os-tile-name">Brief</span><span class="os-tile-meta">v1 · 1h ago</span></span
+      >
+    </div>
+  </div>
+  <div class="os-tile" role="option" tabindex="-1" aria-selected="false">…</div>
+</div>
+```
+
+- `data-selectable` on the grid and `role="option"` on each tile turn on the selection. Write one tile with `tabindex="0"`, the selected one or else the first, and the rest with `-1`.
+- A click selects one tile, Cmd or Ctrl adds or drops one, Shift selects the range from the last tile picked.
+- Left and Right step in reading order. Up and Down move one row in the columns the grid shows at its width, to the nearest tile on a short row. Home and End go to the ends. The selection follows focus, Shift extends it, and Cmd or Ctrl moves focus alone.
+- Space toggles the focused tile, Cmd or Ctrl A selects every tile, and Escape clears them.
+- os.js keeps `aria-selected`, `data-selected` and the roving `tabindex` in step.
+- Enter or a double click sends a bubbling `os-activate` event from the tile. Listen for it on the page to open the item.
+- A press on a button or link inside a tile is its own, and leaves the selection alone.
+
 ## Toast
 
 ```html

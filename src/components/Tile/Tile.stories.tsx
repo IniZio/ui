@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
 import { IconButton } from '../IconButton';
@@ -39,7 +40,41 @@ export const Default: Story = {
   ),
 };
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a folder with no thumbnail, then a compact grid of 160px columns. Each grid fits as many columns as its width holds. */
+const PICKS = [
+  { name: 'Brief', meta: 'v1 · 1h ago' },
+  { name: 'Wireframes', meta: 'v4 · 2h ago' },
+  { name: 'Ledger notes', meta: 'v7 · Just now' },
+  { name: 'Launch plan', meta: 'v2 · Mon' },
+  { name: 'Retro', meta: 'v3 · Dec 1' },
+] as const;
+
+/** A grid with selection: Ledger notes is selected and the tab stop, Launch plan shows keyboard focus. */
+function SelectableTiles({ label }: { label: string }) {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Ledger notes']));
+  return (
+    <TileGrid
+      aria-label={label}
+      selection={{
+        tiles: PICKS.map((pick) => pick.name),
+        selected,
+        onSelectedChange: setSelected,
+      }}
+    >
+      {PICKS.map((pick) => (
+        <Tile
+          key={pick.name}
+          value={pick.name}
+          data-state={pick.name === 'Launch plan' ? 'focus' : undefined}
+          thumbnail={thumbnail}
+          name={pick.name}
+          meta={pick.meta}
+        />
+      ))}
+    </TileGrid>
+  );
+}
+
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a folder with no thumbnail, then a compact grid of 160px columns, then a grid with selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -76,6 +111,7 @@ export const AllVariants: Story = {
         <Tile thumbnail={thumbnail} name="Compact four" meta="v4 · 4h ago" />
         <Tile thumbnail={thumbnail} name="Compact five" meta="v5 · 5h ago" />
       </TileGrid>
+      <SelectableTiles label="Selectable artifacts" />
     </div>
   ),
   parameters: {
@@ -83,6 +119,46 @@ export const AllVariants: Story = {
     pseudo: {
       hover: '[data-state="hover"]',
       active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
     },
   },
 };
+
+/** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Narrow the window and Up and Down follow the new columns. */
+export const Selection: Story = {
+  render: () => <FileTiles />,
+  parameters: { controls: { disable: true } },
+};
+
+const FILES = [...PICKS.map((pick) => pick.name), 'Personas', 'Roadmap', 'Pricing'];
+
+function FileTiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Wireframes']));
+  const [opened, setOpened] = useState('');
+  const names = FILES;
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <TileGrid
+        aria-label="Files"
+        selection={{
+          tiles: names,
+          selected,
+          onSelectedChange: setSelected,
+          onActivate: setOpened,
+        }}
+      >
+        {names.map((name) => (
+          <Tile
+            key={name}
+            value={name}
+            thumbnail={thumbnail}
+            glyph={<Icon name="file-text" />}
+            name={name}
+            meta={`${selected.has(name) ? 'Selected' : 'v1'}${opened === name ? ' · Opened' : ''}`}
+            actions={<IconButton icon="dots" size="sm" label={`Actions for ${name}`} />}
+          />
+        ))}
+      </TileGrid>
+    </div>
+  );
+}
