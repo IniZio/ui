@@ -234,6 +234,23 @@ export default {
       row: '.os-table tbody tr:has(.os-table-title-text):has(.os-status)',
       mark: '.os-status',
       label: '.os-table-title-text',
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'Table status on the title, phone list',
+      check: 'on-text',
+      row: ".os-table:not([data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))) tbody tr:has(.os-table-title-text):has(.os-status)",
+      mark: '.os-status',
+      label: '.os-table-title-text',
+      at: ['phone'],
+    },
+    {
+      name: 'Table checkbox on the title, phone list while selecting',
+      check: 'on-text',
+      row: ".os-table[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true'])) tbody tr:has(.os-table-title-text):has(.os-checkbox)",
+      mark: '.os-checkbox-box',
+      label: '.os-table-title-text',
+      at: ['phone'],
     },
     {
       name: 'Table priority on the title',
