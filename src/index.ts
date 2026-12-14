@@ -1,5 +1,7 @@
 import './styles/index.css';
 
+export * from './parts';
+
 export * from './components/AppShell';
 export * from './components/Avatar';
 export * from './components/Badge';
@@ -52,6 +54,7 @@ export * from './components/Tabs';
 export * from './components/Tag';
 export * from './components/Text';
 export * from './components/Textarea';
+export * from './components/Tile';
 export * from './components/Timeline';
 export * from './components/Toast';
 export * from './components/ToggleChips';
@@ -59,4 +62,3 @@ export * from './components/Tooltip';
 export * from './components/TopBar';
 export * from './components/VisuallyHidden';
 export * from './components/WorkspaceSwitcher';
-export * from './parts';

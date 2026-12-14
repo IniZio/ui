@@ -28,6 +28,8 @@ const sheet = (trigger) =>
   h(design.Sheet, { open: false, onOpenChange() {}, title: 't', trigger }, 'body');
 const tabs = (part) => h(design.Tabs, { defaultValue: 'a' }, part);
 const rows = (row) => h('table', null, h('tbody', null, row));
+const selecting = (part) =>
+  h(design.Table, { selection: { rows: ['a'], selected: new Set(), onSelectedChange() {} } }, part);
 const item = () => h(design.MenuItem, null, 'Item');
 const menu = (part) => h(design.Menu, { open: true, trigger: h('button', null, 'Open') }, part);
 
@@ -88,6 +90,16 @@ const CASES = {
   Tag: { props: { children: 'flaky' } },
   TableCell: { props: { children: 'x' }, wrap: (el) => rows(h('tr', null, el)), bare: true },
   TableRow: { props: { children: h('td') }, wrap: rows, bare: true },
+  TableSelectAll: {
+    props: { label: 'Select all' },
+    wrap: (el) => selecting(h('thead', null, h('tr', null, el))),
+    bare: true,
+  },
+  TableSelectCell: {
+    props: { label: 'Select a' },
+    wrap: (el) => selecting(h('tbody', null, h(design.TableRow, { value: 'a' }, el))),
+    bare: true,
+  },
   Tabs: { props: { defaultValue: 'a' } },
   TabsList: { props: { label: 'Views' }, wrap: tabs },
   TabsPanel: { props: { value: 'a' }, wrap: tabs },
@@ -96,6 +108,7 @@ const CASES = {
     wrap: (el) => tabs(h(design.TabsList, { label: 'v' }, el)),
   },
   Textarea: { props: {} },
+  Tile: { props: { name: 'Report' } },
   Timeline: { props: {} },
   TimelineItem: {
     props: { glyph: 'status-ok', children: 'Passed' },

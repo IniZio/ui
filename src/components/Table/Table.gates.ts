@@ -107,8 +107,8 @@ export default {
     {
       name: 'Table actions column',
       selector: '.os-table:not([data-phone]) th[data-kind="actions"]',
-      width: 48,
-      coarse: { width: 56 },
+      width: 28,
+      coarse: { width: 40 },
     },
     {
       name: 'Table selectable row is a 36px row',

@@ -22,6 +22,13 @@
     border-radius: var(--os-radius-control);
     transition: background-color var(--os-dur-state) var(--os-ease);
   }
+  /* A row does not paint its own corner, so a clip rounds its fill. A touch target in a row reaches
+     past the row's edge, so under a coarse pointer the row keeps square ends and the full tap area. */
+  @media not (pointer: coarse) {
+    .root tbody tr {
+      clip-path: inset(0 round var(--os-radius-control));
+    }
+  }
   .root th {
     height: var(--os-h-head);
     background: transparent;
@@ -113,6 +120,13 @@
     width: 42px;
     padding: 0 4px 0 var(--os-pad-pane);
   }
+  /* The checkbox lays out as a block with no margin, so it centres in the cell rather than sitting
+     on the text baseline of a line box, 2px high, and its touch margin cannot push it off the title
+     line of a list row. Its hit area is the input's own. */
+  .root :is(th, td)[data-kind='select'] > * {
+    display: flex;
+    margin-block: 0;
+  }
   .root :is(th, td)[data-kind='mark'] {
     width: 28px;
     padding: 0 4px;
@@ -126,9 +140,11 @@
     line-height: var(--os-lh-row);
     vertical-align: top;
   }
+  /* The row menu column is as wide as its small button and 4px after it, so a row has no blank column
+     at its end while the menu hides. */
   .root :is(th, td)[data-kind='actions'] {
-    width: 48px;
-    padding: 0 var(--os-pad-pane) 0 4px;
+    width: calc(var(--os-h-control-sm) + var(--os-space-1));
+    padding: 0 var(--os-space-1) 0 0;
     text-align: right;
   }
   .root td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']) {
@@ -327,6 +343,7 @@
       padding: 10px var(--os-space-2) 10px var(--os-pad-pane);
       overflow-x: clip;
       border-radius: 0;
+      clip-path: none;
     }
     /* The lead column, with the gap after it, and the row menu column exist only when a row of the
        table has that part, so a table without them starts at the pane padding and ends flush. */

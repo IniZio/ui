@@ -12,7 +12,15 @@ import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
 import { VisuallyHidden } from '../VisuallyHidden';
-import { Table, TableCell, TableRow, TableTitle, type TableColumn } from './Table';
+import {
+  Table,
+  TableCell,
+  TableRow,
+  TableSelectAll,
+  TableSelectCell,
+  TableTitle,
+  type TableColumn,
+} from './Table';
 
 type RunPick = {
   id: number;
@@ -627,4 +635,75 @@ export const AllVariants: Story = {
       focusVisible: '[data-state="focus"]',
     },
   },
+};
+
+const FILES = [
+  { name: 'checkout-android', kind: 'Build', updated: '2h ago' },
+  { name: 'checkout-web', kind: 'Build', updated: '5h ago' },
+  { name: 'Ledger migration plan', kind: 'Document', updated: 'Yesterday' },
+  { name: 'Refund webhooks notes', kind: 'Document', updated: 'Mon' },
+  { name: 'Design review, December', kind: 'Board', updated: 'Dec 1' },
+] as const;
+
+function SelectableFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['checkout-web']));
+  return (
+    <Table
+      aria-label="Files"
+      density="compact"
+      phone="list"
+      selection={{
+        rows: FILES.map((file) => file.name),
+        selected,
+        onSelectedChange: setSelected,
+      }}
+    >
+      <thead>
+        <tr>
+          <TableSelectAll label="Select all files" />
+          <TableCell header width="fill">
+            Name
+          </TableCell>
+          <TableCell header width="sm">
+            Kind
+          </TableCell>
+          <TableCell header align="end" width="sm">
+            Updated
+          </TableCell>
+          <TableCell header kind="actions">
+            <VisuallyHidden>Actions</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {FILES.map((file) => (
+          <TableRow key={file.name} value={file.name}>
+            <TableSelectCell label={`Select ${file.name}`} />
+            <TableCell part="title">
+              <TableTitle>{file.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {file.kind}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
+              {file.updated}
+            </TableCell>
+            <TableCell kind="actions">
+              <IconButton icon="dots" label={`Actions for ${file.name}`} size="sm" />
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+/** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. The head checkbox shows a dash while only some rows are selected. */
+export const Selection: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <SelectableFiles />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };

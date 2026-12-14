@@ -34,10 +34,18 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 ### Changed
 
 - `ListItem` puts `data-*` attributes (but `data-state`) and event handlers on the item, the `listitem` that also holds the row's actions, so a hook or a handler such as `onContextMenu` covers the whole row. They went to the inner row before. Other attributes still go to the row.
+- `Table` takes `selection` (`rows`, `selected`, `onSelectedChange`), and `TableRow` takes `value`. A click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop: the arrow keys, Home and End move along them and the selection follows, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects every row. `TableSelectAll` is the head checkbox, with a dash while only some rows are selected, and `TableSelectCell` is a row's checkbox.
+- `Tile` and `TileGrid` (`os-tile`, `os-tile-grid`) for a grid view. A tile frames its `thumbnail` at 16 by 10 with the framed shadow, at a 4px corner inside its 12px one, and a lone glyph sits in the middle of the frame at 32px. Under it a `glyph`, a one-line `name` over a muted `meta` line, and `actions` start at the frame's edge, with the glyph and actions on the name's line. With no `thumbnail` the frame holds the `glyph`. It fills on hover and press, and `selected` draws the selected fill alone. A grid fits as many 200px columns as its width holds, 160px when `density="compact"`, 12px apart.
+
+### Changed
+
+- The `Table` row menu column (`kind="actions"`) is as wide as its small button and 4px after it, 28px (40px under a coarse pointer), down from 48px (56px), so a row has no blank column at its end while the menu hides.
 - Every pull request and every `main` commit is published to pkg.pr.new, and a product installs it by URL such as `https://pkg.pr.new/IniZio/ui/@iniz/ui@<sha>`. Nothing is tagged or released for them. Releases of `v*` tags are unchanged.
 
 ### Fixed
 
+- A `Table` select checkbox, in the head and in each row, sits on the row's text line. It sat 2px high, on `main` too, from the baseline of the cell's line box. Under a coarse pointer a list row's checkbox sits on the title line, not 11px under it.
+- Under a mouse, a selected or hovered `Table` row's fill has the row's 6px rounded ends. They were square. Under a coarse pointer the ends stay square, so a tap area can reach past the row.
 - Titles set their own colour, so a host rule on `h1` to `h6` cannot recolour them: `PageHead`, `Dialog`, `Sheet`, `Popover`, `EmptyState` and `ErrorState` titles read `--os-text`, and a `Text` heading (`as="h2"` to `"h4"`) keeps the colour it inherits. The guest-mode gate host now colours every heading.
 - A key cap inside a `Button` is 12px, as the language says, not 11px.
 - The `status-info` glyph is an i in a disc, as the design language says. It was a dashed ring.

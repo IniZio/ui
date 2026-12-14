@@ -249,6 +249,15 @@ os-tag-remove
 os-tag-text
 os-text
 os-textarea
+os-tile
+os-tile-actions
+os-tile-frame
+os-tile-glyph
+os-tile-grid
+os-tile-label
+os-tile-meta
+os-tile-name
+os-tile-text
 os-timeline
 os-timeline-glyph
 os-timeline-item
