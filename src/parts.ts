@@ -7,6 +7,14 @@ export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { moveInSelection } from './behaviour/selection-bar';
 export { attachSheet, isNarrow } from './behaviour/sheet';
 export { tileKey, tileStep, type TileKey } from './behaviour/tile-select';
+export {
+  TREE_ITEM,
+  rowOf,
+  treeKey,
+  visibleItems,
+  type TreeAction,
+  type TreeRow,
+} from './behaviour/tree';
 export { controlElement, type ControlProps } from './control-element';
 export { cx } from './cx';
 export type { Dataset } from './dataset';

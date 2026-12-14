@@ -88,6 +88,7 @@ const CASES = {
   Switch: { props: { children: 'On' }, control: 'input' },
   Table: { props: {} },
   Tag: { props: { children: 'flaky' } },
+  Tree: { props: { nodes: [], 'aria-label': 'Files' } },
   TableCell: { props: { children: 'x' }, wrap: (el) => rows(h('tr', null, el)), bare: true },
   TableRow: { props: { children: h('td') }, wrap: rows, bare: true },
   TableSelectAll: {
