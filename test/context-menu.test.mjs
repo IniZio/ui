@@ -1,0 +1,106 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, beforeEach, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+import { withStyles } from './support/styled-html.mjs';
+
+// ContextMenu opens a menu at the pointer over its target: on a right-click, at the click, and from
+// the keyboard on Shift+F10 or the ContextMenu key while the target has focus. An item runs and closes
+// the menu, and focus goes back to the target.
+
+const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
+const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
+const SOURCE = `import { createElement as h } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ContextMenu, MenuItem } from ${JSON.stringify(entry)};
+window.ran = [];
+createRoot(globalThis.document.getElementById('root')).render(
+  h(ContextMenu, { target: h('div', { id: 'row', tabIndex: 0, 'aria-label': 'Run 4182' }, 'Run 4182') },
+    h(MenuItem, { onClick: () => globalThis.ran.push('rerun') }, 'Rerun'),
+    h(MenuItem, { tone: 'danger' }, 'Delete run'),
+  ),
+);`;
+
+const bundle = async () => {
+  const virtual = '\0context-entry';
+  const out = await build({
+    configFile: false,
+    logLevel: 'silent',
+    define: { 'process.env.NODE_ENV': '"production"' },
+    plugins: [
+      {
+        name: 'context-entry',
+        resolveId: (source) => (source.endsWith('context-entry') ? virtual : null),
+        load: (source) => (source === virtual ? SOURCE : null),
+      },
+    ],
+    build: {
+      write: false,
+      minify: false,
+      lib: { entry: 'context-entry', formats: ['iife'], name: 'Entry', fileName: 'context' },
+    },
+  });
+  return [out].flat()[0].output[0].code;
+};
+
+const PAGE = '<html><body><div id="root"></div></body></html>';
+let browser;
+let page;
+let code;
+before(async () => {
+  code = await bundle();
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+});
+beforeEach(async () => {
+  page = await browser.newPage({ viewport: { width: 1024, height: 768 } });
+  await page.setContent(withStyles(PAGE, css));
+  await page.addScriptTag({ content: code });
+  await page.locator('#row').waitFor();
+});
+after(() => browser?.close());
+
+const menu = () => page.getByRole('menu');
+
+test('a right-click opens the menu with its corner at the click', async () => {
+  const row = await page.locator('#row').boundingBox();
+  const at = { x: row.x + 40, y: row.y + 6 };
+  await page.mouse.click(at.x, at.y, { button: 'right' });
+  await menu().waitFor();
+  await page.waitForTimeout(300);
+  const box = await menu().boundingBox();
+  assert.ok(Math.abs(box.x - at.x) <= 8, `menu left ${box.x}, click ${at.x}`);
+  assert.ok(Math.abs(box.y - at.y) <= 8, `menu top ${box.y}, click ${at.y}`);
+});
+
+for (const key of ['Shift+F10', 'ContextMenu']) {
+  test(`${key} on the focused target opens the menu and Escape gives focus back`, async () => {
+    await page.locator('#row').focus();
+    await page.keyboard.press(key);
+    await menu().waitFor();
+    await page.waitForFunction(() => globalThis.document.activeElement?.closest('[role="menu"]'));
+    await page.keyboard.press('ArrowDown');
+    await page.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Rerun');
+    await page.keyboard.press('Escape');
+    await menu().waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => globalThis.document.activeElement?.id === 'row');
+  });
+}
+
+test('an item runs and closes the menu', async () => {
+  await page.locator('#row').click({ button: 'right' });
+  await page.getByRole('menuitem', { name: 'Rerun' }).click();
+  await menu().waitFor({ state: 'hidden' });
+  assert.deepEqual(await page.evaluate(() => globalThis.ran), ['rerun']);
+});
+
+test('the page does not show its own context menu over the target', async () => {
+  const prevented = await page.evaluate(() => {
+    const event = new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20 });
+    globalThis.document.getElementById('row').dispatchEvent(event);
+    return event.defaultPrevented;
+  });
+  assert.equal(prevented, true);
+});
+
