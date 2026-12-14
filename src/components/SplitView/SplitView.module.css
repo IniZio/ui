@@ -23,6 +23,13 @@
     background: linear-gradient(var(--os-line), var(--os-line));
     pointer-events: none;
   }
+  /* With no side the main region is alone: one track, no hairline. */
+  .root:not(:has(> .side)) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .root:not(:has(> .side))::before {
+    display: none;
+  }
   .main {
     display: grid;
     align-content: start;

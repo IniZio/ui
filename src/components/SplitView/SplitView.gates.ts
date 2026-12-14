@@ -90,6 +90,27 @@ export default {
       phone: { padding: { top: 8 } },
     },
     {
+      name: 'SplitView with no side: the main region alone takes the whole width, no pane, hairline or handle',
+      selector: '.os-split-view:not(:has(> .os-split-view-side)) > .os-split-view-main',
+      width: 1280,
+      padding: 0,
+      at: ['desktop'],
+    },
+    {
+      name: 'SplitView with no side on a tablet',
+      selector: '.os-split-view:not(:has(> .os-split-view-side)) > .os-split-view-main',
+      width: 820,
+      padding: 0,
+      at: ['tablet'],
+    },
+    {
+      name: 'SplitView with no side on a phone: no tabs either',
+      selector: '.os-split-view:not(:has(> .os-split-view-side)) > .os-split-view-main',
+      width: 390,
+      padding: 0,
+      at: ['phone'],
+    },
+    {
       name: 'SplitView tabs on a phone',
       selector: '.os-split-view:not([data-fill]) .os-split-view-tabs',
       padding: { top: 12, right: 0, bottom: 4, left: 0 },
