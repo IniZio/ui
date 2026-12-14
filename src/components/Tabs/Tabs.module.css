@@ -9,7 +9,7 @@
   }
   .list {
     display: flex;
-    gap: 2px;
+    gap: var(--os-space-1);
   }
   .tab {
     display: inline-flex;
@@ -78,7 +78,7 @@
   }
   .root[data-variant='segmented'] .list {
     display: inline-flex;
-    gap: 2px;
+    gap: 0;
     height: var(--os-h-control);
     padding: 2px;
     border-radius: calc(var(--os-radius-control) + 2px);
