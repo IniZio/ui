@@ -78,7 +78,7 @@
   .start {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--os-space-1);
     min-width: 0;
   }
   .root[data-variant='pane'] .end {

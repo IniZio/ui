@@ -89,9 +89,10 @@
     color: var(--os-disabled);
     -webkit-text-fill-color: var(--os-disabled);
   }
-  /* A bare text area is an editor filling a sheet: no fill or ring until focus. An invalid ring stays.
+  /* A bare text area is an editor filling a sheet: no fill, ring or resize grip until focus. An invalid ring stays.
      Each state is a positive selector after the bare rule, since a forced :focus-visible cannot match a :not(). */
   .root[data-bare] {
+    resize: none;
     background: transparent;
     box-shadow: none;
   }

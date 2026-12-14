@@ -12,7 +12,7 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - `Stage` and `StageSheet`: a stage for viewer content, filled with the new `--os-stage` step under the well, holding raised sheets. `measure="page"` centres a 760px document page 32px under the top, padded 40. `measure="fill"` frames the sheets 8px in, side by side, each stretching its one child such as an iframe. Below 640px wide the sheets meet the edges with no corner or shadow.
 - Tokens `--os-stage`, `--os-shadow-pane-start` and `--os-shadow-pane-end`. The pane shadows cast sideways from a side pane onto a stage: a pane at the start casts toward the end.
 - `TopBar` with `variant="pane"` takes `edge="always"`: opaque pane paper and a ring hairline at every scroll position, for a header over a stage. The default, `edge="scroll"`, is unchanged.
-- `Textarea` takes `bare`: no fill or ring until focus, for an editor that fills a sheet. The focus ring and an invalid ring still show.
+- `Textarea` takes `bare`: no fill, ring or resize grip until focus, for an editor that fills a sheet. The focus ring and an invalid ring still show.
 - `AppShell` takes `fill`. The main region then neither scrolls nor keeps `scrollbar-gutter: stable`, and its one child stretches to the pane, as an iframe viewer does. It sets `data-fill` on the frame.
 - `Dialog` takes `initialFocus`, a ref to the element that takes focus when the dialog opens, such as the first field.
 - `ErrorState` takes `action`, a node shown in the action row after the retry button, or alone when there is no `onRetry`.

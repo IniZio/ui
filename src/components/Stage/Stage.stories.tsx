@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Text } from '../Text';
+import { Textarea } from '../Textarea';
 import { Stage, StageSheet } from './Stage';
 
 const MEASURES = ['page', 'fill'] as const;
@@ -35,7 +36,7 @@ export const Default: Story = {};
 /** A page stage holding a document page, then a fill stage framing two sheets side by side, as a draft and its preview. */
 export const AllVariants: Story = {
   render: () => (
-    <div className="specimen-well">
+    <div className="specimen-well specimen-stage-well">
       <span>page</span>
       <Stage measure="page">
         <StageSheet>
@@ -43,15 +44,17 @@ export const AllVariants: Story = {
         </StageSheet>
       </Stage>
       <span>fill</span>
-      <Stage measure="fill">
-        <StageSheet>
-          <Text>Source</Text>
-        </StageSheet>
-        <StageSheet>
-          <Text>Preview</Text>
-        </StageSheet>
-      </Stage>
+      <div className="specimen-stage-fill">
+        <Stage measure="fill">
+          <StageSheet>
+            <Textarea bare aria-label="Source" defaultValue="Source" />
+          </StageSheet>
+          <StageSheet>
+            <Textarea bare aria-label="Preview" defaultValue="Preview" />
+          </StageSheet>
+        </Stage>
+      </div>
     </div>
   ),
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, layout: 'padded' },
 };
