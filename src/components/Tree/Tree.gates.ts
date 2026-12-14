@@ -1,10 +1,11 @@
 import type { ComponentGates } from '../../../gates/density.ts';
 
 export default {
+  // Rows inside a closed branch are not rendered, so they have no size to measure.
   density: [
     {
       name: 'Tree row',
-      selector: '.os-tree-row',
+      selector: '.os-tree-row:not([aria-expanded="false"] *)',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -32,7 +33,7 @@ export default {
     },
     {
       name: 'Tree chevron',
-      selector: '.os-tree-chevron',
+      selector: '.os-tree-chevron:not([aria-expanded="false"] *)',
       width: 14,
       height: 14,
       color: 'icon',
@@ -40,7 +41,7 @@ export default {
     },
     {
       name: 'Tree glyph',
-      selector: '.os-tree-row > svg.os-icon',
+      selector: '.os-tree-row:not([aria-expanded="false"] *) > svg.os-icon',
       width: 14,
       height: 14,
       coarse: { width: 18, height: 18 },
