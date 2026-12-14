@@ -96,7 +96,7 @@
   .row[data-layout='stacked'] .leading {
     grid-area: lead;
     min-width: 18px;
-    padding-top: 2px;
+    height: var(--os-lh-row);
   }
   .row[data-layout='stacked'] .leading svg {
     width: var(--os-glyph);
@@ -177,6 +177,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) 20px auto;
     grid-template-areas: 'lead title status meta' 'lead summary status meta';
+    align-content: center;
     align-items: center;
     column-gap: 12px;
     row-gap: 0;
@@ -184,8 +185,11 @@
     padding: 0 var(--os-pad-pane);
     border-radius: 0;
   }
+  /* The mark sits on the title's line, as in a mail list, and the unread dot beside it. */
   .row[data-layout='inbox'] .leading {
     grid-area: lead;
+    align-self: start;
+    height: var(--os-lh-row);
   }
   .row[data-layout='inbox'] .title {
     grid-area: title;
@@ -210,10 +214,13 @@
   }
   .unread {
     position: absolute;
-    top: 50%;
+    top: calc(50% - var(--os-lh-small) / 2);
     left: 1px;
     translate: 0 -50%;
     pointer-events: none;
+  }
+  .item:not(:has(.summary)) > .unread {
+    top: 50%;
   }
   .actions {
     position: absolute;
@@ -288,12 +295,17 @@
     .item[data-actions] .row[data-layout='inbox'] {
       grid-template-columns: auto minmax(0, 1fr);
       grid-template-areas: 'lead title' 'lead summary';
+      align-content: start;
       align-items: start;
       min-height: 76px;
       padding: 12px 16px;
     }
     .row[data-layout='inbox'] .title {
       padding-right: 96px;
+    }
+    .unread,
+    .item:not(:has(.summary)) > .unread {
+      top: calc(12px + var(--os-lh-row) / 2);
     }
     .row[data-layout='inbox'] .summary {
       display: -webkit-box;

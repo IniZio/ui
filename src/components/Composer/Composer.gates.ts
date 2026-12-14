@@ -41,6 +41,24 @@ export default {
       at: ['phone'],
     },
   ],
+  align: [
+    {
+      name: 'Composer foot',
+      check: 'bar',
+      bar: '.os-composer-foot',
+      freeGaps: 'the start and the end tools sit at the two ends',
+    },
+    { name: 'Composer start', check: 'bar', bar: '.os-composer-start' },
+    { name: 'Composer end', check: 'bar', bar: '.os-composer-end' },
+    {
+      name: 'Composer hint key on its text',
+      check: 'on-text',
+      row: '.os-composer-hint',
+      mark: '.os-kbd',
+      label: '.os-composer-send',
+      at: ['desktop'],
+    },
+  ],
   keyboard: [
     {
       name: 'the empty box is one line',

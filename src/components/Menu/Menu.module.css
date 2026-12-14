@@ -141,6 +141,7 @@
     flex: 1;
   }
   .item:has(.description) {
+    align-items: flex-start;
     height: auto;
     padding-block: 5px;
   }
@@ -176,6 +177,17 @@
   }
   .item[aria-checked='false'] .check {
     visibility: hidden;
+  }
+  /* An item with a description keeps its glyph, check and value on the label's line. */
+  .item:has(.description) > :is(.lead, .check) {
+    height: var(--os-lh-row);
+    align-items: center;
+  }
+  .item:has(.description) > svg {
+    margin-block: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
+  }
+  .item:has(.description) > .value {
+    padding-top: calc((var(--os-lh-row) - var(--os-lh-small)) / 2);
   }
   .separator {
     height: 2px;

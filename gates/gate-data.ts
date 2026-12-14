@@ -1,5 +1,6 @@
 import type { Locator, Page, TestInfo } from '@playwright/test';
 import { writeFileSync } from 'node:fs';
+import type { AlignRow } from './align.ts';
 import type { DensityRow, Sizes } from './density.ts';
 import type { ViewportName } from './env.ts';
 
@@ -107,8 +108,26 @@ export type SourceData = {
   found: number;
 };
 
+/** What the alignment gate measured for each row: how many elements, and the largest offset. */
+export type AlignData = {
+  kind: 'align';
+  tolerance: number;
+  rows: {
+    name: string;
+    check: AlignRow['check'];
+    /** The row does not apply at this viewport. */
+    skipped?: true;
+    count: number;
+    /** The largest offset measured, in px, or null when nothing was measured. */
+    worst: number | null;
+    /** Offsets beyond the tolerance, and shapes the row did not find. */
+    failed: number;
+  }[];
+};
+
 export type GateData =
   | DensityData
+  | AlignData
   | ParityData
   | HitAreaData
   | AxeData

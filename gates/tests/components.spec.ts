@@ -10,6 +10,7 @@ import { axeFailures } from '../axe-scan.ts';
 import { keyOf, plan, walkedPairs, type CheckAt } from '../checks.ts';
 import { MAX_DIFF_RATIO } from '../compare.ts';
 import { readsColour } from '../density.ts';
+import { measureAlign } from '../align-check.ts';
 import { measureRows, type Reads } from '../density-check.ts';
 import { densityData, rowBoxes, type RowBoxes } from '../gate-data.ts';
 import { FIXTURE_CSP, viewportOf, type Scheme, type Theme, type Viewport } from '../env.ts';
@@ -112,6 +113,7 @@ function storySide(page: Page, c: Gated, info: TestInfo, viewport: Viewport) {
         return densityRows(page, c, theme, viewport, note, reads);
       });
     }
+    await alignRows(page, c, 'react', pair, viewport, info, ready);
     for (const rules of AXE_RULES) {
       const axe = check(AXE_GATE_OF[rules], c.name, 'react', theme, scheme);
       if (!wanted(viewport, axe)) continue;
@@ -168,6 +170,26 @@ async function densityRows(
       ? []
       : [{ label: row.name + (count > 1 ? ` (element ${index + 1} of ${count})` : ''), got, want }],
   );
+}
+
+/** G10: every alignment the component's rows name, on the page as it loads with its overlay open. */
+async function alignRows(
+  page: Page,
+  c: Gated,
+  rendering: 'react' | 'html',
+  { theme, scheme }: Pair,
+  viewport: Viewport,
+  info: TestInfo,
+  ready: () => Promise<void>,
+) {
+  const gate = check('G10 align', c.name, rendering, theme, scheme);
+  if (!wanted(viewport, gate)) return;
+  await checkedList(info, gate, async (_t, note) => {
+    await ready();
+    const { found, data } = await measureAlign(page, c.gates.align ?? [], viewport.name);
+    await note.data(data);
+    return found;
+  });
 }
 
 /** The fixture page, and the checks that need a fresh load of it for every pair. */
@@ -257,6 +279,7 @@ function fixtureSide(
         return densityRows(page, c, theme, viewport, note, reads);
       });
     }
+    await alignRows(page, c, 'html', { i, theme, scheme }, viewport, info, plain);
     return plain;
   }
 

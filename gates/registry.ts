@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { scopeOf } from './align.ts';
 import type { ComponentGates } from './density.ts';
 import { PATHS } from './env.ts';
 
@@ -84,9 +85,14 @@ const kebab = (s: string) => s.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCas
 /** A selector without the component's class would also measure a component nested in its story. */
 function densityProblems(name: string, gates: ComponentGates): string[] {
   const scope = `.os-${kebab(name)}`;
-  return gates.density
-    .filter((row) => !row.selector.includes(scope))
-    .map((row) => `${name}.gates.ts: density row "${row.name}" selector must contain ${scope}`);
+  return [
+    ...gates.density
+      .filter((row) => !row.selector.includes(scope))
+      .map((row) => `${name}.gates.ts: density row "${row.name}" selector must contain ${scope}`),
+    ...(gates.align ?? [])
+      .filter((row) => !scopeOf(row).includes(scope))
+      .map((row) => `${name}.gates.ts: align row "${row.name}" selector must contain ${scope}`),
+  ];
 }
 
 async function classify(name: string, index: IndexEntry[], entry: string): Promise<Component> {

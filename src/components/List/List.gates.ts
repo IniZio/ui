@@ -121,6 +121,27 @@ export default {
     },
     { name: 'List step hairline', selector: '.os-list-item + .os-list-item', border: { top: 0 } },
   ],
+  align: [
+    {
+      name: 'List leading mark on the title',
+      check: 'on-text',
+      row: '.os-list-row:has(.os-list-leading)',
+      mark: '.os-list-leading > *',
+      label: '.os-list-title',
+    },
+    {
+      name: 'List unread dot on the title',
+      check: 'on-text',
+      row: '.os-list-item:has(.os-list-unread)',
+      mark: '.os-list-unread',
+      label: '.os-list-title',
+    },
+    {
+      name: 'List icon button glyph centred',
+      check: 'centred',
+      control: '.os-list .os-icon-button',
+    },
+  ],
   keyboard: [
     {
       name: 'Tab reaches the first interactive row',

@@ -111,6 +111,15 @@ export default {
       color: 'disabled',
     },
   ],
+  align: [
+    { name: 'Tabs list', check: 'bar', bar: '.os-tabs-list' },
+    {
+      name: 'Tabs count on its label',
+      check: 'on-text',
+      row: '.os-tabs-tab:has(.os-tabs-count)',
+      mark: '.os-tabs-count',
+    },
+  ],
   keyboard: [
     {
       name: 'ArrowRight moves focus to the next tab',

@@ -36,6 +36,14 @@ export default {
       coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
   ],
+  align: [
+    {
+      name: 'Breadcrumb trail',
+      check: 'bar',
+      bar: '.os-breadcrumb-list',
+      items: '.os-breadcrumb-item',
+    },
+  ],
   keyboard: [
     {
       name: 'Tab moves to the next ancestor',

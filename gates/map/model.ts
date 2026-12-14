@@ -279,6 +279,7 @@ function absence(
     return { state: 'gap', note: `no plain HTML fixture: ${c.reason}` };
   }
   if (gate === 'G6') return { state: 'gap', note: 'the gates file has no density row' };
+  if (gate === 'G10') return { state: 'gap', note: 'the gates file has no align row' };
   if (gate === 'G7') return keyboardAbsence(c, viewport);
   return { state: 'gap', note: `no ${gate} check planned for this component` };
 }

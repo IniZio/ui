@@ -36,6 +36,15 @@ export default {
       coarse: { fontSize: 15 },
     },
   ],
+  align: [
+    { name: 'PageHead actions', check: 'bar', bar: '.os-page-head-actions' },
+    {
+      name: 'PageHead button glyph on its label',
+      check: 'on-text',
+      row: '.os-page-head .os-button:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+    },
+  ],
   keyboard: [
     {
       name: 'a button holds focus',

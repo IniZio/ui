@@ -22,14 +22,16 @@
   .root[hidden] {
     display: none;
   }
+  /* The glyph sits on the first line of a message that wraps. */
   .message {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 8px;
     color: var(--os-muted);
   }
   .message > svg {
     flex: none;
+    margin-block: calc((var(--os-lh-row) - var(--os-glyph)) / 2);
     width: var(--os-glyph);
     height: var(--os-glyph);
     color: var(--os-warn);

@@ -78,6 +78,40 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
   ],
+  align: [
+    { name: 'TopBar start', check: 'bar', bar: '.os-top-bar-start' },
+    { name: 'TopBar end', check: 'bar', bar: '.os-top-bar-end' },
+    { name: 'TopBar nav', check: 'bar', bar: '.os-top-bar-nav' },
+    {
+      name: 'TopBar bar',
+      check: 'bar',
+      bar: '.os-top-bar-inner',
+      freeGaps: 'the start and the end of the bar sit at its two ends',
+    },
+    {
+      name: 'TopBar icon button glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-icon-button',
+    },
+    {
+      name: 'TopBar search glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-input-group-start',
+    },
+    {
+      name: 'TopBar button glyph on its label',
+      check: 'on-text',
+      row: '.os-top-bar .os-button:has(> svg.os-icon)',
+      mark: ':scope > svg.os-icon',
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'TopBar collapsed button glyph centred',
+      check: 'centred',
+      control: '.os-top-bar .os-button:has(> svg.os-icon)',
+      at: ['phone'],
+    },
+  ],
   states: ['hover', 'pressed', 'focus'],
   keyboard: [
     {

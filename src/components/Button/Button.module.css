@@ -232,6 +232,7 @@
   @media (width < 640px) {
     .root[data-collapse][data-size]:has(> svg:first-child:not(.glyph)) {
       justify-content: center;
+      gap: 0;
       width: var(--os-h-control);
       min-width: 0;
       padding: 0;

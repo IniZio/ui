@@ -41,6 +41,20 @@ export default {
       coarse: { height: 61 },
     },
   ],
+  align: [
+    {
+      name: 'Sheet close glyph centred',
+      check: 'centred',
+      control: '.os-sheet-head .os-icon-button',
+    },
+    {
+      name: 'Sheet head',
+      check: 'bar',
+      bar: '.os-sheet-head',
+      freeGaps: 'the title and the close button sit at the two ends',
+    },
+    { name: 'Sheet foot', check: 'bar', bar: '.os-sheet-foot' },
+  ],
   open: { activate: trigger, shows: sheet },
   keyboard: [
     {
