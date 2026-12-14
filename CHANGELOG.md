@@ -30,6 +30,16 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - The `status-info` glyph is an i in a disc, as the design language says. It was a dashed ring.
 - `Field` lays out a 96px label column and a 12px gap, as the design language says. It was 150px and 16px.
 - `Field` stacks the label over the control when its own container is under 360px wide, not only inside a dialog. It takes the full width its parent offers.
+- `Button` with `collapse` centres its glyph on a phone. The hidden label still took a 6px gap, so the glyph sat 3px left.
+- `TopBar` spaces the start and the nav 4px apart, on the 4px scale, not 2px. On a phone a button that folds to its glyph centres it, 3px right of where it was.
+- `Tabs` sit 4px apart, not 2px. Segmented tabs touch inside their well.
+- `Composer` spaces the start and end tools 4px apart, not 2px.
+- `List` puts a stacked row's avatar and an inbox row's avatar and unread dot on the title line. They sat 3 to 16px lower, centred on the title and the summary.
+- `Menu` puts the check, glyph and value of an item with a description on the label line, not between the two lines.
+- `Table` gives a title cell's column the width the other columns leave. It took 41px in a compact table and drew no title. Status, priority, checkbox and avatar marks centre on the row, 2px lower than before, and on a phone the lead mark, the checkbox and the trailing avatar sit on the title's first line.
+- `Toast` keeps its glyph, action and close on the first line of a message that wraps.
+- `SaveBar` keeps its glyph on the first line of a message that wraps.
+- `Sidebar` keeps a pinned link's status dot on the first line of a name that wraps, and the link grows to hold it.
 
 ## [0.1.4] - 2026-12-13
 
