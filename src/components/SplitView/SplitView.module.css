@@ -102,6 +102,36 @@
     z-index: 1;
   }
 
+  /* A pane beside a stage lifts: it casts the soft shadow of its side onto the stage, and the hairline goes.
+     The side pane casts toward the start when the main region holds a stage. A filled main region, which is
+     the pane's own track, casts toward the end when the side pane holds one. The panes sit over the stage, and
+     the handle over the panes, so it stays within reach. Below 640px wide nothing insets and nothing casts. */
+  @media (width >= 640px) {
+    .root:has(> .main [class~='os-stage'])::before,
+    .root[data-fill]:has(> .side [class~='os-stage'])::before {
+      display: none;
+    }
+    .root:has(> .main [class~='os-stage']) > .side {
+      z-index: 1;
+      box-shadow: var(--os-shadow-pane-end);
+    }
+    .root[data-fill]:has(> .side [class~='os-stage']) > .main {
+      position: relative;
+      z-index: 1;
+      box-shadow: var(--os-shadow-pane-start);
+    }
+    .root:has(> .main [class~='os-stage']) > .handle,
+    .root[data-fill]:has(> .side [class~='os-stage']) > .handle {
+      z-index: 2;
+    }
+    .root:has(> .main [class~='os-stage']) > .handle:not(:hover, :active) > [class~='os-separator'],
+    .root[data-fill]:has(> .side [class~='os-stage'])
+      > .handle:not(:hover, :active)
+      > [class~='os-separator'] {
+      background: transparent;
+    }
+  }
+
   /* A filled view takes the height of its parent. The main region drops the column and its padding, and
      its one child stretches to the region, even a replaced element such as an iframe. The side pane
      scrolls on its own. */

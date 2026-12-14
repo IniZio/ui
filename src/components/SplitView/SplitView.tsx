@@ -52,7 +52,8 @@ export type SplitViewProps = Omit<ComponentProps<'div'>, 'children'> & {
  * A page with a main column and a side pane. From 1024px wide the pane is 260px, with a full-height
  * hairline between the two; from 640px it narrows to 240px. Below 640px the two become segmented tabs
  * under the head, the main column first, or with phone="collapse" the pane becomes a block that
- * opens under the head and the summary.
+ * opens under the head and the summary. From 640px wide, with a Stage in the main region, the pane lifts: it
+ * casts a soft shadow onto the Stage in place of the hairline.
  */
 export function SplitView({
   head,
