@@ -11,6 +11,7 @@ import {
   type Ref,
 } from 'react';
 import { cx } from '../../cx';
+import { nextSelection, type SelectionGesture } from '../../selection';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
@@ -20,60 +21,6 @@ export type TableColumn = {
   /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
   hide?: 'tablet';
 };
-
-/** Which rows of a selection table are selected, and the row a Shift range starts from. */
-type SelectionState = {
-  selected: ReadonlySet<string>;
-  /** The last row picked without Shift. A Shift pick selects from here to the row picked. */
-  anchor: string | undefined;
-};
-
-/**
- * What a person did. pick is a click or an arrow key on a row: alone it selects that row only,
- * with toggle (Cmd or Ctrl, a row checkbox, Space) it adds or drops the row, and with extend
- * (Shift) it selects the range from the anchor, added to the rest when toggle is held too.
- */
-type Gesture =
-  | { type: 'pick'; row: string; toggle?: boolean; extend?: boolean }
-  | { type: 'all' }
-  | { type: 'none' };
-
-function range(rows: readonly string[], from: string | undefined, to: string) {
-  const end = rows.indexOf(to);
-  const start = from === undefined ? -1 : rows.indexOf(from);
-  if (start < 0) return [to];
-  return rows.slice(Math.min(start, end), Math.max(start, end) + 1);
-}
-
-/** The state after a gesture, over the rows in the order they show. */
-function select(rows: readonly string[], state: SelectionState, gesture: Gesture): SelectionState {
-  switch (gesture.type) {
-    case 'all':
-      return { ...state, selected: new Set(rows) };
-    case 'none':
-      return { ...state, selected: new Set() };
-    case 'pick':
-      return gesture.extend ? extendTo(rows, state, gesture) : pick(state, gesture);
-  }
-}
-
-function extendTo(
-  rows: readonly string[],
-  state: SelectionState,
-  { row, toggle }: { row: string; toggle?: boolean },
-): SelectionState {
-  const span = range(rows, state.anchor, row);
-  const selected = toggle ? new Set([...state.selected, ...span]) : new Set(span);
-  return { selected, anchor: state.anchor ?? row };
-}
-
-function pick(state: SelectionState, { row, toggle }: { row: string; toggle?: boolean }) {
-  if (!toggle) return { selected: new Set([row]), anchor: row };
-  const selected = new Set(state.selected);
-  if (selected.has(row)) selected.delete(row);
-  else selected.add(row);
-  return { selected, anchor: row };
-}
 
 /** The rows a person can select, kept by the product. Each selectable TableRow names its value. */
 export type TableSelection = {
@@ -108,7 +55,7 @@ type SelectionModel = {
   rows: readonly string[];
   /** The row that is the tab stop. */
   stop: string | undefined;
-  apply: (gesture: Gesture) => void;
+  apply: (gesture: SelectionGesture<string>) => void;
   /** Makes the row the tab stop and focuses it. */
   focus: (row: string) => void;
   place: (row: string, element: HTMLTableRowElement | null) => void;
@@ -131,7 +78,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
         ? focused
         : (rows.find((row) => selected.has(row)) ?? rows[0]),
     apply(gesture) {
-      const next = select(rows, { selected, anchor: anchor.current }, gesture);
+      const next = nextSelection(rows, { selected, anchor: anchor.current }, gesture);
       anchor.current = next.anchor;
       onSelectedChange(next.selected);
     },
@@ -329,7 +276,7 @@ function SelectableRow({
     if (event.defaultPrevented || (control && event.currentTarget.contains(control))) return;
     apply({
       type: 'pick',
-      row: value,
+      item: value,
       toggle: event.metaKey || event.ctrlKey,
       extend: event.shiftKey,
     });
@@ -346,10 +293,10 @@ function SelectableRow({
       if (to === undefined || to === value) return;
       focus(to);
       if (!toggle || event.shiftKey)
-        apply({ type: 'pick', row: to, toggle, extend: event.shiftKey });
+        apply({ type: 'pick', item: to, toggle, extend: event.shiftKey });
     } else if (event.key === ' ') {
       event.preventDefault();
-      apply({ type: 'pick', row: value, toggle: true });
+      apply({ type: 'pick', item: value, toggle: true });
     } else if (toggle && event.key.toLowerCase() === 'a') {
       event.preventDefault();
       apply({ type: 'all' });
@@ -503,7 +450,7 @@ export function TableSelectCell({ label, ...rest }: TableSelectCellProps) {
         disabled={!model.rows.includes(row)}
         checked={model.selected.has(row)}
         onChange={() => {
-          model.apply({ type: 'pick', row, toggle: true });
+          model.apply({ type: 'pick', item: row, toggle: true });
           model.focus(row);
         }}
       />
