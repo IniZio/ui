@@ -44,8 +44,13 @@
       inset 0 var(--os-hair) 0 var(--os-etch-top),
       inset 0 calc(var(--os-hair) * 2) 0 var(--os-etch-bottom);
   }
+  /* A name past the row's width is cut to one line with an ellipsis, so the row keeps its height. The
+     glyph, count and chevron are fixed size, and the grid tracks and the text may shrink to make room. */
   .label {
+    overflow: hidden;
     padding: 6px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
@@ -55,6 +60,7 @@
     display: flex;
     align-items: center;
     gap: 4px;
+    max-width: 100%;
     height: var(--os-h-nav);
     padding: 0 6px;
     border: 0;
@@ -92,6 +98,7 @@
   }
   .list {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
   .list[hidden] {
@@ -167,6 +174,7 @@
   }
   .nest {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin-inline-start: calc(var(--os-glyph) + 8px);
   }
@@ -178,12 +186,16 @@
   }
   .text {
     min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   /* A count is plain numerals. An unread count is a pill of the badge tint, with a ring on the current link, where the tint alone would not show. */
   .count {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     box-sizing: border-box;
     height: var(--os-h-badge);
     margin-left: auto;

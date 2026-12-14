@@ -1,4 +1,4 @@
-import { useId, useState, type ComponentProps, type ReactNode } from 'react';
+import { useId, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import { TABLET, useMedia } from '../../narrow';
 import { useDrawerOpen } from '../AppShell/AppShell';
@@ -92,38 +92,64 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   rail?: boolean;
 };
 
-/** `rail`: the rail shows now, so the link carries its label as a tooltip. `wrap`: the rail can show, so the label sits in a span it can hide. */
-function LinkRow({ link, rail, wrap }: { link: SidebarLink; rail: boolean; wrap: boolean }) {
-  if (link.links) return <BranchRow link={link} rail={rail} wrap={wrap} />;
-  return <li>{linkAnchor(link, rail, wrap)}</li>;
+/** The title this file set on each row, so one the caller set is never touched. os.js does the same for plain HTML. */
+const given = new WeakMap<HTMLElement, string>();
+
+/** A name cut short by the row's width gets the full name as a native title while the pointer is over it. Text drawn out of sight in the rail is not cut: the rail's tooltip names it. */
+const nameInFull = (event: MouseEvent<HTMLElement>) => {
+  const row = event.currentTarget;
+  const text = row.querySelector<HTMLElement>(`.${s.text}`) ?? row;
+  const ours = given.get(row);
+  if (row.title !== '' && row.title !== ours) return;
+  if (text.offsetWidth > 1 && text.scrollWidth > text.clientWidth) {
+    row.title = text.textContent ?? '';
+    given.set(row, row.title);
+  } else if (ours !== undefined) {
+    row.removeAttribute('title');
+    given.delete(row);
+  }
+};
+
+/** `rail`: the rail shows now, so the link carries its label as a tooltip. */
+function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
+  if (link.links) return <BranchRow link={link} rail={rail} />;
+  return <li>{linkAnchor(link, rail)}</li>;
 }
 
-function linkAnchor(link: LinkBase, rail: boolean, wrap: boolean) {
+function linkAnchor(link: LinkBase, rail: boolean) {
   const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
   const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
   const anchor = (
-    <a {...rest} className={cx(s.link, linkClass)} aria-current={current ? 'page' : undefined}>
-      {lead || count !== undefined || wrap ? (
-        <>
-          {lead}
-          <span className={s.text}>{text}</span>
-          {count !== undefined && (
-            <span className={s.count} data-unread={unread ? '' : undefined}>
-              {count}
-            </span>
-          )}
-        </>
-      ) : (
-        text
+    <a
+      {...rest}
+      className={cx(s.link, linkClass)}
+      aria-current={current ? 'page' : undefined}
+      onMouseEnter={(event) => {
+        rest.onMouseEnter?.(event);
+        nameInFull(event);
+      }}
+    >
+      {lead}
+      <span className={s.text}>{text}</span>
+      {count !== undefined && (
+        <span className={s.count} data-unread={unread ? '' : undefined}>
+          {count}
+        </span>
       )}
     </a>
   );
-  return rail ? <Tooltip label={text}>{anchor}</Tooltip> : anchor;
+  return rail ? (
+    <Tooltip label={text} side="end">
+      {anchor}
+    </Tooltip>
+  ) : (
+    anchor
+  );
 }
 
 type Branch = Extract<SidebarLink, { links: SidebarLink[] }>;
 
-function BranchRow({ link, rail, wrap }: { link: Branch; rail: boolean; wrap: boolean }) {
+function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
   const { links, toggleLabel, expanded: held, defaultExpanded, onExpandedChange, ...anchor } = link;
   const id = useId();
   const [open, setOpen] = useState(() => defaultExpanded ?? links.some(holdsCurrent));
@@ -134,7 +160,7 @@ function BranchRow({ link, rail, wrap }: { link: Branch; rail: boolean; wrap: bo
   };
   return (
     <li className={s.branch}>
-      {linkAnchor(anchor, rail, wrap)}
+      {linkAnchor(anchor, rail)}
       <button
         type="button"
         className={s.disclosure}
@@ -147,14 +173,14 @@ function BranchRow({ link, rail, wrap }: { link: Branch; rail: boolean; wrap: bo
       </button>
       <ul className={s.nest} id={id} hidden={!expanded}>
         {links.map((child) => (
-          <LinkRow key={child.label} link={child} rail={false} wrap={wrap} />
+          <LinkRow key={child.label} link={child} rail={false} />
         ))}
       </ul>
     </li>
   );
 }
 
-function Section({ group, rail, wrap }: { group: SidebarGroup; rail: boolean; wrap: boolean }) {
+function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
   const id = useId();
   const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
   const expanded = group.collapsible ? (group.expanded ?? open) : true;
@@ -176,13 +202,14 @@ function Section({ group, rail, wrap }: { group: SidebarGroup; rail: boolean; wr
           aria-expanded={expanded}
           aria-controls={id}
           onClick={toggle}
+          onMouseEnter={nameInFull}
         >
           <Icon name="chevron-down" />
-          {group.label}
+          <span className={s.text}>{group.label}</span>
         </button>
       ) : (
         group.label && (
-          <p className={s.label} aria-hidden="true">
+          <p className={s.label} aria-hidden="true" onMouseEnter={nameInFull}>
             {group.label}
           </p>
         )
@@ -194,7 +221,7 @@ function Section({ group, rail, wrap }: { group: SidebarGroup; rail: boolean; wr
         hidden={!expanded}
       >
         {group.links.map((link) => (
-          <LinkRow key={link.label} link={link} rail={rail} wrap={wrap} />
+          <LinkRow key={link.label} link={link} rail={rail} />
         ))}
       </ul>
     </div>
@@ -225,7 +252,7 @@ export function Sidebar({
       {head ? <div className={s.head}>{head}</div> : null}
       <div className={s.groups}>
         {groups.map((group, index) => (
-          <Section key={group.label ?? index} group={group} rail={shown} wrap={rail !== false} />
+          <Section key={group.label ?? index} group={group} rail={shown} />
         ))}
       </div>
       {foot ? <div className={s.foot}>{foot}</div> : null}
