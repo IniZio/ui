@@ -53,7 +53,25 @@ const summary = (
 
 /** A main region that fills the view, as an iframe viewer does, with a handle on the hairline: drag it, move it with the arrow keys, press Home or End, or double-click to put the pane back. */
 export const FillResizable: Story = {
-  args: { head: undefined, fill: true, resizable: true },
+  args: {
+    head: undefined,
+    main: (
+      <iframe
+        title="Viewer"
+        style={{ border: 0 }}
+        srcDoc="<p style='font:14px system-ui;margin:16px'>A viewer fills the main region.</p>"
+      />
+    ),
+    fill: true,
+    resizable: true,
+  },
+  decorators: [
+    (Story) => (
+      <div className="specimen-split">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 /** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. The third fills its main region with no column or padding and resizes its pane from a handle on the hairline. */
