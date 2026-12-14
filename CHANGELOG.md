@@ -18,6 +18,8 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
 - `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
 - `MenuRadioItem` takes `note`, a muted note after the label such as "Latest". It is apart from `value`, which the group reports, and it is part of the item's name.
+- `Table` takes `selection` (`rows`, `selected`, `onSelectedChange`), and `TableRow` takes `value`. A click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop: the arrow keys, Home and End move along them and the selection follows, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects every row. `TableSelectAll` is the head checkbox, with a dash while only some rows are selected, and `TableSelectCell` is a row's checkbox.
+- `Tile` and `TileGrid` (`os-tile`, `os-tile-grid`) for a grid view. A tile frames its `thumbnail` at 16 by 10 with the framed shadow, then a `glyph`, a one-line `name` over a muted `meta` line, and `actions`. It fills on hover and press, and `selected` draws the selected fill and the selected tile edge. A grid fits as many 200px columns as its width holds, 160px when `density="compact"`, 12px apart.
 
 ### Changed
 
