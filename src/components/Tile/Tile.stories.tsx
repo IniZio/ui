@@ -39,7 +39,7 @@ export const Default: Story = {
   ),
 };
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a folder with no thumbnail, then a compact grid of 160px columns. Each grid fits as many columns as its width holds. */
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -62,6 +62,19 @@ export const AllVariants: Story = {
           meta="v12 · 3 days ago · Ines Varga"
           actions={<IconButton icon="dots" size="sm" label="Actions for Checkout flow" />}
         />
+        <Tile
+          thumbnail={thumbnail}
+          glyph={<Icon name="file-image" />}
+          name="Onboarding hero.png"
+          meta="PNG · 1.2 MB"
+        />
+        <Tile
+          thumbnail={thumbnail}
+          glyph={<Icon name="file-video" />}
+          name="Checkout walkthrough.mp4"
+          meta="MP4 · 48 MB"
+        />
+        <Tile glyph={<Icon name="file-audio" />} name="Support call.m4a" meta="M4A · 6 MB" />
         <Tile
           glyph={<Icon name="folder" />}
           name="Design reviews"
