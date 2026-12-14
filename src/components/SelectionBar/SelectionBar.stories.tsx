@@ -50,5 +50,5 @@ export const AllVariants: Story = {
       </SelectionBar>
     </div>
   ),
-  parameters: { controls: { disable: true } },
+  parameters: { controls: { disable: true }, layout: 'padded' },
 };
