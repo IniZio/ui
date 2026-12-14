@@ -651,6 +651,7 @@ function SelectableFiles() {
     <Table
       aria-label="Files"
       density="compact"
+      phone="list"
       selection={{
         rows: FILES.map((file) => file.name),
         selected,
@@ -678,9 +679,13 @@ function SelectableFiles() {
         {FILES.map((file) => (
           <TableRow key={file.name} value={file.name}>
             <TableSelectCell label={`Select ${file.name}`} />
-            <TableCell truncate>{file.name}</TableCell>
-            <TableCell kind="muted">{file.kind}</TableCell>
-            <TableCell kind="muted" align="end">
+            <TableCell part="title">
+              <TableTitle>{file.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {file.kind}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
               {file.updated}
             </TableCell>
             <TableCell kind="actions">
@@ -696,7 +701,7 @@ function SelectableFiles() {
 /** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. The head checkbox shows a dash while only some rows are selected. */
 export const Selection: Story = {
   render: () => (
-    <div className="specimen-well">
+    <div className="specimen-well specimen-well-fluid">
       <SelectableFiles />
     </div>
   ),
