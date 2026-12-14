@@ -17,6 +17,9 @@ A public name is a class, token or knob in [`public-api.lock`](public-api.lock).
 - `Textarea` takes `autoGrow` to grow with its text, and `maxRows` (1 to 12, default 8) to cap it. Past the cap it scrolls.
 - `Text` takes `wrap="anywhere"` to break a long unbroken value, such as a hash or a path, inside its box. `truncate` still wins.
 - `Meter` takes `fill` to stretch the bar to the width of its parent, with any value text at the end.
+- `SplitView` takes `fill`: the main region drops its 720px column and its padding, its one child (an iframe or a canvas) stretches to the region, the view takes its parent's height and the side pane scrolls on its own. It sets `data-fill` on the root.
+- `SplitView` takes `resizable`, with `sideWidth` or `defaultSideWidth` (`null` is the layout's own 260px or 240px), `onSideWidthChange`, `minSideWidth` (200), `maxSideWidth` (480) and `resizeLabel`. The hairline becomes a handle (`os-split-view-handle`) and a set width arrives as `--os-split-view-side` on the root, which also carries the layout's own width.
+- `SeparatorHandle` (`os-separator-handle`): a focusable `role="separator"` grip around a line, with `aria-valuenow`, `aria-valuemin` and `aria-valuemax`, that resizes the pane beside it. It is dragged with pointer capture, the arrow keys move it by `step` (16px), Home and End go to `min` and `max`, and a double-click calls `onReset`. 8px wide, a full tap wide under a coarse pointer, with the token focus ring.
 - `MenuRadioItem` takes `note`, a muted note after the label such as "Latest". It is apart from `value`, which the group reports, and it is part of the item's name.
 
 ### Changed

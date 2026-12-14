@@ -28,6 +28,10 @@ const meta = {
     mainLabel: { control: 'text' },
     sideLabel: { control: 'text' },
     tabsLabel: { control: 'text' },
+    fill: { control: 'boolean' },
+    resizable: { control: 'boolean' },
+    minSideWidth: { control: 'number' },
+    maxSideWidth: { control: 'number' },
   },
   parameters: { layout: 'fullscreen' },
 } satisfies Meta<typeof SplitView>;
@@ -47,7 +51,12 @@ const summary = (
   </>
 );
 
-/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. It has no states of its own. */
+/** A main region that fills the view, as an iframe viewer does, with a handle on the hairline: drag it, move it with the arrow keys, press Home or End, or double-click to put the pane back. */
+export const FillResizable: Story = {
+  args: { head: undefined, fill: true, resizable: true },
+};
+
+/** A head, a main column and a side pane in a box the height of a short page. Below 640px wide the two are tabs. The second specimen is phone="collapse": a summary of chips sits under the head, and the pane is a block that a button opens, shut at first. The third fills its main region with no column or padding and resizes its pane from a handle on the hairline. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-splits">
@@ -67,6 +76,9 @@ export const AllVariants: Story = {
           phone="collapse"
           sideLabel="Details"
         />
+      </div>
+      <div className="specimen-split">
+        <SplitView main={main} side={side} sideLabel="Properties" fill resizable />
       </div>
     </div>
   ),

@@ -3,9 +3,11 @@
      bar. The hairline between them is a gradient one hairline wide that runs the full height of the page,
      drawn just inside the main track at the pane's edge. The tabs are for a phone only. */
   .root {
+    --os-split-view-side: 260px;
+
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 260px;
+    grid-template-columns: minmax(0, 1fr) var(--os-split-view-side);
     align-items: start;
     min-height: calc(100% - var(--os-h-title-bar));
     color: var(--os-text);
@@ -16,7 +18,7 @@
     content: '';
     position: absolute;
     inset-block: 0;
-    right: 260px;
+    right: var(--os-split-view-side);
     width: var(--os-hair);
     background: linear-gradient(var(--os-line), var(--os-line));
     pointer-events: none;
@@ -80,13 +82,56 @@
     padding: 0 16px 16px;
   }
 
+  /* A resizable view draws its hairline in the handle, centred on the same pixel column. A width the
+     handle sets arrives as --os-split-view-side on the root, over the layout's own. */
+  .root[data-resizable]::before {
+    display: none;
+  }
+  .handle {
+    position: absolute;
+    inset-block: 0;
+    right: calc(var(--os-split-view-side) - var(--os-space-2) / 2 + var(--os-hair) / 2);
+    z-index: 1;
+  }
+  @media (pointer: coarse) {
+    .handle {
+      right: calc(var(--os-split-view-side) - var(--os-hit) / 2 + var(--os-hair) / 2);
+    }
+  }
+
+  /* A filled view takes the height of its parent. The main region drops the column and its padding, and
+     its one child stretches to the region, even a replaced element such as an iframe. The side pane
+     scrolls on its own. */
+  .root[data-fill] {
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+  }
+  .root[data-fill] .main {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .root[data-fill] .body {
+    flex: 1 1 auto;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+    min-height: 0;
+  }
+  .root[data-fill] .side {
+    position: static;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
   /* From 640 to 1023px wide the pane narrows to 240px and the column pads 20px at its sides. */
   @media (640px <= width < 1024px) {
     .root {
-      grid-template-columns: minmax(0, 1fr) 240px;
-    }
-    .root::before {
-      right: 240px;
+      --os-split-view-side: 240px;
     }
     .main {
       padding: 16px 20px 40px;
@@ -99,7 +144,8 @@
     .root {
       display: block;
     }
-    .root::before {
+    .root::before,
+    .handle {
       display: none;
     }
     .main {
@@ -109,6 +155,17 @@
     .tabs {
       display: block;
       padding: 12px 0 4px;
+    }
+    .root[data-fill]:not([data-phone='collapse']) {
+      display: flex;
+      flex-direction: column;
+    }
+    .root[data-fill] .main {
+      flex: 1 1 auto;
+      padding: 0;
+    }
+    .root[data-fill] .tabs {
+      padding-inline: 16px;
     }
     .body {
       padding-top: 8px;
