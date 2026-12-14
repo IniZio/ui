@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { tileKey } from '../../behaviour/tile-select';
-import { attach } from '../../attach-ref';
+import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import s from './Tile.module.css';
@@ -148,7 +148,7 @@ function SelectableTile({
         model.place(value, element);
         for (const control of element?.querySelectorAll<HTMLElement>(ACTIONS) ?? [])
           control.tabIndex = -1;
-        const release = attach(rest.ref, element);
+        const release = attachRef(rest.ref, element);
         return () => {
           model.place(value, null);
           release();

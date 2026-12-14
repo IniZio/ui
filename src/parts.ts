@@ -1,4 +1,5 @@
 /** Helpers the components are built from, public so a product composes its own or edits an ejected copy. */
+export { attachRef } from './attach-ref';
 export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
 export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';

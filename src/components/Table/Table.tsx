@@ -9,7 +9,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
-import { attach } from '../../attach-ref';
+import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import { Checkbox } from '../Checkbox';
@@ -294,7 +294,7 @@ function SelectableRow({
         {...rest}
         ref={(element: HTMLTableRowElement | null) => {
           model.place(value, element);
-          const release = attach(rest.ref, element);
+          const release = attachRef(rest.ref, element);
           return () => {
             model.place(value, null);
             release();
