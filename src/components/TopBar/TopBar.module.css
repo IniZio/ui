@@ -96,6 +96,13 @@
       animation-range: 0 12px;
     }
   }
+  /* A bar over a stage is part of the pane: opaque paper and a ring hairline at every scroll position. */
+  .root[data-variant='pane'][data-edge='always'] {
+    background: var(--os-raised);
+    backdrop-filter: none;
+    animation: none;
+    box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-ring);
+  }
   @media (pointer: coarse) {
     .link {
       position: relative;
