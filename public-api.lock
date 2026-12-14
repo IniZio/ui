@@ -47,6 +47,7 @@ os-dialog-text
 os-dialog-title
 os-drop-overlay
 os-drop-overlay-card
+os-drop-overlay-description
 os-drop-overlay-frame
 os-drop-overlay-label
 os-empty-state

@@ -6,6 +6,7 @@ import { DropOverlay } from './DropOverlay';
 import { useFileDrag } from './useFileDrag';
 
 const LABEL = 'Drop to upload to Reports';
+const DESCRIPTION = 'A file with the same name gets a new version';
 
 const files = ['Q3 report.pdf', 'Roadmap.key', 'Budget.xlsx'].map((name) => (
   <Text key={name} as="div">
@@ -16,13 +17,14 @@ const files = ['Q3 report.pdf', 'Roadmap.key', 'Budget.xlsx'].map((name) => (
 const meta = {
   title: 'Base Components/Feedback/DropOverlay',
   component: DropOverlay,
-  args: { active: true, label: LABEL, glyph: 'upload', fixed: false },
+  args: { active: true, label: LABEL, description: undefined, glyph: 'upload', fixed: false },
   argTypes: {
     active: {
       control: 'boolean',
       description: 'Whether files are being dragged over. useFileDrag reports it.',
     },
     label: { control: 'text' },
+    description: { control: 'text' },
     glyph: { control: false },
     fixed: {
       control: 'boolean',
@@ -47,7 +49,7 @@ export const Default: Story = {
   parameters: { layout: 'padded' },
 };
 
-/** Idle, where it is transparent and the container works as it did; active over its container; and fixed, which covers the window (here a box that stands in for it). */
+/** Idle, where it is transparent and the container works as it did; active over its container; with a description under the label; and fixed, which covers the window (here a box that stands in for it). */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well specimen-well-fluid">
@@ -60,6 +62,11 @@ export const AllVariants: Story = {
       <div className="specimen-drop">
         {files}
         <DropOverlay {...args} active />
+      </div>
+      <span>active · description</span>
+      <div className="specimen-drop">
+        {files}
+        <DropOverlay {...args} active description={DESCRIPTION} />
       </div>
       <span>fixed · active</span>
       <div className="specimen-drop">

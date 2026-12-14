@@ -10,6 +10,8 @@ export type DropOverlayProps = Omit<ComponentProps<'div'>, 'children' | 'onDrop'
   active: boolean;
   /** What dropping does, such as "Drop to upload to Reports". It is shown and announced politely when the overlay becomes active. */
   label: string;
+  /** A secondary muted line under the label, such as "A file with the same name gets a new version". It is announced with the label. */
+  description?: string;
   /** The glyph beside the label: a package glyph name, or any node, which is placed as it is. */
   glyph?: GlyphSlot;
   /** Cover the window instead of the positioned container the overlay sits in. */
@@ -26,6 +28,7 @@ export type DropOverlayProps = Omit<ComponentProps<'div'>, 'children' | 'onDrop'
 export function DropOverlay({
   active,
   label,
+  description,
   glyph = 'upload',
   fixed,
   onDrop,
@@ -54,10 +57,11 @@ export function DropOverlay({
         <div className={s.card}>
           {renderGlyph(glyph)}
           <span className={s.label}>{label}</span>
+          {description && <span className={s.description}>{description}</span>}
         </div>
       </div>
       <VisuallyHidden role="status" aria-live="polite">
-        {active ? label : null}
+        {active ? (description ? `${label}. ${description}` : label) : null}
       </VisuallyHidden>
     </div>
   );

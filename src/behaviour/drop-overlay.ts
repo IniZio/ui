@@ -68,8 +68,10 @@ function depthOf(overlay: HTMLElement): DragDepth {
     depth = dragDepth((active) => {
       overlay.toggleAttribute('data-active', active);
       const status = overlay.querySelector(':scope > [role="status"]');
-      const label = overlay.querySelector('.os-drop-overlay-label')?.textContent ?? '';
-      if (status) status.textContent = active ? label : '';
+      const part = (name: string) =>
+        overlay.querySelector(`.os-drop-overlay-${name}`)?.textContent ?? '';
+      const text = [part('label'), part('description')].filter(Boolean).join('. ');
+      if (status) status.textContent = active ? text : '';
     });
     depths.set(overlay, depth);
   }

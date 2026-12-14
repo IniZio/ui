@@ -43,10 +43,11 @@
     border-radius: var(--os-radius-sheet);
     background: color-mix(in srgb, var(--os-accent) 6%, transparent);
   }
+  /* The glyph and the label share the first row, so the glyph stays on the label when a description sits under it. */
   .card {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
-    gap: var(--os-space-2);
     max-width: calc(100% - var(--os-space-6));
     padding: 8px 16px;
     border-radius: var(--os-radius-sheet);
@@ -54,11 +55,22 @@
     box-shadow: var(--os-shadow-float);
   }
   .card > svg {
+    grid-area: 1 / 1;
+    margin-inline-end: var(--os-space-2);
     color: var(--os-accent);
   }
   .label {
+    grid-area: 1 / 2;
     min-width: 0;
     font-weight: var(--os-weight-head);
+    overflow-wrap: anywhere;
+  }
+  .description {
+    grid-area: 2 / 2;
+    min-width: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
     overflow-wrap: anywhere;
   }
 }
