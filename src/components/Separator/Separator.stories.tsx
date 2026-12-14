@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
-import { Separator } from './Separator';
+import { useState } from 'react';
+import { Separator, SeparatorHandle } from './Separator';
 
 const ORIENTATIONS = ['horizontal', 'vertical'] as const;
 const RANKS = ['line', 'strong', 'rule'] as const;
@@ -33,7 +34,30 @@ export const Default: Story = {
   ),
 };
 
-/** Both orientations at every rank, between two pieces of content. No interactive states. */
+/** A handle between two panes: drag it, move it with the arrow keys, press Home or End, or double-click to put the list back to 240px. */
+export const Handle: Story = {
+  render: function Render(args) {
+    const [width, setWidth] = useState(240);
+    return (
+      <div className="specimen-bar">
+        <span>List {width}px</span>
+        <SeparatorHandle
+          aria-label="Resize the list"
+          rank={args.rank}
+          value={width}
+          min={160}
+          max={480}
+          pane="before"
+          onValueChange={setWidth}
+          onReset={() => setWidth(240)}
+        />
+        <span>Preview</span>
+      </div>
+    );
+  },
+};
+
+/** Both orientations at every rank, between two pieces of content, and the handle that resizes a pane at every rank and with focus. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-grid">
@@ -41,7 +65,7 @@ export const AllVariants: Story = {
       {RANKS.map((rank) => (
         <span key={rank}>{rank}</span>
       ))}
-      <span />
+      <span>focus</span>
       <span />
       <span>horizontal</span>
       {RANKS.map((rank) => (
@@ -61,7 +85,33 @@ export const AllVariants: Story = {
           <span>Jobs</span>
         </div>
       ))}
+      <span />
+      <span />
+      <span>handle</span>
+      {[
+        ...RANKS.map((rank) => ({ rank, state: 'rest' })),
+        { rank: 'line', state: 'focus' } as const,
+      ].map(({ rank, state }) => (
+        <div key={rank + state} className="specimen-cell specimen-bar">
+          <span>List</span>
+          <SeparatorHandle
+            aria-label="Resize the list"
+            data-state={state}
+            rank={rank}
+            value={240}
+            min={160}
+            max={480}
+            pane="before"
+            onValueChange={() => {}}
+          />
+          <span>Preview</span>
+        </div>
+      ))}
+      <span />
     </div>
   ),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    pseudo: { focusVisible: '[data-state="focus"]' },
+  },
 };

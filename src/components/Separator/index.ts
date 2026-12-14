@@ -1,1 +1,6 @@
-export { Separator, type SeparatorProps } from './Separator';
+export {
+  Separator,
+  SeparatorHandle,
+  type SeparatorHandleProps,
+  type SeparatorProps,
+} from './Separator';
