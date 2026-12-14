@@ -1038,8 +1038,8 @@
     --os-dur-toast: 400ms;
     --os-dur-toast-exit: 200ms;
     --os-z-sticky: 10;
-    --os-z-pop: 50;
     --os-z-modal: 100;
+    --os-z-pop: 150;
     --os-z-toast: 200;
   }
   @media (min-resolution: 2dppx) {
