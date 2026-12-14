@@ -18,4 +18,50 @@
   .root[data-rank='rule'] {
     background: var(--os-ring);
   }
+
+  /* A handle is a grip 8px across with the line at its centre. It takes the pointer for a drag, so a
+     finger moves the line and not the page. It stays 8px in layout at every pointer. */
+  .handle {
+    position: relative;
+    display: flex;
+    flex: none;
+    align-self: stretch;
+    justify-content: center;
+    touch-action: none;
+  }
+  .handle[data-orientation='vertical'] {
+    width: var(--os-space-2);
+    cursor: col-resize;
+  }
+  .handle[data-orientation='horizontal'] {
+    flex-direction: column;
+    height: var(--os-space-2);
+    cursor: row-resize;
+  }
+  .handle > .root[data-orientation='vertical'] {
+    min-height: 0;
+  }
+  /* The line lifts under a pointer and while it is pressed, so the grip reads as something to take. Focus
+     takes the page's focus ring on the grip. */
+  @media (hover: hover) {
+    .handle:hover > .root {
+      background: var(--os-line-strong);
+    }
+  }
+  .handle:active > .root {
+    background: var(--os-ring);
+  }
+  /* Under a coarse pointer the grip takes taps in a 44px square around its centre, so a finger finds it
+     without the grip growing its pane. */
+  @media (pointer: coarse) {
+    .handle::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
 }

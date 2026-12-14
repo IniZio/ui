@@ -23,6 +23,18 @@ export default {
       height: 28,
       coarse: { height: 36 },
     },
+    {
+      name: 'Separator handle: an 8px grip at every pointer, its 44px tap square a pseudo-element',
+      selector: '.os-separator-handle[data-orientation="vertical"]',
+      width: 8,
+      coarse: { width: 8 },
+    },
+    {
+      name: 'Separator handle line',
+      selector: '.os-separator-handle > .os-separator',
+      width: 1,
+    },
   ],
+  states: ['focus'],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

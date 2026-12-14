@@ -171,6 +171,7 @@ os-select
 os-select-control
 os-select-glyph
 os-separator
+os-separator-handle
 os-setting-row
 os-setting-row-control
 os-setting-row-description
@@ -203,6 +204,7 @@ os-skeleton
 os-split-view
 os-split-view-block
 os-split-view-body
+os-split-view-handle
 os-split-view-head
 os-split-view-main
 os-split-view-side
@@ -484,6 +486,7 @@ os-workspace-switcher-name
 --os-space-6
 --os-space-7
 --os-space-8
+--os-split-view-side
 --os-sunken
 --os-switch-h
 --os-switch-knob
