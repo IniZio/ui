@@ -1,5 +1,16 @@
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import {
+  Children,
+  createContext,
+  use,
+  useRef,
+  useState,
+  type ComponentProps,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react';
 import { cx } from '../../cx';
+import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
 
@@ -7,6 +18,70 @@ import s from './Table.module.css';
 export type TableColumn = {
   /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
   hide?: 'tablet';
+};
+
+/** Which rows of a selection table are selected, and the row a Shift range starts from. */
+type SelectionState = {
+  selected: ReadonlySet<string>;
+  /** The last row picked without Shift. A Shift pick selects from here to the row picked. */
+  anchor: string | undefined;
+};
+
+/**
+ * What a person did. pick is a click or an arrow key on a row: alone it selects that row only,
+ * with toggle (Cmd or Ctrl, a row checkbox, Space) it adds or drops the row, and with extend
+ * (Shift) it selects the range from the anchor, added to the rest when toggle is held too.
+ */
+type Gesture =
+  | { type: 'pick'; row: string; toggle?: boolean; extend?: boolean }
+  | { type: 'all' }
+  | { type: 'none' };
+
+function range(rows: readonly string[], from: string | undefined, to: string) {
+  const end = rows.indexOf(to);
+  const start = from === undefined ? -1 : rows.indexOf(from);
+  if (start < 0) return [to];
+  return rows.slice(Math.min(start, end), Math.max(start, end) + 1);
+}
+
+/** The state after a gesture, over the rows in the order they show. */
+function select(rows: readonly string[], state: SelectionState, gesture: Gesture): SelectionState {
+  switch (gesture.type) {
+    case 'all':
+      return { ...state, selected: new Set(rows) };
+    case 'none':
+      return { ...state, selected: new Set() };
+    case 'pick':
+      return gesture.extend ? extendTo(rows, state, gesture) : pick(state, gesture);
+  }
+}
+
+function extendTo(
+  rows: readonly string[],
+  state: SelectionState,
+  { row, toggle }: { row: string; toggle?: boolean },
+): SelectionState {
+  const span = range(rows, state.anchor, row);
+  const selected = toggle ? new Set([...state.selected, ...span]) : new Set(span);
+  return { selected, anchor: state.anchor ?? row };
+}
+
+function pick(state: SelectionState, { row, toggle }: { row: string; toggle?: boolean }) {
+  if (!toggle) return { selected: new Set([row]), anchor: row };
+  const selected = new Set(state.selected);
+  if (selected.has(row)) selected.delete(row);
+  else selected.add(row);
+  return { selected, anchor: row };
+}
+
+/** The rows a person can select, kept by the product. Each selectable TableRow names its value. */
+export type TableSelection = {
+  /** Every selectable row's value, in the order the rows show. Shift ranges and select all read it. */
+  rows: readonly string[];
+  /** The values selected now. */
+  selected: ReadonlySet<string>;
+  /** Called with the values to select after a click, a key or a checkbox. */
+  onSelectedChange: (selected: ReadonlySet<string>) => void;
 };
 
 export type TableProps = ComponentProps<'table'> & {
@@ -18,7 +93,57 @@ export type TableProps = ComponentProps<'table'> & {
   phone?: 'list';
   /** In a list row, the select cell takes the lead's place on every row. A selected row turns this on by itself. */
   selecting?: boolean;
+  /**
+   * Makes the rows selectable. A click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range.
+   * The rows are one tab stop: the arrow keys, Home and End move along them and the selection follows, Shift
+   * extends it, Cmd or Ctrl moves focus alone, Space toggles the focused row and Cmd or Ctrl A selects every row.
+   * Put a TableSelectAll in the head and a TableSelectCell in each row for the checkboxes.
+   */
+  selection?: TableSelection;
 };
+
+type SelectionModel = {
+  selected: ReadonlySet<string>;
+  rows: readonly string[];
+  /** The row that is the tab stop. */
+  stop: string | undefined;
+  apply: (gesture: Gesture) => void;
+  /** Makes the row the tab stop and focuses it. */
+  focus: (row: string) => void;
+  place: (row: string, element: HTMLTableRowElement | null) => void;
+};
+
+const SelectionContext = createContext<SelectionModel | null>(null);
+const RowContext = createContext<string | undefined>(undefined);
+
+function useSelectionModel(selection: TableSelection | undefined): SelectionModel | null {
+  const anchor = useRef<string | undefined>(undefined);
+  const elements = useRef(new Map<string, HTMLTableRowElement>());
+  const [focused, setFocused] = useState<string | undefined>(undefined);
+  if (!selection) return null;
+  const { rows, selected, onSelectedChange } = selection;
+  return {
+    selected,
+    rows,
+    stop:
+      focused !== undefined && rows.includes(focused)
+        ? focused
+        : (rows.find((row) => selected.has(row)) ?? rows[0]),
+    apply(gesture) {
+      const next = select(rows, { selected, anchor: anchor.current }, gesture);
+      anchor.current = next.anchor;
+      onSelectedChange(next.selected);
+    },
+    focus(row) {
+      setFocused(row);
+      elements.current.get(row)?.focus();
+    },
+    place(row, element) {
+      if (element) elements.current.set(row, element);
+      else elements.current.delete(row);
+    },
+  };
+}
 
 export type TableRowProps = ComponentProps<'tr'> & {
   /** Marks the row as the selected one, drawn as a single solid fill. */
@@ -27,6 +152,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   disabled?: boolean;
   /** The row can be pressed, such as a link or a row that opens a pane. Only then does it fill on hover and press. */
   interactive?: boolean;
+  /** The row's value in a table with selection. The table then sets selected, interactive and the row's tab stop. A disabled row, or one whose value is not in the selection's rows, is not selectable. */
+  value?: string;
 };
 
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
@@ -63,11 +190,13 @@ export function Table({
   columns,
   phone,
   selecting = false,
+  selection,
   className,
   children,
   ...rest
 }: TableProps) {
-  return (
+  const model = useSelectionModel(selection);
+  const table = (
     <table
       {...rest}
       className={cx(s.root, className)}
@@ -85,6 +214,7 @@ export function Table({
       {children}
     </table>
   );
+  return model ? <SelectionContext value={model}>{table}</SelectionContext> : table;
 }
 
 export type TableTitleProps = Omit<ComponentProps<'span'>, 'children'> & {
@@ -104,13 +234,104 @@ export function TableTitle({ children, labels, className, ...rest }: TableTitleP
   );
 }
 
+/** A press inside one of these is the control's own, so it leaves the selection alone. */
+const CONTROL =
+  'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
+
+/** The index a navigation key moves focus to from at, or undefined for any other key. */
+function step(key: string, at: number, last: number): number | undefined {
+  switch (key) {
+    case 'ArrowDown':
+      return Math.min(at + 1, last);
+    case 'ArrowUp':
+      return Math.max(at - 1, 0);
+    case 'Home':
+      return 0;
+    case 'End':
+      return last;
+    default:
+      return undefined;
+  }
+}
+
+function SelectableRow({
+  model,
+  value,
+  ...rest
+}: Omit<TableRowProps, 'selected' | 'interactive'> & { model: SelectionModel; value: string }) {
+  const { rows, apply, focus } = model;
+  const onClick = (event: MouseEvent<HTMLTableRowElement>) => {
+    rest.onClick?.(event);
+    const control = (event.target as Element).closest(CONTROL);
+    if (event.defaultPrevented || (control && event.currentTarget.contains(control))) return;
+    apply({
+      type: 'pick',
+      row: value,
+      toggle: event.metaKey || event.ctrlKey,
+      extend: event.shiftKey,
+    });
+    focus(value);
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
+    rest.onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const toggle = event.metaKey || event.ctrlKey;
+    const index = step(event.key, rows.indexOf(value), rows.length - 1);
+    if (index !== undefined) {
+      event.preventDefault();
+      const to = rows[index];
+      if (to === undefined || to === value) return;
+      focus(to);
+      if (!toggle || event.shiftKey)
+        apply({ type: 'pick', row: to, toggle, extend: event.shiftKey });
+    } else if (event.key === ' ') {
+      event.preventDefault();
+      apply({ type: 'pick', row: value, toggle: true });
+    } else if (toggle && event.key.toLowerCase() === 'a') {
+      event.preventDefault();
+      apply({ type: 'all' });
+    }
+  };
+  return (
+    <RowContext value={value}>
+      <TableRow
+        {...rest}
+        ref={(element: HTMLTableRowElement | null) => {
+          model.place(value, element);
+          return () => model.place(value, null);
+        }}
+        tabIndex={model.stop === value ? 0 : -1}
+        selected={model.selected.has(value)}
+        interactive
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+        onMouseDown={(event) => {
+          rest.onMouseDown?.(event);
+          if (event.shiftKey) event.preventDefault();
+        }}
+      />
+    </RowContext>
+  );
+}
+
 /** A table row. The selected row takes a soft accent tint; its cells keep their colours. */
 export function TableRow({
   selected = false,
   disabled = false,
   interactive = false,
+  value,
   ...rest
 }: TableRowProps) {
+  const model = use(SelectionContext);
+  if (model && value !== undefined) {
+    if (!disabled && model.rows.includes(value))
+      return <SelectableRow {...rest} model={model} value={value} />;
+    return (
+      <RowContext value={value}>
+        <TableRow {...rest} selected={selected} disabled={disabled} interactive={interactive} />
+      </RowContext>
+    );
+  }
   return (
     <tr
       {...rest}
@@ -164,5 +385,61 @@ export function TableCell({
         <Icon name={arrow} />
       </button>
     </th>
+  );
+}
+
+export type TableSelectAllProps = Omit<
+  TableCellProps,
+  'children' | 'kind' | 'header' | 'sort' | 'onSort'
+> & {
+  /** The checkbox's name, such as "Select all files". */
+  label: string;
+};
+
+/** The head cell of the select column in a table with selection: a checkbox that selects every row, or clears them when all are selected. It shows a dash while only some are. */
+export function TableSelectAll({ label, ...rest }: TableSelectAllProps) {
+  const model = use(SelectionContext);
+  if (!model) throw new Error('TableSelectAll needs a Table with selection.');
+  const count = model.rows.filter((row) => model.selected.has(row)).length;
+  const every = count > 0 && count === model.rows.length;
+  return (
+    <TableCell {...rest} header kind="select">
+      <Checkbox
+        aria-label={label}
+        checked={every}
+        indeterminate={count > 0 && !every}
+        onChange={() => model.apply({ type: every ? 'none' : 'all' })}
+      />
+    </TableCell>
+  );
+}
+
+export type TableSelectCellProps = Omit<
+  TableCellProps,
+  'children' | 'kind' | 'header' | 'sort' | 'onSort'
+> & {
+  /** The checkbox's name, such as "Select report.pdf". */
+  label: string;
+};
+
+/** The select cell of a row with a value, in a table with selection: a checkbox that adds or drops its row. The row is the tab stop, so the checkbox is not one. */
+export function TableSelectCell({ label, ...rest }: TableSelectCellProps) {
+  const model = use(SelectionContext);
+  const row = use(RowContext);
+  if (!model || row === undefined)
+    throw new Error('TableSelectCell needs a TableRow with a value, in a Table with selection.');
+  return (
+    <TableCell {...rest} kind="select">
+      <Checkbox
+        aria-label={label}
+        tabIndex={-1}
+        disabled={!model.rows.includes(row)}
+        checked={model.selected.has(row)}
+        onChange={() => {
+          model.apply({ type: 'pick', row, toggle: true });
+          model.focus(row);
+        }}
+      />
+    </TableCell>
   );
 }

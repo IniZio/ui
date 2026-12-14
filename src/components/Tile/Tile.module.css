@@ -1,0 +1,101 @@
+@layer os.components {
+  /* The grid fits as many columns as hold the minimum tile width, and never fewer than two: on a narrow
+     container the minimum gives way to half the width less the gap, so a phone shows two tiles a row, as
+     Finder and Files do, not one near-empty frame. The 1px keeps the second column from rounding away. */
+  /* A tile is the grid view's row: an 8px inset on the 12px corner, a framed thumbnail over a name line.
+     It fills like an interactive table row: hover at once, press deeper, selection the soft ink fill alone.
+     The frame is the panel's framed shadow on the page fill, at the 4px corner, so 8 + 4 meets the tile's
+     12 and the corners stay concentric. A glyph in the frame, the placeholder for an item with no picture,
+     sits in its middle at 32px. The name, and the glyph before it, start at the frame's edge, and the
+     glyph and the actions sit on the name's line. */
+  .grid {
+    display: grid;
+    --os-tile-min: 200px;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(min(var(--os-tile-min), calc((100% - var(--os-space-3)) / 2 - 1px)), 1fr)
+    );
+    gap: var(--os-space-3);
+  }
+  .grid[data-density='compact'] {
+    --os-tile-min: 160px;
+  }
+  .root {
+    display: grid;
+    align-content: start;
+    gap: var(--os-space-2);
+    min-width: 0;
+    padding: var(--os-space-2);
+    border-radius: var(--os-radius-pane);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    cursor: default;
+    user-select: none;
+    transition: background-color var(--os-dur-state) var(--os-ease);
+  }
+  .root:hover {
+    background-color: var(--os-hover);
+    transition-duration: 0s;
+  }
+  .root:active {
+    background-color: var(--os-pressed);
+  }
+  .root[data-selected] {
+    background-color: var(--os-selected);
+  }
+  .root[data-selected]:hover {
+    background-color: var(--os-selected-hover);
+  }
+  .root[data-selected]:active {
+    background-color: var(--os-selected-pressed);
+  }
+  .frame {
+    position: relative;
+    display: grid;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-bg);
+    box-shadow: var(--os-shadow-framed);
+  }
+  .frame > svg {
+    --os-glyph: var(--os-space-7);
+    place-self: center;
+    color: var(--os-muted);
+  }
+  .label {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--os-space-2);
+  }
+  .text {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+  .name,
+  .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .name {
+    font-weight: var(--os-weight-strong);
+  }
+  .meta {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .glyph,
+  .actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: var(--os-lh-body);
+  }
+  .glyph {
+    color: var(--os-muted);
+  }
+}
