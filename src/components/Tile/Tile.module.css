@@ -1,0 +1,87 @@
+@layer os.components {
+  /* A tile is the grid view's row: an 8px inset on the sheet corner, a framed thumbnail over a name line.
+     It fills like an interactive table row: hover at once, press deeper, selection the soft ink fill with
+     the selected tile edge. The frame is the panel's framed shadow on the page fill, at the control corner. */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: var(--os-space-3);
+  }
+  .grid[data-density='compact'] {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+  .root {
+    display: grid;
+    align-content: start;
+    gap: var(--os-space-2);
+    min-width: 0;
+    padding: var(--os-space-2);
+    border-radius: var(--os-radius-sheet);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    cursor: default;
+    user-select: none;
+    transition: background-color var(--os-dur-state) var(--os-ease);
+  }
+  .root:hover {
+    background-color: var(--os-hover);
+    transition-duration: 0s;
+  }
+  .root:active {
+    background-color: var(--os-pressed);
+  }
+  .root[data-selected] {
+    background-color: var(--os-selected);
+    box-shadow: inset 0 0 0 var(--os-hair) var(--os-selected-line);
+  }
+  .root[data-selected]:hover {
+    background-color: var(--os-selected-hover);
+  }
+  .root[data-selected]:active {
+    background-color: var(--os-selected-pressed);
+  }
+  .frame {
+    position: relative;
+    display: grid;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: var(--os-radius-control);
+    background: var(--os-bg);
+    box-shadow: var(--os-shadow-framed);
+  }
+  .label {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--os-space-2);
+  }
+  .text {
+    display: grid;
+    grid-column: 2;
+    min-width: 0;
+  }
+  .name,
+  .meta {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .name {
+    font-weight: var(--os-weight-strong);
+  }
+  .meta {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .glyph {
+    display: flex;
+    grid-column: 1;
+    color: var(--os-muted);
+  }
+  .actions {
+    display: flex;
+    grid-column: 3;
+  }
+}
