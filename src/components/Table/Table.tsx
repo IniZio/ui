@@ -8,8 +8,8 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  type Ref,
 } from 'react';
+import { attach } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import { Checkbox } from '../Checkbox';
@@ -230,20 +230,6 @@ export function TableTitle({
 }
 
 /** Hands element to the caller's ref, and returns what lets it go again. */
-function attach<T>(ref: Ref<T> | undefined, element: T): () => void {
-  if (typeof ref === 'function') {
-    const cleanup = ref(element);
-    return typeof cleanup === 'function' ? cleanup : () => ref(null);
-  }
-  if (ref) {
-    ref.current = element;
-    return () => {
-      ref.current = null;
-    };
-  }
-  return () => {};
-}
-
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
