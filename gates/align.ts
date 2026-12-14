@@ -26,6 +26,11 @@ export type CentredRow = Base & {
   glyph?: string;
   /** Only the vertical centre, for a glyph placed at one end of a field, such as a select's chevron. */
   axis?: 'y';
+  /**
+   * Measure the control and its glyph even where one is 1px wide or tall, such as a separator's grip
+   * line. Leave out to skip them, as the gate does for every row by default.
+   */
+  hairlines?: true;
 };
 
 /**
