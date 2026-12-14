@@ -4,11 +4,13 @@ import {
   createContext,
   useContext,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from 'react';
 import { cx } from '../../cx';
 import { useNarrow } from '../../narrow';
@@ -68,6 +70,24 @@ function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
   return { submenus, change, actions, closeOnTab };
 }
 
+/**
+ * Focuses a context menu's popup in the task that opened it. Base UI moves focus a frame later, so a
+ * key pressed at once, as ArrowDown right after Shift+F10, would land on the target and be lost. It
+ * runs after Base UI has recorded the target to return focus to and has queued its own focus check,
+ * which then sees focus inside the popup and leaves it there.
+ */
+function FocusOnOpen({ popup }: { popup: RefObject<HTMLDivElement | null> }) {
+  useLayoutEffect(() => {
+    queueMicrotask(() => {
+      const element = popup.current;
+      if (element && !element.contains(element.ownerDocument.activeElement)) {
+        element.focus({ preventScroll: true });
+      }
+    });
+  }, [popup]);
+  return null;
+}
+
 /** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
 function Layers({
   anchor,
@@ -82,8 +102,9 @@ function Layers({
   className?: string;
   children: ReactNode;
 }) {
+  const popupRef = useRef<HTMLDivElement>(null);
   const popup = (
-    <BaseMenu.Popup className={cx(s.popup, className)} onKeyDown={onKeyDown}>
+    <BaseMenu.Popup ref={popupRef} className={cx(s.popup, className)} onKeyDown={onKeyDown}>
       <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
     </BaseMenu.Popup>
   );
@@ -91,9 +112,12 @@ function Layers({
     <BaseMenu.Portal>
       <BaseMenu.Backdrop className={s.backdrop} />
       {anchor === 'point' ? (
-        <BaseContextMenu.Positioner className={s.positioner} sideOffset={0} alignOffset={0}>
-          {popup}
-        </BaseContextMenu.Positioner>
+        <>
+          <BaseContextMenu.Positioner className={s.positioner} sideOffset={0} alignOffset={0}>
+            {popup}
+          </BaseContextMenu.Positioner>
+          <FocusOnOpen popup={popupRef} />
+        </>
       ) : (
         <BaseMenu.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
           {popup}

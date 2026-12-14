@@ -89,6 +89,26 @@ for (const key of ['Shift+F10', 'ContextMenu']) {
   });
 }
 
+// Base UI moves focus into the menu a frame after it opens. The menu takes focus in the task that
+// opened it, so a key pressed at once reaches it rather than the target.
+test('a key pressed as soon as the menu opens reaches the menu', async () => {
+  await page.locator('#row').focus();
+  const focusedAtOnce = await page.evaluate(async () => {
+    const row = globalThis.document.getElementById('row');
+    row.dispatchEvent(
+      new globalThis.MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+    );
+    await new Promise((done) => globalThis.setTimeout(done));
+    const active = globalThis.document.activeElement;
+    active.dispatchEvent(
+      new globalThis.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }),
+    );
+    return Boolean(active.closest('[role="menu"]'));
+  });
+  assert.equal(focusedAtOnce, true);
+  await page.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Rerun');
+});
+
 test('an item runs and closes the menu', async () => {
   await page.locator('#row').click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Rerun' }).click();
