@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './support/react-page.mjs';
@@ -12,7 +13,7 @@ import { withStyles } from './support/styled-html.mjs';
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
 const fixture = await readFile(
-  new URL('../src/components/FilterBar/FilterBar.html', import.meta.url),
+  join(import.meta.dirname, '../src/components/FilterBar/FilterBar.html'),
   'utf8',
 );
 const SOURCE = `import { createElement as h } from 'react';
@@ -45,7 +46,13 @@ const badge = (name) =>
 
 test('a bar with no chips shows no badge on its Filter button', async () => {
   assert.equal(await badge('none'), null);
-  assert.equal(await page.getByRole('toolbar', { name: 'none', exact: true }).getByRole('button', { name: 'Filter', exact: true }).count(), 1);
+  assert.equal(
+    await page
+      .getByRole('toolbar', { name: 'none', exact: true })
+      .getByRole('button', { name: 'Filter', exact: true })
+      .count(),
+    1,
+  );
 });
 
 test('a bar with chips shows their number on its Filter button', async () => {
@@ -57,6 +64,7 @@ test('the plain HTML fixture has a bar at rest without a badge, and never a badg
   const bars = fixture.split('<div role="toolbar"').slice(1);
   const empty = bars.filter((bar) => !bar.includes('os-filter-chip"'));
   assert.ok(empty.length > 0, 'the fixture has a bar with no chips');
-  for (const bar of empty) assert.ok(!bar.includes('os-filter-bar-badge'), 'no badge on an empty bar');
+  for (const bar of empty)
+    assert.ok(!bar.includes('os-filter-bar-badge'), 'no badge on an empty bar');
   assert.ok(!fixture.includes('os-filter-bar-badge">0<'), 'no badge reads 0');
 });

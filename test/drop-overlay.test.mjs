@@ -79,7 +79,12 @@ before(async () => {
 });
 after(() => browser?.close());
 
-const open = async ({ mode = 'zone', reducedMotion = 'no-preference', html, described = false } = {}) => {
+const open = async ({
+  mode = 'zone',
+  reducedMotion = 'no-preference',
+  html,
+  described = false,
+} = {}) => {
   const page = await browser.newPage({ viewport: { width: 1024, height: 768 }, reducedMotion });
   page.setDefaultTimeout(5000);
   const body = html ?? '<div id="root"></div>';
