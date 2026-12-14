@@ -7,6 +7,10 @@
     line-height: var(--os-lh-body);
     font-weight: 400;
   }
+  /* A heading keeps the colour it inherits, so a host rule on h2 to h4 cannot recolour it. */
+  .root:is(h2, h3, h4) {
+    color: inherit;
+  }
   .root[data-tone='muted'] {
     color: var(--os-muted);
   }
@@ -36,6 +40,10 @@
     font-family: var(--os-font-mono);
     font-size: var(--os-text-small);
     line-height: inherit;
+  }
+  .root[data-wrap='anywhere'] {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .root[data-truncate] {
     display: block;

@@ -76,6 +76,7 @@
   .title {
     margin: 0;
     padding: 2px 4px 6px;
+    color: var(--os-text);
     font-size: var(--os-text-section);
     line-height: var(--os-lh-section);
     font-weight: var(--os-weight-strong);

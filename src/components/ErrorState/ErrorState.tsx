@@ -25,11 +25,13 @@ export type ErrorStateProps = Omit<ComponentProps<'div'>, 'title' | 'children'> 
     detail?: ReactNode;
     /** The glyph above the title: a package glyph name, or any node, which is placed as it is. */
     glyph?: GlyphSlot;
+    /** Your own action, such as a link to a status page, shown after the retry button or alone. */
+    action?: ReactNode;
     /** Level of the title heading, so the page outline stays in order. */
     headingLevel?: 1 | 2 | 3 | 4;
   };
 
-/** Says that loading or saving failed, shows what the machine reported, and offers a retry. */
+/** Says that loading or saving failed, shows what the machine reported, and offers a retry, an action of your own, or both. */
 export function ErrorState({
   title,
   text,
@@ -37,6 +39,7 @@ export function ErrorState({
   onRetry,
   retryLabel = 'Retry',
   retrying = false,
+  action,
   glyph = 'status-bad',
   headingLevel = 3,
   role = 'alert',
@@ -50,11 +53,14 @@ export function ErrorState({
       <Heading className={s.title}>{title}</Heading>
       {text ? <p className={s.text}>{text}</p> : null}
       {detail ? <pre className={s.detail}>{detail}</pre> : null}
-      {onRetry ? (
+      {onRetry || action ? (
         <div className={s.action}>
-          <Button busy={retrying} onClick={onRetry}>
-            {retryLabel}
-          </Button>
+          {onRetry ? (
+            <Button busy={retrying} onClick={onRetry}>
+              {retryLabel}
+            </Button>
+          ) : null}
+          {action}
         </div>
       ) : null}
     </div>

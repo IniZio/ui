@@ -83,6 +83,10 @@ export const GLYPHS = {
   },
   clock: { body: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>', source: 'lucide' },
   close: { body: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>', source: 'lucide' },
+  code: {
+    body: '<path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/>',
+    source: 'lucide',
+  },
   columns: {
     body: '<rect x="3.5" y="4" width="17" height="16" rx="2"/><path d="M9.2 4v16M14.8 4v16"/>',
     source: 'lucide',
@@ -111,8 +115,16 @@ export const GLYPHS = {
     body: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     source: 'lucide',
   },
+  'eye-off': {
+    body: '<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>',
+    source: 'lucide',
+  },
   'file-text': {
     body: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+    source: 'lucide',
+  },
+  'file-x': {
+    body: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="m14.5 12.5-5 5"/><path d="m9.5 12.5 5 5"/>',
     source: 'lucide',
   },
   folder: {
@@ -130,6 +142,10 @@ export const GLYPHS = {
   },
   'git-commit': {
     body: '<circle cx="12" cy="12" r="3.5"/><path d="M2.5 12h6M15.5 12h6"/>',
+    source: 'lucide',
+  },
+  'git-pull-request-closed': {
+    body: '<path d="m15.5 3.5 5 5"/><path d="m15.5 8.5 5-5"/><path d="M18 11.62V15"/><path d="M6 9v12"/><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/>',
     source: 'lucide',
   },
   globe: {
@@ -154,6 +170,10 @@ export const GLYPHS = {
   },
   keyboard: {
     body: '<rect x="2.5" y="5.5" width="19" height="13" rx="2"/><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M7.5 14h9"/>',
+    source: 'lucide',
+  },
+  layers: {
+    body: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
     source: 'lucide',
   },
   'layout-dashboard': {
@@ -188,6 +208,10 @@ export const GLYPHS = {
     body: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/>',
     source: 'lucide',
   },
+  'map-pin': {
+    body: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+    source: 'lucide',
+  },
   'message-circle': {
     body: '<path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.5l-4.6 1 1-4.4A8.5 8.5 0 1 1 20.5 12z"/>',
     source: 'lucide',
@@ -196,9 +220,17 @@ export const GLYPHS = {
     body: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/>',
     source: 'lucide',
   },
+  'message-square-plus': {
+    body: '<path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M12 8v6"/><path d="M9 11h6"/>',
+    source: 'lucide',
+  },
   minus: { body: '<path d="M5 12h14"/>', source: 'lucide' },
   'panel-left': {
     body: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
+    source: 'lucide',
+  },
+  'panel-right': {
+    body: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M15 3v18"/>',
     source: 'lucide',
   },
   paperclip: {
@@ -266,7 +298,7 @@ export const GLYPHS = {
     source: 'own',
   },
   'status-info': {
-    body: '<circle cx="12" cy="12" r="9.25" stroke-dasharray="3.63 3.63" stroke-linecap="butt"/>',
+    body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 6.75a1.15 1.15 0 1 0 0 2.3a1.15 1.15 0 1 0 0-2.3zM10.9 11.7a1.1 1.1 0 0 1 2.2 0v4.2a1.1 1.1 0 0 1-2.2 0z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
     source: 'own',
   },
   'status-neutral': {
@@ -305,6 +337,10 @@ export const GLYPHS = {
   tick: { body: '<path d="M20 6 9 17l-5-5"/>', source: 'lucide' },
   trash: {
     body: '<path d="M10 11v6"/><path d="M14 11v6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    source: 'lucide',
+  },
+  unlink: {
+    body: '<path d="m18.84 12.25 1.72-1.71h-.02a5.004 5.004 0 0 0-.12-7.07 5.006 5.006 0 0 0-6.95 0l-1.72 1.71"/><path d="m5.17 11.75-1.71 1.71a5.004 5.004 0 0 0 .12 7.07 5.006 5.006 0 0 0 6.95 0l1.71-1.71"/><line x1="8" x2="8" y1="2" y2="5"/><line x1="2" x2="5" y1="8" y2="8"/><line x1="16" x2="16" y1="19" y2="22"/><line x1="19" x2="22" y1="16" y2="16"/>',
     source: 'lucide',
   },
   upload: {

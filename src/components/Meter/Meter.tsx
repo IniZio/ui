@@ -11,6 +11,8 @@ type Name =
 type Text = {
   /** Shows the value as text beside the bar, in tabular numerals. */
   showValue?: boolean;
+  /** Stretches the bar to the width of its parent, with any value text at the end. By default the bar is 36px, for a table cell or a row. */
+  fill?: boolean;
 };
 
 /** A reading within a range, such as coverage. It always has a value. */
@@ -90,6 +92,7 @@ export function Meter({
   tone = 'default',
   valueText,
   showValue = false,
+  fill = false,
   label,
   className,
   ...rest
@@ -110,7 +113,7 @@ export function Meter({
     'aria-valuetext': text,
   };
   return (
-    <span className={cx(s.root, className)}>
+    <span className={cx(s.root, className)} data-fill={fill ? '' : undefined}>
       {kind === 'measure' && reading ? (
         <meter {...bar} value={reading.value} min={reading.min} max={reading.max} />
       ) : (

@@ -20,6 +20,7 @@
     line-height: var(--os-lh-label);
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
+    text-decoration: none;
     cursor: default;
     position: relative;
     transition:
@@ -179,7 +180,6 @@
     background: color-mix(in srgb, currentcolor 14%, transparent);
     box-shadow: 0 0 0 1px color-mix(in srgb, currentcolor 16%, transparent);
     color: inherit;
-    font-size: 11px;
   }
   .root[data-icon-only][data-size] {
     width: var(--os-h-control);

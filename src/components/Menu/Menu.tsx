@@ -280,9 +280,11 @@ export function MenuRadioGroup({
   );
 }
 
-export type MenuRadioItemProps = RowProps & {
+export type MenuRadioItemProps = Omit<RowProps, 'value'> & {
   /** The value the group reports when this item is selected. */
   value: string;
+  /** A muted note after the label, such as "Latest". It is separate from `value`, which the group reports, and it is part of the item's name. */
+  note?: ReactNode;
 };
 
 /** One choice in a MenuRadioGroup, with a tick at the end while it is selected. */
@@ -291,6 +293,7 @@ export function MenuRadioItem({
   icon,
   description,
   value,
+  note,
   shortcut,
   disabled,
 }: MenuRadioItemProps) {
@@ -305,6 +308,7 @@ export function MenuRadioItem({
       <Row
         icon={icon}
         description={description}
+        value={note}
         shortcut={shortcut}
         end={
           <BaseMenu.RadioItemIndicator keepMounted className={s.check}>

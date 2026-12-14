@@ -18,6 +18,7 @@
   }
   .title {
     margin: 0;
+    color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     font-weight: var(--os-weight-head);
@@ -36,6 +37,10 @@
     overflow-wrap: anywhere;
   }
   .action {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
     margin-top: 12px;
   }
 }

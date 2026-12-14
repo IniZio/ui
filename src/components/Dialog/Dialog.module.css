@@ -103,6 +103,7 @@
     outline: none;
   }
   .title {
+    color: var(--os-text);
     font-size: var(--os-text-heading);
     line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);

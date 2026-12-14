@@ -29,6 +29,15 @@
     overflow: hidden;
     color: var(--os-meter);
   }
+  .root[data-fill] {
+    display: flex;
+    width: 100%;
+  }
+  .root[data-fill] > .bar {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
   .bar[data-tone='ok'] {
     color: var(--os-ok);
   }

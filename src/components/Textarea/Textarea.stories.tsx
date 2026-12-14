@@ -11,11 +11,16 @@ const ROWS = [
 const meta = {
   title: 'Base Components/Forms/Textarea',
   component: Textarea,
-  args: { invalid: false, disabled: false, rows: 3, placeholder: 'Why this run?' },
+  args: { invalid: false, disabled: false, autoGrow: false, rows: 3, placeholder: 'Why this run?' },
   argTypes: {
     invalid: { control: 'boolean', description: 'Marks the value as wrong.' },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the textarea.' },
     rows: { control: 'number', description: 'Visible lines.' },
+    autoGrow: { control: 'boolean', description: 'Grows with its text, up to maxRows.' },
+    maxRows: {
+      control: 'number',
+      description: 'With autoGrow, the most lines to grow to (1 to 12).',
+    },
     placeholder: { description: 'Hint shown while the textarea is empty.' },
   },
 } satisfies Meta<typeof Textarea>;

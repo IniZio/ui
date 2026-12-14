@@ -32,6 +32,7 @@ const meta = {
       description: 'The value in your words, read by assistive technology.',
     },
     showValue: { control: 'boolean', description: 'Shows the value text beside the bar.' },
+    fill: { control: 'boolean', description: 'Stretches the bar to the width of its parent.' },
   },
 } satisfies Meta<typeof Meter>;
 
@@ -188,6 +189,27 @@ export const AllVariants: Story = {
       </span>
       <span className="specimen-cell specimen-selected" data-selected>
         <Meter kind="measure" value={82} label="Plain coverage" valueText="82% covered" />
+      </span>
+      <span>full width</span>
+      <span className="specimen-cell">
+        <Meter
+          kind="measure"
+          value={82}
+          label="Wide coverage"
+          valueText="82% covered"
+          showValue
+          fill
+        />
+      </span>
+      <span className="specimen-cell specimen-selected" data-selected>
+        <Meter
+          kind="measure"
+          value={82}
+          label="Wide coverage"
+          valueText="82% covered"
+          showValue
+          fill
+        />
       </span>
     </div>
   ),
