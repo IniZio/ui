@@ -60,7 +60,6 @@ const CASES = {
   ListItem: {
     props: { title: 'Run', href: '#run' },
     wrap: (el) => h(design.List, null, el),
-    control: 'a',
   },
   Page: { props: { children: 'Body' } },
   PageHead: { props: { title: 'Runs' } },
