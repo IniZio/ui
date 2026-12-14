@@ -89,6 +89,11 @@ export default {
     { name: 'TopBar end', check: 'bar', bar: '.os-top-bar-end' },
     { name: 'TopBar nav', check: 'bar', bar: '.os-top-bar-nav' },
     {
+      name: 'TopBar edge pane start',
+      check: 'bar',
+      bar: '.os-top-bar[data-edge="always"] .os-top-bar-start',
+    },
+    {
       name: 'TopBar bar',
       check: 'bar',
       bar: '.os-top-bar-inner',
