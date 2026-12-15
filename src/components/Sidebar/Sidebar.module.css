@@ -12,6 +12,9 @@
     padding: var(--os-pad-side);
     background: var(--os-bg);
     color: var(--os-text);
+    /* A level steps in by 12px, not the glyph and the gap, so a deep tree keeps room for its labels in
+       220px. A Tree inside reads the same step. */
+    --os-nest-step: var(--os-space-3);
   }
   .root[data-rail] {
     width: 56px;
@@ -288,11 +291,11 @@
   /* A row steps its content in by level and keeps the full width. The step is the glyph and the gap; a list
      with a branch keeps the chevron's column on every row, and a nested list always does. Six levels. */
   .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 1 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 1 * var(--os-nest-step));
   }
   .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 1 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 1 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   /* The person: avatar, name and trailing icon buttons. The foot pads 6px at the sides, so the row takes it back at the end edge. */
@@ -382,6 +385,9 @@
     margin-inline-end: 0;
   }
   @media (pointer: coarse) {
+    .root {
+      --os-nest-step: var(--os-space-4);
+    }
     .link,
     .toggle {
       position: relative;
@@ -427,11 +433,11 @@
       padding-inline-start: calc(6px + 18px);
     }
     .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 1 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 1 * var(--os-nest-step));
     }
     .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 1 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 1 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
     .link > svg {
@@ -546,84 +552,84 @@
 
   /* Deeper levels come last, as they outrank the rail's rules, which hide a nested list. */
   .nest .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 2 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 2 * var(--os-nest-step));
   }
   .nest .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 2 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 2 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   .nest .nest .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 3 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 3 * var(--os-nest-step));
   }
   .nest .nest .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 3 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 3 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   .nest .nest .nest .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 4 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 4 * var(--os-nest-step));
   }
   .nest .nest .nest .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 4 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 4 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   .nest .nest .nest .nest .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 5 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 5 * var(--os-nest-step));
   }
   .nest .nest .nest .nest .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 5 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 5 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   .nest .nest .nest .nest .nest .nest > li > .link {
-    padding-inline-start: calc(6px + var(--os-glyph) + 6 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + var(--os-glyph) + 6 * var(--os-nest-step));
   }
   .nest .nest .nest .nest .nest .nest > .branch > .disclosure {
     inset-inline-start: calc(
-      6px + 6 * (var(--os-glyph) + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+      6px + 6 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
   @media (pointer: coarse) {
     .nest .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 2 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 2 * var(--os-nest-step));
     }
     .nest .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 2 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 2 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
     .nest .nest .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 3 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 3 * var(--os-nest-step));
     }
     .nest .nest .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 3 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 3 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
     .nest .nest .nest .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 4 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 4 * var(--os-nest-step));
     }
     .nest .nest .nest .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 4 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 4 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
     .nest .nest .nest .nest .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 5 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 5 * var(--os-nest-step));
     }
     .nest .nest .nest .nest .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 5 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 5 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
     .nest .nest .nest .nest .nest .nest > li > .link {
-      padding-inline-start: calc(6px + 18px + 6 * (18px + 8px));
+      padding-inline-start: calc(6px + 18px + 6 * var(--os-nest-step));
     }
     .nest .nest .nest .nest .nest .nest > .branch > .disclosure {
       inset-inline-start: calc(
-        6px + 6 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
+        6px + 6 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
   }

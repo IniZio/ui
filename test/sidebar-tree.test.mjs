@@ -133,7 +133,7 @@ test('Tab goes from a link to its chevron, and Enter and Space fold it', async (
   assert.equal(await toggle('Atlas').getAttribute('aria-expanded'), 'false');
 });
 
-test('each level indents so a child glyph sits under its parent label', async () => {
+test('each level steps in by 12px and keeps the chevron and glyph columns in line', async () => {
   await toggle('Atlas').click();
   await toggle('Atlas docs').click();
   const at = (name) =>
@@ -144,12 +144,17 @@ test('each level indents so a child glyph sits under its parent label', async ()
         text: [...a.querySelectorAll('span')]
           .find((s) => s.textContent === a.textContent.trim())
           .getBoundingClientRect().left,
+        chevron: a.parentElement.querySelector(':scope > button')?.getBoundingClientRect().left,
       }));
   const atlas = await at('Atlas');
   const docs = await at('Atlas docs');
+  assert.equal(docs.glyph - atlas.glyph, 12);
+  assert.equal(docs.text - atlas.text, 12);
+  assert.equal(docs.chevron - atlas.chevron, 12);
   const drafts = await at('Atlas drafts');
-  assert.equal(Math.round(docs.glyph), Math.round(atlas.text));
-  assert.equal(Math.round(drafts.glyph), Math.round(docs.text));
+  assert.equal(drafts.glyph - docs.glyph, 12);
+  assert.equal(drafts.chevron, undefined, 'a leaf has no chevron');
+  assert.equal(drafts.text - docs.text, 12);
   await toggle('Atlas').click();
 });
 
