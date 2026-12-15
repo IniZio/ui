@@ -3,6 +3,7 @@ export {
   AppShellToggle,
   useAppShell,
   useDrawerOpen,
+  useShellNav,
   type AppShellNav,
   type AppShellProps,
   type AppShellToggleProps,
