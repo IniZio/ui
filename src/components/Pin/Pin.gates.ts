@@ -77,6 +77,12 @@ export default {
       color: 'warn',
       edge: 'warn',
     },
+    {
+      name: 'Pin inline page-gone',
+      selector: '.os-pin[data-placement="inline"][data-pin="page-gone"]',
+      color: 'warn',
+      edge: 'warn',
+    },
   ],
   align: [
     {

@@ -44,43 +44,67 @@
     width: 12px;
     height: 12px;
   }
-  .root[data-placement='overlay']:hover {
+  /* A highlighted pin is lit the way the pointer lights it, so a hovered thread row can point at it. */
+  .root[data-placement='overlay']:is(:hover, [data-highlighted]) {
     background: oklch(from var(--os-on-accent) 0.32 0 0);
     transition-duration: 0s;
   }
   .root[data-placement='overlay']:active {
     background: oklch(from var(--os-on-accent) 0.27 0 0);
   }
-  /* The thread in view and a new comment take the accent halo. */
+  /* The thread in view and a new comment take the accent halo, a band of accent held between two light
+     rings, so it stands clear of the pin on a white page and of the page on a black one. */
   .root[data-pin='selected'],
   .root[data-pin='draft'] {
     box-shadow:
-      0 0 0 1.5px var(--os-on-accent),
-      0 0 0 3.5px var(--os-accent-fill),
+      0 0 0 2px var(--os-on-accent),
+      0 0 0 4px var(--os-accent-fill),
+      0 0 0 5.5px var(--os-on-accent),
       0 2px 6px -1px oklch(from var(--os-on-accent) 0 0 0 / 0.32);
   }
   .root[data-pin='resolved'],
   .root[data-pin='outdated'],
+  .root[data-pin='page-gone'],
   .root[data-pin='hollow'] {
     background: var(--os-on-accent);
     color: oklch(from var(--os-on-accent) 0.5 0 0);
   }
-  .root[data-pin='outdated'] {
+  .root:is([data-pin='outdated'], [data-pin='page-gone']) {
     color: oklch(from var(--os-warn) 0.55 c h);
   }
   .root[data-placement='overlay']:is(
       [data-pin='resolved'],
       [data-pin='outdated'],
+      [data-pin='page-gone'],
       [data-pin='hollow']
-    ):hover {
+    ):is(:hover, [data-highlighted]) {
     background: oklch(from var(--os-on-accent) 0.95 0 0);
   }
   .root[data-placement='overlay']:is(
       [data-pin='resolved'],
       [data-pin='outdated'],
+      [data-pin='page-gone'],
       [data-pin='hollow']
     ):active {
     background: oklch(from var(--os-on-accent) 0.91 0 0);
+  }
+  /* A stack marker carries a second pin behind it, up and to the right, so many threads never read as
+     one. The copy is cut away around the front pin's ring and takes no clicks, so the hit area stays put. */
+  .root[data-stack]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 1.5px solid var(--os-on-accent);
+    border-radius: inherit;
+    background: oklch(from var(--os-on-accent) 0.205 0 0);
+    translate: 5px -5px;
+    pointer-events: none;
+    mask-image: radial-gradient(
+      circle at calc(50% - 5px) calc(50% + 5px),
+      transparent calc(var(--os-size-avatar-md) / 2 + 1.5px),
+      var(--os-on-accent) calc(var(--os-size-avatar-md) / 2 + 2px)
+    );
   }
   @media (pointer: coarse) {
     .root::before {
@@ -112,6 +136,23 @@
   .root[data-placement='inline']::before {
     content: none;
   }
+  .root[data-placement='inline'][data-stack] {
+    position: relative;
+  }
+  .root[data-placement='inline'][data-stack]::after {
+    border: 1px solid var(--os-line-strong);
+    background: var(--os-avatar);
+    translate: 4px -4px;
+    mask-image: radial-gradient(
+      circle at calc(50% - 4px) calc(50% + 4px),
+      transparent calc(var(--os-size-avatar-sm) / 2 + 1.5px),
+      var(--os-on-accent) calc(var(--os-size-avatar-sm) / 2 + 2px)
+    );
+  }
+  .root[data-placement='inline']:is(:hover, [data-highlighted]) {
+    outline: 1.5px solid var(--os-line-strong);
+    outline-offset: 1.5px;
+  }
   .root[data-placement='inline']:is([data-pin='selected'], [data-pin='draft']) {
     background: var(--os-ink);
     color: var(--os-on-ink);
@@ -121,7 +162,7 @@
     box-shadow: inset 0 0 0 1px var(--os-line-strong);
     color: var(--os-muted);
   }
-  .root[data-placement='inline'][data-pin='outdated'] {
+  .root[data-placement='inline']:is([data-pin='outdated'], [data-pin='page-gone']) {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--os-warn);
     color: var(--os-warn);

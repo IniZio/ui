@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Pin, type PinState } from './Pin';
 
-const STATES: readonly PinState[] = ['open', 'selected', 'draft', 'resolved', 'outdated', 'hollow'];
+const STATES: readonly PinState[] = [
+  'open',
+  'selected',
+  'draft',
+  'resolved',
+  'outdated',
+  'page-gone',
+  'hollow',
+];
 const GROUNDS = ['light', 'dark', 'photo'] as const;
 const FORCED = ['hover', 'pressed', 'focus'] as const;
 
@@ -16,6 +24,7 @@ const meta = {
     count: { control: 'number', description: 'A stack marker for this many threads.' },
     label: { control: 'text', description: 'The accessible name.' },
     placement: { control: 'inline-radio', options: ['overlay', 'inline'] },
+    highlighted: { control: 'boolean', description: 'Lit as if under the pointer.' },
   },
 } satisfies Meta<typeof Pin>;
 
@@ -25,7 +34,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every state as an overlay over a light, a dark and a photo-like ground, with a stack, a pin with no number and the forced states, then every state inline. */
+/** Every state as an overlay over a light, a dark and a photo-like ground, with a stack, a pin with no number, the forced states and a highlighted pin, then every state inline. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-pins">
@@ -40,6 +49,7 @@ export const AllVariants: Story = {
           {FORCED.map((forced) => (
             <Pin key={forced} state="open" number={8} label="Thread 8" data-state={forced} />
           ))}
+          <Pin state="open" number={8} label="Thread 8, highlighted" highlighted />
         </div>,
       ])}
       <span>inline</span>
@@ -55,6 +65,8 @@ export const AllVariants: Story = {
         ))}
         <Pin state="open" number={42} label="Thread 42" placement="inline" />
         <Pin state="open" label="Thread" placement="inline" />
+        <Pin state="open" count={4} label="4 threads" placement="inline" />
+        <Pin state="open" number={8} label="Thread 8, highlighted" placement="inline" highlighted />
       </div>
     </div>
   ),
