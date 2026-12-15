@@ -4,10 +4,11 @@ import { Icon } from '../Icon/Icon';
 import type { GlyphName } from '../../icons/glyphs';
 import s from './Pin.module.css';
 
-export type PinState = 'open' | 'selected' | 'draft' | 'resolved' | 'outdated' | 'hollow';
+export type PinState =
+  'open' | 'selected' | 'draft' | 'resolved' | 'outdated' | 'page-gone' | 'hollow';
 
 type PinOwnProps = {
-  /** open is a placed thread. selected is the thread in view. draft is a new comment being written. resolved is closed. outdated lost its anchor. hollow is not yet placed. */
+  /** open is a placed thread. selected is the thread in view. draft is a new comment being written. resolved is closed. outdated lost its anchor. page-gone is on a page that no longer exists. hollow is not yet placed. */
   state: PinState;
   /** The thread's number. 1 to 99 shows as digits, anything else as the message glyph. */
   number?: number;
@@ -31,6 +32,7 @@ const STATE_GLYPH: Partial<Record<PinState, GlyphName>> = {
   draft: 'plus',
   resolved: 'tick',
   outdated: 'unlink',
+  'page-gone': 'file-x',
 };
 
 function content(state: PinState, number?: number, count?: number): ReactNode {

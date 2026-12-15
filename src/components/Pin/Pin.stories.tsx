@@ -2,7 +2,15 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
 import { Pin, type PinState } from './Pin';
 
-const STATES: readonly PinState[] = ['open', 'selected', 'draft', 'resolved', 'outdated', 'hollow'];
+const STATES: readonly PinState[] = [
+  'open',
+  'selected',
+  'draft',
+  'resolved',
+  'outdated',
+  'page-gone',
+  'hollow',
+];
 const GROUNDS = ['light', 'dark', 'photo'] as const;
 const FORCED = ['hover', 'pressed', 'focus'] as const;
 

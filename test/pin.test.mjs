@@ -79,6 +79,15 @@ test('highlighted reaches the markup in both placements, and is off by default',
   }
 });
 
+test('page-gone shows the file-x glyph instead of the number', () => {
+  for (const placement of ['overlay', 'inline']) {
+    const out = html({ state: 'page-gone', number: 7, placement });
+    assert.equal(glyphOf(out), 'file-x', placement);
+    assert.equal(textOf(out), '', placement);
+    assert.match(out, /data-pin="page-gone"/);
+  }
+});
+
 test('the state and placement reach the markup the stylesheet keys on', () => {
   const out = html({ state: 'outdated', placement: 'inline' });
   assert.match(out, /data-pin="outdated"/);
@@ -236,5 +245,15 @@ test('the selected ring stands out from its neighbours on a black and on a white
     );
     assert.ok(inside >= 3, ground + ' inside ' + inside);
     assert.ok(outside >= 3, ground + ' outside ' + outside);
+  }
+});
+
+test('page-gone takes the outdated tone in both placements', async () => {
+  for (const placement of ['overlay', 'inline']) {
+    await load([
+      { state: 'outdated', placement },
+      { state: 'page-gone', placement },
+    ]);
+    assert.deepEqual(await lookOf('p1'), await lookOf('p0'), placement);
   }
 });

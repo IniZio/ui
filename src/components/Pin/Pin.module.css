@@ -64,16 +64,18 @@
   }
   .root[data-pin='resolved'],
   .root[data-pin='outdated'],
+  .root[data-pin='page-gone'],
   .root[data-pin='hollow'] {
     background: var(--os-on-accent);
     color: oklch(from var(--os-on-accent) 0.5 0 0);
   }
-  .root[data-pin='outdated'] {
+  .root:is([data-pin='outdated'], [data-pin='page-gone']) {
     color: oklch(from var(--os-warn) 0.55 c h);
   }
   .root[data-placement='overlay']:is(
       [data-pin='resolved'],
       [data-pin='outdated'],
+      [data-pin='page-gone'],
       [data-pin='hollow']
     ):is(:hover, [data-highlighted]) {
     background: oklch(from var(--os-on-accent) 0.95 0 0);
@@ -81,6 +83,7 @@
   .root[data-placement='overlay']:is(
       [data-pin='resolved'],
       [data-pin='outdated'],
+      [data-pin='page-gone'],
       [data-pin='hollow']
     ):active {
     background: oklch(from var(--os-on-accent) 0.91 0 0);
@@ -159,7 +162,7 @@
     box-shadow: inset 0 0 0 1px var(--os-line-strong);
     color: var(--os-muted);
   }
-  .root[data-placement='inline'][data-pin='outdated'] {
+  .root[data-placement='inline']:is([data-pin='outdated'], [data-pin='page-gone']) {
     background: transparent;
     box-shadow: inset 0 0 0 1px var(--os-warn);
     color: var(--os-warn);
