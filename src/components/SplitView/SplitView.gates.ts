@@ -36,7 +36,7 @@ export default {
     },
     {
       name: 'SplitView hairline between the column and the pane',
-      selector: '.os-split-view:not([data-resizable])',
+      selector: '.os-split-view:not([data-resizable]):not(:has(.os-stage))',
       pseudo: '::before',
       width: 1,
       at: ['desktop', 'tablet'],
@@ -145,5 +145,6 @@ export default {
     '.os-split-view-body',
     '.os-split-view-side',
     '.os-split-view-block',
+    '.os-stage-sheet',
   ],
 } satisfies ComponentGates;

@@ -2,6 +2,7 @@
   /* The stage is a fill one step under the well, and it holds raised sheets. A page stage centres a document
      page; a fill stage frames its sheets 8px in, side by side, and each stretches its one child. */
   .root {
+    box-sizing: border-box;
     min-height: 100%;
     background: var(--os-stage);
   }
@@ -22,6 +23,7 @@
     padding: var(--os-space-2);
   }
   .sheet {
+    box-sizing: border-box;
     border-radius: var(--os-radius-sheet);
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
