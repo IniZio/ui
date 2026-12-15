@@ -1,6 +1,6 @@
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -169,7 +169,7 @@ function SidePane({
   handle: PaneHandle | undefined;
   children: ReactNode;
 }) {
-  const laidOut = useLaidOutWidth(handle !== undefined);
+  const laidOut = useLaidOutWidth(handle !== undefined && handle.width === null);
   const sideId = useId();
   return (
     <>
@@ -216,16 +216,16 @@ function CollapsedPane({ label, children }: { label: string; children: ReactNode
   );
 }
 
-/** The width the side pane is laid out at, read back from the page, for the handle's value while the view uses the layout's own width. */
+/** The width the side pane is laid out at, read back from the page, for the handle's value while the view uses the layout's own width. It is read in the commit that hands the pane back to the layout, so the handle never names the width it had before. */
 function useLaidOutWidth(watch: boolean) {
   const ref = useRef<HTMLElement>(null);
   const [width, setWidth] = useState(260);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!watch || !el) return;
-    const observer = new ResizeObserver(() =>
-      setWidth(Math.round(el.getBoundingClientRect().width)),
-    );
+    const measure = () => setWidth(Math.round(el.getBoundingClientRect().width));
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
   }, [watch]);
