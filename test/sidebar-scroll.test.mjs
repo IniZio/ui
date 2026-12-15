@@ -169,14 +169,13 @@ const seams = (page, scroll) =>
       box.scrollTop = box.scrollHeight;
     }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const clear = (c) => c === 'transparent' || /rgba\(.*, 0\)$/.test(c);
     const headings = [...box.querySelectorAll('p, button')].filter((el) =>
       ['Projects'].includes(el.textContent),
     );
     return {
       overflows: box.scrollHeight > box.clientHeight + 1,
       atTop: box.scrollTop === 0,
-      bottomLine: !clear(getComputedStyle(box, '::after').backgroundColor),
+      bottomLine: /(oklch|rgb)/.test(getComputedStyle(box, '::after').boxShadow),
       fades: headings.filter((h) => {
         const after = getComputedStyle(h, '::after');
         return after.content !== 'none' && after.backgroundImage !== 'none';
