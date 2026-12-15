@@ -58,7 +58,7 @@ const holdsCurrent = (link: SidebarLink): boolean =>
 type GroupBase = {
   /** Links in the group, in order. */
   links: SidebarLink[];
-  /** "top" holds the group still under the head while the other groups scroll, as Search, Inbox and Recent do. "bottom" sits it at the end of the scrolling groups, under the free space, as a settings link does. */
+  /** Holds the group still while the other groups scroll: "top" under the head, as Search, Inbox and Recent do, and "bottom" over the foot, under the free space, as a settings link or Trash does. */
   pinned?: 'top' | 'bottom';
 };
 
@@ -251,7 +251,8 @@ export function Sidebar({
   // In an AppShell at 1024px and wider, a closed navigation folds the sidebar to the rail.
   const folded = rail ?? Boolean(nav && !nav.drawer && !nav.navOpen);
   const shown = rail ?? (folded || (tablet && !(nav?.drawer && nav.navOpen)));
-  const pinned = groups.filter((group) => group.pinned === 'top');
+  const top = groups.filter((group) => group.pinned === 'top');
+  const bottom = groups.filter((group) => group.pinned === 'bottom');
   const section = (group: SidebarGroup) => (
     <Section key={group.label ?? groups.indexOf(group)} group={group} rail={shown} />
   );
@@ -264,10 +265,9 @@ export function Sidebar({
       data-full={rail === false ? '' : undefined}
     >
       {head ? <div className={s.head}>{head}</div> : null}
-      {pinned.length > 0 ? <div className={s.pinned}>{pinned.map(section)}</div> : null}
-      <div className={s.groups}>
-        {groups.filter((group) => group.pinned !== 'top').map(section)}
-      </div>
+      {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}
+      <div className={s.groups}>{groups.filter((group) => !group.pinned).map(section)}</div>
+      {bottom.length > 0 ? <div className={s.pinned}>{bottom.map(section)}</div> : null}
       {foot ? <div className={s.foot}>{foot}</div> : null}
     </nav>
   );
