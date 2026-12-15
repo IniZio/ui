@@ -16,6 +16,18 @@ const toggleOf = (shell: Element) => {
 /** Controls that open the navigation, and state whether it is open when they carry aria-expanded. */
 const OPENERS = '[data-nav-open]';
 
+/** The item the person is on: one marked current, or a tree's selected row, which is its tab stop. */
+const CURRENT =
+  '[aria-current]:not([aria-current="false"]), [role="treeitem"][aria-selected="true"]';
+
+/** Focuses the current item in the opened navigation, scrolled into view, or else its first item. */
+function focusCurrent(side: HTMLElement) {
+  const current = [...side.querySelectorAll<HTMLElement>(CURRENT)].find((el) =>
+    el.checkVisibility(),
+  );
+  (current ?? tabbables(side)[0])?.focus();
+}
+
 /** Opens or closes the drawer. The top bar and the pane are inert while it is open. */
 function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   shell.toggleAttribute('data-instant', instant);
@@ -27,9 +39,7 @@ function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   toggleOf(shell)?.setAttribute('aria-expanded', String(open));
   stateOpeners(shell, open);
   const side = sideOf(shell);
-  if (open && side) {
-    (side.querySelector<HTMLElement>('[aria-current="page"]') ?? tabbables(side)[0])?.focus();
-  }
+  if (open && side) focusCurrent(side);
 }
 
 function stateOpeners(shell: HTMLElement, open: boolean) {
