@@ -103,9 +103,9 @@ test('the glyphs of the rows beside a branch line up with the branch glyph', asy
   assert.ok(Math.abs(at.runs.glyph.left - at.artifacts.glyph.left) <= 0.5);
 });
 
-test('a nested row is as wide as a top level row, and its glyph sits under the parent label', async () => {
+test('a nested row is as wide as a top level row, and its glyph steps 12px in from the parent glyph', async () => {
   const at = await edges();
   assert.ok(Math.abs(at.builds.row.left - at.artifacts.row.left) <= 0.5, 'same left edge');
   assert.ok(Math.abs(at.builds.row.width - at.artifacts.row.width) <= 0.5, 'same width');
-  assert.ok(Math.abs(at.builds.glyph.left - at.artifacts.text.left) <= 0.5, 'glyph under label');
+  assert.ok(Math.abs(at.builds.glyph.left - at.artifacts.glyph.left - 12) <= 0.5, 'one 12px step');
 });
