@@ -15,6 +15,8 @@ type PinOwnProps = {
   count?: number;
   /** The accessible name, such as "Thread 3". */
   label: string;
+  /** Lights the pin as if under the pointer, such as while its thread row is hovered. */
+  highlighted?: boolean;
 };
 
 export type PinProps =
@@ -42,13 +44,23 @@ function content(state: PinState, number?: number, count?: number): ReactNode {
 
 /** A numbered comment marker: a button over content the product does not control, or a mark at the start of a thread row. */
 export function Pin(props: PinProps) {
-  const { state, number, count, label, className, placement = 'overlay', ...rest } = props;
+  const {
+    state,
+    number,
+    count,
+    label,
+    highlighted,
+    className,
+    placement = 'overlay',
+    ...rest
+  } = props;
   const shared = {
     className: cx(s.root, className),
     'aria-label': label,
     'data-pin': state,
     'data-placement': placement,
     'data-stack': count === undefined ? undefined : '',
+    'data-highlighted': highlighted ? '' : undefined,
   };
   if (placement === 'inline') {
     return (

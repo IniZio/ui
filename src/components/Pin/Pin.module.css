@@ -44,7 +44,8 @@
     width: 12px;
     height: 12px;
   }
-  .root[data-placement='overlay']:hover {
+  /* A highlighted pin is lit the way the pointer lights it, so a hovered thread row can point at it. */
+  .root[data-placement='overlay']:is(:hover, [data-highlighted]) {
     background: oklch(from var(--os-on-accent) 0.32 0 0);
     transition-duration: 0s;
   }
@@ -72,7 +73,7 @@
       [data-pin='resolved'],
       [data-pin='outdated'],
       [data-pin='hollow']
-    ):hover {
+    ):is(:hover, [data-highlighted]) {
     background: oklch(from var(--os-on-accent) 0.95 0 0);
   }
   .root[data-placement='overlay']:is(
@@ -111,6 +112,10 @@
   }
   .root[data-placement='inline']::before {
     content: none;
+  }
+  .root[data-placement='inline']:is(:hover, [data-highlighted]) {
+    outline: 1.5px solid var(--os-line-strong);
+    outline-offset: 1.5px;
   }
   .root[data-placement='inline']:is([data-pin='selected'], [data-pin='draft']) {
     background: var(--os-ink);

@@ -1,8 +1,12 @@
+import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Pin } from '@iniz/ui';
+import { withStyles } from './support/styled-html.mjs';
 
 const html = (props) =>
   renderToStaticMarkup(h(Pin, { state: 'open', label: 'Thread 3', ...props }));
@@ -67,9 +71,81 @@ test('a count makes a stack marker that shows the count', () => {
   assert.equal(textOf(html({ count: 140, label: '140 threads' })), '99+');
 });
 
+test('highlighted reaches the markup in both placements, and is off by default', () => {
+  for (const placement of ['overlay', 'inline']) {
+    assert.match(html({ placement, highlighted: true }), /data-highlighted=""/);
+    assert.doesNotMatch(html({ placement }), /data-highlighted/);
+  }
+});
+
 test('the state and placement reach the markup the stylesheet keys on', () => {
   const out = html({ state: 'outdated', placement: 'inline' });
   assert.match(out, /data-pin="outdated"/);
   assert.match(out, /data-placement="inline"/);
   assert.match(html({}), /data-placement="overlay"/);
+});
+
+// What follows reads the pins as Chrome paints them, with the built stylesheet.
+
+const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
+
+let browser;
+let page;
+before(async () => {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  page = await browser.newPage({ viewport: { width: 800, height: 400 } });
+});
+after(() => browser?.close());
+
+const load = (pins, ground = '#fff') =>
+  page.setContent(
+    withStyles(
+      `<html data-scheme="light"><body style="margin:0;padding:40px;display:flex;gap:40px;background:${ground}">${pins
+        .map((props, i) =>
+          renderToStaticMarkup(h(Pin, { state: 'open', label: 'Pin ' + i, id: 'p' + i, ...props })),
+        )
+        .join('')}</body></html>`,
+      css,
+    ),
+  );
+
+const LOOK = [
+  'backgroundColor',
+  'color',
+  'boxShadow',
+  'outlineStyle',
+  'outlineColor',
+  'outlineWidth',
+  'outlineOffset',
+];
+const lookOf = (id) =>
+  page.evaluate(
+    ([id, keys]) => {
+      const s = globalThis.getComputedStyle(globalThis.document.getElementById(id));
+      return Object.fromEntries(keys.map((k) => [k, s[k]]));
+    },
+    [id, LOOK],
+  );
+
+test('a highlighted pin looks exactly like the same pin under the pointer, in both placements', async () => {
+  for (const placement of ['overlay', 'inline']) {
+    for (const state of ['open', 'selected', 'resolved', 'outdated']) {
+      await load([
+        { state, number: 3, placement },
+        { state, number: 3, placement, highlighted: true },
+        { state, number: 3, placement },
+      ]);
+      const rest = await lookOf('p0');
+      const lit = await lookOf('p1');
+      await page.hover('#p2');
+      const hovered = await lookOf('p2');
+      await page.mouse.move(0, 0);
+      assert.deepEqual(lit, hovered, placement + ' ' + state);
+      assert.notDeepEqual(
+        lit,
+        rest,
+        placement + ' ' + state + ' highlighted should differ from rest',
+      );
+    }
+  }
 });
