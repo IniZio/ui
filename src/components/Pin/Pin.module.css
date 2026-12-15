@@ -1,0 +1,129 @@
+@layer os.components {
+  /* An overlay pin sits over content the product does not control, such as a page, a picture or a
+     build. Its fill and halo are fixed values that do not flip with the theme, so it reads the same on
+     white, black and photos: a light ring, then a dark edge, then a drop. */
+  .root {
+    position: relative;
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--os-size-avatar-md);
+    height: var(--os-size-avatar-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-full);
+    border-end-start-radius: var(--os-radius-mark);
+    background: oklch(from var(--os-on-accent) 0.205 0 0);
+    box-shadow:
+      0 0 0 1.5px var(--os-on-accent),
+      0 0 0 2.5px oklch(from var(--os-on-accent) 0.205 0 0 / 0.46),
+      0 2px 6px -1px oklch(from var(--os-on-accent) 0 0 0 / 0.32);
+    color: var(--os-on-accent);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-small);
+    line-height: 1;
+    font-weight: var(--os-weight-strong);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: default;
+    user-select: none;
+    outline-offset: 4px;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .number {
+    display: block;
+  }
+  .root > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .root > svg[data-glyph='message-square'] {
+    width: 12px;
+    height: 12px;
+  }
+  .root[data-placement='overlay']:hover {
+    background: oklch(from var(--os-on-accent) 0.32 0 0);
+    transition-duration: 0s;
+  }
+  .root[data-placement='overlay']:active {
+    background: oklch(from var(--os-on-accent) 0.27 0 0);
+  }
+  /* The thread in view and a new comment take the accent halo. */
+  .root[data-pin='selected'],
+  .root[data-pin='draft'] {
+    box-shadow:
+      0 0 0 1.5px var(--os-on-accent),
+      0 0 0 3.5px var(--os-accent-fill),
+      0 2px 6px -1px oklch(from var(--os-on-accent) 0 0 0 / 0.32);
+  }
+  .root[data-pin='resolved'],
+  .root[data-pin='outdated'],
+  .root[data-pin='hollow'] {
+    background: var(--os-on-accent);
+    color: oklch(from var(--os-on-accent) 0.5 0 0);
+  }
+  .root[data-pin='outdated'] {
+    color: oklch(from var(--os-warn) 0.55 c h);
+  }
+  .root[data-placement='overlay']:is(
+      [data-pin='resolved'],
+      [data-pin='outdated'],
+      [data-pin='hollow']
+    ):hover {
+    background: oklch(from var(--os-on-accent) 0.95 0 0);
+  }
+  .root[data-placement='overlay']:is(
+      [data-pin='resolved'],
+      [data-pin='outdated'],
+      [data-pin='hollow']
+    ):active {
+    background: oklch(from var(--os-on-accent) 0.91 0 0);
+  }
+  @media (pointer: coarse) {
+    .root::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* An inline pin leads a thread row, the size of a small avatar, in the theme's own colours. */
+  .root[data-placement='inline'] {
+    position: static;
+    width: var(--os-size-avatar-sm);
+    height: var(--os-size-avatar-sm);
+    border-radius: var(--os-radius-full);
+    background: var(--os-avatar);
+    box-shadow: none;
+    color: var(--os-text);
+    transition: none;
+  }
+  .root[data-placement='inline'] > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .root[data-placement='inline']::before {
+    content: none;
+  }
+  .root[data-placement='inline']:is([data-pin='selected'], [data-pin='draft']) {
+    background: var(--os-ink);
+    color: var(--os-on-ink);
+  }
+  .root[data-placement='inline']:is([data-pin='resolved'], [data-pin='hollow']) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--os-line-strong);
+    color: var(--os-muted);
+  }
+  .root[data-placement='inline'][data-pin='outdated'] {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--os-warn);
+    color: var(--os-warn);
+  }
+}

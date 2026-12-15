@@ -31,6 +31,7 @@ export * from './components/PageActions';
 export * from './components/PageHead';
 export * from './components/Pager';
 export * from './components/Panel';
+export * from './components/Pin';
 export * from './components/Popover';
 export * from './components/Priority';
 export * from './components/ProgressRing';
