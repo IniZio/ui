@@ -6,10 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './support/react-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
-/* global document, getComputedStyle -- read inside page.evaluate */
+/* global document, getComputedStyle, innerHeight -- read inside page.evaluate */
 
-// The head, the foot and a group pinned to the top never scroll: only the other groups do, in one
-// scroll container. Scrolling a deep row into view leaves Search, the pinned links and the person
+// The head, the foot and the groups pinned to the top and the bottom never scroll: only the other
+// groups do, in one scroll container. Scrolling a deep row into view leaves Search, the pinned links and the person
 // where they were, and the heading of the group being scrolled stays in sight over its rows. In the
 // full sidebar, the rail and the drawer alike, in React and in plain HTML.
 
@@ -37,6 +37,7 @@ const sidebar = h(Sidebar, {
       ...deep(1),
     ] },
     { links: Array.from({ length: 24 }, (_, i) => ({ label: 'Run ' + i, href: '#r' + i, icon: 'play' })) },
+    { pinned: 'bottom', links: [{ label: 'Trash', href: '#trash', icon: 'trash' }] },
   ],
 });
 createRoot(document.getElementById('root')).render(
@@ -89,6 +90,9 @@ const HTML =
   range(24, (i) => link('Run ' + i, '#r' + i, 'play')) +
   '</ul></div>' +
   '</div>' +
+  '<div class="os-sidebar-pinned"><div class="os-sidebar-group" data-pinned="bottom"><ul class="os-sidebar-list">' +
+  link('Trash', '#trash', 'trash') +
+  '</ul></div></div>' +
   '<div class="os-sidebar-foot"><div class="os-sidebar-person"><span class="os-sidebar-person-name">Sam Kade</span></div></div>' +
   '</nav></div>' +
   '<main class="os-app-shell-main"><button type="button" aria-label="Toggle sidebar" aria-controls="side">Menu</button><p>The page.</p></main>' +
@@ -134,6 +138,20 @@ const fixed = (page) =>
       inbox: top(named('Inbox')),
       recent: top(named('Recent')),
       person: top(named('Sam Kade')),
+      trash: top(named('Trash')),
+    };
+  });
+
+/** Whether the bottom group shows inside the nav's box in the viewport, outside the scrolling groups. */
+const bottomGroup = (page) =>
+  page.evaluate(() => {
+    const nav = document.querySelector('nav.os-sidebar');
+    const row = [...nav.querySelectorAll('a')].find((a) => a.textContent === 'Trash');
+    const r = row.getBoundingClientRect();
+    const n = nav.getBoundingClientRect();
+    return {
+      shown: r.top >= Math.max(n.top, 0) - 1 && r.bottom <= Math.min(n.bottom, innerHeight) + 1,
+      scrolls: Boolean(row.closest('.os-sidebar-groups')),
     };
   });
 
@@ -179,6 +197,11 @@ for (const [kind, load] of Object.entries(loaders)) {
           }
           const before = await fixed(page);
           assert.equal(await scrolledBoxes(page), 0);
+          assert.deepEqual(
+            await bottomGroup(page),
+            { shown: true, scrolls: false },
+            'the bottom group shows at the foot, outside the scrolling groups',
+          );
           const shown = await reveal(page, row);
           assert.ok(shown.inside, 'the row shows inside its scroll box');
           assert.deepEqual(
@@ -187,6 +210,11 @@ for (const [kind, load] of Object.entries(loaders)) {
             'head, pinned links and foot keep their place',
           );
           assert.equal(await scrolledBoxes(page), 1, 'one box scrolled');
+          assert.deepEqual(
+            await bottomGroup(page),
+            { shown: true, scrolls: false },
+            'the bottom group still shows after the scroll',
+          );
         } finally {
           await page.close();
         }
