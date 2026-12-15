@@ -7,6 +7,7 @@
     flex-direction: column;
     gap: 8px;
     width: var(--os-w-sidebar);
+    height: 100%;
     min-height: 100%;
     padding: var(--os-pad-side);
     background: var(--os-bg);
@@ -23,11 +24,41 @@
     height: var(--os-h-control);
     padding-inline-end: 5px;
   }
+  /* The head, a group pinned to the top and the foot stay put; the other groups scroll between them in
+     one box. The box reaches into the side padding, so a focus ring or the current link's shadow is
+     not cut at its edge. A hairline under the still part shows once the groups have scrolled, as the
+     pane header's does, and a group's heading stays in sight over its rows. A focused row scrolls clear
+     of that heading. */
+  .pinned {
+    display: grid;
+  }
   .groups {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
     min-height: 0;
+    margin: -2px calc(var(--os-pad-side) * -1);
+    padding: 2px var(--os-pad-side);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    container-type: scroll-state;
+    scroll-padding-top: var(--os-h-nav);
+    scrollbar-width: thin;
+  }
+  .groups::before {
+    content: '';
+    position: sticky;
+    top: -2px;
+    z-index: 2;
+    flex: none;
+    height: var(--os-hair);
+    margin-bottom: calc(var(--os-hair) * -1);
+    pointer-events: none;
+  }
+  @container scroll-state(scrollable: top) {
+    .groups::before {
+      background-color: var(--os-line);
+    }
   }
   .group:not(:first-child) {
     margin-top: var(--os-gap-section);
@@ -35,7 +66,7 @@
   .group:not(:has(> .label, > .toggle)) + .group {
     margin-top: 12px;
   }
-  .group[data-pinned] {
+  .group[data-pinned]:not([data-pinned='top']) {
     margin-top: auto;
   }
   .foot {
@@ -343,6 +374,9 @@
   .root[data-rail] .foot {
     padding-inline: 0;
   }
+  .root[data-rail] .groups {
+    scrollbar-width: none;
+  }
   .root[data-rail] .person {
     justify-content: center;
     margin-inline-end: 0;
@@ -495,6 +529,9 @@
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .foot {
       padding-inline: 0;
     }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .groups {
+      scrollbar-width: none;
+    }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .person {
       justify-content: center;
       margin-inline-end: 0;
@@ -589,5 +626,36 @@
         6px + 6 * (18px + 8px) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
       );
     }
+  }
+
+  /* A heading in the scrolling groups stays at the top over its rows, on the page colour so they pass
+     under it. It comes last, as it outranks the heading rules above. */
+  .groups > .group > :is(.label, .toggle) {
+    position: sticky;
+    top: -2px;
+    z-index: 1;
+    background-color: var(--os-bg);
+    box-shadow:
+      calc(var(--os-pad-side) * -1) 0 0 var(--os-bg),
+      var(--os-pad-side) 0 0 var(--os-bg);
+  }
+  .groups > .group > .toggle {
+    width: 100%;
+  }
+  /* The heading now lies over the row under it, so on a touch screen it keeps a pixel clear of that
+     row's taller hit area, and a tap at the seam lands on the row as it did before. */
+  @media (pointer: coarse) {
+    .groups > .group > .label {
+      margin-bottom: calc((var(--os-hit) - var(--os-h-nav)) / 2 + 1px);
+    }
+    .groups > .group > .toggle {
+      margin-bottom: calc(var(--os-hit) - var(--os-h-nav) + 1px);
+    }
+  }
+  .groups > .group > .toggle:hover {
+    background: linear-gradient(var(--os-hover), var(--os-hover)) var(--os-bg);
+  }
+  .groups > .group > .toggle:active {
+    background: linear-gradient(var(--os-pressed), var(--os-pressed)) var(--os-bg);
   }
 }

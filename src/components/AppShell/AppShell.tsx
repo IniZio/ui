@@ -84,6 +84,18 @@ function useNavState(
   return [navOpen, setNavOpen] as const;
 }
 
+/** The item the person is on, as os.js finds it: one marked current, or a tree's selected row, which is its tab stop. */
+const CURRENT =
+  '[aria-current]:not([aria-current="false"]), [role="treeitem"][aria-selected="true"]';
+
+/** Focuses the current item in the opened drawer, scrolled into view, or else its first item. */
+function focusCurrent(side: HTMLElement) {
+  const current = [...side.querySelectorAll<HTMLElement>(CURRENT)].find((el) =>
+    el.checkVisibility(),
+  );
+  (current ?? tabbables(side)[0])?.focus();
+}
+
 export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** The top bar across the full width, usually a TopBar. Leave it out for a frame that is only a sidebar and a main region. */
   topBar?: ReactNode;
@@ -133,9 +145,7 @@ export function AppShell({
 
   useEffect(() => {
     if (open) {
-      const region = side.current;
-      if (!region) return;
-      (region.querySelector<HTMLElement>('[aria-current="page"]') ?? tabbables(region)[0])?.focus();
+      if (side.current) focusCurrent(side.current);
     } else if (refocus.current) {
       refocus.current = false;
       root.current?.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`)?.focus();
