@@ -198,7 +198,7 @@ for (const [kind, how] of Object.entries(renderings)) {
             range.selectNodeContents(text);
             return new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
           })(),
-          overflow: style.overflow,
+          overflow: style.overflowX,
           ellipsis: style.textOverflow,
           wraps: style.whiteSpace,
           cut: text.scrollWidth > text.clientWidth,
@@ -207,7 +207,7 @@ for (const [kind, how] of Object.entries(renderings)) {
       });
       assert.equal(cut.height, 28, name + ' is one row');
       assert.equal(cut.lines, 1, name + ' text is one line');
-      assert.equal(cut.overflow, 'hidden', name);
+      assert.notEqual(cut.overflow, 'visible', name + ' clips its text at the end');
       assert.equal(cut.ellipsis, 'ellipsis', name);
       assert.equal(cut.wraps, 'nowrap', name);
       assert.ok(cut.cut, name + ' is cut short');

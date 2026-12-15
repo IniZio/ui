@@ -48,19 +48,36 @@
     scroll-padding-top: var(--os-h-nav);
     scrollbar-width: thin;
   }
-  .groups::before {
+  /* A hairline also marks the bottom edge while rows lie below it, so the last row in sight does not
+     read as one of the pinned bottom links. Neither line takes room from the rows. */
+  .groups::before,
+  .groups::after {
     content: '';
     position: sticky;
-    top: -2px;
     z-index: 2;
     flex: none;
+    pointer-events: none;
+  }
+  .groups::before {
+    top: -2px;
     height: var(--os-hair);
     margin-bottom: calc(var(--os-hair) * -1);
-    pointer-events: none;
+  }
+  /* The bottom line spans the 2px padding and is an inset shadow on its last hairline: a half-pixel
+     box stuck to the bottom edge is not painted on a dense screen. */
+  .groups::after {
+    bottom: -2px;
+    height: 2px;
+    margin-top: -2px;
   }
   @container scroll-state(scrollable: top) {
     .groups::before {
       background-color: var(--os-line);
+    }
+  }
+  @container scroll-state(scrollable: bottom) {
+    .groups::after {
+      box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-line);
     }
   }
   .group:not(:first-child) {
@@ -632,15 +649,34 @@
   }
 
   /* A heading in the scrolling groups stays at the top over its rows, on the page colour so they pass
-     under it. It comes last, as it outranks the heading rules above. */
+     under it, and while it is stuck its lower edge fades out so they dissolve under it. The label clips
+     its text in the inline axis only, so the fade below it shows. It comes last, as it outranks the
+     heading rules above. */
   .groups > .group > :is(.label, .toggle) {
     position: sticky;
     top: -2px;
     z-index: 1;
+    container-type: scroll-state;
     background-color: var(--os-bg);
     box-shadow:
       calc(var(--os-pad-side) * -1) 0 0 var(--os-bg),
       var(--os-pad-side) 0 0 var(--os-bg);
+  }
+  .groups > .group > .label {
+    overflow: clip visible;
+  }
+  .groups > .group > :is(.label, .toggle)::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    inset-inline: 0;
+    height: 6px;
+    pointer-events: none;
+  }
+  @container scroll-state(stuck: top) {
+    .groups > .group > :is(.label, .toggle)::after {
+      background-image: linear-gradient(var(--os-bg), transparent);
+    }
   }
   .groups > .group > .toggle {
     width: 100%;
