@@ -48,7 +48,7 @@ const GROUPS: SidebarGroup[] = [
       { label: 'web-checkout', href: '#web-checkout', icon: 'folder' },
     ],
   },
-  { pinned: true, links: [{ label: 'Settings', href: '#settings', icon: 'settings' }] },
+  { pinned: 'bottom', links: [{ label: 'Settings', href: '#settings', icon: 'settings' }] },
 ];
 
 type FrameProps = {

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useEffect, useRef } from 'react';
 import '../../storybook/specimen.css';
 import { IconButton } from '../IconButton';
 import { InputGroup } from '../InputGroup';
@@ -196,4 +197,79 @@ export const AllVariants: Story = {
       focusVisible: '[data-state="focus"]',
     },
   },
+};
+
+const deep = (level: number): SidebarGroup['links'] =>
+  level === 6
+    ? [{ label: 'release-notes.md', href: '#', icon: 'file-text', current: true }]
+    : [
+        {
+          label: `Level ${level}`,
+          href: '#',
+          icon: 'folder',
+          defaultExpanded: true,
+          links: [...deep(level + 1), { label: `Archive ${level}`, href: '#', icon: 'folder' }],
+        },
+      ];
+
+const LONG: SidebarGroup[] = [
+  {
+    pinned: 'top',
+    links: [
+      { label: 'Inbox', href: '#', icon: 'inbox', count: 3, unread: true },
+      { label: 'Recent', href: '#', icon: 'history' },
+    ],
+  },
+  {
+    label: 'Projects',
+    collapsible: true,
+    links: [
+      ...['payments-api', 'web-checkout', 'billing', 'identity', 'search', 'mobile'].map(
+        (label) => ({ label, href: '#', icon: 'folder' as const }),
+      ),
+      ...deep(1),
+    ],
+  },
+  {
+    label: 'Teams',
+    links: ['Design', 'Platform', 'Growth', 'Support'].map((label) => ({
+      label,
+      href: '#',
+      icon: 'users' as const,
+    })),
+  },
+  { pinned: 'bottom', links: [{ label: 'Settings', href: '#', icon: 'settings' }] },
+];
+
+/** A sidebar 480px tall whose groups do not fit. Search, Inbox and Recent stay put under the workspace switcher, and the person stays in the foot, while the Projects tree scrolls to its current row six levels down. The Projects heading stays over its rows, and a hairline under the still part shows the list has scrolled. */
+export const PinnedAndScrolled: Story = {
+  render: function Render(args) {
+    const box = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+      box.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'center' });
+    }, []);
+    return (
+      <div ref={box} style={{ height: 480 }}>
+        <Sidebar
+          {...args}
+          rail={false}
+          groups={LONG}
+          head={
+            <>
+              <WorkspaceSwitcher name="Northwind" />
+              <InputGroup
+                type="search"
+                aria-label="Search"
+                placeholder="Search"
+                start={<Icon name="search" />}
+                end={<Kbd>⌘K</Kbd>}
+              />
+            </>
+          }
+          foot={<SidebarPerson name="Sam Kade" />}
+        />
+      </div>
+    );
+  },
+  parameters: { controls: { disable: true } },
 };

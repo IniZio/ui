@@ -211,6 +211,7 @@ os-sidebar-nest
 os-sidebar-person
 os-sidebar-person-actions
 os-sidebar-person-name
+os-sidebar-pinned
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton

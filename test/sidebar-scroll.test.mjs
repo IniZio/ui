@@ -1,0 +1,235 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { after, before, describe, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { bundle } from './support/react-page.mjs';
+import { withStyles } from './support/styled-html.mjs';
+
+/* global document, getComputedStyle -- read inside page.evaluate */
+
+// The head, the foot and a group pinned to the top never scroll: only the other groups do, in one
+// scroll container. Scrolling a deep row into view leaves Search, the pinned links and the person
+// where they were, and the heading of the group being scrolled stays in sight over its rows. In the
+// full sidebar, the rail and the drawer alike, in React and in plain HTML.
+
+const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
+const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
+const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
+
+const SOURCE = `import { createElement as h } from 'react';
+import { createRoot } from 'react-dom/client';
+import { AppShell, AppShellToggle, Sidebar, SidebarPerson, TopBar } from ${JSON.stringify(entry)};
+const deep = (level) =>
+  level === 6
+    ? [{ label: 'Deep row', href: '#deep', icon: 'folder' }]
+    : [{ label: 'Level ' + level, href: '#l' + level, icon: 'folder', defaultExpanded: true, links: deep(level + 1) }];
+const sidebar = h(Sidebar, {
+  head: h('input', { type: 'search', 'aria-label': 'Search' }),
+  foot: h(SidebarPerson, { name: 'Sam Kade' }),
+  groups: [
+    { pinned: 'top', links: [
+      { label: 'Inbox', href: '#inbox', icon: 'inbox' },
+      { label: 'Recent', href: '#recent', icon: 'history' },
+    ] },
+    { label: 'Projects', links: [
+      ...Array.from({ length: 16 }, (_, i) => ({ label: 'Project ' + i, href: '#p' + i, icon: 'folder' })),
+      ...deep(1),
+    ] },
+    { links: Array.from({ length: 24 }, (_, i) => ({ label: 'Run ' + i, href: '#r' + i, icon: 'play' })) },
+  ],
+});
+createRoot(document.getElementById('root')).render(
+  h(AppShell, { sidebar, defaultNavOpen: globalThis.NAV_OPEN },
+    h(TopBar, { variant: 'pane', start: h(AppShellToggle) }),
+    h('p', null, 'The page.'),
+  ),
+);`;
+const react = await bundle(SOURCE);
+
+const link = (label, href, glyph = 'folder') =>
+  '<li><a class="os-sidebar-link" href="' +
+  href +
+  '"><svg class="os-icon" aria-hidden="true" data-glyph="' +
+  glyph +
+  '"></svg><span class="os-sidebar-text">' +
+  label +
+  '</span></a></li>';
+const deepHtml = (level) =>
+  level === 6
+    ? link('Deep row', '#deep')
+    : '<li class="os-sidebar-branch">' +
+      link('Level ' + level, '#l' + level).slice(4, -5) +
+      '<button type="button" class="os-sidebar-disclosure" aria-label="Links under Level ' +
+      level +
+      '" aria-expanded="true" aria-controls="nest-' +
+      level +
+      '"></button>' +
+      '<ul class="os-sidebar-nest" id="nest-' +
+      level +
+      '">' +
+      deepHtml(level + 1) +
+      '</ul></li>';
+const range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const HTML =
+  '<div class="os-app-shell" data-sidebar="">' +
+  '<div class="os-app-shell-body"><div class="os-app-shell-side" id="side">' +
+  '<nav class="os-sidebar" aria-label="Sections">' +
+  '<div class="os-sidebar-head"><input type="search" aria-label="Search"></div>' +
+  '<div class="os-sidebar-pinned"><div class="os-sidebar-group" data-pinned="top"><ul class="os-sidebar-list">' +
+  link('Inbox', '#inbox', 'inbox') +
+  link('Recent', '#recent', 'history') +
+  '</ul></div></div>' +
+  '<div class="os-sidebar-groups">' +
+  '<div class="os-sidebar-group"><p class="os-sidebar-label" aria-hidden="true">Projects</p><ul class="os-sidebar-list" aria-label="Projects">' +
+  range(16, (i) => link('Project ' + i, '#p' + i)) +
+  deepHtml(1) +
+  '</ul></div>' +
+  '<div class="os-sidebar-group"><ul class="os-sidebar-list">' +
+  range(24, (i) => link('Run ' + i, '#r' + i, 'play')) +
+  '</ul></div>' +
+  '</div>' +
+  '<div class="os-sidebar-foot"><div class="os-sidebar-person"><span class="os-sidebar-person-name">Sam Kade</span></div></div>' +
+  '</nav></div>' +
+  '<main class="os-app-shell-main"><button type="button" aria-label="Toggle sidebar" aria-controls="side">Menu</button><p>The page.</p></main>' +
+  '</div></div>';
+
+const loaders = {
+  React: async (page, navOpen) => {
+    await page.setContent(
+      withStyles('<html><body style="margin:0"><div id="root"></div></body></html>', css),
+    );
+    await page.evaluate((open) => {
+      globalThis.NAV_OPEN = open;
+    }, navOpen);
+    await page.addScriptTag({ content: react });
+    await page.getByRole('button', { name: 'Toggle sidebar' }).waitFor();
+  },
+  'plain HTML': async (page, navOpen) => {
+    await page.setContent(
+      withStyles('<html><body style="margin:0">' + HTML + '</body></html>', css),
+    );
+    await page.addScriptTag({ content: script });
+    if (navOpen === false) {
+      await page.locator('nav.os-sidebar').evaluate((nav) => nav.setAttribute('data-rail', ''));
+    }
+  },
+};
+
+let browser;
+before(async () => {
+  browser = await chromium.launch({ channel: 'chrome', headless: true });
+});
+after(() => browser?.close());
+
+/** Where the parts that never scroll sit, and how many boxes in the sidebar are scrolled. */
+const fixed = (page) =>
+  page.evaluate(() => {
+    const top = (el) => (el ? Math.round(el.getBoundingClientRect().top) : null);
+    const nav = document.querySelector('nav.os-sidebar');
+    const named = (text) =>
+      [...nav.querySelectorAll('a, span')].find((el) => el.textContent === text)?.closest('a, div');
+    return {
+      search: top(nav.querySelector('input[type="search"]')),
+      inbox: top(named('Inbox')),
+      recent: top(named('Recent')),
+      person: top(named('Sam Kade')),
+    };
+  });
+
+const scrolledBoxes = (page) =>
+  page.evaluate(() => {
+    const side = document.querySelector('.os-app-shell-side');
+    return [side, ...side.querySelectorAll('*')].filter((el) => el.scrollTop > 0).length;
+  });
+
+/** Scrolls the row into view and reports whether it shows inside the box that scrolled. */
+const reveal = (page, label) =>
+  page.evaluate((text) => {
+    const row = [...document.querySelectorAll('nav.os-sidebar a')].find(
+      (a) => a.textContent === text,
+    );
+    row.scrollIntoView();
+    let box = row.parentElement;
+    while (box && box.scrollTop === 0) box = box.parentElement;
+    const r = row.getBoundingClientRect();
+    const b = box.getBoundingClientRect();
+    return { inside: r.top >= b.top - 1 && r.bottom <= b.bottom + 1, rowTop: r.top, boxTop: b.top };
+  }, label);
+
+const cases = [
+  { form: 'the full sidebar', width: 1280, navOpen: true, row: 'Deep row' },
+  { form: 'the rail', width: 1280, navOpen: false, row: 'Run 23' },
+  { form: 'the drawer', width: 800, navOpen: undefined, row: 'Deep row', drawer: true },
+];
+
+for (const [kind, load] of Object.entries(loaders)) {
+  describe(kind, () => {
+    for (const { form, width, navOpen, row, drawer } of cases) {
+      test(`in ${form} a deep row scrolls into view and the head, pinned group and foot stay`, async () => {
+        const page = await browser.newPage({ viewport: { width, height: 560 } });
+        page.setDefaultTimeout(5000);
+        try {
+          await load(page, navOpen);
+          if (drawer) {
+            await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+            await page.locator('[data-drawer]').waitFor({ state: 'attached' });
+            await page.evaluate(() => document.activeElement?.blur());
+            await page.waitForTimeout(400);
+          }
+          const before = await fixed(page);
+          assert.equal(await scrolledBoxes(page), 0);
+          const shown = await reveal(page, row);
+          assert.ok(shown.inside, 'the row shows inside its scroll box');
+          assert.deepEqual(
+            await fixed(page),
+            before,
+            'head, pinned links and foot keep their place',
+          );
+          assert.equal(await scrolledBoxes(page), 1, 'one box scrolled');
+        } finally {
+          await page.close();
+        }
+      });
+    }
+
+    test('the heading of the group being scrolled stays over its rows', async () => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 560 } });
+      page.setDefaultTimeout(5000);
+      try {
+        await load(page, true);
+        await page.evaluate(() => {
+          const row = [...document.querySelectorAll('nav.os-sidebar a')].find(
+            (a) => a.textContent === 'Project 12',
+          );
+          row.scrollIntoView({ block: 'center' });
+        });
+        const at = await page.evaluate(() => {
+          const nav = document.querySelector('nav.os-sidebar');
+          const heading = [...nav.querySelectorAll('p, button')].find(
+            (el) => el.textContent === 'Projects',
+          );
+          let box = heading.parentElement;
+          while (box && box.scrollTop === 0) box = box.parentElement;
+          const first = [...nav.querySelectorAll('a')].find((a) => a.textContent === 'Project 0');
+          const bg = getComputedStyle(heading).backgroundColor;
+          return {
+            heading: heading.getBoundingClientRect().top,
+            box: box.getBoundingClientRect().top,
+            firstGone:
+              first.getBoundingClientRect().bottom <= heading.getBoundingClientRect().bottom,
+            opaque: !/rgba\(.*, 0\)$/.test(bg) && bg !== 'transparent',
+          };
+        });
+        assert.ok(at.firstGone, 'the first rows have scrolled under the heading');
+        assert.ok(
+          Math.abs(at.heading - at.box) <= 1,
+          'the heading sits at the top of the scroll box',
+        );
+        assert.ok(at.opaque, 'rows do not show through the heading');
+      } finally {
+        await page.close();
+      }
+    });
+  });
+}

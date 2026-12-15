@@ -58,8 +58,8 @@ const holdsCurrent = (link: SidebarLink): boolean =>
 type GroupBase = {
   /** Links in the group, in order. */
   links: SidebarLink[];
-  /** Sits at the bottom of the sidebar, under the free space, as a settings link does. */
-  pinned?: boolean;
+  /** "top" holds the group still under the head while the other groups scroll, as Search, Inbox and Recent do. "bottom" sits it at the end of the scrolling groups, under the free space, as a settings link does. */
+  pinned?: 'top' | 'bottom';
 };
 
 export type SidebarGroup =
@@ -86,9 +86,9 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   groups: SidebarGroup[];
   /** Accessible name of the navigation landmark. */
   label?: string;
-  /** Above the groups, such as a workspace switcher and a search field. */
+  /** Above the groups, such as a workspace switcher and a search field. It stays put while the groups scroll. */
   head?: ReactNode;
-  /** Below the groups, such as a SidebarPerson. */
+  /** Below the groups, such as a SidebarPerson. It stays put while the groups scroll. */
   foot?: ReactNode;
   /** True fixes the 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Groups with a heading and the search field give way. False fixes the full sidebar. Leave it out and the width decides: the rail from 640 to 1023px wide, else the full sidebar, as it is in an AppShell drawer. */
   rail?: boolean;
@@ -200,7 +200,7 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
   return (
     <div
       className={s.group}
-      data-pinned={group.pinned ? '' : undefined}
+      data-pinned={group.pinned}
       data-collapsible={group.collapsible ? '' : undefined}
     >
       {group.collapsible ? (
@@ -251,6 +251,10 @@ export function Sidebar({
   // In an AppShell at 1024px and wider, a closed navigation folds the sidebar to the rail.
   const folded = rail ?? Boolean(nav && !nav.drawer && !nav.navOpen);
   const shown = rail ?? (folded || (tablet && !(nav?.drawer && nav.navOpen)));
+  const pinned = groups.filter((group) => group.pinned === 'top');
+  const section = (group: SidebarGroup) => (
+    <Section key={group.label ?? groups.indexOf(group)} group={group} rail={shown} />
+  );
   return (
     <nav
       {...rest}
@@ -260,10 +264,9 @@ export function Sidebar({
       data-full={rail === false ? '' : undefined}
     >
       {head ? <div className={s.head}>{head}</div> : null}
+      {pinned.length > 0 ? <div className={s.pinned}>{pinned.map(section)}</div> : null}
       <div className={s.groups}>
-        {groups.map((group, index) => (
-          <Section key={group.label ?? index} group={group} rail={shown} />
-        ))}
+        {groups.filter((group) => group.pinned !== 'top').map(section)}
       </div>
       {foot ? <div className={s.foot}>{foot}</div> : null}
     </nav>
