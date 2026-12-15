@@ -53,7 +53,9 @@ createRoot(document.getElementById('root')).render(
         onActivate: record('activate'),
       }),
     ),
-    h(Sidebar, { label: 'Nav', rail: false, groups: [{ links: [
+    h(Sidebar, { label: 'Nav', rail: false,
+      head: window.sidebarTree ? h(Tree, { 'aria-label': 'Pinned', nodes, defaultExpanded: ['src', 'lib'] }) : undefined,
+      groups: [{ links: [
       { label: 'Atlas', href: '#', icon: 'folder', defaultExpanded: true, links: [
         { label: 'Docs', href: '#', icon: 'folder', current: true },
       ] },
@@ -238,15 +240,50 @@ describe('React', () => {
     const nav = page.getByRole('navigation', { name: 'Nav' });
     const link = await box(nav.getByRole('link', { name: 'Docs' }));
     assert.equal(row.height, link.height);
+    // Outside a Sidebar a level steps by the glyph and the gap, 14 + 8.
     const step = (await glyph('lib')).left - (await glyph('src')).left;
-    const sidebarStep =
-      (await box(nav.getByRole('link', { name: 'Docs' }).locator('svg'))).left -
-      (await box(nav.getByRole('link', { name: 'Atlas' }).locator('svg'))).left;
-    assert.equal(step, sidebarStep);
+    assert.equal(step, 22);
     assert.equal((await glyph('util.ts')).left - (await glyph('lib')).left, step);
     const chevron = await box(item('src').locator(':scope > .os-tree-row > .os-tree-chevron svg'));
     assert.ok(chevron.left < (await glyph('src')).left, 'chevron before the glyph');
     assert.ok(Math.abs(chevron.left - row.left - 6) < 0.5, 'chevron at the row start');
+  });
+
+  test('inside a Sidebar a Tree steps like a nest row, 12px a level, columns in line', async () => {
+    const side = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    try {
+      side.setDefaultTimeout(5000);
+      await side.setContent(withStyles('<html><body><div id="root"></div></body></html>', css));
+      await side.evaluate(() => {
+        window.sidebarTree = true;
+      });
+      await side.addScriptTag({ content: await bundle() });
+      const box = (locator) => locator.evaluate((el) => el.getBoundingClientRect().toJSON());
+      const nav = side.getByRole('navigation', { name: 'Nav' });
+      await nav.getByRole('link', { name: 'Docs' }).waitFor();
+      // Inside a Sidebar a Tree steps like a nest row: 12px a level, chevron and glyph columns in line.
+      const sidebarStep =
+        (await box(nav.getByRole('link', { name: 'Docs' }).locator('svg'))).left -
+        (await box(nav.getByRole('link', { name: 'Atlas' }).locator('svg'))).left;
+      const inside = (name) =>
+        nav
+          .getByRole('tree', { name: 'Pinned' })
+          .locator(`[role="treeitem"][data-value="${name}"]`);
+      const insideGlyph = (name) =>
+        box(inside(name).locator(':scope > .os-tree-row > svg.os-icon'));
+      const insideChevron = (name) =>
+        box(inside(name).locator(':scope > .os-tree-row > .os-tree-chevron svg'));
+      const levels = ['src', 'lib', 'util'];
+      for (const [a, b] of [levels.slice(0, 2), levels.slice(1)]) {
+        assert.equal((await insideGlyph(b)).left - (await insideGlyph(a)).left, sidebarStep);
+      }
+      assert.equal(
+        (await insideChevron('lib')).left - (await insideChevron('src')).left,
+        sidebarStep,
+      );
+    } finally {
+      await side.close();
+    }
   });
 
   test('the chevron turns: down when open, pointing to the end when closed', async () => {

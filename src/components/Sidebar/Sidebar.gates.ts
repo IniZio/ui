@@ -97,6 +97,20 @@ export default {
       coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Sidebar nested link level 1 indent',
+      selector:
+        '.os-sidebar[data-full] .os-sidebar-nest:not([hidden], .os-sidebar-nest *) > li > .os-sidebar-link',
+      padding: { left: 32, right: 6 },
+      coarse: { padding: { left: 40, right: 6 } },
+    },
+    {
+      name: 'Sidebar nested link level 2 indent',
+      selector:
+        '.os-sidebar[data-full] .os-sidebar-nest:not([hidden]) .os-sidebar-nest:not([hidden], .os-sidebar-nest .os-sidebar-nest *) > li > .os-sidebar-link',
+      padding: { left: 44, right: 6 },
+      coarse: { padding: { left: 56, right: 6 } },
+    },
+    {
       name: 'Sidebar disclosure',
       selector: '.os-sidebar[data-full] .os-sidebar-disclosure',
       width: 20,

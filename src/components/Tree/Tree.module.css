@@ -92,25 +92,25 @@
     outline-offset: -2px;
   }
   .item[aria-level='2'] > .row {
-    padding-inline-start: calc(6px + 1 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 1 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='3'] > .row {
-    padding-inline-start: calc(6px + 2 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 2 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='4'] > .row {
-    padding-inline-start: calc(6px + 3 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 3 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='5'] > .row {
-    padding-inline-start: calc(6px + 4 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 4 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='6'] > .row {
-    padding-inline-start: calc(6px + 5 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 5 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='7'] > .row {
-    padding-inline-start: calc(6px + 6 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 6 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   .item[aria-level='8'] > .row {
-    padding-inline-start: calc(6px + 7 * (var(--os-glyph) + 8px));
+    padding-inline-start: calc(6px + 7 * var(--os-nest-step, calc(var(--os-glyph) + 8px)));
   }
   @media (pointer: coarse) {
     .root,
@@ -135,25 +135,25 @@
       height: 18px;
     }
     .item[aria-level='2'] > .row {
-      padding-inline-start: calc(6px + 1 * (18px + 8px));
+      padding-inline-start: calc(6px + 1 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='3'] > .row {
-      padding-inline-start: calc(6px + 2 * (18px + 8px));
+      padding-inline-start: calc(6px + 2 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='4'] > .row {
-      padding-inline-start: calc(6px + 3 * (18px + 8px));
+      padding-inline-start: calc(6px + 3 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='5'] > .row {
-      padding-inline-start: calc(6px + 4 * (18px + 8px));
+      padding-inline-start: calc(6px + 4 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='6'] > .row {
-      padding-inline-start: calc(6px + 5 * (18px + 8px));
+      padding-inline-start: calc(6px + 5 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='7'] > .row {
-      padding-inline-start: calc(6px + 6 * (18px + 8px));
+      padding-inline-start: calc(6px + 6 * var(--os-nest-step, calc(18px + 8px)));
     }
     .item[aria-level='8'] > .row {
-      padding-inline-start: calc(6px + 7 * (18px + 8px));
+      padding-inline-start: calc(6px + 7 * var(--os-nest-step, calc(18px + 8px)));
     }
   }
 }

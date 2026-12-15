@@ -410,6 +410,7 @@ os-workspace-switcher-name
 --os-meter-track
 --os-muted
 --os-nav-current
+--os-nest-step
 --os-ok
 --os-ok-line
 --os-ok-surface
