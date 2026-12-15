@@ -132,6 +132,28 @@ test('Home and End send the pane to its bounds, and a double-click puts it back'
   assert.equal(await value(), 260);
 });
 
+test('a double-click names the width it puts back in the same task, before the next frame', async () => {
+  await load('uncontrolled');
+  await handle().focus();
+  await page.keyboard.press('Home');
+  await handle().evaluate((el) => {
+    const doc = el.ownerDocument;
+    doc.addEventListener('dblclick', () =>
+      doc.defaultView.queueMicrotask(() => {
+        el.dataset.afterReset = JSON.stringify({
+          value: Number(el.getAttribute('aria-valuenow')),
+          width: Math.round(doc.querySelector('aside').getBoundingClientRect().width),
+        });
+      }),
+    );
+  });
+  await handle().dblclick();
+  assert.deepEqual(JSON.parse(await handle().getAttribute('data-after-reset')), {
+    value: 260,
+    width: 260,
+  });
+});
+
 test('dragging the line resizes the pane, held past the handle and clamped at the bounds', async () => {
   await load('uncontrolled');
   const box = await handle().boundingBox();
