@@ -96,10 +96,14 @@
       width: auto;
     }
   }
-  /* On a tablet the rail keeps its column while the drawer is out over it. */
+  /* On a tablet the rail keeps its column while the drawer is out over it. The drawer has left the grid,
+     so the pane holds its own column rather than flowing into the rail's. */
   @media (640px <= width < 1024px) {
     .root[data-drawer] .body {
       grid-template-columns: 56px minmax(0, 1fr);
+    }
+    .root[data-drawer] .main {
+      grid-column: 2;
     }
   }
   /* On a phone the drawer waits off the canvas, and the pane is the whole window: no inset, corner or shadow. */
