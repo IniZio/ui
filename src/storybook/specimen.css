@@ -372,3 +372,42 @@
 .specimen-split-text {
   padding: var(--os-pad-pane);
 }
+
+/* The Pin specimen: pins sit over content the product does not control, so the grounds are fixed
+   colours that stand for a white page, a black page and a photo, whatever the theme. Pins sit 24 apart
+   so each 44px tap area stays its own. */
+.specimen-pins {
+  display: grid;
+  grid-template-columns: max-content minmax(0, max-content);
+  gap: 12px;
+  align-items: center;
+}
+
+.specimen-pin-ground {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  padding: 16px;
+  border-radius: var(--os-radius-sheet);
+}
+.specimen-pin-ground[data-ground='light'] {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--os-line);
+}
+.specimen-pin-ground[data-ground='dark'] {
+  background: #0a0a0a;
+}
+.specimen-pin-ground[data-ground='photo'] {
+  background:
+    radial-gradient(circle at 20% 30%, #f2c38b 0, transparent 40%),
+    radial-gradient(circle at 70% 60%, #3d6b8f 0, transparent 50%),
+    linear-gradient(135deg, #2f4a2a, #c9a46a 45%, #e8e2d4 60%, #1d2b3a);
+}
+
+.specimen-pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 0 16px;
+}
