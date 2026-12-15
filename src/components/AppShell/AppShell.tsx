@@ -18,20 +18,71 @@ import type { GlyphName } from '../Icon';
 import { IconButton, type IconButtonProps } from '../IconButton';
 import s from './AppShell.module.css';
 
-/** What the frame tells its toggle and its sidebar about the drawer. */
-type Drawer = {
+/** What the frame tells its toggle, its sidebar and the controls inside it about the navigation. */
+type Nav = {
   /** The id of the sidebar region, which the toggle names with aria-controls. */
   side: string;
   /** The window is under 1024px wide, so the sidebar is a drawer. */
   drawer: boolean;
-  open: boolean;
-  toggle: () => void;
+  /** At 1024px and wider the sidebar is unfolded from the rail; narrower the drawer is open. */
+  navOpen: boolean;
+  setNavOpen: (open: boolean) => void;
 };
 
-const DrawerContext = createContext<Drawer | null>(null);
+const NavContext = createContext<Nav | null>(null);
+
+/** The frame's navigation state, or null outside an AppShell. The Sidebar reads it to fold to the rail. */
+export const useShellNav = () => useContext(NavContext);
 
 /** Whether the sidebar is out as a drawer, so it shows its full form whatever the width. */
-export const useDrawerOpen = () => useContext(DrawerContext)?.open ?? false;
+export const useDrawerOpen = () => {
+  const nav = useContext(NavContext);
+  return Boolean(nav?.drawer && nav.navOpen);
+};
+
+export type AppShellNav = Pick<Nav, 'navOpen' | 'setNavOpen'>;
+
+/** The navigation state of the AppShell around a control: at 1024px and wider whether the sidebar is unfolded from the rail, narrower whether the drawer is open. */
+export function useAppShell(): AppShellNav {
+  const nav = useContext(NavContext);
+  if (!nav) throw new Error('useAppShell is for a control inside an AppShell.');
+  return { navOpen: nav.navOpen, setNavOpen: nav.setNavOpen };
+}
+
+/**
+ * The navigation state, held by the caller or by the shell. Crossing 1024px takes the new width's
+ * default: unfolded when wider, the drawer closed when narrower. A held value that is not that default
+ * is stale until the caller answers onNavOpenChange, so a narrowed window never flashes the drawer open.
+ */
+function useNavState(
+  drawer: boolean,
+  held: boolean | undefined,
+  defaultNavOpen: boolean | undefined,
+  onNavOpenChange: ((open: boolean) => void) | undefined,
+) {
+  const [own, setOwn] = useState(defaultNavOpen ?? !drawer);
+  const [wasDrawer, setWasDrawer] = useState(drawer);
+  const [stale, setStale] = useState<boolean>();
+  if (wasDrawer !== drawer) {
+    setWasDrawer(drawer);
+    setOwn(!drawer);
+    setStale(held === drawer ? held : undefined);
+  } else if (stale !== undefined && held !== stale) {
+    setStale(undefined);
+  }
+  const navOpen = stale === undefined ? (held ?? own) : !drawer;
+  const seen = useRef({ drawer, navOpen });
+  useEffect(() => {
+    const was = seen.current;
+    seen.current = { drawer, navOpen };
+    if (was.drawer !== drawer && was.navOpen !== navOpen) onNavOpenChange?.(navOpen);
+  });
+  const setNavOpen = (next: boolean) => {
+    if (held === undefined) setOwn(next);
+    onNavOpenChange?.(next);
+  };
+  return [navOpen, setNavOpen] as const;
+}
 
 export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   /** The top bar across the full width, usually a TopBar. Leave it out for a frame that is only a sidebar and a main region. */
@@ -42,19 +93,30 @@ export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   children: ReactNode;
   /** The main region neither scrolls nor keeps a scrollbar gutter, and its one child fills the pane, as an iframe viewer does. The child scrolls itself. */
   fill?: boolean;
+  /** Whether the navigation is open, when the caller holds the state: at 1024px and wider the sidebar is unfolded from the rail, narrower the drawer is open. Pair it with onNavOpenChange. When the window crosses 1024px the shell asks for that width's default: unfolded when wider, closed when narrower. */
+  navOpen?: boolean;
+  /** Whether the navigation is open at first, when the AppShell holds the state. Defaults to unfolded at 1024px and wider and closed narrower. */
+  defaultNavOpen?: boolean;
+  /** Called with the next state when the toggle, a control calling useAppShell, Escape, the scrim, a link in the drawer or the window's width changes it. */
+  onNavOpenChange?: (open: boolean) => void;
 };
 
 /**
  * The application frame: a top bar and a sidebar on the canvas, and a main region that scrolls on its own.
- * Below 1024px wide the sidebar is a drawer: off the canvas on a phone, the rail on a tablet. An
- * AppShellToggle opens it over a scrim; Tab stays in it, and Escape, a tap on the scrim or a link
- * closes it and puts focus back on the toggle.
+ * One navigation state drives the sidebar: at 1024px and wider it folds the sidebar to the rail, and
+ * below 1024px wide, where the sidebar is a drawer (off the canvas on a phone, the rail on a tablet),
+ * it opens the drawer over a scrim. An AppShellToggle, a control calling useAppShell or the navOpen
+ * prop sets it. In the drawer Tab stays put, and Escape, a tap on the scrim or a link closes it and
+ * puts focus back on the toggle.
  */
 export function AppShell({
   topBar,
   sidebar,
   children,
   fill = false,
+  navOpen: held,
+  defaultNavOpen,
+  onNavOpenChange,
   className,
   onClick,
   onKeyDown,
@@ -65,13 +127,8 @@ export function AppShell({
   const side = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   const drawer = useMedia(DRAWER);
-  const [wanted, setWanted] = useState(false);
-  const [wasDrawer, setWasDrawer] = useState(drawer);
-  if (wasDrawer !== drawer) {
-    setWasDrawer(drawer);
-    if (!drawer) setWanted(false);
-  }
-  const open = drawer && wanted && Boolean(sidebar);
+  const [navOpen, setNavOpen] = useNavState(drawer, held, defaultNavOpen, onNavOpenChange);
+  const open = drawer && navOpen && Boolean(sidebar);
   const instant = useInstant(open);
 
   useEffect(() => {
@@ -87,7 +144,7 @@ export function AppShell({
 
   const close = () => {
     refocus.current = true;
-    setWanted(false);
+    setNavOpen(false);
   };
   const click = (event: MouseEvent<HTMLDivElement>) => {
     onClick?.(event);
@@ -108,7 +165,7 @@ export function AppShell({
   };
 
   return (
-    <DrawerContext.Provider value={{ side: id, drawer, open, toggle: () => setWanted(!wanted) }}>
+    <NavContext.Provider value={{ side: id, drawer, navOpen, setNavOpen }}>
       <div
         {...rest}
         ref={root}
@@ -136,11 +193,11 @@ export function AppShell({
           </main>
         </div>
       </div>
-    </DrawerContext.Provider>
+    </NavContext.Provider>
   );
 }
 
-export type AppShellToggleProps = Omit<IconButtonProps, 'icon' | 'label'> & {
+export type AppShellToggleProps = Omit<IconButtonProps, 'icon' | 'label' | 'aria-pressed'> & {
   /** Accessible name and tooltip. */
   label?: string;
   /** Which glyph to draw. */
@@ -148,28 +205,31 @@ export type AppShellToggleProps = Omit<IconButtonProps, 'icon' | 'label'> & {
 };
 
 /**
- * The sidebar toggle for the header bar of an AppShell. Below 1024px wide it opens the sidebar as a
- * drawer and states whether the drawer is open. Wider, it does what onClick does, such as folding the
- * sidebar to its rail, and keeps aria-pressed.
+ * The sidebar toggle for the header bar of an AppShell. It flips the shell's navigation state: at
+ * 1024px and wider it folds the sidebar to the rail and back, and is pressed while the sidebar is
+ * unfolded; narrower it opens the sidebar as a drawer and states whether the drawer is open. An
+ * onClick that calls preventDefault keeps the state as it is.
  */
 export function AppShellToggle({
   label = 'Toggle sidebar',
   icon = 'panel-left',
   onClick,
-  'aria-pressed': pressed,
   ...rest
 }: AppShellToggleProps) {
-  const shell = useContext(DrawerContext);
-  const drawer = shell?.drawer ?? false;
+  const nav = useContext(NavContext);
+  const drawer = nav?.drawer ?? false;
   return (
     <IconButton
       {...rest}
       label={label}
       icon={icon}
-      aria-controls={shell?.side}
-      aria-expanded={drawer ? shell?.open : undefined}
-      aria-pressed={drawer ? undefined : pressed}
-      onClick={(event) => (drawer ? shell?.toggle() : onClick?.(event))}
+      aria-controls={nav?.side}
+      aria-expanded={drawer ? nav?.navOpen : undefined}
+      aria-pressed={drawer ? undefined : nav?.navOpen}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) nav?.setNavOpen(!nav.navOpen);
+      }}
     />
   );
 }

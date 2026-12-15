@@ -1,7 +1,7 @@
 import { useId, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import { TABLET, useMedia } from '../../narrow';
-import { useDrawerOpen } from '../AppShell/AppShell';
+import { useShellNav } from '../AppShell/AppShell';
 import { Avatar } from '../Avatar';
 import { Icon, type GlyphName } from '../Icon';
 import { StatusDot, type StatusDotTone } from '../StatusDot';
@@ -18,7 +18,9 @@ export type SidebarDot = {
   label: string;
 };
 
-type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current'> & {
+type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick'> & {
+  /** With no href the row is a button that does what this does, such as opening the AppShell's navigation. It looks the same as a link and takes aria-expanded and aria-controls. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
   /** Link text. */
   label: string;
   /** Marks the page the person is on. Renders aria-current="page". */
@@ -119,25 +121,31 @@ function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
 function linkAnchor(link: LinkBase, rail: boolean) {
   const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
   const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
-  const anchor = (
-    <a
-      {...rest}
-      className={cx(s.link, linkClass)}
-      aria-current={current ? 'page' : undefined}
-      onMouseEnter={(event) => {
-        rest.onMouseEnter?.(event);
-        nameInFull(event);
-      }}
-    >
-      {lead}
-      <span className={s.text}>{text}</span>
-      {count !== undefined && (
-        <span className={s.count} data-unread={unread ? '' : undefined}>
-          {count}
-        </span>
-      )}
-    </a>
-  );
+  const row = {
+    className: cx(s.link, linkClass),
+    'aria-current': current ? ('page' as const) : undefined,
+    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
+      rest.onMouseEnter?.(event as MouseEvent<HTMLAnchorElement>);
+      nameInFull(event);
+    },
+    children: (
+      <>
+        {lead}
+        <span className={s.text}>{text}</span>
+        {count !== undefined && (
+          <span className={s.count} data-unread={unread ? '' : undefined}>
+            {count}
+          </span>
+        )}
+      </>
+    ),
+  };
+  const anchor =
+    rest.href === undefined && rest.onClick ? (
+      <button {...(rest as ComponentProps<'button'>)} {...row} type="button" />
+    ) : (
+      <a {...rest} {...row} />
+    );
   return rail ? (
     <Tooltip label={text} side="end">
       {anchor}
@@ -239,14 +247,16 @@ export function Sidebar({
   ...rest
 }: SidebarProps) {
   const tablet = useMedia(TABLET);
-  const drawer = useDrawerOpen();
-  const shown = rail ?? (tablet && !drawer);
+  const nav = useShellNav();
+  // In an AppShell at 1024px and wider, a closed navigation folds the sidebar to the rail.
+  const folded = rail ?? Boolean(nav && !nav.drawer && !nav.navOpen);
+  const shown = rail ?? (folded || (tablet && !(nav?.drawer && nav.navOpen)));
   return (
     <nav
       {...rest}
       className={cx(s.root, className)}
       aria-label={label}
-      data-rail={rail ? '' : undefined}
+      data-rail={folded ? '' : undefined}
       data-full={rail === false ? '' : undefined}
     >
       {head ? <div className={s.head}>{head}</div> : null}

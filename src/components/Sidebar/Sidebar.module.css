@@ -121,6 +121,16 @@
       background-color var(--os-dur-state) var(--os-ease),
       color var(--os-dur-state) var(--os-ease);
   }
+  /* A row that opens something rather than going somewhere is a button with the link's look. */
+  .link:where(button) {
+    box-sizing: border-box;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    text-align: start;
+    cursor: default;
+  }
   .link > svg {
     flex: none;
     width: var(--os-glyph);

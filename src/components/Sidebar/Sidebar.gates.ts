@@ -58,6 +58,17 @@ export default {
       coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Sidebar button row matches the link row',
+      selector: '.os-sidebar:not([data-rail]) button.os-sidebar-link',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 400,
+      border: 0,
+      radius: 'control',
+      coarse: { height: 40, fontSize: 15, lineHeight: 20 },
+    },
+    {
       name: 'Sidebar current link',
       selector: '.os-sidebar-link[aria-current="page"]',
       height: 28,

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
 import { Breadcrumb } from '../Breadcrumb';
@@ -92,6 +93,47 @@ type Story = StoryObj<typeof meta>;
 
 /** The frame at a fixed height, so its main region scrolls. */
 export const Default: Story = {};
+
+function ProjectsFrame() {
+  const [navOpen, setNavOpen] = useState(false);
+  return (
+    <AppShell
+      className="specimen-app"
+      topBar={topBar}
+      navOpen={navOpen}
+      onNavOpenChange={setNavOpen}
+      sidebar={
+        <Sidebar
+          id="app-shell-nav"
+          groups={[
+            {
+              links: [
+                {
+                  label: 'Projects',
+                  icon: 'folder',
+                  onClick: () => setNavOpen(true),
+                  'aria-expanded': navOpen,
+                  'aria-controls': 'app-shell-nav',
+                },
+                { label: 'Runs', href: '#runs', icon: 'play', current: true },
+                { label: 'Dashboard', href: '#dashboard', icon: 'layout-dashboard' },
+              ],
+            },
+          ]}
+        />
+      }
+    >
+      {header}
+      {page}
+    </AppShell>
+  );
+}
+
+/** A fixed "Projects" row in the sidebar opens the navigation through the shell's navOpen state: on the rail at 1024px and wider it unfolds the sidebar, narrower it opens the drawer. The toggle flips the same state. */
+export const ProjectsOpensNav: Story = {
+  render: () => <ProjectsFrame />,
+  parameters: { controls: { disable: true } },
+};
 
 /** The frame with a top bar, a sidebar and a main region that scrolls, under the pane's header bar with its sidebar toggle. The top bar and sidebar stay put. Below 1024px wide the toggle opens the sidebar as a drawer. Leave the sidebar out for a page with none. */
 export const AllVariants: Story = {
