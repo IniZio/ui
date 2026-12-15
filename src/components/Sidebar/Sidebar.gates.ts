@@ -96,7 +96,6 @@ export default {
       radius: 'control',
       coarse: { height: 40, fontSize: 15, lineHeight: 20 },
     },
-    // A level steps in by 12px (--os-space-3), 16px on a coarse pointer, not the glyph and the gap.
     {
       name: 'Sidebar nested link level 1 indent',
       selector:
