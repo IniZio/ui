@@ -4,7 +4,7 @@ One design system for several products. It ships tokens, one stylesheet, React c
 
 Every component follows the [design language](docs/design-language.md). A product screen is composed from the components, so product code writes business logic and layout, and no colour, font size or border.
 
-Run `make storybook` to browse every component. The docs are in [docs/](docs/). Start with the [charter](docs/charter.md).
+Browse every component at <https://inizio.github.io/ui/>, or run `make storybook` locally. The docs are in [docs/](docs/). Start with the [charter](docs/charter.md).
 
 ## Install
 
