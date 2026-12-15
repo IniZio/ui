@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Pin } from '@iniz/ui';
+import { parseShadow } from '../gates/shadow.ts';
 import { withStyles } from './support/styled-html.mjs';
 
 const html = (props) =>
@@ -127,6 +128,34 @@ const lookOf = (id) =>
     [id, LOOK],
   );
 
+/** The sRGB channels a colour paints over a ground, read back from a 1px canvas. */
+const paintOver = (colour, ground) =>
+  page.evaluate(
+    ([colour, ground]) => {
+      const ctx = Object.assign(globalThis.document.createElement('canvas'), {
+        width: 1,
+        height: 1,
+      }).getContext('2d');
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, 0, 1, 1);
+      ctx.fillStyle = colour;
+      ctx.fillRect(0, 0, 1, 1);
+      return [...ctx.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+    },
+    [colour, ground],
+  );
+const luminance = (rgb) => {
+  const [r, g, b] = rgb.map((v) => {
+    const c = v / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
 test('a highlighted pin looks exactly like the same pin under the pointer, in both placements', async () => {
   for (const placement of ['overlay', 'inline']) {
     for (const state of ['open', 'selected', 'resolved', 'outdated']) {
@@ -177,5 +206,35 @@ test('a stack marker reads differently from a numbered pin, on the same footprin
       );
       assert.notEqual(hit, 'p1', placement);
     }
+  }
+});
+
+test('the selected ring stands out from its neighbours on a black and on a white ground', async (t) => {
+  for (const ground of ['#000000', '#ffffff']) {
+    await load([{ state: 'selected', number: 3 }], ground);
+    const { shadow, body, accent } = await page.evaluate(() => {
+      const el = globalThis.document.getElementById('p0');
+      const probe = globalThis.document.createElement('i');
+      probe.style.background = 'var(--os-accent-fill)';
+      globalThis.document.body.append(probe);
+      const accent = globalThis.getComputedStyle(probe).backgroundColor;
+      const s = globalThis.getComputedStyle(el);
+      return { shadow: s.boxShadow, body: s.backgroundColor, accent };
+    });
+    const rings = parseShadow(shadow)
+      .filter((l) => !l.inset && l.x === 0 && l.y === 0 && l.blur === 0 && l.spread > 0)
+      .sort((a, b) => a.spread - b.spread);
+    const want = await paintOver(accent, ground);
+    const painted = await Promise.all(rings.map((r) => paintOver(r.colour, ground)));
+    const at = painted.findIndex((rgb) => contrast(rgb, want) < 1.01);
+    assert.ok(at >= 0, 'an accent ring');
+    const inner = at === 0 ? await paintOver(body, ground) : painted[at - 1];
+    const outer = at === painted.length - 1 ? await paintOver(ground, ground) : painted[at + 1];
+    const [inside, outside] = [contrast(want, inner), contrast(want, outer)];
+    t.diagnostic(
+      `${ground}: accent ring ${inside.toFixed(2)}:1 inside, ${outside.toFixed(2)}:1 outside`,
+    );
+    assert.ok(inside >= 3, ground + ' inside ' + inside);
+    assert.ok(outside >= 3, ground + ' outside ' + outside);
   }
 });
