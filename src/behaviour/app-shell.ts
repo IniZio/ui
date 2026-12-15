@@ -13,6 +13,9 @@ const toggleOf = (shell: Element) => {
   return id ? shell.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`) : null;
 };
 
+/** Controls that open the navigation, and state whether it is open when they carry aria-expanded. */
+const OPENERS = '[data-nav-open]';
+
 /** Opens or closes the drawer. The top bar and the pane are inert while it is open. */
 function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   shell.toggleAttribute('data-instant', instant);
@@ -22,10 +25,32 @@ function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   );
   for (const region of regions) region.inert = open;
   toggleOf(shell)?.setAttribute('aria-expanded', String(open));
+  stateOpeners(shell, open);
   const side = sideOf(shell);
   if (open && side) {
     (side.querySelector<HTMLElement>('[aria-current="page"]') ?? tabbables(side)[0])?.focus();
   }
+}
+
+function stateOpeners(shell: HTMLElement, open: boolean) {
+  for (const opener of shell.querySelectorAll(`${OPENERS}[aria-expanded]`)) {
+    opener.setAttribute('aria-expanded', String(open));
+  }
+}
+
+/**
+ * Opens the navigation: below 1024px wide the drawer, wider the sidebar unfolded from the rail. A
+ * toggle that states it is pressed says so too.
+ */
+function openNav(shell: HTMLElement, instant: boolean) {
+  if (matchMedia(DRAWER).matches) {
+    if (!shell.hasAttribute('data-drawer')) setDrawer(shell, true, instant);
+    return;
+  }
+  sideOf(shell)?.querySelector(':scope > .os-sidebar')?.removeAttribute('data-rail');
+  const toggle = toggleOf(shell);
+  if (toggle?.hasAttribute('aria-pressed')) toggle.setAttribute('aria-pressed', 'true');
+  stateOpeners(shell, true);
 }
 
 function close(shell: HTMLElement, instant: boolean) {
@@ -44,13 +69,18 @@ function outgrown(shell: HTMLElement | null) {
  * The application frame below 1024px wide. The header's sidebar toggle opens the sidebar as a drawer
  * over a scrim, and focus moves to the current link. Tab stays in the drawer. Escape, a tap on the
  * scrim and a link in the drawer close it, and focus returns to the toggle. Wider, the toggle is the
- * product's own.
+ * product's own. Any element with data-nav-open opens the navigation: the drawer when narrower, the
+ * sidebar unfolded from the rail when wider.
  */
 export const appShell: Behaviour = {
   click(event) {
     if (!(event.target instanceof Element)) return;
     const shell = openShell();
     if (outgrown(shell)) return;
+    const opener = event.target
+      .closest<HTMLElement>(OPENERS)
+      ?.closest<HTMLElement>('.os-app-shell');
+    if (opener) return openNav(opener, event.detail === 0);
     const toggle = event.target.closest<HTMLElement>('[aria-controls]');
     const owner = toggle?.closest<HTMLElement>('.os-app-shell');
     if (toggle && owner && toggleOf(owner) === toggle) {

@@ -65,7 +65,6 @@ export type ShellProps = {
 
 /** The product frame the screens share: a sidebar with a workspace switcher, search, counts, pinned runs and projects, and the pane with its header bar. */
 export function Shell({ current, trail, page, actions, menu, children }: ShellProps) {
-  const [rail, setRail] = useState(false);
   const [favourite, setFavourite] = useState(false);
   const head = (
     <>
@@ -103,7 +102,7 @@ export function Shell({ current, trail, page, actions, menu, children }: ShellPr
       variant="pane"
       start={
         <>
-          <AppShellToggle aria-pressed={!rail} onClick={() => setRail(!rail)} />
+          <AppShellToggle />
           <Breadcrumb items={trail} current={page} />
           <IconButton
             className="scr-fav"
@@ -133,11 +132,7 @@ export function Shell({ current, trail, page, actions, menu, children }: ShellPr
     />
   );
   return (
-    <AppShell
-      sidebar={
-        <Sidebar rail={rail || undefined} groups={groups(current)} head={head} foot={foot} />
-      }
-    >
+    <AppShell sidebar={<Sidebar groups={groups(current)} head={head} foot={foot} />}>
       {bar}
       {children}
     </AppShell>
