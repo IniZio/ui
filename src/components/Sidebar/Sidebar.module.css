@@ -27,9 +27,9 @@
     height: var(--os-h-control);
     padding-inline-end: 5px;
   }
-  /* The head, a group pinned to the top and the foot stay put; the other groups scroll between them in
-     one box. The box reaches into the side padding, so a focus ring or the current link's shadow is
-     not cut at its edge. A hairline under the still part shows once the groups have scrolled, as the
+  /* The head, the groups pinned to the top and the bottom, and the foot stay put; the other groups
+     scroll between them in one box. The box reaches into the side padding, so a focus ring or the
+     current link's shadow is not cut at its edge. A hairline under the still part shows once the groups have scrolled, as the
      pane header's does, and a group's heading stays in sight over its rows. A focused row scrolls clear
      of that heading. */
   .pinned {
@@ -68,9 +68,6 @@
   }
   .group:not(:has(> .label, > .toggle)) + .group {
     margin-top: 12px;
-  }
-  .group[data-pinned]:not([data-pinned='top']) {
-    margin-top: auto;
   }
   .foot {
     padding: 8px 6px 0;
