@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { bundle } from './support/react-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
-/* global document, getComputedStyle, innerHeight -- read inside page.evaluate */
+/* global document, getComputedStyle, innerHeight, requestAnimationFrame -- read inside page.evaluate */
 
 // The head, the foot and the groups pinned to the top and the bottom never scroll: only the other
 // groups do, in one scroll container. Scrolling a deep row into view leaves Search, the pinned links and the person
@@ -155,6 +155,35 @@ const bottomGroup = (page) =>
     };
   });
 
+/** The seams of the scrolling groups: the hairline at their bottom edge, and the fade under each
+ * heading that sticks at their top. Read from the pseudo-elements' computed style after a frame,
+ * since a scroll-state query settles on the next one. */
+const seams = (page, scroll) =>
+  page.evaluate(async (to) => {
+    const box = document.querySelector('nav.os-sidebar .os-sidebar-groups');
+    if (to === 'middle') {
+      [...box.querySelectorAll('a')]
+        .find((a) => a.textContent === 'Project 12')
+        .scrollIntoView({ block: 'center' });
+    } else if (to === 'end') {
+      box.scrollTop = box.scrollHeight;
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const clear = (c) => c === 'transparent' || /rgba\(.*, 0\)$/.test(c);
+    const headings = [...box.querySelectorAll('p, button')].filter((el) =>
+      ['Projects'].includes(el.textContent),
+    );
+    return {
+      overflows: box.scrollHeight > box.clientHeight + 1,
+      atTop: box.scrollTop === 0,
+      bottomLine: !clear(getComputedStyle(box, '::after').backgroundColor),
+      fades: headings.filter((h) => {
+        const after = getComputedStyle(h, '::after');
+        return after.content !== 'none' && after.backgroundImage !== 'none';
+      }).length,
+    };
+  }, scroll);
+
 const scrolledBoxes = (page) =>
   page.evaluate(() => {
     const side = document.querySelector('.os-app-shell-side');
@@ -220,6 +249,49 @@ for (const [kind, load] of Object.entries(loaders)) {
         }
       });
     }
+
+    for (const { form, width, navOpen, drawer } of cases) {
+      test(`in ${form} the scrolling groups show a seam where rows pass out of sight`, async () => {
+        const page = await browser.newPage({ viewport: { width, height: 560 } });
+        page.setDefaultTimeout(5000);
+        try {
+          await load(page, navOpen);
+          if (drawer) {
+            await page.getByRole('button', { name: 'Toggle sidebar' }).click();
+            await page.locator('[data-drawer]').waitFor({ state: 'attached' });
+            await page.evaluate(() => document.activeElement?.blur());
+            await page.waitForTimeout(400);
+          }
+          const start = await seams(page);
+          assert.ok(start.overflows && start.atTop, 'the groups overflow and sit at the top');
+          assert.ok(start.bottomLine, 'a hairline marks the bottom edge while rows lie below');
+          assert.equal(start.fades, 0, 'no heading fades before it sticks');
+          if (navOpen !== false) {
+            const middle = await seams(page, 'middle');
+            assert.equal(middle.fades, 1, 'the stuck heading fades the rows passing under it');
+            assert.ok(middle.bottomLine, 'the bottom hairline stays while rows lie below');
+          }
+          const end = await seams(page, 'end');
+          assert.ok(!end.bottomLine, 'no bottom hairline once the last row shows');
+        } finally {
+          await page.close();
+        }
+      });
+    }
+
+    test('groups that fit show no seam', async () => {
+      const page = await browser.newPage({ viewport: { width: 1280, height: 2400 } });
+      page.setDefaultTimeout(5000);
+      try {
+        await load(page, true);
+        const fit = await seams(page);
+        assert.ok(!fit.overflows, 'the groups fit');
+        assert.ok(!fit.bottomLine, 'no bottom hairline');
+        assert.equal(fit.fades, 0, 'no heading fade');
+      } finally {
+        await page.close();
+      }
+    });
 
     test('the heading of the group being scrolled stays over its rows', async () => {
       const page = await browser.newPage({ viewport: { width: 1280, height: 560 } });
