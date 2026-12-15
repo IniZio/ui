@@ -83,6 +83,24 @@
     ):active {
     background: oklch(from var(--os-on-accent) 0.91 0 0);
   }
+  /* A stack marker carries a second pin behind it, up and to the right, so many threads never read as
+     one. The copy is cut away around the front pin's ring and takes no clicks, so the hit area stays put. */
+  .root[data-stack]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    border: 1.5px solid var(--os-on-accent);
+    border-radius: inherit;
+    background: oklch(from var(--os-on-accent) 0.205 0 0);
+    translate: 5px -5px;
+    pointer-events: none;
+    mask-image: radial-gradient(
+      circle at calc(50% - 5px) calc(50% + 5px),
+      transparent calc(var(--os-size-avatar-md) / 2 + 1.5px),
+      var(--os-on-accent) calc(var(--os-size-avatar-md) / 2 + 2px)
+    );
+  }
   @media (pointer: coarse) {
     .root::before {
       content: '';
@@ -112,6 +130,19 @@
   }
   .root[data-placement='inline']::before {
     content: none;
+  }
+  .root[data-placement='inline'][data-stack] {
+    position: relative;
+  }
+  .root[data-placement='inline'][data-stack]::after {
+    border: 1px solid var(--os-line-strong);
+    background: var(--os-avatar);
+    translate: 4px -4px;
+    mask-image: radial-gradient(
+      circle at calc(50% - 4px) calc(50% + 4px),
+      transparent calc(var(--os-size-avatar-sm) / 2 + 1.5px),
+      var(--os-on-accent) calc(var(--os-size-avatar-sm) / 2 + 2px)
+    );
   }
   .root[data-placement='inline']:is(:hover, [data-highlighted]) {
     outline: 1.5px solid var(--os-line-strong);

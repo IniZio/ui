@@ -149,3 +149,33 @@ test('a highlighted pin looks exactly like the same pin under the pointer, in bo
     }
   }
 });
+
+test('a stack marker reads differently from a numbered pin, on the same footprint', async () => {
+  for (const placement of ['overlay', 'inline']) {
+    for (const ground of ['#fff', '#0a0a0a']) {
+      await load(
+        [
+          { number: 12, placement },
+          { count: 12, placement },
+        ],
+        ground,
+      );
+      const box = async (id) => page.locator('#' + id).boundingBox();
+      const [a, b] = [await box('p0'), await box('p1')];
+      assert.equal(a.width, b.width);
+      assert.equal(a.height, b.height);
+      const shot = (r) =>
+        page.screenshot({
+          clip: { x: r.x - 8, y: r.y - 8, width: r.width + 16, height: r.height + 16 },
+        });
+      const [one, many] = [await shot(a), await shot(b)];
+      assert.notDeepEqual(one, many, placement + ' on ' + ground);
+      // The drawing behind the stack takes no clicks: a point above its right edge is not the pin.
+      const hit = await page.evaluate(
+        ([x, y]) => globalThis.document.elementFromPoint(x, y)?.id ?? '',
+        [b.x + b.width + 2, b.y - 2],
+      );
+      assert.notEqual(hit, 'p1', placement);
+    }
+  }
+});

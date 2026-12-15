@@ -57,6 +57,7 @@ export const AllVariants: Story = {
         ))}
         <Pin state="open" number={42} label="Thread 42" placement="inline" />
         <Pin state="open" label="Thread" placement="inline" />
+        <Pin state="open" count={4} label="4 threads" placement="inline" />
         <Pin state="open" number={8} label="Thread 8, highlighted" placement="inline" highlighted />
       </div>
     </div>
