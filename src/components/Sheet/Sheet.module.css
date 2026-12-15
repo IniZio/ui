@@ -71,6 +71,15 @@
   .popup[data-instant] {
     transition-duration: 0s;
   }
+  /* A start sheet mirrors it: docked to the start edge, inner corners on the end side, sliding in from the
+     start edge. */
+  .popup[data-side='start'] {
+    inset-inline: 0 auto;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+    border-start-end-radius: var(--os-radius-modal);
+    border-end-end-radius: var(--os-radius-modal);
+  }
   .popup[data-size='sm'] {
     width: min(360px, calc(100vw - 32px));
   }
@@ -97,6 +106,22 @@
       }
       dialog.popup[open]:dir(rtl) {
         transform: translateX(-100%);
+      }
+    }
+    .popup[data-side='start']:is([data-starting-style], [data-ending-style]),
+    dialog.popup[data-side='start']:not([open]) {
+      transform: translateX(-100%);
+    }
+    .popup[data-side='start']:is([data-starting-style], [data-ending-style]):dir(rtl),
+    dialog.popup[data-side='start']:not([open]):dir(rtl) {
+      transform: translateX(100%);
+    }
+    @starting-style {
+      dialog.popup[data-side='start'][open] {
+        transform: translateX(-100%);
+      }
+      dialog.popup[data-side='start'][open]:dir(rtl) {
+        transform: translateX(100%);
       }
     }
   }

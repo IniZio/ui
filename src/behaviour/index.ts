@@ -18,6 +18,7 @@ import { tileSelect } from './tile-select';
 import { toast } from './toast';
 import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
+import { tree } from './tree';
 
 /** One module per component. */
 const BEHAVIOURS: readonly Behaviour[] = [
@@ -40,6 +41,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   toast,
   toggleChip,
   tooltip,
+  tree,
 ];
 
 /** Events that do not bubble, so a listener on document sees them only while capturing. */

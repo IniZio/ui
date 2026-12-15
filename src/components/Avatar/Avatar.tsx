@@ -1,5 +1,6 @@
 import type { ComponentProps } from 'react';
 import { cx } from '../../cx';
+import { Icon } from '../Icon/Icon';
 import { renderGlyph, type GlyphSlot } from '../../glyph-slot';
 import type { TagHue } from '../Tag';
 import s from './Avatar.module.css';
@@ -17,7 +18,9 @@ export type AvatarBadge = {
 export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   /** Who the avatar stands for. Read out by assistive technology, and the source of the initials. */
   name: string;
-  /** Letters to show. Defaults to the first letters of the first and last word of the name. */
+  /** A person is round with initials. An agent, an AI author, is a rounded square with a bot glyph and no initials. */
+  kind?: 'person' | 'agent';
+  /** Letters to show. Defaults to the first letters of the first and last word of the name. A person only. */
   initials?: string;
   /** Diameter: 16 in a menu item, 20 in a dense row, 24 in a row or title bar, 32 in a pane head. */
   size?: 'xs' | 'sm' | 'md' | 'lg';
@@ -37,9 +40,10 @@ function initialsOf(name: string): string {
     .toLocaleUpperCase();
 }
 
-/** A round person mark with initials, on the ink tint or on a person's hue. No accent. */
+/** A round person mark with initials, or a rounded square agent mark with a glyph, on the ink tint or on a person's hue. No accent. */
 export function Avatar({
   name,
+  kind = 'person',
   initials,
   size = 'md',
   badge,
@@ -48,6 +52,8 @@ export function Avatar({
   'aria-label': label,
   ...rest
 }: AvatarProps) {
+  const mark = kind === 'agent' ? <Icon name="bot" /> : (initials ?? initialsOf(name));
+  const agent = kind === 'agent' ? 'agent' : undefined;
   if (!badge) {
     return (
       <span
@@ -56,9 +62,10 @@ export function Avatar({
         role="img"
         aria-label={label ?? name}
         data-size={size}
+        data-kind={agent}
         data-hue={hue === 'neutral' ? undefined : hue}
       >
-        {initials ?? initialsOf(name)}
+        {mark}
       </span>
     );
   }
@@ -70,9 +77,10 @@ export function Avatar({
         role="img"
         aria-label={label ?? `${name}, ${badge.label}`}
         data-size={size}
+        data-kind={agent}
         data-hue={hue === 'neutral' ? undefined : hue}
       >
-        {initials ?? initialsOf(name)}
+        {mark}
       </span>
       <span className={s.badge} data-tone={badge.tone ?? 'neutral'} aria-hidden="true">
         {renderGlyph(badge.glyph)}

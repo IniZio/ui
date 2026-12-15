@@ -1,0 +1,159 @@
+@layer os.components {
+  /* A tree row is a Sidebar nest row: the nav height, the chevron column at the start, a glyph and the
+     label, full width so a hover or selected fill is as wide at each level. Each level steps the content
+     in by the glyph and the gap, so a child's glyph sits under its parent's label. Eight levels indent;
+     a deeper one stays at eight. The treeitem holds its children, so the row draws the states. The tree
+     insets its rows by the sidebar's side padding, so the selected row is a chip with room each side. */
+  .root,
+  .group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .root {
+    padding-inline: var(--os-pad-side);
+    color: var(--os-text);
+  }
+  .group[hidden] {
+    display: none;
+  }
+  .item:focus-visible {
+    outline: none;
+  }
+  .row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: var(--os-h-nav);
+    padding: 0 6px;
+    border-radius: var(--os-radius-control);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    font-weight: var(--os-weight-ui);
+    cursor: default;
+    transition:
+      background-color var(--os-dur-state) var(--os-ease),
+      color var(--os-dur-state) var(--os-ease);
+  }
+  .row > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-icon);
+  }
+  /* The chevron column. A leaf keeps it empty so its glyph lines up with a branch's. */
+  .chevron {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    margin-inline-end: -8px;
+    color: var(--os-icon);
+  }
+  .chevron > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .item[aria-selected='true'] > .row > svg {
+    color: var(--os-text);
+  }
+  .item[aria-expanded='false'] > .row > .chevron > svg {
+    transform: rotate(-90deg);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chevron > svg {
+      transition: none;
+    }
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* The treeitem holds its children, so a row is hovered or pressed when its item is and its group is
+     not. :where keeps these under the selected chip, which stays under the pointer as Sidebar's does. */
+  .item:hover:not(:where(:has(.group:hover))) > .row {
+    background: var(--os-hover);
+    transition-duration: 0s;
+  }
+  .item:active:not(:where(:has(.group:active))) > .row {
+    background: var(--os-pressed);
+  }
+  .item[aria-selected='true'] > .row {
+    background: var(--os-nav-current);
+    box-shadow: var(--os-shadow-nav-current);
+  }
+  .item:focus-visible > .row {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  .item[aria-level='2'] > .row {
+    padding-inline-start: calc(6px + 1 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='3'] > .row {
+    padding-inline-start: calc(6px + 2 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='4'] > .row {
+    padding-inline-start: calc(6px + 3 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='5'] > .row {
+    padding-inline-start: calc(6px + 4 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='6'] > .row {
+    padding-inline-start: calc(6px + 5 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='7'] > .row {
+    padding-inline-start: calc(6px + 6 * (var(--os-glyph) + 8px));
+  }
+  .item[aria-level='8'] > .row {
+    padding-inline-start: calc(6px + 7 * (var(--os-glyph) + 8px));
+  }
+  @media (pointer: coarse) {
+    .root,
+    .group {
+      gap: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .group {
+      margin-top: calc(var(--os-hit) - var(--os-h-nav));
+    }
+    .row::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+    .row > svg,
+    .chevron {
+      width: 18px;
+      height: 18px;
+    }
+    .item[aria-level='2'] > .row {
+      padding-inline-start: calc(6px + 1 * (18px + 8px));
+    }
+    .item[aria-level='3'] > .row {
+      padding-inline-start: calc(6px + 2 * (18px + 8px));
+    }
+    .item[aria-level='4'] > .row {
+      padding-inline-start: calc(6px + 3 * (18px + 8px));
+    }
+    .item[aria-level='5'] > .row {
+      padding-inline-start: calc(6px + 4 * (18px + 8px));
+    }
+    .item[aria-level='6'] > .row {
+      padding-inline-start: calc(6px + 5 * (18px + 8px));
+    }
+    .item[aria-level='7'] > .row {
+      padding-inline-start: calc(6px + 6 * (18px + 8px));
+    }
+    .item[aria-level='8'] > .row {
+      padding-inline-start: calc(6px + 7 * (18px + 8px));
+    }
+  }
+}

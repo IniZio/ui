@@ -85,6 +85,26 @@
   .badge[data-tone='bad'] {
     background: var(--os-bad);
   }
+  /* An agent is a rounded square, so it never reads as a person. Its glyph is sized to the avatar. */
+  .root[data-kind='agent'] {
+    border-radius: var(--os-radius-mark);
+  }
+  .root[data-kind='agent'] > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .root[data-kind='agent'][data-size='xs'] > svg {
+    width: 10px;
+    height: 10px;
+  }
+  .root[data-kind='agent'][data-size='sm'] > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .root[data-kind='agent'][data-size='lg'] > svg {
+    width: 18px;
+    height: 18px;
+  }
   @media (pointer: coarse) {
     .root,
     .root[data-size='xs'],

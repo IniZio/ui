@@ -4,7 +4,7 @@ import '../../storybook/specimen.css';
 import { Button } from '../Button/Button';
 import { Sheet, SheetClose, SheetTrigger, type SheetProps } from './Sheet';
 
-const SIDES = ['end', 'bottom'] as const;
+const SIDES = ['end', 'start', 'bottom'] as const;
 const SIZES = ['sm', 'md', 'lg'] as const;
 
 const FACTS = [
@@ -122,6 +122,12 @@ function SheetFromArgs(args: SheetProps) {
 
 /** Play with every prop via controls. Closing the sheet sets open to false. */
 export const Default: Story = { render: SheetFromArgs };
+
+/** A start sheet is the end sheet's mirror, docked to the start edge, as a phone's file tree slides in. */
+export const Start: Story = {
+  args: { side: 'start' },
+  render: SheetFromArgs,
+};
 
 /** A bottom sheet, as a phone shows a pane: full width on the bottom edge, with a grabber. It fits its body and stops 48px short of the top. A desktop window gets a centred 640px card with no grabber. */
 export const Bottom: Story = {
