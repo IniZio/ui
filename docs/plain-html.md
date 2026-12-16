@@ -23,6 +23,7 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - Icons come from the sprite, as in `<svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#bell"></use></svg>`.
 - os.js runs under `script-src 'self'`. It has no inline script and writes no `style` attribute.
 - os.js listens on `document`. Markup that htmx swaps in later works with no init call.
+- os.js also watches `document` for added elements, to show pushed toasts. It does not watch attributes, text or removals.
 
 ## Dialog
 
@@ -424,11 +425,62 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Each toast has `role="status"`, so a screen reader announces it politely.
 - Name each close button after its toast, as in `Dismiss Run queued`. The action is optional.
 - Any element with `popovertarget` and `popovertargetaction="show"` shows the stack. Showing it again restores closed toasts.
-- `data-timeout` is the time in milliseconds. One timer runs for the whole stack. Zero or no value means no timer.
+- `data-timeout` is the time in milliseconds. Each toast gets the whole time from when its stack opens or it arrives. Zero or no value means no timer.
 - The timer pauses while the pointer or focus is inside the stack. It resumes with the time that was left.
 - The close button and the action dismiss their toast. Escape dismisses the toast that holds focus.
 - When a toast with keyboard focus closes, focus moves to the toast written before it, or else the one after. The timer stays paused.
 - The last toast to close hides the stack. If focus was inside it, focus returns to the element that had it when the stack opened.
+
+### A toast the server pushes
+
+Give the stack `data-autoshow`. It then shows by itself when a toast arrives in it, whether the toast is in the page at load or swapped in later. No script call is needed. A toast that closes in such a stack is removed, so it does not come back.
+
+The page holds an empty stack. Each response that has something to say returns a new stack with the same id. With htmx, `hx-swap-oob="true"` replaces the stack the page holds, and with it the previous toast.
+
+```html
+<section
+  id="notes"
+  class="os-toast-viewport"
+  popover="manual"
+  aria-label="Notifications"
+  data-timeout="5000"
+  data-autoshow
+  hx-swap-oob="true"
+>
+  <div class="os-toast" role="status" data-tone="ok">
+    <svg class="os-icon" aria-hidden="true" data-glyph="status-ok">
+      <use href="/static/os/icons.svg#status-ok"></use>
+    </svg>
+    <p class="os-toast-text">Settings saved</p>
+    <button type="button" class="os-toast-close" aria-label="Dismiss Settings saved">
+      <svg class="os-icon" aria-hidden="true" data-glyph="close">
+        <use href="/static/os/icons.svg#close"></use>
+      </svg>
+    </button>
+  </div>
+</section>
+```
+
+A toast with an action carries its own request. The action closes its toast, and htmx sends the request as for any button. The toast keeps its whole time. Focus or the pointer inside it pauses the time.
+
+```html
+<div class="os-toast" role="status" data-tone="info">
+  <svg class="os-icon" aria-hidden="true" data-glyph="circle-dot">
+    <use href="/static/os/icons.svg#circle-dot"></use>
+  </svg>
+  <p class="os-toast-text">Request declined</p>
+  <button type="button" class="os-toast-action" hx-post="/requests/42/undo">Undo</button>
+  <button type="button" class="os-toast-close" aria-label="Dismiss Request declined">
+    <svg class="os-icon" aria-hidden="true" data-glyph="close">
+      <use href="/static/os/icons.svg#close"></use>
+    </svg>
+  </button>
+</div>
+```
+
+- To keep earlier toasts, add the new toast to the stack instead, as in `hx-swap-oob="beforeend:#notes"` on the toast. It gets its own whole time.
+- A toast added to a stack that is already open, pushed or not, gets its own whole time.
+- Replacing a toast with a new element of the same id shows the new one for the whole time.
 
 ## Busy button
 
@@ -504,8 +556,8 @@ Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker command
 
 ## Unsolved
 
-- A toast the server pushes into the page needs show-on-insert. The script does not do that yet. After an htmx swap, nothing calls `showPopover()` on the new stack, so it stays hidden.
-- Toasts in one stack share one timer. A toast added to a stack that is already open does not restart it.
+- A toast whose time ends while others stay closes without its exit motion. The last toasts to close play it.
+- Screen reader announcement of a stack swapped in whole is untested. Some readers skip a live region that arrives with its content already in it.
 - A toast stack does not queue past a limit. React holds back toasts beyond five. The plain-HTML stack shows every toast it contains.
 - A swap while a popup is open is untested.
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
