@@ -32,17 +32,19 @@ export const Default: Story = {};
 /** The button at rest, hovered, pressed and focused, and the quiet variant in the same states. */
 export const AllVariants: Story = {
   render: (args) => (
-    <div className="specimen-grid" data-columns="2">
-      {STATES.flatMap((state) => [
-        <span key={`${state}-name`}>{state}</span>,
-        <WorkspaceSwitcher key={state} {...args} data-state={state} />,
-      ])}
-      {STATES.flatMap((state) => [
-        <span key={`quiet-${state}-name`}>quiet {state}</span>,
-        <div key={`quiet-${state}`} className="specimen-cell">
-          <WorkspaceSwitcher {...args} variant="quiet" data-state={state} />
-        </div>,
-      ])}
+    <div className="specimen-stack">
+      <div className="specimen-grid" data-columns="2">
+        {STATES.flatMap((state) => [
+          <span key={`${state}-name`}>{state}</span>,
+          <WorkspaceSwitcher key={state} {...args} data-state={state} />,
+        ])}
+      </div>
+      <div className="specimen-grid" data-cols="8">
+        {STATES.flatMap((state) => [
+          <span key={`quiet-${state}-name`}>{`quiet ${state}`}</span>,
+          <WorkspaceSwitcher key={`quiet-${state}`} {...args} variant="quiet" data-state={state} />,
+        ])}
+      </div>
     </div>
   ),
   parameters: {
