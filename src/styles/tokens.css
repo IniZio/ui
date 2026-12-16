@@ -919,19 +919,6 @@
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.07)
     );
-    /* A terminal panel is dark in both schemes. Its colours take the theme's hue from the ink. The
-       well and its head have a step for each scheme and the text is one light colour, so the well
-       reads dark on a light page too. */
-    --os-panel-term: light-dark(
-      oklch(from var(--os-ink) 0.19 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.155 calc(c * 7) h)
-    );
-    --os-panel-term-head: light-dark(
-      oklch(from var(--os-ink) 0.235 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.2 calc(c * 7) h)
-    );
-    --os-panel-term-text: oklch(from var(--os-ink) 0.93 calc(c * 4) h);
-    --os-panel-term-dim: oklch(from var(--os-ink) 0.72 calc(c * 4) h);
     --os-shadow-framed:
       var(--os-shadow-sheet), 0 0 0 4px var(--os-frame),
       0 0 0 calc(4px + var(--os-hair)) var(--os-frame-ring);
