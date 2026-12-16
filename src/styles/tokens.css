@@ -19,12 +19,18 @@
     --k-title-size: calc(18px + 4px * var(--k-title-serif));
     --k-title-weight: calc(560 - 60 * var(--k-title-serif));
     --k-weight-text: 400;
-    /* Unset on purpose: the canvas then takes the neutral chroma, capped at 0.007 in light. */
+    --k-weight-strong: 480;
+    --k-accent-chroma: 0.19;
+    /* Unset on purpose: the canvas then takes the neutral chroma, capped at 0.007 in light. Set, the light
+       canvas also falls in lightness, 1.1 per unit of chroma, so a tint stays visible. */
     --k-canvas-chroma: initial;
 
     /* ---- surfaces. Light: white panes on a near-white page. Dark: each step up is lighter. ---- */
     --os-bg: light-dark(
-      oklch(0.985 var(--k-canvas-chroma, min(var(--k-chroma), 0.007)) var(--k-hue)),
+      oklch(
+        calc(0.985 - 1.1 * var(--k-canvas-chroma, 0))
+          var(--k-canvas-chroma, min(var(--k-chroma), 0.007)) var(--k-hue)
+      ),
       oklch(0.165 calc(var(--k-canvas-chroma, var(--k-chroma)) * 0.9) var(--k-hue))
     );
     --os-raised: light-dark(oklch(1 0 0), oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue)));
@@ -125,18 +131,18 @@
 
     /* ---- accent: the focus ring and links, nothing else ---- */
     --os-focus: light-dark(
-      oklch(0.54 0.19 var(--k-accent-hue)),
-      oklch(0.7 0.15 var(--k-accent-hue))
+      oklch(0.54 var(--k-accent-chroma) var(--k-accent-hue)),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue))
     );
     --os-halo: light-dark(
-      oklch(0.54 0.19 var(--k-accent-hue) / 0.2),
-      oklch(0.7 0.15 var(--k-accent-hue) / 0.3)
+      oklch(0.54 var(--k-accent-chroma) var(--k-accent-hue) / 0.2),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue) / 0.3)
     );
     --os-accent: light-dark(
-      oklch(0.45 0.19 var(--k-accent-hue)),
-      oklch(0.7 0.15 var(--k-accent-hue))
+      oklch(0.45 var(--k-accent-chroma) var(--k-accent-hue)),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue))
     );
-    --os-accent-fill: oklch(0.45 0.19 var(--k-accent-hue));
+    --os-accent-fill: oklch(0.45 var(--k-accent-chroma) var(--k-accent-hue));
     --os-on-accent: oklch(1 0 0);
 
     /* ---- primary action: a lit fill, near-black by default ---- */
@@ -286,7 +292,7 @@
     --os-text-number: 28px;
     --os-lh-number: 32px;
     --os-weight-ui: var(--k-weight-text);
-    --os-weight-strong: 480;
+    --os-weight-strong: var(--k-weight-strong);
     --os-weight-head: 560;
     --os-weight-title: var(--k-title-weight);
 

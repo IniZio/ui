@@ -202,6 +202,7 @@ Components read only these. A theme never sets one.
 |           | `--os-key`, `--os-shadow-key`                                                                                                                    | The light and edge of a key.                                                                                                             |
 |           | `--os-shadow-pane`, `--os-shadow-sheet`, `--os-shadow-framed`                                                                                    | App pane: ring and three layers. Card: ring and four layers. Panel and stat: the card inside its frame.                                  |
 |           | `--os-shadow-pane-start`, `--os-shadow-pane-end`                                                                                                 | A side pane casting onto a stage, away from itself. Three well layers: hair/2, 2/4 and 4/12px.                                           |
+|           | `--os-shadow-composer`, `--os-shadow-composer-lift`                                                                                              | A hero composer at rest and with focus inside. A 0.5px ring and three drops, 1/1, 3/8 and 12/32px, deeper when lifted.                   |
 |           | `--os-shadow-float`                                                                                                                              | Menu and toast. The ring, a top highlight and five layers.                                                                               |
 |           | `--os-shadow-modal`                                                                                                                              | Dialog and side sheet. The float stack and a wide 10% drop.                                                                              |
 |           | `--os-tip`, `--os-tip-light`, `--os-on-tip`, `--os-shadow-tip`                                                                                   | Tooltip. Ink with a soft light in light, a float in dark.                                                                                |
@@ -259,7 +260,9 @@ A theme sets only these, in at most 15 declarations.
 | `--k-title-size`    | Page-title size. The line height stays 28px                                                                                   | 18px, 22px with `--k-title-serif: 1`              |
 | `--k-title-weight`  | Page-title weight                                                                                                             | 560, 500 with `--k-title-serif: 1`                |
 | `--k-weight-text`   | Weight of controls and nav (`--os-weight-ui`)                                                                                 | 400                                               |
-| `--k-canvas-chroma` | Chroma of the page behind the main pane alone. Dark takes 0.9 of it, as the neutrals do                                       | the neutral chroma, at most 0.007 in light        |
+| `--k-canvas-chroma` | Chroma of the page behind the main pane alone. Dark takes 0.9 of it, as the neutrals do. Light lightness is 0.985 − 1.1 × it  | the neutral chroma, at most 0.007 in light        |
+| `--k-weight-strong` | Strong weight (`--os-weight-strong`)                                                                                          | 480                                               |
+| `--k-accent-chroma` | Chroma of every accent token. Dark takes 0.15 / 0.19 of it, so the default changes nothing. White text holds 4.5:1 from 0.08  | 0.19                                              |
 
 ## Themes
 
@@ -270,7 +273,7 @@ A theme is four choices on the fixed rules. It is one block of knobs inside `@la
 3. **Primary action.** `--k-primary` fills the one primary button per layer. It is ink unless set. Text on it turns dark when the fill is light.
 4. **Title face.** `--k-font-title` sets the page title and greeting face. A serif sets `--k-title-serif: 1` too.
 
-`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change. `--k-radius`, `--k-font-mono`, `--k-title-size`, `--k-title-weight`, `--k-weight-text` and `--k-canvas-chroma` follow the same rule. Each default leaves every token as it was.
+`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change. `--k-radius`, `--k-font-mono`, `--k-title-size`, `--k-title-weight`, `--k-weight-text`, `--k-weight-strong`, `--k-canvas-chroma` and `--k-accent-chroma` follow the same rule. Each default leaves every token as it was.
 
 Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are test themes, not part of the package.
 
