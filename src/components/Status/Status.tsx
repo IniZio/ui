@@ -7,14 +7,30 @@ export type StatusTone = 'ok' | 'bad' | 'run' | 'warn' | 'wait' | 'info' | 'neut
 export type StatusProps = ComponentProps<'span'> & {
   /** Which status glyph to draw, and the hue it takes. wait is the clock in the muted ink, for work that waits on someone. */
   tone?: StatusTone;
+  /** Makes the status a link, for a summary in a top bar such as "3 tasks need you". It is control high with a hover wash and the focus ring, and takes the other attributes of a link. */
+  href?: string;
 };
 
-/** A drawn status glyph followed by plain text in the text colour. */
-export function Status({ tone = 'neutral', children, className, ...rest }: StatusProps) {
-  return (
-    <span {...rest} className={cx(s.root, className)} data-tone={tone}>
+/** A drawn status glyph followed by plain text in the text colour. With `href` it is a link. */
+export function Status({ tone = 'neutral', href, children, className, ...rest }: StatusProps) {
+  const body = (
+    <>
       <Icon name={`status-${tone}`} />
       {children}
+    </>
+  );
+  return href === undefined ? (
+    <span {...rest} className={cx(s.root, className)} data-tone={tone}>
+      {body}
     </span>
+  ) : (
+    <a
+      {...(rest as ComponentProps<'a'>)}
+      href={href}
+      className={cx(s.root, className)}
+      data-tone={tone}
+    >
+      {body}
+    </a>
   );
 }

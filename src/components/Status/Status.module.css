@@ -26,6 +26,37 @@
   .root[data-tone='warn'] > svg {
     color: var(--os-warn);
   }
+  /* A link: control high with a hover wash, like a quiet button. The package gives it the focus ring. */
+  .root[href] {
+    align-items: center;
+    box-sizing: border-box;
+    height: var(--os-h-control);
+    padding-inline: 10px;
+    border-radius: var(--os-radius-control);
+    text-decoration: none;
+    transition: background-color var(--os-dur-state) var(--os-ease);
+  }
+  .root[href]:hover {
+    background: var(--os-hover);
+    transition-duration: 0s;
+  }
+  .root[href]:active {
+    background: var(--os-pressed);
+  }
+  @media (pointer: coarse) {
+    .root[href] {
+      position: relative;
+    }
+    .root[href]::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
   .root[data-tone='wait'] > svg {
     color: var(--os-muted);
   }
