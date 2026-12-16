@@ -11,7 +11,7 @@ export default {
     {
       name: 'Sidebar nav glyph',
       selector:
-        '.os-sidebar-list:not([hidden]) .os-sidebar-link:not(.os-sidebar-nest[hidden] *, .os-sidebar[data-rail] .os-sidebar-nest *) > svg',
+        '.os-sidebar-list:not([hidden]) .os-sidebar-link:not(.os-sidebar-nest[hidden] *, .os-sidebar[data-rail] .os-sidebar-nest *, .os-sidebar[data-rail-size] *) > svg',
       height: 14,
       coarse: { height: 18 },
     },
@@ -22,7 +22,7 @@ export default {
     },
     {
       name: 'Sidebar rail width',
-      selector: '.os-sidebar[data-rail]',
+      selector: '.os-sidebar[data-rail]:not([data-rail-size])',
       width: 56,
     },
     {
@@ -70,7 +70,7 @@ export default {
     },
     {
       name: 'Sidebar current link',
-      selector: '.os-sidebar-link[aria-current="page"]',
+      selector: '.os-sidebar:not([data-rail-size]) .os-sidebar-link[aria-current="page"]',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -124,10 +124,40 @@ export default {
     {
       name: 'Sidebar rail link',
       selector:
-        '.os-sidebar[data-rail] .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link:not(.os-sidebar-nest *)',
+        '.os-sidebar[data-rail]:not([data-rail-size]) .os-sidebar-group:not(:has(> .os-sidebar-label, > .os-sidebar-toggle)) .os-sidebar-link:not(.os-sidebar-nest *)',
       height: 28,
       width: 40,
       coarse: { height: 40 },
+    },
+    {
+      name: 'Sidebar large rail width',
+      selector: '.os-sidebar[data-rail-size="lg"]',
+      width: 60,
+    },
+    {
+      name: 'Sidebar large rail tile',
+      selector: '.os-sidebar[data-rail-size="lg"] .os-sidebar-link',
+      width: 36,
+      height: 36,
+      radius: 'control',
+    },
+    {
+      name: 'Sidebar large rail glyph',
+      selector: '.os-sidebar[data-rail-size="lg"] .os-sidebar-link > svg',
+      width: 18,
+      height: 18,
+    },
+    {
+      name: 'Sidebar large rail glyph at rest is ink',
+      selector:
+        '.os-sidebar[data-rail-size="lg"] .os-sidebar-link:not([aria-current="page"]) > svg',
+      color: 'text',
+    },
+    {
+      name: 'Sidebar large rail search glyph',
+      selector: '.os-sidebar[data-rail-size="lg"] .os-sidebar-rail-search > svg',
+      width: 18,
+      height: 18,
     },
     {
       name: 'Sidebar count',
@@ -153,10 +183,27 @@ export default {
     },
     {
       name: 'Sidebar rail unread dot',
-      selector: '.os-sidebar[data-rail] .os-sidebar-count[data-unread]',
+      selector: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-count[data-unread]',
       width: 6,
       height: 6,
       padding: 0,
+    },
+    {
+      name: 'Sidebar rail numbered unread badge',
+      selector: '.os-sidebar[data-rail-count="number"] .os-sidebar-count[data-unread]',
+      height: 15,
+      color: 'on-accent',
+      background: 'accent-fill',
+    },
+    {
+      name: 'Sidebar rail search button',
+      selector: '.os-sidebar-rail-search',
+      width: 36,
+      height: 36,
+      border: 0,
+      padding: 0,
+      radius: 'control',
+      background: 'control',
     },
     {
       name: 'Sidebar pinned dot',
@@ -262,7 +309,12 @@ export default {
     {
       name: 'Sidebar rail link glyph centred',
       check: 'centred',
-      control: '.os-sidebar[data-rail] .os-sidebar-link',
+      control: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-link',
+    },
+    {
+      name: 'Sidebar rail search glyph centred',
+      check: 'centred',
+      control: '.os-sidebar-rail-search',
     },
     {
       name: 'Sidebar search glyph centred',

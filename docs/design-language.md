@@ -45,7 +45,7 @@ Product code composes components. It writes no colour, font size, border or pixe
 | Rule                         | Detail                                                                                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Frame                        | The top bar and sidebar sit on the page with no edge. The main region is one pane, inset 8px from the window, and scrolls on its own. Below 1024px wide the sidebar is a drawer from the header's toggle, over a scrim. On a phone it waits off the canvas, 300 wide, and the pane is the whole window with no inset, corner or shadow.                                                                |
-| Sidebar                      | 220px wide, or the 56px rail: glyphs alone, a tooltip on hover and focus, a count as a dot, and no group with a heading. Groups fold under a 28px heading. The foot holds the person. From 640 to 1023px wide it is the rail unless the product fixes a form.                                                                                                                                          |
+| Sidebar                      | 220px wide, or the 56px rail: glyphs alone, a tooltip on hover and focus, a count as a dot (or a number with `railCount="number"`), and no group with a heading. Groups fold under a 28px heading. The foot holds the person. From 640 to 1023px wide it is the rail unless the product fixes a form.                                                                                                  |
 | Pane header                  | A 48px bar that sticks to the top of the pane: sidebar toggle, breadcrumb and favourite at the start, actions at the end. Its hairline shows only after the pane scrolls. On a phone it pads 8 and clears the safe area, the breadcrumb keeps the current page alone at 16/24, a button with a glyph shows the glyph alone, and a search field folds to its glyph and opens across the bar with focus. |
 | One filled primary per layer | A page and each dialog get one filled button, for the action the layer exists for.                                                                                                                                                                                                                                                                                                                     |
 | Destructive                  | Danger text in toolbars. The solid red button appears only inside a confirming dialog, as its primary.                                                                                                                                                                                                                                                                                                 |
@@ -94,7 +94,7 @@ Never:
 | Dialog, side sheet's inner corners                      | 12     | `--os-radius-modal`   |
 | Switch track and knob, avatar, meter                    | full   | `--os-radius-full`    |
 
-A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
+The radii above are at `--k-radius: 0`. `--k-radius` raises each by role (see [Knobs](#knobs)). A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
 
 Gaps sit on a 4px scale. A lone glyph sits in the centre of its control, and a leading mark on the first line of its label. The alignment gate checks both, and the gaps of every bar, within 0.5px. Sizes are in the [token table](#tokens). The density gate checks the sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 
@@ -138,14 +138,15 @@ The gates run every component at desktop, at a tablet of 820 by 1180 and at a ph
 
 A small tone mark, then the label in text colour. Each mark reads without colour.
 
-| Glyph            | Shape                     | Colour       |
-| ---------------- | ------------------------- | ------------ |
-| `status-ok`      | Check in a disc           | `--os-ok`    |
-| `status-bad`     | Cross in a disc           | `--os-bad`   |
-| `status-warn`    | Exclamation in a triangle | `--os-warn`  |
-| `status-info`    | i in a disc               | `--os-info`  |
-| `status-run`     | Turning ring              | `--os-info`  |
-| `status-neutral` | Dot                       | `--os-muted` |
+| Glyph              | Shape                     | Colour        |
+| ------------------ | ------------------------- | ------------- |
+| `status-ok`        | Check in a disc           | `--os-ok`     |
+| `status-bad`       | Cross in a disc           | `--os-bad`    |
+| `status-warn`      | Exclamation in a triangle | `--os-warn`   |
+| `status-attention` | Exclamation in a disc     | `--os-accent` |
+| `status-info`      | i in a disc               | `--os-info`   |
+| `status-run`       | Turning ring              | `--os-info`   |
+| `status-neutral`   | Dot                       | `--os-muted`  |
 
 A badge is a 20px chip with the control corner and a tinted fill in a 7% inset ring. Its text is 12px at 480 in text colour. A tone badge takes its tone's tint and line, and colours only its glyph. The accent badge takes the selected fill. A banner is a card in the same tint with its tone glyph.
 
@@ -202,6 +203,7 @@ Components read only these. A theme never sets one.
 |           | `--os-key`, `--os-shadow-key`                                                                                                                    | The light and edge of a key.                                                                                                             |
 |           | `--os-shadow-pane`, `--os-shadow-sheet`, `--os-shadow-framed`                                                                                    | App pane: ring and three layers. Card: ring and four layers. Panel and stat: the card inside its frame.                                  |
 |           | `--os-shadow-pane-start`, `--os-shadow-pane-end`                                                                                                 | A side pane casting onto a stage, away from itself. Three well layers: hair/2, 2/4 and 4/12px.                                           |
+|           | `--os-shadow-composer`, `--os-shadow-composer-lift`                                                                                              | A hero composer at rest and with focus inside. A 0.5px ring and three drops, 1/1, 3/8 and 12/32px, deeper when lifted.                   |
 |           | `--os-shadow-float`                                                                                                                              | Menu and toast. The ring, a top highlight and five layers.                                                                               |
 |           | `--os-shadow-modal`                                                                                                                              | Dialog and side sheet. The float stack and a wide 10% drop.                                                                              |
 |           | `--os-tip`, `--os-tip-light`, `--os-on-tip`, `--os-shadow-tip`                                                                                   | Tooltip. Ink with a soft light in light, a float in dark.                                                                                |
@@ -222,7 +224,7 @@ Components read only these. A theme never sets one.
 |           | `--os-size-check`, `--os-switch-w`, `--os-switch-h`, `--os-switch-knob`, `--os-switch-travel`                                                    | Checkbox 14px. Switch track 28 by 16px, knob 12px, travel 12px.                                                                          |
 |           | `--os-hit`, `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom`, `--os-safe-left`                                                             | Touch hit area 44px. The screen's safe-area insets, 0 without a notch.                                                                   |
 |           | `--os-pad-pane`, `--os-pad-dialog`, `--os-gap-section`                                                                                           | Pane padding 16px, dialog and side sheet padding 20px, the gap under a section title 8px.                                                |
-| Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text face and title face from the knobs. Mono is Geist Mono.                                                                             |
+| Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text, title and mono faces from the knobs. Mono is Geist Mono.                                                                           |
 |           | `--os-text-field`                                                                                                                                | Text in an input, select or text area. Body size, 16px under a coarse pointer.                                                           |
 |           | `--os-text-body`, `--os-lh-body`, `--os-lh-row`, `--os-weight-ui`                                                                                | Body 13 / 20 in prose and 13 / 18 in rows. Controls and nav at 400.                                                                      |
 |           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 18 at 480.                                                                                                                    |
@@ -244,16 +246,24 @@ Components read only these. A theme never sets one.
 
 A theme sets only these, in at most 15 declarations.
 
-| Knob              | Changes                                                                  | Default           |
-| ----------------- | ------------------------------------------------------------------------ | ----------------- |
-| `--k-hue`         | The temperature of every neutral                                         | 265               |
-| `--k-chroma`      | How far the neutrals lean into that hue                                  | 0.003             |
-| `--k-accent-hue`  | Focus ring and links                                                     | 255               |
-| `--k-primary`     | The primary fill                                                         | ink (`--os-text`) |
-| `--k-font-title`  | Page-title and greeting face                                             | the text face     |
-| `--k-title-serif` | 1 when the title face is a serif                                         | 0                 |
-| `--k-font-text`   | Text face                                                                | Inter             |
-| `--k-density`     | Row, nav, head, menu and toolbar heights on a fine pointer; 1 is compact | 0                 |
+| Knob                | Changes                                                                                                                       | Default                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `--k-hue`           | The temperature of every neutral                                                                                              | 265                                               |
+| `--k-chroma`        | How far the neutrals lean into that hue                                                                                       | 0.003                                             |
+| `--k-accent-hue`    | Focus ring and links                                                                                                          | 255                                               |
+| `--k-primary`       | The primary fill                                                                                                              | ink (`--os-text`)                                 |
+| `--k-font-title`    | Page-title and greeting face                                                                                                  | the text face                                     |
+| `--k-title-serif`   | 1 when the title face is a serif                                                                                              | 0                                                 |
+| `--k-font-text`     | Text face                                                                                                                     | Inter                                             |
+| `--k-density`       | Row, nav, head, menu and toolbar heights on a fine pointer; 1 is compact                                                      | 0                                                 |
+| `--k-font-mono`     | Mono face                                                                                                                     | Geist Mono                                        |
+| `--k-radius`        | Corner radius by role. Per step: check +1.5px, mark +2px, control +4px, sheet +6px, pane +4px, modal +4px. Full does not move | 0 (1 is controls 10, sheets 14, pane 16, marks 6) |
+| `--k-title-size`    | Page-title size. The line height stays 28px                                                                                   | 18px, 22px with `--k-title-serif: 1`              |
+| `--k-title-weight`  | Page-title weight                                                                                                             | 560, 500 with `--k-title-serif: 1`                |
+| `--k-weight-text`   | Weight of controls and nav (`--os-weight-ui`)                                                                                 | 400                                               |
+| `--k-canvas-chroma` | Chroma of the page behind the main pane alone. Dark takes 0.9 of it, as the neutrals do. Light lightness is 0.985 − 1.1 × it  | the neutral chroma, at most 0.007 in light        |
+| `--k-weight-strong` | Strong weight (`--os-weight-strong`)                                                                                          | 480                                               |
+| `--k-accent-chroma` | Chroma of every accent token. Dark takes 0.15 / 0.19 of it, so the default changes nothing. White text holds 4.5:1 from 0.08  | 0.19                                              |
 
 ## Themes
 
@@ -264,7 +274,7 @@ A theme is four choices on the fixed rules. It is one block of knobs inside `@la
 3. **Primary action.** `--k-primary` fills the one primary button per layer. It is ink unless set. Text on it turns dark when the fill is light.
 4. **Title face.** `--k-font-title` sets the page title and greeting face. A serif sets `--k-title-serif: 1` too.
 
-`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change.
+`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change. `--k-radius`, `--k-font-mono`, `--k-title-size`, `--k-title-weight`, `--k-weight-text`, `--k-weight-strong`, `--k-canvas-chroma` and `--k-accent-chroma` follow the same rule. Each default leaves every token as it was.
 
 Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are test themes, not part of the package.
 

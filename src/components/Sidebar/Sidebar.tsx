@@ -31,7 +31,7 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick
   dot?: SidebarDot;
   /** A number at the end of the row, such as the runs in a list. Plain numerals, muted. */
   count?: number | string;
-  /** The count is unread items. It is drawn as a filled accent badge, and as a dot in the rail. */
+  /** The count is unread items. It is drawn as a filled accent badge, and in the rail as a dot, or as a numbered badge when the Sidebar sets railCount to "number". */
   unread?: boolean;
 } & DataAttributes;
 
@@ -81,6 +81,14 @@ export type SidebarGroup =
       onExpandedChange?: (expanded: boolean) => void;
     });
 
+/** A search button for the head of the rail. */
+export type SidebarRailSearch = Omit<ComponentProps<'a'>, 'children' | 'aria-label' | 'onClick'> & {
+  /** The accessible name and the tooltip, such as "Search tasks". */
+  label: string;
+  /** With no href the control is a button that does what this does, such as opening the product's search. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+} & DataAttributes;
+
 export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'> & {
   /** Groups of links, in order. */
   groups: SidebarGroup[];
@@ -92,6 +100,12 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   foot?: ReactNode;
   /** True fixes the 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Groups with a heading and the search field give way. False fixes the full sidebar. Leave it out and the width decides: the rail from 640 to 1023px wide, else the full sidebar, as it is in an AppShell drawer. */
   rail?: boolean;
+  /** How the rail shows an unread count. "dot" is a small dot. "number" is a badge of 15px at the glyph's top corner, in the accent colours of the unfolded unread count, with a count above 99 read as "99+". The link's accessible name carries the count either way. A count that is not unread stays out of sight in the rail. Defaults to "dot". */
+  railCount?: 'dot' | 'number';
+  /** Keeps a search button in the head of the rail, where the search field gives way: a 36px raised control with the search glyph and a tooltip. With an href it is a link, else a button that calls onClick. Unfolded it is out of the way, and the head shows the product's own search field, such as an InputGroup. */
+  railSearch?: SidebarRailSearch;
+  /** How big the rail is. "md" is today's 56px rail. "lg" is for a product whose rail is its main navigation: a 60px rail of 36px tiles with 18px glyphs, the same current tile, the numbered badge placed for the larger tile and a 36px search button. The phone bar of an AppShell takes the 18px glyph too. Defaults to "md". */
+  railSize?: 'md' | 'lg';
 };
 
 /** The title this file set on each row, so one the caller set is never touched. os.js does the same for plain HTML. */
@@ -133,7 +147,11 @@ function linkAnchor(link: LinkBase, rail: boolean) {
         {lead}
         <span className={s.text}>{text}</span>
         {count !== undefined && (
-          <span className={s.count} data-unread={unread ? '' : undefined}>
+          <span
+            className={s.count}
+            data-unread={unread ? '' : undefined}
+            data-over={Number(count) > 99 ? '' : undefined}
+          >
             {count}
           </span>
         )}
@@ -188,7 +206,16 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
   );
 }
 
-function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
+function Section({
+  group,
+  rail,
+  bar,
+}: {
+  group: SidebarGroup;
+  rail: boolean;
+  /** The group is the one a phone bar is made of. */
+  bar: boolean;
+}) {
   const id = useId();
   const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
   const expanded = group.collapsible ? (group.expanded ?? open) : true;
@@ -202,6 +229,7 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
       className={s.group}
       data-pinned={group.pinned}
       data-collapsible={group.collapsible ? '' : undefined}
+      data-bar={bar ? '' : undefined}
     >
       {group.collapsible ? (
         <button
@@ -236,6 +264,42 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
   );
 }
 
+function RailSearch({ search, shown }: { search: SidebarRailSearch; shown: boolean }) {
+  const { label, className, ...rest } = search;
+  const props = { className: cx(s.railSearch, className), 'aria-label': label };
+  const control =
+    rest.href === undefined ? (
+      <button {...(rest as ComponentProps<'button'>)} {...props} type="button">
+        <Icon name="search" />
+      </button>
+    ) : (
+      <a {...rest} {...props}>
+        <Icon name="search" />
+      </a>
+    );
+  return shown ? (
+    <Tooltip label={label} side="end">
+      {control}
+    </Tooltip>
+  ) : (
+    control
+  );
+}
+
+function Head({
+  head,
+  railSearch,
+  shown,
+}: Pick<SidebarProps, 'head' | 'railSearch'> & { shown: boolean }) {
+  if (!head && !railSearch) return null;
+  return (
+    <div className={s.head}>
+      {head}
+      {railSearch ? <RailSearch search={railSearch} shown={shown} /> : null}
+    </div>
+  );
+}
+
 /** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. */
 export function Sidebar({
   groups,
@@ -243,6 +307,9 @@ export function Sidebar({
   head,
   foot,
   rail,
+  railCount = 'dot',
+  railSearch,
+  railSize = 'md',
   className,
   ...rest
 }: SidebarProps) {
@@ -254,7 +321,12 @@ export function Sidebar({
   const top = groups.filter((group) => group.pinned === 'top');
   const bottom = groups.filter((group) => group.pinned === 'bottom');
   const section = (group: SidebarGroup) => (
-    <Section key={group.label ?? groups.indexOf(group)} group={group} rail={shown} />
+    <Section
+      key={group.label ?? groups.indexOf(group)}
+      group={group}
+      rail={shown}
+      bar={nav?.phoneNav === 'bar' && group === groups[0]}
+    />
   );
   return (
     <nav
@@ -263,8 +335,10 @@ export function Sidebar({
       aria-label={label}
       data-rail={folded ? '' : undefined}
       data-full={rail === false ? '' : undefined}
+      data-rail-count={railCount === 'number' ? 'number' : undefined}
+      data-rail-size={railSize === 'lg' ? 'lg' : undefined}
     >
-      {head ? <div className={s.head}>{head}</div> : null}
+      <Head head={head} railSearch={railSearch} shown={shown} />
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}
       <div className={s.groups}>{groups.filter((group) => !group.pinned).map(section)}</div>
       {bottom.length > 0 ? <div className={s.pinned}>{bottom.map(section)}</div> : null}

@@ -116,6 +116,26 @@
     background-image: var(--os-bad-light-pressed);
     box-shadow: var(--os-shadow-bad-pressed);
   }
+  .root[data-variant='accent'] {
+    background-color: var(--os-accent-fill);
+    background-image: none;
+    box-shadow: var(--os-shadow-mark);
+    color: var(--os-on-accent);
+  }
+  .root[data-variant='accent']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):hover {
+    background-color: oklch(from var(--os-accent-fill) calc(l + 0.05) c h);
+    background-image: none;
+    box-shadow: var(--os-shadow-mark);
+  }
+  .root[data-variant='accent']:where(
+      :not([aria-busy='true'], :disabled, [aria-disabled='true'])
+    ):active {
+    background-color: oklch(from var(--os-accent-fill) calc(l - 0.05) c h);
+    background-image: none;
+    box-shadow: var(--os-shadow-mark);
+  }
   .root[data-size='sm'] {
     height: var(--os-h-control-sm);
     padding-inline: 8px;
@@ -133,7 +153,7 @@
     background: transparent;
     box-shadow: none;
   }
-  .root:is([data-variant='primary'], [data-variant='destructive']):is(
+  .root:is([data-variant='primary'], [data-variant='destructive'], [data-variant='accent']):is(
       :disabled,
       [aria-disabled='true']:where(:not([aria-busy='true']))
     ) {
@@ -163,6 +183,9 @@
   }
   .root[data-variant='primary'] > .glyph {
     color: var(--os-on-primary);
+  }
+  .root[data-variant='accent'] > .glyph {
+    color: var(--os-on-accent);
   }
   .root[data-variant='destructive'] > .glyph {
     color: var(--os-on-bad);

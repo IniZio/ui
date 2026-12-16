@@ -4,10 +4,13 @@ import { Select } from './Select';
 
 const SIZES = ['sm', 'md'] as const;
 const ROWS = [
-  { label: 'md', size: 'md', invalid: false },
-  { label: 'sm', size: 'sm', invalid: false },
-  { label: 'invalid', size: 'md', invalid: true },
+  { label: 'md', size: 'md', invalid: false, variant: 'default', mono: false },
+  { label: 'sm', size: 'sm', invalid: false, variant: 'default', mono: false },
+  { label: 'invalid', size: 'md', invalid: true, variant: 'default', mono: false },
+  { label: 'quiet', size: 'md', invalid: false, variant: 'quiet', mono: false },
+  { label: 'quiet mono', size: 'md', invalid: false, variant: 'quiet', mono: true },
 ] as const;
+const VARIANTS = ['default', 'quiet'] as const;
 const STATES = ['rest', 'hover', 'focus', 'disabled'] as const;
 
 const options = [
@@ -20,11 +23,21 @@ const options = [
 const meta = {
   title: 'Base Components/Forms/Select',
   component: Select,
-  args: { children: options, size: 'md', invalid: false, disabled: false, 'aria-label': 'Status' },
+  args: {
+    children: options,
+    size: 'md',
+    invalid: false,
+    variant: 'default',
+    mono: false,
+    disabled: false,
+    'aria-label': 'Status',
+  },
   argTypes: {
     children: { control: false, description: 'The option elements.' },
     size: { control: 'inline-radio', options: SIZES },
     invalid: { control: 'boolean' },
+    variant: { control: 'inline-radio', options: VARIANTS },
+    mono: { control: 'boolean', description: 'Sets the value in the mono face.' },
     disabled: { control: 'boolean', description: 'Blocks interaction and drops the fill.' },
   },
 } satisfies Meta<typeof Select>;
@@ -35,7 +48,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Both heights, the invalid boundary, and rest, hover, focus and disabled states. */
+/** Both heights, the invalid boundary, the quiet variant with and without the mono face, and rest, hover, focus and disabled states. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid" data-columns="5">
@@ -43,7 +56,7 @@ export const AllVariants: Story = {
       {STATES.map((state) => (
         <span key={state}>{state}</span>
       ))}
-      {ROWS.flatMap(({ label, size, invalid }) => [
+      {ROWS.flatMap(({ label, size, invalid, variant, mono }) => [
         <span key={label}>{label}</span>,
         ...STATES.map((state) => (
           <Select
@@ -51,6 +64,8 @@ export const AllVariants: Story = {
             {...args}
             size={size}
             invalid={invalid}
+            variant={variant}
+            mono={mono}
             disabled={state === 'disabled'}
             data-state={state}
           >

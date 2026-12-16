@@ -23,6 +23,7 @@ export * from './components/IconButton';
 export * from './components/Input';
 export * from './components/InputGroup';
 export * from './components/Kbd';
+export * from './components/LinkChip';
 export * from './components/List';
 export * from './components/Menu';
 export * from './components/Meter';

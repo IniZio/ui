@@ -3,7 +3,7 @@ import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
 import { Button } from './Button';
 
-const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive'] as const;
+const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive', 'accent'] as const;
 const SIZES = ['sm', 'md'] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled', 'busy'] as const;
 

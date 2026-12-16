@@ -76,6 +76,56 @@
   .end {
     flex: none;
   }
+  .note {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .root[data-note] .start {
+    flex: 0 1 auto;
+  }
+
+  /* Hero: a raised white box, rounder than a sheet by one space step. Hover changes nothing; focus inside
+     lifts it onto the lift shadow, 1px up unless motion is reduced, and keeps the focus ring. */
+  .root[data-variant='hero'] {
+    border-radius: calc(var(--os-radius-sheet) + var(--os-space-2));
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-composer);
+    transition:
+      box-shadow var(--os-dur-state) var(--os-ease),
+      transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .root[data-variant='hero']:is(:focus-within, :focus-visible) {
+    box-shadow:
+      var(--os-shadow-composer-lift),
+      0 0 0 1px var(--os-focus);
+    transition-duration: var(--os-dur-state);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-variant='hero']:is(:focus-within, :focus-visible) {
+      transform: translateY(-1px);
+    }
+  }
+  .root[data-variant='hero'][data-disabled] {
+    background: var(--os-hover);
+    box-shadow: var(--os-shadow-disabled);
+  }
+  .root[data-variant='hero'] .input {
+    min-height: calc(var(--os-h-control) * 2 + var(--os-space-2));
+    padding: var(--os-space-3) var(--os-space-4) var(--os-space-1);
+    border-radius: calc(var(--os-radius-sheet) + var(--os-space-2))
+      calc(var(--os-radius-sheet) + var(--os-space-2)) 0 0;
+    font-size: calc(var(--os-text-field) + 2px);
+    line-height: calc(var(--os-lh-body) + 2px);
+  }
+  .root[data-variant='hero'] .foot {
+    padding: var(--os-space-1) var(--os-space-2) var(--os-space-2);
+  }
   .hint {
     display: inline-flex;
     align-items: center;
@@ -99,6 +149,18 @@
   @media (width < 640px) {
     .start {
       flex-wrap: wrap;
+    }
+    .root[data-note] .foot {
+      flex-wrap: wrap;
+      row-gap: var(--os-space-1);
+    }
+    .root[data-note] .start {
+      flex: 1 1 auto;
+    }
+    .note {
+      order: 9;
+      flex: 1 0 100%;
+      white-space: normal;
     }
     .root[data-dock] {
       position: fixed;

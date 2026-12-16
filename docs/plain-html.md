@@ -161,6 +161,7 @@ A product that keeps its own page styles leaves base.css out. os.css then change
               data-size="md"
               aria-label="Toggle sidebar"
               aria-controls="app-side"
+              data-nav-toggle=""
             >
               <svg class="os-icon" aria-hidden="true">
                 <use href="/static/os/icons.svg#panel-left"></use>
@@ -178,6 +179,7 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - The toggle names the sidebar region with `aria-controls`. Below 1024px wide a press on it opens the drawer. Then os.js sets `aria-expanded` and makes the top bar and the pane inert. Focus moves to the current link.
 - Tab stays in the drawer. Escape, a tap on the scrim and a link in the drawer close it, and focus returns to the toggle.
 - Wider, os.js leaves the toggle to the page, which may fold the sidebar to its rail with `data-rail`.
+- `data-phone-nav="bar"` on the shell makes the sidebar's first group a bottom tab bar on a phone, and no drawer opens there. The toggle, marked with `data-nav-toggle`, is not shown below 640px wide.
 - Opened from the keyboard the drawer shows at once. Reduced motion drops the slide.
 - `data-rail` on the sidebar fixes the rail and `data-full` the full sidebar. With neither, the width decides. The sidebar is the rail from 640 to 1023px wide. Give each link a glyph, its label in `os-sidebar-text`, and a tooltip through `aria-describedby`. The tooltip shows only while the rail does.
 - On a phone the header keeps the current page of the breadcrumb alone. A button with a glyph in the end slot shows the glyph alone. A search field there folds to its glyph and opens across the bar with focus.

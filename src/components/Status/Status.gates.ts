@@ -17,6 +17,14 @@ export default {
       coarse: { height: 16 },
     },
     {
+      name: 'Status link',
+      selector: 'a.os-status[data-state="rest"]',
+      height: 28,
+      padding: { left: 10, right: 10 },
+      radius: 'control',
+      coarse: { height: 36 },
+    },
+    {
       name: 'Status wait mark is muted',
       selector: '.os-status[data-tone="wait"] > svg',
       color: 'muted',
@@ -52,6 +60,16 @@ export default {
       color: 'warn',
     },
     {
+      name: 'Status attention mark',
+      selector: '.os-status[data-tone="attention"] > svg',
+      color: 'accent',
+    },
+    {
+      name: 'Status attention mark on a selected row keeps its tone',
+      selector: '[data-selected] .os-status[data-tone="attention"] > svg',
+      color: 'accent',
+    },
+    {
       name: 'Status info mark',
       selector: '.os-status[data-tone="info"] > svg',
       color: 'info',
@@ -62,5 +80,6 @@ export default {
       color: 'icon',
     },
   ],
+  states: ['hover', 'pressed', 'focus'],
   parityCells: '.specimen-cell',
 } satisfies ComponentGates;

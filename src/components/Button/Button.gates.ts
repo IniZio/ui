@@ -93,6 +93,16 @@ export default {
       background: 'primary',
     },
     {
+      name: 'Button accent',
+      selector: '.os-button[data-variant="accent"][data-state="rest"]',
+      color: 'on-accent',
+    },
+    {
+      name: 'Button accent fill',
+      selector: '.os-button[data-variant="accent"][data-state="rest"]',
+      background: 'accent-fill',
+    },
+    {
       name: 'Button destructive fill',
       selector: '.os-button[data-variant="destructive"][data-state="rest"]',
       background: 'bad-fill',

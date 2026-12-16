@@ -40,7 +40,7 @@ export default {
     },
     {
       name: 'AppShell drawer on a phone: 300 wide, the window high, off the canvas until opened',
-      selector: '.os-app-shell-side',
+      selector: '.os-app-shell:not([data-phone-nav]) .os-app-shell-side',
       at: ['phone'],
       width: 300,
       height: 844,

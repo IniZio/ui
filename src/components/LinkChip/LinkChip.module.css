@@ -1,0 +1,81 @@
+@layer os.components {
+  /* A chip is a raised control the height of a row, with the control radius and shadow. Hover lifts the
+     shadow and the chip a pixel. Its lead is a glyph or a picture; the picture keeps its own size. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    width: fit-content;
+    max-width: 100%;
+    gap: var(--os-space-2);
+    box-sizing: border-box;
+    height: var(--os-h-row);
+    padding: 0 var(--os-space-3);
+    border-radius: var(--os-radius-control);
+    background: var(--os-control);
+    box-shadow: var(--os-shadow-control);
+    color: var(--os-text);
+    font-size: var(--os-text-label);
+    line-height: var(--os-lh-label);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform var(--os-dur-state) var(--os-ease),
+      box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .root:hover {
+    box-shadow: var(--os-shadow-control-hover);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root:hover {
+      transform: translateY(-1px);
+    }
+  }
+  .root:has(> .lead) {
+    padding-inline-start: var(--os-space-2);
+  }
+  .lead {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--os-icon);
+  }
+  .lead > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .label {
+    min-width: 0;
+    max-width: 300px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: var(--os-weight-strong);
+  }
+  .meta {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .count {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--os-space-2);
+    margin: 0;
+    padding: 0;
+  }
+  .item {
+    display: flex;
+    min-width: 0;
+  }
+  @media (width < 640px) {
+    .meta {
+      display: none;
+    }
+  }
+}

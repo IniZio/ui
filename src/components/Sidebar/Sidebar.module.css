@@ -27,6 +27,62 @@
     height: var(--os-h-control);
     padding-inline-end: 5px;
   }
+  /* The rail's search button: a raised control that stands where the search field gives way. Unfolded the
+     head shows the product's own field, so the button is out of the way. */
+  .railSearch {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: var(--os-control);
+    box-shadow: var(--os-shadow-control);
+    color: var(--os-text);
+    font: inherit;
+    text-decoration: none;
+    cursor: default;
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .railSearch > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .railSearch:hover {
+    box-shadow: var(--os-shadow-control-hover);
+  }
+  .railSearch:active {
+    box-shadow: var(--os-shadow-control-pressed);
+  }
+  .root[data-rail] .railSearch {
+    display: inline-flex;
+  }
+  @media (640px <= width < 1024px) {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .railSearch {
+      display: inline-flex;
+    }
+  }
+  @media (pointer: coarse) {
+    .railSearch {
+      position: relative;
+    }
+    .railSearch::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+
   /* The head, the groups pinned to the top and the bottom, and the foot stay put; the other groups
      scroll between them in one box. The box reaches into the side padding, so a focus ring or the
      current link's shadow is not cut at its edge. A hairline under the still part shows once the groups have scrolled, as the
@@ -384,6 +440,36 @@
     color: transparent;
     font-size: 0;
   }
+  /* railCount="number": the rail's unread count is a numbered badge on the glyph's top corner, with a ring in the canvas
+     colour so it reads over the glyph, and the current tile's colour on the current link. A count above 99 reads 99+. */
+  .root[data-rail][data-rail-count='number'] .count[data-unread] {
+    top: calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px);
+    inset-inline-start: calc(50% + 4px);
+    inset-inline-end: auto;
+    width: auto;
+    min-width: 15px;
+    height: 15px;
+    margin: 0;
+    padding: 0 3px;
+    box-sizing: border-box;
+    border-radius: var(--os-radius-full);
+    background: var(--os-accent-fill);
+    box-shadow: 0 0 0 2px var(--os-bg);
+    clip-path: none;
+    overflow: visible;
+    color: var(--os-on-accent);
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: var(--os-weight-strong);
+    text-align: center;
+  }
+  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over] {
+    font-size: 0;
+  }
+  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over]::before {
+    content: '99+' / '';
+    font-size: 10px;
+  }
   .root[data-rail] .link[aria-current='page'] .count[data-unread] {
     box-shadow: 0 0 0 2px var(--os-nav-current);
   }
@@ -563,6 +649,166 @@
     }
   }
 
+  @media (640px <= width < 1024px) {
+    .root[data-rail-count='number']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .count[data-unread] {
+      top: calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px);
+      inset-inline-start: calc(50% + 4px);
+      inset-inline-end: auto;
+      width: auto;
+      min-width: 15px;
+      height: 15px;
+      margin: 0;
+      padding: 0 3px;
+      box-sizing: border-box;
+      border-radius: var(--os-radius-full);
+      background: var(--os-accent-fill);
+      box-shadow: 0 0 0 2px var(--os-bg);
+      clip-path: none;
+      overflow: visible;
+      color: var(--os-on-accent);
+      font-size: 10px;
+      line-height: 15px;
+      font-weight: var(--os-weight-strong);
+      text-align: center;
+    }
+    .root[data-rail-count='number']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .count[data-unread][data-over] {
+      font-size: 0;
+    }
+    .root[data-rail-count='number']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .count[data-unread][data-over]::before {
+      content: '99+' / '';
+      font-size: 10px;
+    }
+  }
+
+  /* In an AppShell with phoneNav="bar" the first group is a tab bar on a phone: its links are 44px
+     targets showing the glyph alone, with the label as the name. The head, the foot and the other groups
+     give way, and so does a link past the fifth. The current link keeps the raised tile, and an unread
+     count is the numbered badge of the rail. */
+  @media (width < 640px) {
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root {
+      flex-direction: row;
+      gap: 0;
+      width: 100%;
+      padding: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .head,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .foot,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group:not([data-bar]),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .pinned:not(:has(> [data-bar])),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups:not(:has(> [data-bar])),
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      > :is(.label, .toggle),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .nest,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .disclosure,
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      li:nth-child(n + 6) {
+      display: none;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .pinned:has(> [data-bar]),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups:has(> [data-bar]) {
+      display: contents;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups::before,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups::after {
+      content: none;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] {
+      flex: 1 1 auto;
+      margin: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] > .list,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] > .list[hidden] {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 0;
+      height: 100%;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .link {
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: var(--os-hit);
+      height: var(--os-hit);
+      min-height: 0;
+      padding: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      :is(.text, .count) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread] {
+      top: calc((var(--os-hit) - var(--os-glyph)) / 2 - 6px);
+      inset-inline-start: calc(50% + 4px);
+      inset-inline-end: auto;
+      width: auto;
+      min-width: 15px;
+      height: 15px;
+      margin: 0;
+      padding: 0 3px;
+      box-sizing: border-box;
+      border-radius: var(--os-radius-full);
+      background: var(--os-accent-fill);
+      box-shadow: 0 0 0 2px var(--os-bg);
+      clip-path: none;
+      overflow: visible;
+      color: var(--os-on-accent);
+      font-size: 10px;
+      line-height: 15px;
+      font-weight: var(--os-weight-strong);
+      text-align: center;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread][data-over] {
+      font-size: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread][data-over]::before {
+      content: '99+';
+      font-size: 10px;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .link[aria-current='page']
+      .count[data-unread] {
+      box-shadow: 0 0 0 2px var(--os-nav-current);
+    }
+  }
+
   /* Deeper levels come last, as they outrank the rail's rules, which hide a nested list. */
   .nest .nest > li > .link {
     padding-inline-start: calc(6px + var(--os-glyph) + 2 * var(--os-nest-step));
@@ -571,6 +817,152 @@
     inset-inline-start: calc(
       6px + 2 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
+  }
+  /* railSize="lg": a rail that is the product's main navigation. 60px wide, 36px tiles centred in it, 18px glyphs
+     and a badge placed for the larger tile. The current tile and the search button's size are the md rail's. The groups' box keeps 4px over and under the tiles, so a tile's 44px tap area is not cut. */
+  .root[data-rail-size='lg'][data-rail] {
+    width: 60px;
+  }
+  .root[data-rail-size='lg'][data-rail] .list {
+    gap: 4px;
+  }
+  .root[data-rail-size='lg'][data-rail] .groups {
+    margin-block: -4px;
+    padding-block: 4px;
+  }
+  .root[data-rail-size='lg'][data-rail] .link {
+    width: 36px;
+    height: 36px;
+    margin-inline: auto;
+  }
+  .root[data-rail-size='lg'][data-rail] .link > svg,
+  .root[data-rail-size='lg'][data-rail] .railSearch > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread] {
+    top: calc((36px - 18px) / 2 - 6px);
+  }
+  /* A 99+ badge is wider than the tile's corner has room for, so it grows toward the tile instead of the rail edge. */
+  .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread][data-over] {
+    inset-inline-start: auto;
+    inset-inline-end: -6px;
+  }
+  /* The glyph is all a link shows here, so it takes the ink at rest, not the icon's quieter ink. */
+  .root[data-rail-size='lg'][data-rail] .link > svg {
+    color: var(--os-text);
+  }
+  @media (pointer: coarse) {
+    .root[data-rail-size='lg'][data-rail] .list {
+      gap: 8px;
+    }
+  }
+
+  @media (640px <= width < 1024px) {
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      ) {
+      width: 60px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .list {
+      gap: 4px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .groups {
+      margin-block: -4px;
+      padding-block: 4px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link {
+      width: 36px;
+      height: 36px;
+      margin-inline: auto;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link
+      > svg,
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .railSearch
+      > svg {
+      width: 18px;
+      height: 18px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link
+      > svg {
+      color: var(--os-text);
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )[data-rail-count='number']
+      .count[data-unread] {
+      top: calc((36px - 18px) / 2 - 6px);
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )[data-rail-count='number']
+      .count[data-unread][data-over] {
+      inset-inline-start: auto;
+      inset-inline-end: -6px;
+    }
+    @media (pointer: coarse) {
+      .root[data-rail-size='lg']:not(
+          [data-rail],
+          [data-full],
+          :where([class~='os-app-shell'][data-drawer]) *
+        )
+        .list {
+        gap: 8px;
+      }
+    }
+  }
+  @media (width < 640px) {
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root[data-rail-size='lg']
+      .group[data-bar]
+      .link
+      > svg {
+      width: 18px;
+      height: 18px;
+      color: var(--os-text);
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root[data-rail-size='lg']
+      .group[data-bar]
+      .count[data-unread] {
+      top: calc((var(--os-hit) - 18px) / 2 - 6px);
+    }
   }
   .nest .nest .nest > li > .link {
     padding-inline-start: calc(6px + var(--os-glyph) + 3 * var(--os-nest-step));

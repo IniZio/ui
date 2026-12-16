@@ -36,6 +36,7 @@ os-composer-end
 os-composer-foot
 os-composer-hint
 os-composer-input
+os-composer-note
 os-composer-send
 os-composer-start
 os-dialog-actions
@@ -97,6 +98,13 @@ os-input-group-control
 os-input-group-end
 os-input-group-start
 os-kbd
+os-link-chip
+os-link-chip-count
+os-link-chip-item
+os-link-chip-label
+os-link-chip-lead
+os-link-chip-meta
+os-link-chip-row
 os-list
 os-list-actions
 os-list-code
@@ -220,6 +228,7 @@ os-sidebar-person
 os-sidebar-person-actions
 os-sidebar-person-name
 os-sidebar-pinned
+os-sidebar-rail-search
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton
@@ -287,6 +296,7 @@ os-tile-name
 os-tile-row
 os-tile-text
 os-timeline
+os-timeline-end
 os-timeline-glyph
 os-timeline-item
 os-timeline-lead
@@ -482,6 +492,8 @@ os-workspace-switcher-name
 --os-shadow-bad-pressed
 --os-shadow-check
 --os-shadow-check-on
+--os-shadow-composer
+--os-shadow-composer-lift
 --os-shadow-control
 --os-shadow-control-focus
 --os-shadow-control-hover
@@ -574,11 +586,19 @@ os-workspace-switcher-name
 --os-z-toast
 
 [knobs]
+--k-accent-chroma
 --k-accent-hue
+--k-canvas-chroma
 --k-chroma
 --k-density
+--k-font-mono
 --k-font-text
 --k-font-title
 --k-hue
 --k-primary
+--k-radius
 --k-title-serif
+--k-title-size
+--k-title-weight
+--k-weight-strong
+--k-weight-text
