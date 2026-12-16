@@ -7,6 +7,7 @@ const TONES = [
   ['bad', 'Failed'],
   ['run', 'Running'],
   ['warn', 'Needs review'],
+  ['attention', 'Needs you'],
   ['wait', 'Waiting'],
   ['info', 'Queued'],
   ['neutral', 'Cancelled'],
@@ -51,7 +52,7 @@ export const AllVariants: Story = {
       {(['rest', 'hover', 'pressed', 'focus'] as const).flatMap((state) => [
         <span key={state}>{state === 'rest' ? 'link' : `link ${state}`}</span>,
         <span key={`${state}-link`} className="specimen-cell">
-          <Status {...args} tone="warn" href="#tasks" data-state={state}>
+          <Status {...args} tone="attention" href="#tasks" data-state={state}>
             3 tasks need you
           </Status>
         </span>,
