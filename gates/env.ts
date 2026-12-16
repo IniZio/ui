@@ -48,8 +48,18 @@ export const MATRIX: readonly ThemePair[] = THEMES.flatMap((theme) =>
  * public-api.lock is in one list, and test/geometry-pairs.test.mjs fails for one in neither.
  */
 export const KNOBS = {
-  geometry: ['--k-font-text', '--k-font-title', '--k-title-serif', '--k-density'],
-  colour: ['--k-hue', '--k-chroma', '--k-accent-hue', '--k-primary'],
+  geometry: [
+    '--k-font-text',
+    '--k-font-title',
+    '--k-title-serif',
+    '--k-density',
+    '--k-font-mono',
+    '--k-radius',
+    '--k-title-size',
+    '--k-title-weight',
+    '--k-weight-text',
+  ],
+  colour: ['--k-hue', '--k-chroma', '--k-accent-hue', '--k-primary', '--k-canvas-chroma'],
 } as const;
 
 /**

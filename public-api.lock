@@ -575,10 +575,16 @@ os-workspace-switcher-name
 
 [knobs]
 --k-accent-hue
+--k-canvas-chroma
 --k-chroma
 --k-density
+--k-font-mono
 --k-font-text
 --k-font-title
 --k-hue
 --k-primary
+--k-radius
 --k-title-serif
+--k-title-size
+--k-title-weight
+--k-weight-text

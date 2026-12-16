@@ -14,11 +14,18 @@
     --k-font-title: var(--k-font-text);
     --k-title-serif: 0;
     --k-density: 0;
+    --k-radius: 0;
+    --k-font-mono: 'Geist Mono', ui-monospace, monospace;
+    --k-title-size: calc(18px + 4px * var(--k-title-serif));
+    --k-title-weight: calc(560 - 60 * var(--k-title-serif));
+    --k-weight-text: 400;
+    /* Unset on purpose: the canvas then takes the neutral chroma, capped at 0.007 in light. */
+    --k-canvas-chroma: initial;
 
     /* ---- surfaces. Light: white panes on a near-white page. Dark: each step up is lighter. ---- */
     --os-bg: light-dark(
-      oklch(0.985 min(var(--k-chroma), 0.007) var(--k-hue)),
-      oklch(0.165 calc(var(--k-chroma) * 0.9) var(--k-hue))
+      oklch(0.985 var(--k-canvas-chroma, min(var(--k-chroma), 0.007)) var(--k-hue)),
+      oklch(0.165 calc(var(--k-canvas-chroma, var(--k-chroma)) * 0.9) var(--k-hue))
     );
     --os-raised: light-dark(oklch(1 0 0), oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue)));
     --os-float: light-dark(oklch(1 0 0), oklch(0.235 calc(var(--k-chroma) * 0.9) var(--k-hue)));
@@ -198,12 +205,12 @@
     );
 
     /* ---- geometry: 6 controls, 8 menus and cards, 12 the pane, 14 a dialog ---- */
-    --os-radius-check: 3px;
-    --os-radius-mark: 4px;
-    --os-radius-control: 6px;
-    --os-radius-sheet: 8px;
-    --os-radius-pane: 12px;
-    --os-radius-modal: 12px;
+    --os-radius-check: calc(3px + 1.5px * var(--k-radius));
+    --os-radius-mark: calc(4px + 2px * var(--k-radius));
+    --os-radius-control: calc(6px + 4px * var(--k-radius));
+    --os-radius-sheet: calc(8px + 6px * var(--k-radius));
+    --os-radius-pane: calc(12px + 4px * var(--k-radius));
+    --os-radius-modal: calc(12px + 4px * var(--k-radius));
     --os-radius-full: 999px;
     --os-space-1: 4px;
     --os-space-2: 8px;
@@ -256,7 +263,7 @@
     /* ---- type: 13/20 at half weights; headings tracked tighter as they grow ---- */
     --os-font-text: var(--k-font-text);
     --os-font-title: var(--k-font-title);
-    --os-font-mono: 'Geist Mono', ui-monospace, monospace;
+    --os-font-mono: var(--k-font-mono);
     --os-text-body: 13px;
     --os-text-field: var(--os-text-body);
     --os-lh-body: 20px;
@@ -270,7 +277,7 @@
     --os-tracking-section: -0.01em;
     --os-text-heading: 16px;
     --os-lh-heading: 24px;
-    --os-text-title: calc(18px + 4px * var(--k-title-serif));
+    --os-text-title: var(--k-title-size);
     --os-lh-title: 28px;
     --os-tracking-title: calc(-0.018em + 0.006em * var(--k-title-serif));
     --os-title-shift: calc(1.5px * var(--k-title-serif));
@@ -278,10 +285,10 @@
     --os-tracking-display: calc(-0.018em + 0.0012em * var(--k-title-serif));
     --os-text-number: 28px;
     --os-lh-number: 32px;
-    --os-weight-ui: 400;
+    --os-weight-ui: var(--k-weight-text);
     --os-weight-strong: 480;
     --os-weight-head: 560;
-    --os-weight-title: calc(560 - 60 * var(--k-title-serif));
+    --os-weight-title: var(--k-title-weight);
 
     /* ---- depth. Two families told apart at a glance. Raised things are lit from above: a gradient fill, a
        top highlight, a bottom shade, a ring and tucked drops. Recessed things take the light inside: an alpha
