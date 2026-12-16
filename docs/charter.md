@@ -56,7 +56,7 @@ A product theme sets knobs only. Tokens derive from knobs. Components read token
 | # | Decision | Reason |
 |---|---|---|
 | 1 | Base UI primitives. One CSS Module beside each component. No Tailwind in system source. | Structure stays lintable per component. The Authgear portal already uses CSS Modules. |
-| 2 | A theme holds knobs only. They set the temperature (neutral hue and chroma), the accent hue, the primary fill, the title face and the text face. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
+| 2 | A theme holds knobs only. They set the temperature (neutral hue and chroma), the accent hue, the primary fill, the title face and the text face. 2026-12-16: decision 24 adds density. | Prototype themes needed 7 to 11 declarations. Adopted libraries needed 43 to 58. |
 | 3 | Tokens derive from knobs with `oklch()` relative colour and `light-dark()`. No second dark block. | Five themes passed contrast in both schemes with no per-theme tuning. |
 | 4 | The built stylesheet uses deterministic `os-*` class names. They are a public contract. | moor renders HTML from Go templates. |
 | 5 | Every rule sits under one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Product CSS stays unlayered, or orders `os` with one `@layer` line. | A product override wins without `!important`. |
