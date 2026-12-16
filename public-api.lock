@@ -234,6 +234,10 @@ os-stat-label
 os-stat-unit
 os-stat-value
 os-status
+os-status-bar
+os-status-bar-end
+os-status-bar-item
+os-status-bar-start
 os-status-dot
 os-switch
 os-switch-description

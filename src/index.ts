@@ -49,6 +49,7 @@ export * from './components/SplitView';
 export * from './components/Stage';
 export * from './components/Stat';
 export * from './components/Status';
+export * from './components/StatusBar';
 export * from './components/StatusDot';
 export * from './components/Switch';
 export * from './components/Table';

@@ -1,0 +1,37 @@
+@layer os.components {
+  /* A hairline along the top edge, small muted tabular text, and dots between the items drawn here, not in the text. */
+  .root {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+    box-sizing: border-box;
+    height: var(--os-h-control-sm);
+    padding: 0 12px;
+    box-shadow: inset 0 var(--os-hair) 0 var(--os-line);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .start {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .item + .item::before {
+    content: '·';
+    padding-inline: 6px;
+    color: var(--os-faint);
+  }
+  .end {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 12px;
+  }
+}
