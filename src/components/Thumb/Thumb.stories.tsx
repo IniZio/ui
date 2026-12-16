@@ -1,14 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
 import { Thumb, ThumbMosaic } from './Thumb';
 
-const PAGES = [
-  'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22320%22%3E%3Crect%20width%3D%22160%22%20height%3D%22320%22%20fill%3D%22%235b7fd1%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22128%22%20height%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2240%22%20width%3D%2296%22%20height%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
-  'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22320%22%3E%3Crect%20width%3D%22160%22%20height%3D%22320%22%20fill%3D%22%23c98a4b%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22128%22%20height%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2240%22%20width%3D%2296%22%20height%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
-  'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22320%22%3E%3Crect%20width%3D%22160%22%20height%3D%22320%22%20fill%3D%22%235aa27c%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22128%22%20height%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2240%22%20width%3D%2296%22%20height%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
-  'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22160%22%20height%3D%22320%22%3E%3Crect%20width%3D%22160%22%20height%3D%22320%22%20fill%3D%22%23a15fb3%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2216%22%20width%3D%22128%22%20height%3D%2212%22%20fill%3D%22%23fff%22%20opacity%3D%22.8%22%2F%3E%3Crect%20x%3D%2216%22%20y%3D%2240%22%20width%3D%2296%22%20height%3D%228%22%20fill%3D%22%23fff%22%20opacity%3D%22.5%22%2F%3E%3C%2Fsvg%3E',
-];
 const items = (count: number) =>
   PAGES.slice(0, count).map((src, at) => ({ src, alt: `Page ${at + 1}` }));
 const fallback = <Icon name="file-text" />;

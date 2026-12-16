@@ -24,7 +24,7 @@ const MIME = {
 const MOUNTS = [
   { prefix: '/dist/', dir: PATHS.dist, only: null },
   { prefix: '/themes/', dir: PATHS.themes, only: ['.css'] },
-  { prefix: '/specimen/', dir: PATHS.specimen, only: ['.css'] },
+  { prefix: '/specimen/', dir: PATHS.specimen, only: ['.css', '.svg'] },
   { prefix: '/fonts/', dir: PATHS.fonts, only: ['.css', '.woff2', '.woff'] },
   { prefix: '/guest-host/', dir: PATHS.guest, only: ['.css'] },
   { prefix: '/', dir: PATHS.storybook, only: null },
