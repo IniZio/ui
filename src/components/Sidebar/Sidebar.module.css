@@ -819,13 +819,16 @@
     );
   }
   /* railSize="lg": a rail that is the product's main navigation. 60px wide, 36px tiles centred in it, 18px glyphs
-     and a badge placed for the larger tile. The current tile, the search button's size and the touch target are the md rail's. */
-
+     and a badge placed for the larger tile. The current tile and the search button's size are the md rail's. The groups' box keeps 4px over and under the tiles, so a tile's 44px tap area is not cut. */
   .root[data-rail-size='lg'][data-rail] {
     width: 60px;
   }
   .root[data-rail-size='lg'][data-rail] .list {
     gap: 4px;
+  }
+  .root[data-rail-size='lg'][data-rail] .groups {
+    margin-block: -4px;
+    padding-block: 4px;
   }
   .root[data-rail-size='lg'][data-rail] .link {
     width: 36px;
@@ -861,6 +864,15 @@
       )
       .list {
       gap: 4px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .groups {
+      margin-block: -4px;
+      padding-block: 4px;
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
