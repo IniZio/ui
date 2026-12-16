@@ -85,6 +85,7 @@ const CASES = {
   Skeleton: { props: {} },
   Stat: { props: { label: 'Runs', value: '12' } },
   Status: { props: { children: 'Passed' } },
+  StatusBar: { props: { items: ['15 items'] } },
   Switch: { props: { children: 'On' }, control: 'input' },
   Table: { props: {} },
   Tag: { props: { children: 'flaky' } },
@@ -109,6 +110,8 @@ const CASES = {
     wrap: (el) => tabs(h(design.TabsList, { label: 'v' }, el)),
   },
   Textarea: { props: {} },
+  Thumb: { props: { src: 'a.png', alt: 'A' } },
+  ThumbMosaic: { props: { items: [{ src: 'a.png', alt: 'A' }] } },
   Tile: { props: { name: 'Report' } },
   Timeline: { props: {} },
   TimelineItem: {
