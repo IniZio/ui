@@ -68,6 +68,22 @@ export type TimelineItemProps = Omit<ComponentProps<'div'>, 'children'> &
     end?: ReactNode;
   };
 
+/** The leading mark of a row: its avatar, or its glyph in a disc. A row with neither has no lead. */
+function Lead({ avatar, glyph, tone }: Pick<TimelineItemProps, 'avatar' | 'glyph' | 'tone'>) {
+  if (glyph === undefined && avatar === undefined) return null;
+  return (
+    <span className={s.lead}>
+      {glyph !== undefined ? (
+        <span className={s.glyph} data-tone={tone}>
+          {renderGlyph(glyph)}
+        </span>
+      ) : (
+        avatar
+      )}
+    </span>
+  );
+}
+
 /** One event in a Timeline: a leading avatar or glyph (or none), rich text, a relative time and an optional end slot. */
 export function TimelineItem({
   avatar,
@@ -100,17 +116,7 @@ export function TimelineItem({
       aria-live={live ? 'polite' : undefined}
     >
       {placement === 'start' ? when : null}
-      {marked ? (
-        <span className={s.lead}>
-          {glyph !== undefined ? (
-            <span className={s.glyph} data-tone={tone}>
-              {renderGlyph(glyph)}
-            </span>
-          ) : (
-            avatar
-          )}
-        </span>
-      ) : null}
+      <Lead avatar={avatar} glyph={glyph} tone={tone} />
       <div className={s.text}>{children}</div>
       {placement === 'end' ? when : null}
       {end !== undefined ? <span className={s.end}>{end}</span> : null}

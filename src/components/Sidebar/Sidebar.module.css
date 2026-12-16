@@ -818,6 +818,112 @@
       6px + 2 * var(--os-nest-step) - (var(--os-h-nav) - 8px - var(--os-glyph)) / 2
     );
   }
+  /* railSize="lg": a rail that is the product's main navigation. 60px wide, 36px tiles centred in it, 18px glyphs
+     and a badge placed for the larger tile. The current tile, the search button's size and the touch target are the md rail's. */
+
+  .root[data-rail-size='lg'][data-rail] {
+    width: 60px;
+  }
+  .root[data-rail-size='lg'][data-rail] .list {
+    gap: 4px;
+  }
+  .root[data-rail-size='lg'][data-rail] .link {
+    width: 36px;
+    height: 36px;
+    margin-inline: auto;
+  }
+  .root[data-rail-size='lg'][data-rail] .link > svg,
+  .root[data-rail-size='lg'][data-rail] .railSearch > svg {
+    width: 18px;
+    height: 18px;
+  }
+  .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread] {
+    top: calc((36px - 18px) / 2 - 6px);
+  }
+  @media (pointer: coarse) {
+    .root[data-rail-size='lg'][data-rail] .list {
+      gap: 8px;
+    }
+  }
+
+  @media (640px <= width < 1024px) {
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      ) {
+      width: 60px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .list {
+      gap: 4px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link {
+      width: 36px;
+      height: 36px;
+      margin-inline: auto;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link
+      > svg,
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .railSearch
+      > svg {
+      width: 18px;
+      height: 18px;
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )[data-rail-count='number']
+      .count[data-unread] {
+      top: calc((36px - 18px) / 2 - 6px);
+    }
+    @media (pointer: coarse) {
+      .root[data-rail-size='lg']:not(
+          [data-rail],
+          [data-full],
+          :where([class~='os-app-shell'][data-drawer]) *
+        )
+        .list {
+        gap: 8px;
+      }
+    }
+  }
+  @media (width < 640px) {
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root[data-rail-size='lg']
+      .group[data-bar]
+      .link
+      > svg {
+      width: 18px;
+      height: 18px;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root[data-rail-size='lg']
+      .group[data-bar]
+      .count[data-unread] {
+      top: calc((var(--os-hit) - 18px) / 2 - 6px);
+    }
+  }
   .nest .nest .nest > li > .link {
     padding-inline-start: calc(6px + var(--os-glyph) + 3 * var(--os-nest-step));
   }
