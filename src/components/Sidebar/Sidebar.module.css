@@ -843,6 +843,11 @@
   .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread] {
     top: calc((36px - 18px) / 2 - 6px);
   }
+  /* A 99+ badge is wider than the tile's corner has room for, so it grows toward the tile instead of the rail edge. */
+  .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread][data-over] {
+    inset-inline-start: auto;
+    inset-inline-end: -6px;
+  }
   /* The glyph is all a link shows here, so it takes the ink at rest, not the icon's quieter ink. */
   .root[data-rail-size='lg'][data-rail] .link > svg {
     color: var(--os-text);
@@ -921,6 +926,15 @@
       )[data-rail-count='number']
       .count[data-unread] {
       top: calc((36px - 18px) / 2 - 6px);
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )[data-rail-count='number']
+      .count[data-unread][data-over] {
+      inset-inline-start: auto;
+      inset-inline-end: -6px;
     }
     @media (pointer: coarse) {
       .root[data-rail-size='lg']:not(

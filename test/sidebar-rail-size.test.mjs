@@ -104,6 +104,35 @@ test('the lg badge sits on the top corner of the 36px tile', async () => {
   await page.close();
 });
 
+test('every lg badge stays 4px inside the rail edge, a 99+ included', async () => {
+  const many = [
+    {
+      links: [
+        { label: 'One', href: '#1', icon: 'inbox', count: 6, unread: true },
+        { label: 'Two', href: '#2', icon: 'bell', count: 42, unread: true },
+        { label: 'Over', href: '#3', icon: 'play', count: 120, unread: true },
+      ],
+    },
+  ];
+  for (const [width, props] of [
+    [1280, { rail: true }],
+    [820, {}],
+  ]) {
+    const page = await open(markup({ ...props, railSize: 'lg', groups: many }), width);
+    const m = await page.evaluate(() => {
+      const nav = globalThis.document.querySelector('.os-sidebar').getBoundingClientRect();
+      return [...globalThis.document.querySelectorAll('.os-sidebar-count')].map((el) => {
+        const r = el.getBoundingClientRect();
+        return { left: r.left - nav.left, right: nav.right - r.right, width: r.width };
+      });
+    });
+    for (const b of m) assert.ok(b.right >= 4, width + ' ' + JSON.stringify(m));
+    assert.equal(m[0].left, 34);
+    assert.equal(m[1].left, 34);
+    await page.close();
+  }
+});
+
 test('the lg rail search button is 36px with an 18px glyph', async () => {
   const page = await open(markup({ rail: true, railSize: 'lg' }));
   const m = await measure(page);
