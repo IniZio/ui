@@ -6,8 +6,8 @@ import { Kbd } from '../Kbd';
 import s from './Button.module.css';
 
 type ButtonOwn = {
-  /** Visual weight of the button. */
-  variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive';
+  /** Visual weight of the button. Accent is the theme's accent fill, for the one brand action of a screen. */
+  variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive' | 'accent';
   /** Control height. */
   size?: 'sm' | 'md';
   /** Keys of the shortcut that does the same thing, shown as a hint after the label. */

@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'Select md',
-      selector: '.os-select-control[data-size="md"][data-state="rest"]',
+      selector: '.os-select-control[data-size="md"][data-state="rest"]:not([data-variant])',
       height: 28,
       fontSize: 13,
       lineHeight: 18,
@@ -16,7 +16,7 @@ export default {
     },
     {
       name: 'Select sm',
-      selector: '.os-select-control[data-size="sm"][data-state="rest"]',
+      selector: '.os-select-control[data-size="sm"][data-state="rest"]:not([data-variant])',
       height: 24,
       fontSize: 13,
       lineHeight: 18,
@@ -24,6 +24,19 @@ export default {
       border: 0,
       padding: { top: 0, bottom: 0 },
       radius: 'control',
+      coarse: { height: 44, fontSize: 16, lineHeight: 20 },
+    },
+    {
+      name: 'Select quiet',
+      selector: '.os-select-control[data-variant="quiet"][data-state="rest"]',
+      height: 28,
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 480,
+      border: 0,
+      padding: { top: 0, bottom: 0 },
+      radius: 'control',
+      color: 'text',
       coarse: { height: 44, fontSize: 16, lineHeight: 20 },
     },
     {
