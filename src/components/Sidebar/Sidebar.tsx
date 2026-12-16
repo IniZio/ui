@@ -81,6 +81,14 @@ export type SidebarGroup =
       onExpandedChange?: (expanded: boolean) => void;
     });
 
+/** A search button for the head of the rail. */
+export type SidebarRailSearch = Omit<ComponentProps<'a'>, 'children' | 'aria-label' | 'onClick'> & {
+  /** The accessible name and the tooltip, such as "Search tasks". */
+  label: string;
+  /** With no href the control is a button that does what this does, such as opening the product's search. */
+  onClick?: (event: MouseEvent<HTMLElement>) => void;
+} & DataAttributes;
+
 export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'> & {
   /** Groups of links, in order. */
   groups: SidebarGroup[];
@@ -94,6 +102,8 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   rail?: boolean;
   /** How the rail shows an unread count. "dot" is a small dot. "number" is a badge of 15px at the glyph's top corner, in the accent colours of the unfolded unread count, with a count above 99 read as "99+". The link's accessible name carries the count either way. A count that is not unread stays out of sight in the rail. Defaults to "dot". */
   railCount?: 'dot' | 'number';
+  /** Keeps a search button in the head of the rail, where the search field gives way: a 36px raised control with the search glyph and a tooltip. With an href it is a link, else a button that calls onClick. Unfolded it is out of the way, and the head shows the product's own search field, such as an InputGroup. */
+  railSearch?: SidebarRailSearch;
 };
 
 /** The title this file set on each row, so one the caller set is never touched. os.js does the same for plain HTML. */
@@ -242,6 +252,28 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
   );
 }
 
+function RailSearch({ search, shown }: { search: SidebarRailSearch; shown: boolean }) {
+  const { label, className, ...rest } = search;
+  const props = { className: cx(s.railSearch, className), 'aria-label': label };
+  const control =
+    rest.href === undefined ? (
+      <button {...(rest as ComponentProps<'button'>)} {...props} type="button">
+        <Icon name="search" />
+      </button>
+    ) : (
+      <a {...rest} {...props}>
+        <Icon name="search" />
+      </a>
+    );
+  return shown ? (
+    <Tooltip label={label} side="end">
+      {control}
+    </Tooltip>
+  ) : (
+    control
+  );
+}
+
 /** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. */
 export function Sidebar({
   groups,
@@ -250,6 +282,7 @@ export function Sidebar({
   foot,
   rail,
   railCount = 'dot',
+  railSearch,
   className,
   ...rest
 }: SidebarProps) {
@@ -272,7 +305,12 @@ export function Sidebar({
       data-full={rail === false ? '' : undefined}
       data-rail-count={railCount === 'number' ? 'number' : undefined}
     >
-      {head ? <div className={s.head}>{head}</div> : null}
+      {head || railSearch ? (
+        <div className={s.head}>
+          {head}
+          {railSearch ? <RailSearch search={railSearch} shown={shown} /> : null}
+        </div>
+      ) : null}
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}
       <div className={s.groups}>{groups.filter((group) => !group.pinned).map(section)}</div>
       {bottom.length > 0 ? <div className={s.pinned}>{bottom.map(section)}</div> : null}

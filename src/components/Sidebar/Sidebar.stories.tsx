@@ -35,6 +35,7 @@ const meta = {
     groups: { control: 'object' },
     rail: { control: 'boolean' },
     railCount: { control: 'inline-radio', options: ['dot', 'number'] },
+    railSearch: { control: false },
     head: { control: false },
     foot: { control: false },
   },
@@ -96,24 +97,26 @@ const NUMBERED: SidebarGroup[] = [
   },
 ];
 
+const HEAD = (
+  <>
+    <WorkspaceSwitcher name="Northwind" />
+    <InputGroup
+      type="search"
+      aria-label="Search"
+      placeholder="Search"
+      start={<Icon name="search" />}
+      end={<Kbd>⌘K</Kbd>}
+    />
+  </>
+);
+
 function Frame({ rail, label }: { rail: boolean; label: string }) {
   return (
     <Sidebar
       label={label}
       rail={rail}
       groups={FULL}
-      head={
-        <>
-          <WorkspaceSwitcher name="Northwind" />
-          <InputGroup
-            type="search"
-            aria-label="Search"
-            placeholder="Search"
-            start={<Icon name="search" />}
-            end={<Kbd>⌘K</Kbd>}
-          />
-        </>
-      }
+      head={HEAD}
       foot={
         <SidebarPerson
           name="Sam Kade"
@@ -129,7 +132,7 @@ function Frame({ rail, label }: { rail: boolean; label: string }) {
   );
 }
 
-/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+. */
+/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+, and whose head keeps a search button where the field gives way. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-sidebars">
@@ -202,8 +205,10 @@ export const AllVariants: Story = {
         {...args}
         rail
         railCount="number"
+        railSearch={{ label: 'Search tasks', onClick: () => {} }}
         label="Workspace rail, numbered"
         groups={NUMBERED}
+        head={HEAD}
       />
     </div>
   ),

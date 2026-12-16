@@ -166,6 +166,16 @@ export default {
       background: 'accent-fill',
     },
     {
+      name: 'Sidebar rail search button',
+      selector: '.os-sidebar-rail-search',
+      width: 36,
+      height: 36,
+      border: 0,
+      padding: 0,
+      radius: 'control',
+      background: 'control',
+    },
+    {
       name: 'Sidebar pinned dot',
       selector: '.os-sidebar:not([data-rail]) .os-sidebar-link .os-status-dot',
       width: 7,
@@ -270,6 +280,11 @@ export default {
       name: 'Sidebar rail link glyph centred',
       check: 'centred',
       control: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-link',
+    },
+    {
+      name: 'Sidebar rail search glyph centred',
+      check: 'centred',
+      control: '.os-sidebar-rail-search',
     },
     {
       name: 'Sidebar search glyph centred',

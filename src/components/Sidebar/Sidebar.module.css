@@ -27,6 +27,62 @@
     height: var(--os-h-control);
     padding-inline-end: 5px;
   }
+  /* The rail's search button: a raised control that stands where the search field gives way. Unfolded the
+     head shows the product's own field, so the button is out of the way. */
+  .railSearch {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    box-sizing: border-box;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: var(--os-control);
+    box-shadow: var(--os-shadow-control);
+    color: var(--os-text);
+    font: inherit;
+    text-decoration: none;
+    cursor: default;
+    transition: box-shadow var(--os-dur-state) var(--os-ease);
+  }
+  .railSearch > svg {
+    flex: none;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .railSearch:hover {
+    box-shadow: var(--os-shadow-control-hover);
+  }
+  .railSearch:active {
+    box-shadow: var(--os-shadow-control-pressed);
+  }
+  .root[data-rail] .railSearch {
+    display: inline-flex;
+  }
+  @media (640px <= width < 1024px) {
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .railSearch {
+      display: inline-flex;
+    }
+  }
+  @media (pointer: coarse) {
+    .railSearch {
+      position: relative;
+    }
+    .railSearch::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+
   /* The head, the groups pinned to the top and the bottom, and the foot stay put; the other groups
      scroll between them in one box. The box reaches into the side padding, so a focus ring or the
      current link's shadow is not cut at its edge. A hairline under the still part shows once the groups have scrolled, as the
