@@ -32,7 +32,10 @@ const meta = {
     icon: { control: 'select', options: GLYPH_NAMES },
     size: { control: 'inline-radio', options: SIZES },
     variant: { control: 'inline-radio', options: VARIANTS },
-    round: { control: 'boolean', description: 'A full circle, 8px larger than the control square.' },
+    round: {
+      control: 'boolean',
+      description: 'A full circle, 8px larger than the control square.',
+    },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the glyph.' },
   },
 } satisfies Meta<typeof IconButton>;
