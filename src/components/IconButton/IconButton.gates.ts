@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'IconButton md',
-      selector: '.os-icon-button[data-size="md"][data-state="rest"]',
+      selector: '.os-icon-button[data-size="md"][data-state="rest"]:not([data-shape])',
       height: 28,
       border: 0,
       padding: 0,
@@ -21,6 +21,15 @@ export default {
       coarse: { height: 36 },
     },
     {
+      name: 'IconButton round',
+      selector: '.os-icon-button[data-shape="round"][data-size="md"][data-state="rest"]',
+      height: 36,
+      width: 36,
+      border: 0,
+      padding: 0,
+      coarse: { height: 44, width: 44 },
+    },
+    {
       name: 'IconButton glyph',
       selector: '.os-icon-button[data-size="md"][data-state="rest"] svg',
       height: 14,
@@ -28,7 +37,7 @@ export default {
     },
     {
       name: 'IconButton rest',
-      selector: '.os-icon-button[data-state="rest"]',
+      selector: '.os-icon-button[data-state="rest"]:not([data-variant])',
       color: 'muted',
     },
     {
@@ -40,6 +49,16 @@ export default {
       name: 'IconButton disabled',
       selector: '.os-icon-button[data-state="disabled"]',
       color: 'disabled',
+    },
+    {
+      name: 'IconButton accent',
+      selector: '.os-icon-button[data-variant="accent"][data-state="rest"]',
+      color: 'on-accent',
+    },
+    {
+      name: 'IconButton accent fill',
+      selector: '.os-icon-button[data-variant="accent"][data-state="rest"]',
+      background: 'accent-fill',
     },
     {
       name: 'IconButton on fill',
