@@ -212,9 +212,9 @@ export function Tile({
 }
 
 export type TileGridProps = ComponentProps<'div'> & {
-  /** default fits 200px columns, compact 160px, such as beside a preview pane. Either way the grid fits as many as its own width holds, 12px apart, and never fewer than two. */
+  /** compact scales the column minimum of the size in use to 0.8, such as beside a preview pane: 160px with no size. Either way the grid fits as many columns as its own width holds, 12px apart, and never fewer than two. */
   density?: 'default' | 'compact';
-  /** The column minimum: sm 160px, md 200px, lg 260px. It wins over density, where compact is sm. */
+  /** The column minimum, such as a person's choice of tile size: sm 140px, md 200px, lg 268px, and 200px with no size. Density scales it. */
   size?: 'sm' | 'md' | 'lg';
   /**
    * Makes the tiles selectable, as a table's rows are. A click selects one tile, Cmd or Ctrl adds or drops one,

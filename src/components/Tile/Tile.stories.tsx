@@ -6,6 +6,7 @@ import { Icon } from '../Icon';
 import { GroupHeader } from '../GroupHeader';
 import { IconButton } from '../IconButton';
 import { ContextMenu, MenuItem } from '../Menu';
+import { Text } from '../Text';
 import { Thumb, ThumbMosaic } from '../Thumb';
 import { Tile, TileGrid, TileGroups } from './Tile';
 
@@ -178,6 +179,40 @@ export const AllVariants: Story = {
       focusVisible: '[data-state="focus"]',
     },
   },
+};
+
+const SIZES = [
+  { size: 'sm', name: 'Small', tiles: 5 },
+  { size: 'md', name: 'Medium', tiles: 4 },
+  { size: 'lg', name: 'Large', tiles: 3 },
+] as const;
+
+/** Each size at the default density, then at compact, in grids 688px wide. Compact is 0.8 of the size in use, so each compact grid fits one more column than its default above, as a file browser keeps a person's size and still fits more tiles beside an open preview pane. */
+export const CompactSizes: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'max-content 688px', gap: 12 }}>
+      {SIZES.flatMap(({ size, name, tiles }) =>
+        (['default', 'compact'] as const).map((density) => (
+          <Fragment key={size + density}>
+            <Text tone="muted" size="small">
+              {density === 'compact' ? `${name}, compact` : name}
+            </Text>
+            <TileGrid size={size} density={density} aria-label={`${name}, ${density}`}>
+              {Array.from({ length: tiles }, (_, at) => (
+                <Tile
+                  key={at}
+                  thumbnail={thumbnail}
+                  name={`${name} ${at + 1}`}
+                  meta="v1 · 1h ago"
+                />
+              ))}
+            </TileGrid>
+          </Fragment>
+        )),
+      )}
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };
 
 /** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Narrow the window and Up and Down follow the new columns. Each tile's menu opens from its actions button, a right-click, or Shift+F10 and the ContextMenu key on the focused tile. */
