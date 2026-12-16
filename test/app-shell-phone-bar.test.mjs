@@ -72,7 +72,7 @@ const loadReact = (mode) => async (page) => {
     globalThis.mode = m;
   }, mode);
   await page.addScriptTag({ content: react });
-  await page.getByRole('button', { name: 'Toggle sidebar' }).waitFor();
+  await page.locator('.os-sidebar').waitFor({ state: 'attached' });
 };
 
 const BAR_HTML = `<div class="os-app-shell specimen-app" data-sidebar="" data-phone-nav="bar">

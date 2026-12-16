@@ -169,7 +169,7 @@ async function shell(width, { mode = 'drawer', navOpen } = {}) {
   );
   await page.evaluate((v) => Object.assign(globalThis, v), { mode, navOpen });
   await page.addScriptTag({ content: react });
-  await page.getByRole('button', { name: 'Toggle sidebar' }).waitFor();
+  await page.locator('.os-sidebar').waitFor({ state: 'attached' });
   return page;
 }
 

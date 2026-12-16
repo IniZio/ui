@@ -225,7 +225,8 @@ export type AppShellToggleProps = Omit<IconButtonProps, 'icon' | 'label' | 'aria
 /**
  * The sidebar toggle for the header bar of an AppShell. It flips the shell's navigation state: at
  * 1024px and wider it folds the sidebar to the rail and back, and is pressed while the sidebar is
- * unfolded; narrower it opens the sidebar as a drawer and states whether the drawer is open. An
+ * unfolded; narrower it opens the sidebar as a drawer and states whether the drawer is open. With
+ * phoneNav="bar" there is no drawer on a phone, so the toggle is not shown there. An
  * onClick that calls preventDefault keeps the state as it is.
  */
 export function AppShellToggle({
@@ -241,6 +242,7 @@ export function AppShellToggle({
       {...rest}
       label={label}
       icon={icon}
+      data-nav-toggle=""
       aria-controls={nav?.side}
       aria-expanded={drawer ? nav?.navOpen : undefined}
       aria-pressed={drawer ? undefined : nav?.navOpen}

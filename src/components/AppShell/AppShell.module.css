@@ -181,6 +181,10 @@
     .root[data-phone-nav='bar']::after {
       display: none;
     }
+    /* No drawer opens here, so the sidebar toggle has nothing to do. */
+    .root[data-phone-nav='bar'] [data-nav-toggle] {
+      display: none;
+    }
   }
 
   /* Opened or closed from the keyboard, or under reduced motion, the drawer and scrim show at once. */
