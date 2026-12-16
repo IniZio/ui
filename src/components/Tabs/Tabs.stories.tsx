@@ -3,6 +3,17 @@ import { useArgs } from 'storybook/preview-api';
 import '../../storybook/specimen.css';
 import { Tabs, TabsList, TabsPanel, TabsTab, type TabsProps } from './Tabs';
 
+const SIZES_SM = [
+  { value: 'a', label: 'Small' },
+  { value: 'b', label: 'Medium' },
+  { value: 'c', label: 'Large' },
+];
+const SIZES_XS = [
+  { value: 'a', label: 'S' },
+  { value: 'b', label: 'M' },
+  { value: 'c', label: 'L' },
+];
+
 const meta = {
   title: 'Base Components/Navigation/Tabs',
   component: Tabs,
@@ -10,6 +21,7 @@ const meta = {
   argTypes: {
     value: { control: 'inline-radio', options: ['overview', 'logs', 'settings'] },
     variant: { control: 'inline-radio', options: ['underline', 'segmented'] },
+    size: { control: 'inline-radio', options: ['md', 'sm', 'xs'] },
     defaultValue: { control: false },
     onValueChange: { control: false },
   },
@@ -80,7 +92,7 @@ const VIEWS = [
   { value: 'mine', label: 'Mine', count: 7 },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The last two groups put a count beside each label. The gates drive the keys of the first. */
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The next two groups put a count beside each label. Row size is the segmented control at its small and extra small sizes. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -171,6 +183,34 @@ export const AllVariants: Story = {
           ))}
         </Tabs>
       ))}
+      <Tabs defaultValue="b" variant="segmented" size="sm">
+        <TabsList label="Row size, small">
+          {SIZES_SM.map(({ value, label }) => (
+            <TabsTab key={value} value={value}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {SIZES_SM.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} small
+          </TabsPanel>
+        ))}
+      </Tabs>
+      <Tabs defaultValue="b" variant="segmented" size="xs">
+        <TabsList label="Row size, extra small">
+          {SIZES_XS.map(({ value, label }) => (
+            <TabsTab key={value} value={value}>
+              {label}
+            </TabsTab>
+          ))}
+        </TabsList>
+        {SIZES_XS.map(({ value, label }) => (
+          <TabsPanel key={value} value={value}>
+            {label} extra small
+          </TabsPanel>
+        ))}
+      </Tabs>
     </div>
   ),
   parameters: {

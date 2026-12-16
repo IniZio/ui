@@ -105,6 +105,34 @@
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;
   }
+  .root[data-variant='segmented'][data-size='sm'] .list {
+    height: var(--os-h-control-sm);
+  }
+  /* A 20px control for a StatusBar. Its segments are 18px tall, so a pseudo-element gives each a 24px hit area. */
+  .root[data-variant='segmented'][data-size='xs'] .list {
+    height: 20px;
+    padding: 1px;
+    border-radius: var(--os-radius-mark);
+  }
+  .root[data-variant='segmented'][data-size='xs'] .tab {
+    position: relative;
+    justify-content: center;
+    min-width: 20px;
+    padding: 0 4px;
+    border-radius: calc(var(--os-radius-mark) - 1px);
+    font-size: 11px;
+    font-weight: var(--os-weight-strong);
+    line-height: 16px;
+  }
+  .root[data-variant='segmented'][data-size='xs'] .tab::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: var(--os-h-control-sm);
+    transform: translate(-50%, -50%);
+  }
   @media (pointer: coarse) {
     .tab {
       position: relative;
@@ -118,7 +146,11 @@
       height: max(100%, var(--os-hit));
       transform: translate(-50%, -50%);
     }
-    .root[data-variant='segmented'] .list {
+    .root[data-variant='segmented']:not([data-size]) .list {
+      height: var(--os-hit);
+    }
+    .root[data-variant='segmented'][data-size='xs'] .tab::before {
+      width: max(100%, var(--os-hit));
       height: var(--os-hit);
     }
     .panel {
