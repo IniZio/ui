@@ -63,6 +63,7 @@ export const QuietBesideBrand: Story = {
     <div className="specimen-sidebars">
       <Sidebar
         label="Sections"
+        rail={false}
         groups={[
           {
             links: [
