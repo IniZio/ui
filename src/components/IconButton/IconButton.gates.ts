@@ -4,7 +4,7 @@ export default {
   density: [
     {
       name: 'IconButton md',
-      selector: '.os-icon-button[data-size="md"][data-state="rest"]:not([data-shape])',
+      selector: '.os-icon-button[data-size="md"][data-state="rest"]:not([data-round])',
       height: 28,
       border: 0,
       padding: 0,
@@ -22,7 +22,7 @@ export default {
     },
     {
       name: 'IconButton round',
-      selector: '.os-icon-button[data-shape="round"][data-size="md"][data-state="rest"]',
+      selector: '.os-icon-button[data-round][data-size="md"][data-state="rest"]',
       height: 36,
       width: 36,
       border: 0,

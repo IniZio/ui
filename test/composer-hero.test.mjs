@@ -10,7 +10,7 @@ const props = {
   id: 'c',
   end: h(IconButton, {
     variant: 'accent',
-    shape: 'round',
+    round: true,
     icon: 'arrow-up',
     label: 'Start',
     type: 'submit',

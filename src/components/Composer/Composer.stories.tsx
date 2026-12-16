@@ -66,7 +66,7 @@ const branch = (
 );
 
 const send = (
-  <IconButton type="submit" variant="accent" shape="round" icon="arrow-up" label="Send message" />
+  <IconButton type="submit" variant="accent" round icon="arrow-up" label="Send message" />
 );
 
 /** The home screen box: hero variant, a note under the controls on a phone, a quiet mono picker and the round accent send in the end slot. */

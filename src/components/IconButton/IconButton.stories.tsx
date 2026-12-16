@@ -7,11 +7,10 @@ const ROWS = [
   { label: 'sm', size: 'sm' },
   { label: 'md', size: 'md' },
   { label: 'accent', size: 'md', variant: 'accent' },
-  { label: 'round', size: 'md', variant: 'accent', shape: 'round' },
+  { label: 'round', size: 'md', variant: 'accent', round: true },
 ] as const;
 const SIZES = ['sm', 'md'] as const;
 const VARIANTS = ['default', 'accent'] as const;
-const SHAPES = ['default', 'round'] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled', 'on'] as const;
 
 const meta = {
@@ -22,7 +21,7 @@ const meta = {
     icon: 'bell',
     size: 'md',
     variant: 'default',
-    shape: 'default',
+    round: false,
     disabled: false,
   },
   argTypes: {
@@ -33,7 +32,7 @@ const meta = {
     icon: { control: 'select', options: GLYPH_NAMES },
     size: { control: 'inline-radio', options: SIZES },
     variant: { control: 'inline-radio', options: VARIANTS },
-    shape: { control: 'inline-radio', options: SHAPES },
+    round: { control: 'boolean', description: 'A full circle, 8px larger than the control square.' },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the glyph.' },
   },
 } satisfies Meta<typeof IconButton>;
@@ -63,7 +62,7 @@ export const AllVariants: Story = {
               {...args}
               size={row.size}
               variant={'variant' in row ? row.variant : 'default'}
-              shape={'shape' in row ? row.shape : 'default'}
+              round={'round' in row}
               {...(row.label === 'round' ? { icon: 'arrow-up', label: 'Send' } : {})}
               disabled={state === 'disabled'}
               aria-pressed={state === 'on' ? true : undefined}

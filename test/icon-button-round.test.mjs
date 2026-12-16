@@ -8,13 +8,14 @@ import { launch, open, style } from './support/styled-page.mjs';
 const html = (props) =>
   renderToStaticMarkup(h(IconButton, { label: 'Send', icon: 'arrow-up', ...props }));
 
-test('round is a typed shape that renders as data-shape, default leaves the markup as it was', () => {
-  assert.match(html({ shape: 'round' }), /data-shape="round"/);
-  assert.doesNotMatch(html({ shape: 'default' }), /data-shape/);
-  assert.doesNotMatch(html({}), /data-shape/);
+test('round is a boolean that renders as data-round, false leaves the markup as it was', () => {
+  assert.match(html({ round: true }), /data-round=""/);
+  assert.doesNotMatch(html({ round: false }), /data-round/);
+  assert.doesNotMatch(html({}), /data-round/);
+  assert.doesNotMatch(html({ round: true }), /data-shape/);
 });
 
-const body = html({ shape: 'round', variant: 'accent', id: 'r' }) + html({ id: 'plain' });
+const body = html({ round: true, variant: 'accent', id: 'r' }) + html({ id: 'plain' });
 
 let browser;
 before(async () => {

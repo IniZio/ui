@@ -64,12 +64,12 @@
   .root[data-variant='accent']:active {
     background: oklch(from var(--os-accent-fill) calc(l - 0.05) c h);
   }
-  .root[data-shape='round'] {
+  .root[data-round] {
     width: calc(var(--os-h-control) + var(--os-space-2));
     height: calc(var(--os-h-control) + var(--os-space-2));
     border-radius: var(--os-radius-full);
   }
-  .root[data-shape='round'][data-size='sm'] {
+  .root[data-round][data-size='sm'] {
     width: calc(var(--os-h-control-sm) + var(--os-space-2));
     height: calc(var(--os-h-control-sm) + var(--os-space-2));
   }
