@@ -5,7 +5,6 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import { withStyles } from './support/styled-html.mjs';
 
-
 // An unread count is a filled accent circle with on-accent numerals; a plain count is muted text.
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
@@ -25,28 +24,31 @@ before(async () => {
 after(() => browser?.close());
 
 const read = (selector) =>
-  page.locator(selector).first().evaluate((el) => {
-    const probe = globalThis.document.createElement('i');
-    globalThis.document.body.append(probe);
-    const token = (name) => {
-      probe.style.color = 'var(--os-' + name + ')';
-      return globalThis.getComputedStyle(probe).color;
-    };
-    const cs = globalThis.getComputedStyle(el);
-    const out = {
-      height: el.getBoundingClientRect().height,
-      width: el.getBoundingClientRect().width,
-      background: cs.backgroundColor,
-      color: cs.color,
-      radius: cs.borderTopLeftRadius,
-      numerals: cs.fontVariantNumeric,
-      fill: token('accent-fill'),
-      onAccent: token('on-accent'),
-      muted: token('muted'),
-    };
-    probe.remove();
-    return out;
-  });
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => {
+      const probe = globalThis.document.createElement('i');
+      globalThis.document.body.append(probe);
+      const token = (name) => {
+        probe.style.color = 'var(--os-' + name + ')';
+        return globalThis.getComputedStyle(probe).color;
+      };
+      const cs = globalThis.getComputedStyle(el);
+      const out = {
+        height: el.getBoundingClientRect().height,
+        width: el.getBoundingClientRect().width,
+        background: cs.backgroundColor,
+        color: cs.color,
+        radius: cs.borderTopLeftRadius,
+        numerals: cs.fontVariantNumeric,
+        fill: token('accent-fill'),
+        onAccent: token('on-accent'),
+        muted: token('muted'),
+      };
+      probe.remove();
+      return out;
+    });
 
 const full = '.os-sidebar:not([data-rail]) .os-sidebar-count';
 
