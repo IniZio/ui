@@ -97,6 +97,13 @@ os-input-group-control
 os-input-group-end
 os-input-group-start
 os-kbd
+os-link-chip
+os-link-chip-count
+os-link-chip-item
+os-link-chip-label
+os-link-chip-lead
+os-link-chip-meta
+os-link-chip-row
 os-list
 os-list-actions
 os-list-code
