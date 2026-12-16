@@ -45,14 +45,29 @@ test('the ./icons.svg export resolves to a sprite with one symbol per glyph', as
   assert.deepEqual(ids, GLYPH_NAMES);
 });
 
-test('the ./os.js export is a classic script that only adds listeners on document', async () => {
+/** A page with no elements. It records what os.js listens to and what it watches. */
+function fakePage() {
+  const listened = new Map();
+  const watched = [];
+  const document = {
+    addEventListener: (type, _fn, capture) => listened.set(type, capture),
+    querySelectorAll: () => [],
+  };
+  class MutationObserver {
+    observe(target, options) {
+      watched.push([target, options]);
+    }
+  }
+  return { document, listened, watched, context: createContext({ document, MutationObserver }) };
+}
+
+test('the ./os.js export is a classic script that listens on document and watches it for added elements', async () => {
   const href = import.meta.resolve('@iniz/ui/os.js');
   assert.match(href, /\/dist\/os\.js$/);
   const code = await readFile(fileURLToPath(href), 'utf8');
   assert.doesNotMatch(code, /setAttribute\(\s*['"`]style/);
-  const listened = new Map();
-  const document = { addEventListener: (type, _fn, capture) => listened.set(type, capture) };
-  new Script(code).runInContext(createContext({ document }));
+  const { document, listened, watched, context } = fakePage();
+  new Script(code).runInContext(context);
   assert.deepEqual([...listened.keys()].sort(), [
     'click',
     'contextmenu',
@@ -68,14 +83,16 @@ test('the ./os.js export is a classic script that only adds listeners on documen
     'pointerdown',
     'toggle',
   ]);
+  assert.equal(watched.length, 1);
+  assert.equal(watched[0][0], document);
+  assert.deepEqual({ ...watched[0][1] }, { childList: true, subtree: true });
 });
 
 test('os.js captures toggle, which does not bubble, and bubbles every other event', async () => {
   const href = import.meta.resolve('@iniz/ui/os.js');
   const code = await readFile(fileURLToPath(href), 'utf8');
-  const listened = new Map();
-  const document = { addEventListener: (type, _fn, capture) => listened.set(type, capture) };
-  new Script(code).runInContext(createContext({ document }));
+  const { listened, context } = fakePage();
+  new Script(code).runInContext(context);
   for (const [type, capture] of listened) assert.equal(capture, type === 'toggle', type);
 });
 

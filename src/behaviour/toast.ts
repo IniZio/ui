@@ -2,11 +2,15 @@ import type { Behaviour } from './behaviour';
 
 const VIEWPORT = '[popover][data-timeout]';
 const TOAST = '.os-toast';
+/** A stack the server pushes: it shows itself when a toast arrives in it, and drops toasts that close. */
+const PUSHED = '[data-autoshow]';
 
-/** One stack's timer. left is what remains of the timeout, from marks the last start. */
-type Clock = { id: number; left: number; from: number; hover: boolean; focus: boolean };
+/** One stack's timer. It runs to the nearest end among its toasts; from marks its last start. */
+type Clock = { id: number; from: number; hover: boolean; focus: boolean };
 
 const clocks = new WeakMap<Element, Clock>();
+/** What remains of each timed toast's time, as of its stack's last stop. */
+const lefts = new WeakMap<Element, number>();
 /** Counts each stack's opens, so a close that waited on the exit gives way to a newer open. */
 const opens = new WeakMap<Element, number>();
 const leaving = new WeakSet<HTMLElement>();
@@ -18,16 +22,44 @@ const viewportOf = (target: EventTarget | null) =>
 function clockOf(stack: HTMLElement): Clock {
   let clock = clocks.get(stack);
   if (!clock) {
-    clock = { id: 0, left: 0, from: 0, hover: false, focus: false };
+    clock = { id: 0, from: 0, hover: false, focus: false };
     clocks.set(stack, clock);
   }
   return clock;
 }
 
+const shownIn = (stack: HTMLElement) => [
+  ...stack.querySelectorAll<HTMLElement>(`${TOAST}:not([hidden])`),
+];
+
+/** Gives a toast its stack's whole time from now. Zero or no data-timeout means no timer. */
+function time(stack: HTMLElement, toast: HTMLElement) {
+  const timeout = Number(stack.dataset.timeout) || 0;
+  if (timeout > 0) lefts.set(toast, timeout);
+  else lefts.delete(toast);
+}
+
 function run(stack: HTMLElement, clock: Clock) {
-  window.clearTimeout(clock.id);
+  const waits = shownIn(stack)
+    .map((item) => lefts.get(item) ?? 0)
+    .filter((left) => left > 0);
+  if (!waits.length) return;
   clock.from = Date.now();
-  clock.id = window.setTimeout(() => leave(stack), clock.left);
+  clock.id = window.setTimeout(() => expire(stack), Math.min(...waits));
+}
+
+/** Ends the toasts whose time is up. When that is all of them, the stack leaves as one. */
+function expire(stack: HTMLElement) {
+  const clock = clockOf(stack);
+  hold(stack, clock);
+  const shown = shownIn(stack);
+  const due = shown.filter((item) => (lefts.get(item) ?? 1) <= 0);
+  if (due.length === shown.length) {
+    leave(stack);
+    return;
+  }
+  for (const item of due) item.hidden = true;
+  settle(stack);
 }
 
 /** Plays the toasts' exit, then closes the stack, as the React viewport removes them after theirs. */
@@ -48,20 +80,29 @@ function leave(stack: HTMLElement) {
   });
 }
 
-/** Ends a stack's exit and closes it. Opening it again mid-exit calls this first. */
+/**
+ * Ends a stack's exit and closes it. Opening it again mid-exit calls this first. A stack opened by a
+ * trigger keeps its closed toasts for the next open; a pushed stack removes them.
+ */
 function close(stack: HTMLElement) {
   leaving.delete(stack);
   if (stack.matches(':popover-open')) stack.hidePopover();
-  for (const item of stack.querySelectorAll('[data-ending-style]')) {
-    item.removeAttribute('data-ending-style');
-  }
-  for (const hidden of stack.querySelectorAll<HTMLElement>(`${TOAST}[hidden]`)) {
-    hidden.hidden = false;
+  const pushed = stack.matches(PUSHED);
+  for (const item of stack.querySelectorAll<HTMLElement>(`${TOAST}[hidden], [data-ending-style]`)) {
+    if (pushed && item.matches(TOAST)) item.remove();
+    else if (item.hidden) item.hidden = false;
+    else item.removeAttribute('data-ending-style');
   }
 }
 
 function hold(stack: HTMLElement, clock: Clock) {
-  if (clock.id) clock.left -= Date.now() - clock.from;
+  if (clock.id) {
+    const spent = Date.now() - clock.from;
+    for (const item of shownIn(stack)) {
+      const left = lefts.get(item);
+      if (left !== undefined) lefts.set(item, left - spent);
+    }
+  }
   window.clearTimeout(clock.id);
   clock.id = 0;
 }
@@ -70,7 +111,7 @@ function hold(stack: HTMLElement, clock: Clock) {
 function settle(stack: HTMLElement) {
   const clock = clockOf(stack);
   const engaged = clock.hover || clock.focus;
-  if (!stack.matches(':popover-open') || clock.left <= 0) return;
+  if (!stack.matches(':popover-open')) return;
   if (engaged && clock.id) hold(stack, clock);
   if (!engaged && !clock.id) run(stack, clock);
 }
@@ -119,7 +160,7 @@ export const toast: Behaviour = {
       ending.removeAttribute('data-ending-style');
     }
     if (document.activeElement) openers.set(stack, document.activeElement);
-    clock.left = Number(stack.dataset.timeout) || 0;
+    for (const item of shownIn(stack)) time(stack, item);
     clock.hover = stack.matches(':hover');
     clock.focus = stack.contains(document.activeElement);
     settle(stack);
@@ -163,3 +204,41 @@ export const toast: Behaviour = {
     settle(stack);
   },
 };
+
+/**
+ * A toast that arrives after load, by any swap or script. In an open stack it gets its own whole
+ * time. A pushed stack that is closed, or closing, opens for it.
+ */
+function arrive(item: HTMLElement) {
+  const stack = viewportOf(item);
+  if (!stack || item.hidden) return;
+  if (stack.matches(':popover-open') && !leaving.has(stack)) {
+    const clock = clockOf(stack);
+    hold(stack, clock);
+    time(stack, item);
+    settle(stack);
+    return;
+  }
+  if (!stack.matches(PUSHED)) return;
+  if (leaving.has(stack)) close(stack);
+  stack.showPopover();
+}
+
+/**
+ * Shows the toasts already in pushed stacks, then watches the document for added elements. Each
+ * added element costs one matches() and, when it is not a toast, one querySelectorAll over its
+ * own subtree. Attributes, text and removals are not watched.
+ */
+export function watchToasts() {
+  for (const item of document.querySelectorAll<HTMLElement>(`${PUSHED} ${TOAST}`)) arrive(item);
+  new MutationObserver((records) => {
+    const added = records.flatMap((record) => [...record.addedNodes]);
+    for (const item of added.flatMap(toastsIn)) arrive(item);
+  }).observe(document, { childList: true, subtree: true });
+}
+
+function toastsIn(node: Node): HTMLElement[] {
+  if (!(node instanceof HTMLElement)) return [];
+  if (node.matches(TOAST)) return [node];
+  return [...node.querySelectorAll<HTMLElement>(TOAST)];
+}
