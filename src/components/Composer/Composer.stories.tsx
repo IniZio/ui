@@ -3,6 +3,7 @@ import '../../storybook/specimen.css';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
+import { IconButton } from '../IconButton';
 import { Select } from '../Select';
 import { Composer } from './Composer';
 
@@ -13,12 +14,16 @@ const meta = {
     label: 'Message',
     placeholder: 'Ask your workspace, or describe a change…',
     hint: true,
+    variant: 'default',
+    note: '',
     disabled: false,
   },
   argTypes: {
     label: { control: 'text' },
     placeholder: { control: 'text' },
     hint: { control: 'boolean' },
+    variant: { control: 'inline-radio', options: ['default', 'hero'] },
+    note: { control: 'text' },
     disabled: { control: 'boolean' },
     start: { control: false },
     end: { control: false },
@@ -53,7 +58,39 @@ export const Default: Story = {
   ),
 };
 
-/** An empty box with the hint, one with the pointer on it, one with focus, one that has grown with its text, and a disabled one. */
+const branch = (
+  <Select variant="quiet" mono size="sm" aria-label="Branch" defaultValue="main">
+    <option value="main">main</option>
+    <option value="release">release</option>
+  </Select>
+);
+
+const send = (
+  <IconButton type="submit" variant="accent" shape="round" icon="arrow-up" label="Send message" />
+);
+
+/** The home screen box: hero variant, a note under the controls on a phone, a quiet mono picker and the round accent send in the end slot. */
+export const Hero: Story = {
+  render: (args) => (
+    <div className="specimen-composers">
+      <Composer
+        {...args}
+        variant="hero"
+        hint={false}
+        note="Opens pull requests. Never merges."
+        start={<Button variant="quiet">Attach</Button>}
+        end={
+          <>
+            {branch}
+            {send}
+          </>
+        }
+      />
+    </div>
+  ),
+};
+
+/** An empty box with the hint, one with the pointer on it, one with focus, one that has grown with its text, a docked one, a disabled one, a hero box with a note, and a hero box with focus inside. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-composers">
@@ -103,6 +140,29 @@ export const AllVariants: Story = {
           </>
         }
         end={<Button variant="primary">Send later</Button>}
+      />
+      <Composer
+        {...args}
+        label="Message, hero"
+        hint={false}
+        variant="hero"
+        note="Opens pull requests. Never merges."
+        start={<Button variant="quiet">Attach</Button>}
+        end={
+          <>
+            {branch}
+            {send}
+          </>
+        }
+      />
+      <Composer
+        {...args}
+        label="Message, hero focus"
+        hint={false}
+        variant="hero"
+        data-state="focus"
+        start={<Button variant="quiet">Attach</Button>}
+        end={send}
       />
       <Composer
         {...args}

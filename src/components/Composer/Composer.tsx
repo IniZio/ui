@@ -22,6 +22,10 @@ export type ComposerProps = Omit<ComponentProps<'form'>, 'children' | 'onChange'
   start?: ReactNode;
   /** Controls at the end of the foot row, usually the primary button. Give it type submit. */
   end?: ReactNode;
+  /** Hero is the large box a home screen opens with: rounder than a sheet, raised on a soft shadow that lifts while focus is inside. */
+  variant?: 'default' | 'hero';
+  /** One muted line at the start of the foot row, such as a fixed promise about what the action does. It wraps under the controls on a phone. */
+  note?: ReactNode;
   /** Shows the keys that submit, as a Kbd hint before the end slot. */
   hint?: boolean;
   /** Docks the box to the bottom edge of the window, above the safe area, below 640px wide. The page scrolls under it. */
@@ -49,6 +53,8 @@ export function Composer({
   start,
   end,
   hint = false,
+  variant = 'default',
+  note,
   dock = false,
   className,
   ...rest
@@ -59,6 +65,8 @@ export function Composer({
       className={cx(s.root, className)}
       data-disabled={disabled ? '' : undefined}
       data-dock={dock ? '' : undefined}
+      data-variant={variant === 'default' ? undefined : variant}
+      data-note={note ? '' : undefined}
     >
       <textarea
         className={s.input}
@@ -76,6 +84,7 @@ export function Composer({
         <div className={s.start} data-toolbar="">
           {start}
         </div>
+        {note ? <span className={s.note}>{note}</span> : null}
         {hint ? (
           <span className={s.hint} aria-hidden="true">
             <Kbd>Ctrl</Kbd>

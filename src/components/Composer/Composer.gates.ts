@@ -9,13 +9,13 @@ export default {
   density: [
     {
       name: 'Composer sheet',
-      selector: '.os-composer',
+      selector: '.os-composer:not([data-variant])',
       border: 0,
       radius: 'sheet',
     },
     {
       name: 'Composer text area',
-      selector: '.os-composer-input',
+      selector: '.os-composer:not([data-variant]) .os-composer-input',
       fontSize: 13,
       lineHeight: 20,
       fontWeight: 400,
@@ -25,14 +25,43 @@ export default {
     },
     {
       name: 'Composer empty text area',
-      selector: '.os-composer-input:placeholder-shown',
+      selector: '.os-composer:not([data-variant]) .os-composer-input:placeholder-shown',
       height: 40,
       coarse: { height: 48 },
     },
     {
       name: 'Composer foot',
-      selector: '.os-composer-foot',
+      selector: '.os-composer:not([data-variant]) .os-composer-foot',
       padding: { top: 2, right: 6, bottom: 6, left: 6 },
+    },
+    {
+      name: 'Composer hero text area',
+      selector: '.os-composer[data-variant="hero"] .os-composer-input',
+      fontSize: 15,
+      lineHeight: 22,
+      fontWeight: 400,
+      border: 0,
+      padding: { top: 12, right: 16, bottom: 4, left: 16 },
+      coarse: { fontSize: 18 },
+    },
+    {
+      name: 'Composer hero empty text area',
+      selector: '.os-composer[data-variant="hero"] .os-composer-input:placeholder-shown',
+      height: 64,
+      coarse: { height: 80 },
+    },
+    {
+      name: 'Composer hero foot',
+      selector: '.os-composer[data-variant="hero"] .os-composer-foot',
+      padding: { top: 4, right: 8, bottom: 8, left: 8 },
+    },
+    {
+      name: 'Composer note',
+      selector: '.os-composer-note',
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Composer docked: on a phone it sits 8px over the bottom edge of the window',
