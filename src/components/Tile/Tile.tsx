@@ -214,6 +214,8 @@ export function Tile({
 export type TileGridProps = ComponentProps<'div'> & {
   /** default fits 200px columns, compact 160px, such as beside a preview pane. Either way the grid fits as many as its own width holds, 12px apart, and never fewer than two. */
   density?: 'default' | 'compact';
+  /** The column minimum: sm 160px, md 200px, lg 260px. It wins over density, where compact is sm. */
+  size?: 'sm' | 'md' | 'lg';
   /**
    * Makes the tiles selectable, as a table's rows are. A click selects one tile, Cmd or Ctrl adds or drops one,
    * Shift selects a range. The tiles are one tab stop: Left and Right step in reading order, Up and Down move a
@@ -228,6 +230,7 @@ export type TileGridProps = ComponentProps<'div'> & {
 /** Lays tiles out in as many equal columns as its width holds, reflowing when its container narrows. With a selection, or in a TileGroups, it is a grid whose tiles are its cells, in one row that wraps. */
 export function TileGrid({
   density = 'default',
+  size,
   selection,
   className,
   children,
@@ -242,6 +245,7 @@ export function TileGrid({
       {...rest}
       className={cx(s.grid, className)}
       data-density={density === 'compact' ? density : undefined}
+      data-size={size}
       data-selectable={model ? '' : undefined}
     >
       {model ? (
