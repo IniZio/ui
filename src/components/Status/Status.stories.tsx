@@ -28,7 +28,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** Every tone at rest and on a selected row, where glyph and text turn on-selected. No interactive states. */
+/** Every tone at rest and on a selected row, where glyph and text turn on-selected. Then the status as a link, as a top bar summary: at rest, hover, pressed and focus. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-grid" data-columns="3">
@@ -48,7 +48,23 @@ export const AllVariants: Story = {
           </Status>
         </span>,
       ])}
+      {(['rest', 'hover', 'pressed', 'focus'] as const).flatMap((state) => [
+        <span key={state}>{state === 'rest' ? 'link' : `link ${state}`}</span>,
+        <span key={`${state}-link`} className="specimen-cell">
+          <Status {...args} tone="warn" href="#tasks" data-state={state}>
+            3 tasks need you
+          </Status>
+        </span>,
+        <span key={`${state}-spare`} />,
+      ])}
     </div>
   ),
-  parameters: { controls: { disable: true } },
+  parameters: {
+    controls: { disable: true },
+    pseudo: {
+      hover: '[data-state="hover"]',
+      active: '[data-state="pressed"]',
+      focusVisible: '[data-state="focus"]',
+    },
+  },
 };

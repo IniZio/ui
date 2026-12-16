@@ -6,4 +6,5 @@ export {
   type SidebarLink,
   type SidebarPersonProps,
   type SidebarProps,
+  type SidebarRailSearch,
 } from './Sidebar';

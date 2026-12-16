@@ -16,6 +16,13 @@ const toggleOf = (shell: Element) => {
 /** Controls that open the navigation, and state whether it is open when they carry aria-expanded. */
 const OPENERS = '[data-nav-open]';
 
+/** The width below which a shell with data-phone-nav="bar" has a tab bar, not a drawer. os.js reads the same query as React. */
+const NARROW = '(width < 640px)';
+
+/** The shell's sidebar is a tab bar here, so there is no drawer to open. */
+const barOnPhone = (shell: Element) =>
+  shell.getAttribute('data-phone-nav') === 'bar' && matchMedia(NARROW).matches;
+
 /** The item the person is on: one marked current, or a tree's selected row, which is its tab stop. */
 const CURRENT =
   '[aria-current]:not([aria-current="false"]), [role="treeitem"][aria-selected="true"]';
@@ -53,6 +60,7 @@ function stateOpeners(shell: HTMLElement, open: boolean) {
  * toggle that states it is pressed says so too.
  */
 function openNav(shell: HTMLElement, instant: boolean) {
+  if (barOnPhone(shell)) return;
   if (matchMedia(DRAWER).matches) {
     if (!shell.hasAttribute('data-drawer')) setDrawer(shell, true, instant);
     return;
@@ -94,7 +102,7 @@ export const appShell: Behaviour = {
     const toggle = event.target.closest<HTMLElement>('[aria-controls]');
     const owner = toggle?.closest<HTMLElement>('.os-app-shell');
     if (toggle && owner && toggleOf(owner) === toggle) {
-      if (matchMedia(DRAWER).matches) {
+      if (matchMedia(DRAWER).matches && !barOnPhone(owner)) {
         setDrawer(owner, !owner.hasAttribute('data-drawer'), event.detail === 0);
       }
       return;

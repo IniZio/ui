@@ -148,6 +148,38 @@
       box-shadow: none;
     }
   }
+  /* With phoneNav="bar" the sidebar is not a drawer on a phone but a tab bar on the bottom edge, over the
+     safe-area inset, so the pane keeps that much room under its last row. The Sidebar draws the bar from
+     its first group. Each selector outranks the drawer rules above, so it wins whatever their order. */
+  @media (width < 640px) {
+    .root[data-phone-nav='bar'] .side {
+      inset-block: auto 0;
+      inset-inline: 0;
+      z-index: var(--os-z-sticky);
+      width: auto;
+      height: calc(56px + var(--os-safe-bottom));
+      padding-block: 0 var(--os-safe-bottom);
+      padding-inline: 8px;
+      overflow: hidden;
+      border-radius: 0;
+      background: var(--os-bg);
+      box-shadow: 0 calc(var(--os-hair) * -1) 0 var(--os-line);
+      transform: none;
+      visibility: visible;
+      transition: none;
+    }
+    .root[data-phone-nav='bar'] .side > [class~='os-sidebar'] {
+      width: 100%;
+    }
+    .root[data-phone-nav='bar'] .main {
+      padding-bottom: calc(56px + var(--os-safe-bottom));
+      scroll-padding-bottom: calc(56px + var(--os-safe-bottom));
+    }
+    .root[data-phone-nav='bar']::after {
+      display: none;
+    }
+  }
+
   /* Opened or closed from the keyboard, or under reduced motion, the drawer and scrim show at once. */
   @media (width < 1024px) {
     .root[data-instant]::after,

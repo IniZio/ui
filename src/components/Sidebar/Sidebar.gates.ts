@@ -153,10 +153,27 @@ export default {
     },
     {
       name: 'Sidebar rail unread dot',
-      selector: '.os-sidebar[data-rail] .os-sidebar-count[data-unread]',
+      selector: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-count[data-unread]',
       width: 6,
       height: 6,
       padding: 0,
+    },
+    {
+      name: 'Sidebar rail numbered unread badge',
+      selector: '.os-sidebar[data-rail-count="number"] .os-sidebar-count[data-unread]',
+      height: 15,
+      color: 'on-accent',
+      background: 'accent-fill',
+    },
+    {
+      name: 'Sidebar rail search button',
+      selector: '.os-sidebar-rail-search',
+      width: 36,
+      height: 36,
+      border: 0,
+      padding: 0,
+      radius: 'control',
+      background: 'control',
     },
     {
       name: 'Sidebar pinned dot',
@@ -262,7 +279,12 @@ export default {
     {
       name: 'Sidebar rail link glyph centred',
       check: 'centred',
-      control: '.os-sidebar[data-rail] .os-sidebar-link',
+      control: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-link',
+    },
+    {
+      name: 'Sidebar rail search glyph centred',
+      check: 'centred',
+      control: '.os-sidebar-rail-search',
     },
     {
       name: 'Sidebar search glyph centred',
