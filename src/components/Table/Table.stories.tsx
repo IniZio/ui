@@ -1,9 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
 import { Checkbox } from '../Checkbox';
 import { GroupHeader } from '../GroupHeader';
+import { Icon } from '../Icon';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
 import { Meter } from '../Meter';
@@ -11,6 +13,7 @@ import { Priority, type PriorityLevel } from '../Priority';
 import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
+import { Thumb } from '../Thumb';
 import { VisuallyHidden } from '../VisuallyHidden';
 import {
   Table,
@@ -595,7 +598,41 @@ function LinkedFiles() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+const PREVIEWS: { name: string; kind: string; src?: string }[] = [
+  { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
+  { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
+  { name: 'Support call notes', kind: 'Document' },
+];
+
+/** A thumb column: a micro Thumb at the start of each row, and its fallback glyph where a file has no picture. */
+function FilesWithPreviews() {
+  return (
+    <Table aria-label="Files with previews">
+      <thead>
+        <tr>
+          <TableCell header kind="thumb">
+            <VisuallyHidden>Preview</VisuallyHidden>
+          </TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Kind</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {PREVIEWS.map((file) => (
+          <TableRow key={file.name}>
+            <TableCell kind="thumb">
+              <Thumb src={file.src} alt="" fallback={<Icon name="file-text" />} />
+            </TableCell>
+            <TableCell>{file.name}</TableCell>
+            <TableCell kind="muted">{file.kind}</TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -664,6 +701,7 @@ export const AllVariants: Story = {
       <SelectableRuns />
       <RunsByWidth />
       <LinkedFiles />
+      <FilesWithPreviews />
     </div>
   ),
   parameters: {
