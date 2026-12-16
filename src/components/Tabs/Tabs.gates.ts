@@ -45,10 +45,11 @@ export default {
       coarse: { height: 44 },
     },
     {
-      name: 'Small segmented track keeps its height under a finger',
+      name: 'Small segmented track: the small control height, 36px under a finger',
       selector: '.os-tabs[data-size="sm"] .os-tabs-list',
       height: 24,
       padding: 2,
+      coarse: { height: 36 },
     },
     {
       name: 'Extra small segmented track, for a StatusBar',
