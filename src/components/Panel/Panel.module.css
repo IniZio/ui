@@ -14,21 +14,9 @@
     background: var(--os-raised);
     box-shadow: var(--os-shadow-framed);
   }
-  /* A terminal is a dark well for command output, in both colour schemes. Its four colours take the
-     theme's hue from the ink. The well and its head have a step for each scheme and the text is one
-     light colour, so the well reads dark on a light page too. A control the product puts in the head
-     keeps the page's look. */
+  /* A terminal is a dark well for command output, in both colour schemes, from the --os-panel-term
+     tokens. A control the product puts in the head keeps the page's look. */
   .root[data-variant='terminal'] {
-    --os-panel-term: light-dark(
-      oklch(from var(--os-ink) 0.19 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.155 calc(c * 7) h)
-    );
-    --os-panel-term-head: light-dark(
-      oklch(from var(--os-ink) 0.235 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.2 calc(c * 7) h)
-    );
-    --os-panel-term-text: oklch(from var(--os-ink) 0.93 calc(c * 4) h);
-    --os-panel-term-dim: oklch(from var(--os-ink) 0.72 calc(c * 4) h);
     display: flex;
     flex-direction: column;
     border-radius: var(--os-radius-pane);
