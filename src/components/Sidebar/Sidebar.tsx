@@ -31,7 +31,7 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick
   dot?: SidebarDot;
   /** A number at the end of the row, such as the runs in a list. Plain numerals, muted. */
   count?: number | string;
-  /** The count is unread items. It is drawn as a filled accent badge, and as a dot in the rail. */
+  /** The count is unread items. It is drawn as a filled accent badge, and in the rail as a dot, or as a numbered badge when the Sidebar sets railCount to "number". */
   unread?: boolean;
 } & DataAttributes;
 
@@ -92,6 +92,8 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   foot?: ReactNode;
   /** True fixes the 56px rail: glyphs only, a tooltip on hover and focus, and a count as a dot. Groups with a heading and the search field give way. False fixes the full sidebar. Leave it out and the width decides: the rail from 640 to 1023px wide, else the full sidebar, as it is in an AppShell drawer. */
   rail?: boolean;
+  /** How the rail shows an unread count. "dot" is a small dot. "number" is a badge of 15px at the glyph's top corner, in the accent colours of the unfolded unread count, with a count above 99 read as "99+". The link's accessible name carries the count either way. A count that is not unread stays out of sight in the rail. Defaults to "dot". */
+  railCount?: 'dot' | 'number';
 };
 
 /** The title this file set on each row, so one the caller set is never touched. os.js does the same for plain HTML. */
@@ -133,7 +135,11 @@ function linkAnchor(link: LinkBase, rail: boolean) {
         {lead}
         <span className={s.text}>{text}</span>
         {count !== undefined && (
-          <span className={s.count} data-unread={unread ? '' : undefined}>
+          <span
+            className={s.count}
+            data-unread={unread ? '' : undefined}
+            data-over={Number(count) > 99 ? '' : undefined}
+          >
             {count}
           </span>
         )}
@@ -243,6 +249,7 @@ export function Sidebar({
   head,
   foot,
   rail,
+  railCount = 'dot',
   className,
   ...rest
 }: SidebarProps) {
@@ -263,6 +270,7 @@ export function Sidebar({
       aria-label={label}
       data-rail={folded ? '' : undefined}
       data-full={rail === false ? '' : undefined}
+      data-rail-count={railCount === 'number' ? 'number' : undefined}
     >
       {head ? <div className={s.head}>{head}</div> : null}
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}

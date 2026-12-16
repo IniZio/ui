@@ -153,10 +153,17 @@ export default {
     },
     {
       name: 'Sidebar rail unread dot',
-      selector: '.os-sidebar[data-rail] .os-sidebar-count[data-unread]',
+      selector: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-count[data-unread]',
       width: 6,
       height: 6,
       padding: 0,
+    },
+    {
+      name: 'Sidebar rail numbered unread badge',
+      selector: '.os-sidebar[data-rail-count="number"] .os-sidebar-count[data-unread]',
+      height: 15,
+      color: 'on-accent',
+      background: 'accent-fill',
     },
     {
       name: 'Sidebar pinned dot',
@@ -262,7 +269,7 @@ export default {
     {
       name: 'Sidebar rail link glyph centred',
       check: 'centred',
-      control: '.os-sidebar[data-rail] .os-sidebar-link',
+      control: '.os-sidebar[data-rail]:not([data-rail-count]) .os-sidebar-link',
     },
     {
       name: 'Sidebar search glyph centred',
