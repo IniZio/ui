@@ -95,6 +95,16 @@ test('a stack that is present at load without data-autoshow stays hidden', async
   }
 });
 
+test('a stack with data-autoshow written in the page shows at load', async () => {
+  const page = await open(stack(toast('Signed in')));
+  try {
+    await page.waitForFunction(() => document.querySelector('#notes').matches(':popover-open'));
+    assert.deepEqual(await shown(page), ['Signed in']);
+  } finally {
+    await page.close();
+  }
+});
+
 test('a stack replaced by a new one with the same id shows the new toast for its full time', async () => {
   const page = await open();
   try {

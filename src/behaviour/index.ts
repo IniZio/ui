@@ -15,7 +15,7 @@ import { splitView } from './split-view';
 import { tableSelect } from './table-select';
 import { tabs } from './tabs';
 import { tileSelect } from './tile-select';
-import { toast } from './toast';
+import { toast, watchToasts } from './toast';
 import { toggleChip } from './toggle-chip';
 import { tooltip } from './tooltip';
 import { tree } from './tree';
@@ -52,3 +52,5 @@ for (const behaviour of BEHAVIOURS) {
     document.addEventListener(type, listener as EventListener, CAPTURED.has(type));
   }
 }
+
+watchToasts();
