@@ -1,0 +1,31 @@
+@layer os.components {
+  /* One shape in both tones: only the ring and the fill change. */
+  .root {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    box-sizing: border-box;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    box-shadow: inset 0 0 0 var(--os-hair) var(--os-line-field-hover);
+    color: var(--os-ink);
+    font-family: var(--os-font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums slashed-zero;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .root[data-size='sm'] {
+    height: 16px;
+    font-size: 11px;
+  }
+  .root[data-tone='signal'] {
+    background: var(--os-accent-fill);
+    box-shadow: none;
+    color: var(--os-on-accent);
+  }
+}
