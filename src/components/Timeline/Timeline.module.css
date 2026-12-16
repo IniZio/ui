@@ -84,6 +84,39 @@
   .root[data-density='compact'] .time {
     line-height: var(--os-lh-row);
   }
+  /* A ledger puts each time in a fixed gutter before the mark. Items with no time leave it empty, so the
+     marks stay in one column. The rail moves right by the gutter and its gap. */
+  .root[data-time='start'] .item {
+    grid-template-columns: 56px var(--os-size-avatar-sm) minmax(0, 1fr);
+  }
+  .root[data-time='start'] .item:not(:last-child)::before {
+    left: calc(56px + 10px + var(--os-size-avatar-sm) / 2 - 0.5px);
+  }
+  .root[data-time='start'][data-density='compact'] .item:not(:last-child)::before {
+    left: calc(56px + var(--os-space-2) + var(--os-size-avatar-sm) / 2 - 0.5px);
+  }
+  .root[data-time='start'] .lead {
+    grid-column: 2;
+  }
+  .root[data-time='start'] .text {
+    grid-column: 3;
+  }
+  .root[data-time='start'] .time {
+    grid-column: 1;
+    grid-row: 1;
+    font-family: var(--os-font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .item[data-live] .lead {
+      animation: pulse 2.4s ease-in-out infinite;
+    }
+  }
+  @keyframes pulse {
+    50% {
+      opacity: 0.5;
+    }
+  }
   @media (pointer: coarse) {
     .item {
       min-height: 48px;

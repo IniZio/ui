@@ -74,6 +74,20 @@ export default {
       selector: '.os-timeline-glyph[data-tone="neutral"]',
       color: 'icon',
     },
+    {
+      name: 'Timeline ledger time',
+      selector: '.os-timeline[data-time="start"] .os-timeline-time',
+      width: 56,
+      fontSize: 12,
+      lineHeight: 20,
+      coarse: { fontSize: 13 },
+    },
+    {
+      name: 'Timeline ledger mark',
+      selector: '.os-timeline[data-time="start"] .os-timeline-lead',
+      width: 20,
+      coarse: { width: 24 },
+    },
   ],
   slots: ['.os-timeline-text'],
 } satisfies ComponentGates;
