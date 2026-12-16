@@ -88,6 +88,19 @@ export default {
       width: 20,
       coarse: { width: 24 },
     },
+    {
+      name: 'Timeline plain ledger row',
+      selector: '.os-timeline[data-density="compact"] .os-timeline-item[data-bare]',
+      height: 28,
+      coarse: { height: 48 },
+    },
+    {
+      name: 'Timeline end slot',
+      selector: '.os-timeline-end',
+      fontSize: 12,
+      lineHeight: 18,
+      coarse: { fontSize: 13 },
+    },
   ],
   slots: ['.os-timeline-text'],
 } satisfies ComponentGates;

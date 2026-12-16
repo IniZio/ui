@@ -57,6 +57,22 @@ function Ledger() {
   );
 }
 
+function PlainLedger() {
+  return (
+    <Timeline timePlacement="start" density="compact" aria-label="Plain ledger">
+      <TimelineItem time="17:20" dateTime="2026-12-12T17:20:00Z">
+        Ken started the task from a prompt.
+      </TimelineItem>
+      <TimelineItem time="17:21" dateTime="2026-12-12T17:21:00Z" end={<a href="#log">Log</a>}>
+        Setup ran make setup in 23s.
+      </TimelineItem>
+      <TimelineItem time="17:26" dateTime="2026-12-12T17:26:00Z">
+        Pushed the branch refund-tests.
+      </TimelineItem>
+    </Timeline>
+  );
+}
+
 /** Play with every prop via controls. */
 export const Default: Story = {
   render: (args) => (
@@ -73,13 +89,14 @@ export const Default: Story = {
   ),
 };
 
-/** The default and the compact density, each with an avatar, glyphs in the neutral, bad and info hues, and times at the end. Then a ledger, with its times in a gutter before the marks and a live last row. */
+/** The default and the compact density, each with an avatar, glyphs in the neutral, bad and info hues, and times at the end. Then a ledger, with its times in a gutter before the marks and a live last row. Last, a compact ledger of plain events with no marks: a gutter, one hairline rule and text, with a small link in the end slot. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-timeline">
       <Events density="default" label="Run events, default" />
       <Events density="compact" label="Run events, compact" />
       <Ledger />
+      <PlainLedger />
     </div>
   ),
   parameters: { controls: { disable: true } },
