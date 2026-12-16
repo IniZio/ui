@@ -120,6 +120,31 @@
   .root[data-density='compact'] .end {
     line-height: var(--os-lh-row);
   }
+  /* A link in the slot is a quiet underlined one, with the finger's 44px tap area. */
+  .end a {
+    position: relative;
+    color: var(--os-muted);
+    text-decoration: underline;
+    text-decoration-color: var(--os-line-strong);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+    transition: color var(--os-dur-state) var(--os-ease);
+  }
+  .end a:hover {
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  @media (pointer: coarse) {
+    .end a::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
   .item[data-end] {
     grid-template-columns: var(--os-size-avatar-sm) minmax(0, 1fr) auto auto;
   }
@@ -130,7 +155,6 @@
      drawn between them, joined from row to row, so the ledger reads as one rule. */
   .item[data-bare] {
     grid-template-columns: minmax(0, 1fr) auto;
-    align-items: baseline;
   }
   .item[data-bare][data-end] {
     grid-template-columns: minmax(0, 1fr) auto auto;

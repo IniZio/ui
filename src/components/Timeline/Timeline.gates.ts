@@ -11,7 +11,7 @@ export default {
     },
     {
       name: 'Timeline compact row',
-      selector: '.os-timeline[data-density="compact"] .os-timeline-item',
+      selector: '.os-timeline[data-density="compact"] .os-timeline-item:not([data-bare])',
       height: 28,
       padding: { top: 4, bottom: 4 },
       coarse: { height: 48 },
@@ -76,7 +76,7 @@ export default {
     },
     {
       name: 'Timeline ledger time',
-      selector: '.os-timeline[data-time="start"] .os-timeline-time',
+      selector: '.os-timeline[data-time="start"][data-density="default"] .os-timeline-time',
       width: 56,
       fontSize: 12,
       lineHeight: 20,
@@ -95,11 +95,19 @@ export default {
       coarse: { height: 48 },
     },
     {
+      name: 'Timeline compact ledger time',
+      selector: '.os-timeline[data-time="start"][data-density="compact"] .os-timeline-time',
+      width: 56,
+      fontSize: 12,
+      lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
+    {
       name: 'Timeline end slot',
       selector: '.os-timeline-end',
       fontSize: 12,
       lineHeight: 18,
-      coarse: { fontSize: 13 },
+      coarse: { fontSize: 13, lineHeight: 20 },
     },
   ],
   slots: ['.os-timeline-text'],
