@@ -1,0 +1,28 @@
+@layer os.components {
+  .root {
+    display: inline-block;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .sep {
+    padding-inline: 6px;
+    color: var(--os-faint);
+  }
+  .source {
+    color: var(--os-muted);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    text-decoration: none;
+  }
+  a.source:hover {
+    color: var(--os-text);
+    text-decoration: underline;
+  }
+}
