@@ -305,6 +305,10 @@ export const GLYPHS = {
     body: '<path d="m12 3.9 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8z" fill="currentColor"/>',
     source: 'own',
   },
+  'status-attention': {
+    body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 14.95a1.15 1.15 0 1 0 0 2.3a1.15 1.15 0 1 0 0-2.3zM10.9 12.3a1.1 1.1 0 0 0 2.2 0v-4.2a1.1 1.1 0 0 0-2.2 0z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
+    source: 'own',
+  },
   'status-bad': {
     body: '<path d="M12 2a10 10 0 1 0 0 20a10 10 0 1 0 0-20zM12 10.444L14.222 8.222A1.1 1.1 0 0 1 15.778 9.778L13.556 12L15.778 14.222A1.1 1.1 0 0 1 14.222 15.778L12 13.556L9.778 15.778A1.1 1.1 0 0 1 8.222 14.222L10.444 12L8.222 9.778A1.1 1.1 0 0 1 9.778 8.222z" fill="currentColor" stroke="none" fill-rule="evenodd"/>',
     source: 'own',

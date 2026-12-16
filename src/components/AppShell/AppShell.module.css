@@ -102,6 +102,9 @@
     .root[data-drawer] .body {
       grid-template-columns: 56px minmax(0, 1fr);
     }
+    .root[data-drawer]:has([class~='os-sidebar'][data-rail-size='lg']) .body {
+      grid-template-columns: 60px minmax(0, 1fr);
+    }
     .root[data-drawer] .main {
       grid-column: 2;
     }

@@ -138,14 +138,15 @@ The gates run every component at desktop, at a tablet of 820 by 1180 and at a ph
 
 A small tone mark, then the label in text colour. Each mark reads without colour.
 
-| Glyph            | Shape                     | Colour       |
-| ---------------- | ------------------------- | ------------ |
-| `status-ok`      | Check in a disc           | `--os-ok`    |
-| `status-bad`     | Cross in a disc           | `--os-bad`   |
-| `status-warn`    | Exclamation in a triangle | `--os-warn`  |
-| `status-info`    | i in a disc               | `--os-info`  |
-| `status-run`     | Turning ring              | `--os-info`  |
-| `status-neutral` | Dot                       | `--os-muted` |
+| Glyph              | Shape                     | Colour        |
+| ------------------ | ------------------------- | ------------- |
+| `status-ok`        | Check in a disc           | `--os-ok`     |
+| `status-bad`       | Cross in a disc           | `--os-bad`    |
+| `status-warn`      | Exclamation in a triangle | `--os-warn`   |
+| `status-attention` | Exclamation in a disc     | `--os-accent` |
+| `status-info`      | i in a disc               | `--os-info`   |
+| `status-run`       | Turning ring              | `--os-info`   |
+| `status-neutral`   | Dot                       | `--os-muted`  |
 
 A badge is a 20px chip with the control corner and a tinted fill in a 7% inset ring. Its text is 12px at 480 in text colour. A tone badge takes its tone's tint and line, and colours only its glyph. The accent badge takes the selected fill. A banner is a card in the same tint with its tone glyph.
 

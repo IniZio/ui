@@ -35,6 +35,7 @@ const meta = {
     groups: { control: 'object' },
     rail: { control: 'boolean' },
     railCount: { control: 'inline-radio', options: ['dot', 'number'] },
+    railSize: { control: 'inline-radio', options: ['md', 'lg'] },
     railSearch: { control: false },
     head: { control: false },
     foot: { control: false },
@@ -97,6 +98,11 @@ const NUMBERED: SidebarGroup[] = [
   },
 ];
 
+const LARGE_RAIL: SidebarGroup[] = [
+  { links: NUMBERED[0]!.links },
+  { pinned: 'bottom', links: [{ label: 'Settings', href: '#', icon: 'settings' }] },
+];
+
 const HEAD = (
   <>
     <WorkspaceSwitcher name="Northwind" />
@@ -132,7 +138,7 @@ function Frame({ rail, label }: { rail: boolean; label: string }) {
   );
 }
 
-/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+, and whose head keeps a search button where the field gives way. */
+/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+, and whose head keeps a search button where the field gives way. Then the large rail of a product whose rail is its main navigation: 60px wide, with 36px tiles and 18px glyphs, a numbered badge, a search button, a Settings link pinned over the foot and the person as an avatar alone. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-sidebars">
@@ -209,6 +215,16 @@ export const AllVariants: Story = {
         label="Numbered rail"
         groups={NUMBERED}
         head={HEAD}
+      />
+      <Sidebar
+        {...args}
+        rail
+        railSize="lg"
+        railCount="number"
+        railSearch={{ label: 'Search tasks', onClick: () => {} }}
+        label="Large rail"
+        groups={LARGE_RAIL}
+        foot={<SidebarPerson name="Sam Kade" />}
       />
     </div>
   ),

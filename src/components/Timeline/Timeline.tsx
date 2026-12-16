@@ -43,6 +43,12 @@ export type TimelineItemProps = Omit<ComponentProps<'div'>, 'children'> &
         tone?: never;
       }
     | {
+        /** A ledger row of plain text has neither: no disc is drawn, and with timePlacement start the rail is one hairline between the time gutter and the text. */
+        avatar?: never;
+        glyph?: never;
+        tone?: never;
+      }
+    | {
         /** What kind of event it was, by package glyph name or as a node. It sits in a small disc. */
         glyph: GlyphSlot;
         avatar?: never;
@@ -58,9 +64,27 @@ export type TimelineItemProps = Omit<ComponentProps<'div'>, 'children'> &
     dateTime?: string;
     /** The one event still happening. Its mark pulses gently, unless the person asks for less motion, and the row is announced politely when it changes. */
     live?: boolean;
+    /** A small slot at the end of the row, aligned to the end edge and never wrapped under the text, such as a link to the log. */
+    end?: ReactNode;
   };
 
-/** One event in a Timeline: a leading avatar or glyph, rich text and a relative time. */
+/** The leading mark of a row: its avatar, or its glyph in a disc. A row with neither has no lead. */
+function Lead({ avatar, glyph, tone }: Pick<TimelineItemProps, 'avatar' | 'glyph' | 'tone'>) {
+  if (glyph === undefined && avatar === undefined) return null;
+  return (
+    <span className={s.lead}>
+      {glyph !== undefined ? (
+        <span className={s.glyph} data-tone={tone}>
+          {renderGlyph(glyph)}
+        </span>
+      ) : (
+        avatar
+      )}
+    </span>
+  );
+}
+
+/** One event in a Timeline: a leading avatar or glyph (or none), rich text, a relative time and an optional end slot. */
 export function TimelineItem({
   avatar,
   glyph,
@@ -69,10 +93,12 @@ export function TimelineItem({
   time,
   dateTime,
   live = false,
+  end,
   className,
   ...rest
 }: TimelineItemProps) {
   const placement = useContext(Placement);
+  const marked = glyph !== undefined || avatar !== undefined;
   const when =
     time !== undefined ? (
       <time className={s.time} dateTime={dateTime}>
@@ -84,21 +110,16 @@ export function TimelineItem({
       {...rest}
       role="listitem"
       className={cx(s.item, className)}
+      data-bare={marked ? undefined : ''}
+      data-end={end !== undefined ? '' : undefined}
       data-live={live ? '' : undefined}
       aria-live={live ? 'polite' : undefined}
     >
       {placement === 'start' ? when : null}
-      <span className={s.lead}>
-        {glyph !== undefined ? (
-          <span className={s.glyph} data-tone={tone}>
-            {renderGlyph(glyph)}
-          </span>
-        ) : (
-          avatar
-        )}
-      </span>
+      <Lead avatar={avatar} glyph={glyph} tone={tone} />
       <div className={s.text}>{children}</div>
       {placement === 'end' ? when : null}
+      {end !== undefined ? <span className={s.end}>{end}</span> : null}
     </div>
   );
 }

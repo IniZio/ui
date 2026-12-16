@@ -60,6 +60,16 @@ export default {
       color: 'warn',
     },
     {
+      name: 'Status attention mark',
+      selector: '.os-status[data-tone="attention"] > svg',
+      color: 'accent',
+    },
+    {
+      name: 'Status attention mark on a selected row keeps its tone',
+      selector: '[data-selected] .os-status[data-tone="attention"] > svg',
+      color: 'accent',
+    },
+    {
       name: 'Status info mark',
       selector: '.os-status[data-tone="info"] > svg',
       color: 'info',

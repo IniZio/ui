@@ -26,6 +26,9 @@
   .root[data-tone='warn'] > svg {
     color: var(--os-warn);
   }
+  .root[data-tone='attention'] > svg {
+    color: var(--os-accent);
+  }
   /* A link: control high with a hover wash, like a quiet button. The package gives it the focus ring. */
   .root[href] {
     align-items: center;

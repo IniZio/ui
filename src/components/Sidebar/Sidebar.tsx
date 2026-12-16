@@ -104,6 +104,8 @@ export type SidebarProps = Omit<ComponentProps<'nav'>, 'children' | 'aria-label'
   railCount?: 'dot' | 'number';
   /** Keeps a search button in the head of the rail, where the search field gives way: a 36px raised control with the search glyph and a tooltip. With an href it is a link, else a button that calls onClick. Unfolded it is out of the way, and the head shows the product's own search field, such as an InputGroup. */
   railSearch?: SidebarRailSearch;
+  /** How big the rail is. "md" is today's 56px rail. "lg" is for a product whose rail is its main navigation: a 60px rail of 36px tiles with 18px glyphs, the same current tile, the numbered badge placed for the larger tile and a 36px search button. The phone bar of an AppShell takes the 18px glyph too. Defaults to "md". */
+  railSize?: 'md' | 'lg';
 };
 
 /** The title this file set on each row, so one the caller set is never touched. os.js does the same for plain HTML. */
@@ -307,6 +309,7 @@ export function Sidebar({
   rail,
   railCount = 'dot',
   railSearch,
+  railSize = 'md',
   className,
   ...rest
 }: SidebarProps) {
@@ -333,6 +336,7 @@ export function Sidebar({
       data-rail={folded ? '' : undefined}
       data-full={rail === false ? '' : undefined}
       data-rail-count={railCount === 'number' ? 'number' : undefined}
+      data-rail-size={railSize === 'lg' ? 'lg' : undefined}
     >
       <Head head={head} railSearch={railSearch} shown={shown} />
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}

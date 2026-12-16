@@ -296,6 +296,7 @@ os-tile-name
 os-tile-row
 os-tile-text
 os-timeline
+os-timeline-end
 os-timeline-glyph
 os-timeline-item
 os-timeline-lead
