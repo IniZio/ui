@@ -128,7 +128,7 @@ test('the glyph of a bare tile is capped at 64px and a small grid draws it small
   );
 });
 
-test('a file tile with no picture draws its Thumb glyph 17% of the frame in each grid', async () => {
+test('a file tile with no picture draws its Thumb glyph 15.5% of the frame in each grid', async () => {
   const drawn = [];
   for (const { size, width } of GRIDS) {
     await show(size, width);
@@ -136,7 +136,7 @@ test('a file tile with no picture draws its Thumb glyph 17% of the frame in each
   }
   assert.deepEqual(
     drawn.map((n) => Math.round(n * 10) / 10),
-    [21.1, 31.3, 40],
+    [20, 28.5, 39],
   );
 });
 

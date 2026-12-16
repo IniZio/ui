@@ -273,12 +273,12 @@ const glyphOf = (selector) =>
     .first()
     .evaluate((el) => el.getBoundingClientRect().width);
 
-test('the fallback glyph of a fill Thumb is 17% of its width, from 20px to 40px, and micro stays 12px', async () => {
+test('the fallback glyph of a fill Thumb is 15.5% of its width, from 20px to 40px, and micro stays 12px', async () => {
   const mark = h(Icon, { name: 'file-text' });
   for (const [width, glyph] of [
     [100, 20],
-    [120, 20.4],
-    [200, 34],
+    [120, 20],
+    [200, 31],
     [320, 40],
     [600, 40],
   ]) {
