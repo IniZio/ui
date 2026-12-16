@@ -78,6 +78,32 @@ export default {
       lineHeight: 16,
       coarse: { fontSize: 13, lineHeight: 18 },
     },
+    {
+      name: 'Panel terminal well',
+      selector: '.os-panel[data-variant="terminal"]',
+      radius: 'pane',
+    },
+    {
+      name: 'Panel terminal head',
+      selector: '.os-panel[data-variant="terminal"] .os-panel-head',
+      height: 32,
+      coarse: { height: 48 },
+    },
+    {
+      name: 'Panel terminal title',
+      selector: '.os-panel[data-variant="terminal"] .os-panel-title',
+      fontSize: 12,
+      lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Panel terminal body',
+      selector: '.os-panel[data-variant="terminal"] .os-panel-body',
+      padding: { top: 12, right: 14, bottom: 14, left: 14 },
+      fontSize: 12,
+      lineHeight: 18,
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
   ],
   slots: ['.os-panel-body', '.os-panel-actions', '.os-panel-foot'],
 } satisfies ComponentGates;

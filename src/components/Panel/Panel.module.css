@@ -14,6 +14,28 @@
     background: var(--os-raised);
     box-shadow: var(--os-shadow-framed);
   }
+  /* A terminal is a dark well for command output, in both colour schemes. Its four colours take the
+     theme's hue from the ink. The well and its head have a step for each scheme and the text is one
+     light colour, so the well reads dark on a light page too. A control the product puts in the head
+     keeps the page's look. */
+  .root[data-variant='terminal'] {
+    --os-panel-term: light-dark(
+      oklch(from var(--os-ink) 0.19 calc(c * 4) h),
+      oklch(from var(--os-ink) 0.155 calc(c * 7) h)
+    );
+    --os-panel-term-head: light-dark(
+      oklch(from var(--os-ink) 0.235 calc(c * 4) h),
+      oklch(from var(--os-ink) 0.2 calc(c * 7) h)
+    );
+    --os-panel-term-text: oklch(from var(--os-ink) 0.93 calc(c * 4) h);
+    --os-panel-term-dim: oklch(from var(--os-ink) 0.72 calc(c * 4) h);
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--os-radius-pane);
+    background: var(--os-panel-term);
+    color: var(--os-panel-term-text);
+    overflow: hidden;
+  }
   .head {
     display: flex;
     align-items: center;
@@ -33,6 +55,16 @@
     margin: 0;
     padding: var(--os-pad-pane) var(--os-pad-pane) 0;
     box-shadow: none;
+  }
+  .root[data-variant='terminal'] .head {
+    flex: none;
+    height: calc(var(--os-h-head) + 4px);
+    padding: 0 14px;
+    background: var(--os-panel-term-head);
+    box-shadow:
+      inset 0 -1px 0 oklch(from var(--os-panel-term-text) l c h / 0.08),
+      inset 0 1px 0 oklch(from var(--os-panel-term-text) l c h / 0.05);
+    color: var(--os-panel-term-dim);
   }
   .root[data-variant='well']
     .head:has(+ .body > :is(table[class~='os-table'], div[class~='os-list']):only-child) {
@@ -57,6 +89,13 @@
     font-weight: var(--os-weight-strong);
     letter-spacing: var(--os-tracking-section);
   }
+  .root[data-variant='terminal'] .title {
+    color: var(--os-panel-term-text);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-ui);
+  }
   .actions {
     display: flex;
     align-items: center;
@@ -71,6 +110,21 @@
   }
   .root[data-variant='well'] .body {
     padding: var(--os-pad-pane);
+  }
+  .root[data-variant='terminal'] .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 12px 14px 14px;
+    overflow: auto;
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-row);
+    white-space: pre-wrap;
+    scrollbar-color: oklch(from var(--os-panel-term-text) l c h / 0.28) transparent;
+  }
+  .root[data-variant='terminal'] .body:focus-visible {
+    outline-color: var(--os-panel-term-text);
+    outline-offset: -2px;
   }
   .root[data-variant='well'] .head + .body {
     padding-top: 12px;
@@ -125,6 +179,12 @@
     color: var(--os-text);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
+  }
+  .root[data-variant='terminal'] .foot {
+    flex: none;
+    padding: 0 14px;
+    background: var(--os-panel-term-head);
+    color: var(--os-panel-term-dim);
   }
   .root[data-variant='well'] .foot:has(> :is(input, textarea, [class~='os-input-group'])) {
     padding: 8px var(--os-pad-pane);
