@@ -54,6 +54,13 @@ export default {
       selector: '.os-avatar[data-kind="agent"] > .os-icon',
       color: 'text',
     },
+    {
+      name: 'Avatar agent monogram',
+      selector: '.os-avatar[data-monogram]',
+      color: 'on-ink',
+      background: 'ink',
+      fontWeight: 560,
+    },
     { name: 'Avatar red initials', selector: '.os-avatar[data-hue="red"]', color: 'on-avatar-red' },
     {
       name: 'Avatar amber initials',
