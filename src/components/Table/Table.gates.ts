@@ -13,7 +13,7 @@ export default {
     {
       name: 'Table head cell',
       selector:
-        '.os-table:not([data-density]) th:not([data-kind="select"], [data-kind="mark"], [data-kind="actions"])',
+        '.os-table:not([data-density]) th:not([data-kind="select"], [data-kind="mark"], [data-kind="thumb"], [data-kind="actions"])',
       height: 28,
       fontSize: 12,
       lineHeight: 16,
@@ -103,6 +103,13 @@ export default {
       selector: '.os-table:not([data-phone]) th[data-kind="mark"]',
       width: 28,
       coarse: { width: 32 },
+    },
+    {
+      name: 'Table thumb column, a micro Thumb with 12px before it and 4px after',
+      selector: '.os-table:not([data-phone]) th[data-kind="thumb"]',
+      width: 40,
+      padding: { top: 0, right: 4, bottom: 0, left: 12 },
+      coarse: { width: 43 },
     },
     {
       name: 'Table actions column',

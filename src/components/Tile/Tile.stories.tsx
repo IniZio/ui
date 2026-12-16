@@ -1,10 +1,12 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Fragment, useState } from 'react';
+import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
 import { GroupHeader } from '../GroupHeader';
 import { IconButton } from '../IconButton';
 import { ContextMenu, MenuItem } from '../Menu';
+import { Thumb, ThumbMosaic } from '../Thumb';
 import { Tile, TileGrid, TileGroups } from './Tile';
 
 const thumbnail = <Icon name="file-text" />;
@@ -93,7 +95,7 @@ function SelectableTiles() {
   );
 }
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns, a grid of size sm and one of size lg with a picture and a folder mosaic, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -142,6 +144,28 @@ export const AllVariants: Story = {
         <Tile thumbnail={thumbnail} name="Compact three" meta="v3 · 3h ago" />
         <Tile thumbnail={thumbnail} name="Compact four" meta="v4 · 4h ago" />
         <Tile thumbnail={thumbnail} name="Compact five" meta="v5 · 5h ago" />
+      </TileGrid>
+      <TileGrid size="sm" aria-label="Small artifacts">
+        <Tile thumbnail={thumbnail} name="Small" meta="v1 · 1h ago" />
+        <Tile thumbnail={thumbnail} name="Small two" meta="v2 · 2h ago" />
+        <Tile thumbnail={thumbnail} name="Small three" meta="v3 · 3h ago" />
+      </TileGrid>
+      <TileGrid size="lg" aria-label="Large artifacts">
+        <Tile
+          thumbnail={<Thumb src={PAGES[0]} alt="" size="fill" />}
+          glyph={<Icon name="file-text" />}
+          name="Checkout flow, Android"
+          meta="v3 · 2h ago"
+        />
+        <Tile
+          thumbnail={
+            <ThumbMosaic items={PAGES.map((src, at) => ({ src, alt: `Page ${at + 1}` }))} />
+          }
+          glyph={<Icon name="folder" />}
+          name="Design reviews"
+          meta="4 items · 1h ago"
+        />
+        <Tile thumbnail={thumbnail} name="Large three" meta="v3 · 3h ago" />
       </TileGrid>
       <SelectableTiles />
     </div>

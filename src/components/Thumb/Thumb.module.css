@@ -1,0 +1,79 @@
+@layer os.components {
+  /* A picture of a page on the well, covering its box from the top so a row never shifts whatever loads.
+     The ring and the dark-scheme scrim are one ::after above the picture. The scrim dims a bright capture
+     by the well's 18% black, the nearest token to 16%. micro takes its height from the row token, so it
+     follows density: 16px in a 36px row, 14px in a 28px row, and 1.5 times that wide. */
+  .root,
+  .mosaic {
+    position: relative;
+    display: inline-block;
+    flex: none;
+    overflow: hidden;
+    vertical-align: middle;
+    background: var(--os-well);
+  }
+  .root::after,
+  .mosaic::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: light-dark(transparent, var(--os-well));
+    box-shadow: inset 0 0 0 var(--os-hair) var(--os-line-field-hover);
+    pointer-events: none;
+  }
+  .root[data-size='micro'] {
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5);
+    height: calc(var(--os-h-row) * 0.25 + 7px);
+    border-radius: 2px;
+  }
+  .root[data-size='fill'] {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--os-radius-mark);
+  }
+  .image,
+  .cell {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+  }
+  .image {
+    position: absolute;
+    inset: 0;
+  }
+  .fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--os-icon);
+  }
+  .root[data-size='micro'] .fallback {
+    --os-glyph: 12px;
+  }
+  .mosaic {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 1px;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    border-radius: var(--os-radius-mark);
+  }
+  .mosaic[data-count='1'] {
+    grid-template-columns: 1fr;
+  }
+  .mosaic[data-count='1'],
+  .mosaic[data-count='2'] {
+    grid-template-rows: 1fr;
+  }
+  .cell {
+    min-width: 0;
+    min-height: 0;
+  }
+}

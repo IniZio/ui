@@ -43,12 +43,12 @@ export const MATRIX: readonly ThemePair[] = THEMES.flatMap((theme) =>
 );
 
 /**
- * The knobs a theme sets, by what they can move. A geometry knob changes a font family or a type
- * size, so it can move a measured size. A colour knob changes colours only. Every knob in
+ * The knobs a theme sets, by what they can move. A geometry knob changes a font family, a type
+ * size or a row height, so it can move a measured size. A colour knob changes colours only. Every knob in
  * public-api.lock is in one list, and test/geometry-pairs.test.mjs fails for one in neither.
  */
 export const KNOBS = {
-  geometry: ['--k-font-text', '--k-font-title', '--k-title-serif'],
+  geometry: ['--k-font-text', '--k-font-title', '--k-title-serif', '--k-density'],
   colour: ['--k-hue', '--k-chroma', '--k-accent-hue', '--k-primary'],
 } as const;
 

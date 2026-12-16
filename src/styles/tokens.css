@@ -13,6 +13,7 @@
     --k-font-text: 'Inter', system-ui, sans-serif;
     --k-font-title: var(--k-font-text);
     --k-title-serif: 0;
+    --k-density: 0;
 
     /* ---- surfaces. Light: white panes on a near-white page. Dark: each step up is lighter. ---- */
     --os-bg: light-dark(
@@ -216,13 +217,13 @@
     --os-h-control-sm: 24px;
     --os-h-field: 32px;
     --os-pad-control: 10px;
-    --os-h-row: 36px;
-    --os-h-head: 28px;
+    --os-h-row: calc(36px - 8px * var(--k-density));
+    --os-h-head: calc(28px - 4px * var(--k-density));
     --os-h-pane-head: 48px;
     --os-h-title-bar: 48px;
-    --os-h-toolbar: 40px;
-    --os-h-nav: 28px;
-    --os-h-menu-item: 28px;
+    --os-h-toolbar: calc(40px - 4px * var(--k-density));
+    --os-h-nav: calc(28px - 4px * var(--k-density));
+    --os-h-menu-item: calc(28px - 2px * var(--k-density));
     --os-h-badge: 20px;
     --os-h-key: 18px;
     --os-size-avatar-xs: 16px;

@@ -80,7 +80,7 @@ export default {
     {
       name: 'Tile glyph centred in its thumbnail',
       check: 'centred',
-      control: '.os-tile-frame',
+      control: '.os-tile-frame:has(> .os-icon)',
     },
     {
       name: 'Tile glyph on its name',

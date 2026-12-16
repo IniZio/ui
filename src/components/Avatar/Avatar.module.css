@@ -105,6 +105,12 @@
     width: 18px;
     height: 18px;
   }
+  /* An agent with a monogram is ink with inverse letters, so it reads as a mark of the tool, not a person. */
+  .root[data-monogram] {
+    background-color: var(--os-ink);
+    background-image: none;
+    color: var(--os-on-ink);
+  }
   @media (pointer: coarse) {
     .root,
     .root[data-size='xs'],

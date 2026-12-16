@@ -150,7 +150,7 @@ The package declares no side effects beyond its stylesheets and the plain-HTML s
 
 ### Theme knobs
 
-A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. A theme makes four choices. `--k-hue` and `--k-chroma` set the temperature of every neutral. `--k-accent-hue` colours the focus ring and links. `--k-primary` fills the primary action, ink by default. `--k-font-title` sets the page-title face, and `--k-title-serif: 1` marks it a serif. The text face is `--k-font-text`. The block below changes the accent, the neutral hue and the text face.
+A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. A theme makes four choices. `--k-hue` and `--k-chroma` set the temperature of every neutral. `--k-accent-hue` colours the focus ring and links. `--k-primary` fills the primary action, ink by default. `--k-font-title` sets the page-title face, and `--k-title-serif: 1` marks it a serif. The text face is `--k-font-text`. `--k-density: 1` makes rows, nav rows, table heads, menu items and the toolbar compact on a fine pointer, and touch sizes stay as they are. The block below changes the accent, the neutral hue and the text face.
 
 ```css
 @layer os.tokens {
