@@ -16,6 +16,10 @@ const lead =
   '<td data-kind="mark" data-part="lead"><span class="os-status" data-tone="ok">ok</span></td>';
 const actions =
   '<td data-kind="actions"><button type="button" class="os-icon-button" aria-label="More" data-size="sm">…</button></td>';
+const tag =
+  '<span class="os-tag" data-hue="blue" title="perf"><i class="os-tag-dot" aria-hidden="true"></i><span class="os-tag-text">perf</span></span>';
+const labelled = (text, placement) =>
+  `<td data-part="title"><span class="os-table-title"${placement ? ` data-labels="${placement}"` : ''}><span class="os-table-title-text">${text}</span><span class="os-table-labels">${tag}</span></span></td>`;
 const LONG = 'a-very-long-branch-name-that-goes-on-and-on-past-the-edge-of-any-phone-screen';
 
 /** Each table is one case; data-case names it for the probes. */
@@ -38,6 +42,9 @@ const TABLES = {
   leadOnOneRow:
     row(lead + title('With lead') + meta('#12') + trailing + actions) +
     row(title('No lead') + meta('#13') + trailing),
+  labelsBelow: row(labelled('Short title') + meta('2h ago') + trailing),
+  labelsInlineShort: row(labelled('Short title', 'inline') + meta('2h ago') + trailing),
+  labelsInlineLong: row(labelled(LONG, 'inline') + meta('2h ago') + trailing),
   longMeta: row(title('Long meta') + meta(LONG) + meta('2h ago') + trailing),
   truncate: row(
     title('Truncated meta') +
@@ -159,4 +166,81 @@ test('truncate on a meta cell does not cut it where the table is a table', async
     .locator('[data-probe="cut"]')
     .evaluate((el) => ({ scroll: el.scrollWidth, client: el.clientWidth }));
   assert.ok(m.scroll <= m.client, JSON.stringify(m));
+});
+
+/** Boxes of a table's first row: the row, its title text, labels and thumb, as numbers relative to the page. */
+const boxes = (page, name) =>
+  page.locator(`[data-case="${name}"]`).evaluate((table) => {
+    const tr = table.querySelector('tbody > tr');
+    const rect = (el) => {
+      if (!el) return null;
+      const r = el.getBoundingClientRect();
+      return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+    };
+    const text = tr.querySelector('.os-table-title-text');
+    const range = tr.ownerDocument.createRange();
+    range.selectNodeContents(text);
+    const meta = tr.querySelector('td[data-part="meta"]');
+    return {
+      row: rect(tr),
+      text: rect(text),
+      textInk: range.getBoundingClientRect().toJSON(),
+      labels: rect(tr.querySelector('.os-table-labels')),
+      thumb: rect(tr.querySelector('.os-thumb')),
+      meta: rect(meta),
+      cut: text.scrollWidth > text.clientWidth,
+    };
+  });
+
+test('labels below the title take a third line, as before', async () => {
+  const b = await boxes(phone, 'labelsBelow');
+  assert.ok(b.labels.top >= b.text.bottom, JSON.stringify(b));
+  const plain = await boxes(phone, 'bare');
+  assert.ok(
+    b.row.bottom - b.row.top > plain.row.bottom - plain.row.top + 20,
+    JSON.stringify(b.row),
+  );
+});
+
+test('inline labels sit 8px after a short title on its line, and the row has two lines', async () => {
+  const b = await boxes(phone, 'labelsInlineShort');
+  const plain = await boxes(phone, 'bare');
+  assert.equal(b.row.bottom - b.row.top, plain.row.bottom - plain.row.top, JSON.stringify(b.row));
+  assert.equal(Math.round(b.labels.left - b.textInk.right), 8, JSON.stringify(b));
+  const mid = (r) => (r.top + r.bottom) / 2;
+  assert.ok(Math.abs(mid(b.labels) - mid(b.text)) <= 1, JSON.stringify(b));
+  assert.ok(b.meta.top >= b.text.bottom, JSON.stringify(b));
+});
+
+test('inline labels stay whole and in the row while a long title ends in an ellipsis', async () => {
+  const short = await boxes(phone, 'labelsInlineShort');
+  const long = await boxes(phone, 'labelsInlineLong');
+  const plain = await boxes(phone, 'bare');
+  assert.equal(
+    long.row.bottom - long.row.top,
+    plain.row.bottom - plain.row.top,
+    JSON.stringify(long.row),
+  );
+  assert.ok(long.cut, 'the title is cut');
+  assert.equal(
+    long.text.bottom - long.text.top,
+    plain.text.bottom - plain.text.top,
+    JSON.stringify(long.text),
+  );
+  assert.equal(
+    Math.round(long.labels.width),
+    Math.round(short.labels.width),
+    'labels keep their width',
+  );
+  assert.equal(Math.round(long.labels.left - long.text.right), 8, JSON.stringify(long));
+  const trailing = await phone
+    .locator('[data-case="labelsInlineLong"] td[data-part="trailing"]')
+    .evaluate((el) => el.getBoundingClientRect().left);
+  assert.ok(long.labels.right <= trailing, JSON.stringify({ long, trailing }));
+});
+
+test('inline labels change nothing above 640px wide', async () => {
+  const b = await boxes(desktop, 'labelsInlineShort');
+  assert.ok(b.labels.left >= b.text.right, JSON.stringify(b));
+  assert.equal(Math.round(b.row.bottom - b.row.top), 36, JSON.stringify(b.row));
 });
