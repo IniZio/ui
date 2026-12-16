@@ -16,6 +16,8 @@ const lead =
   '<td data-kind="mark" data-part="lead"><span class="os-status" data-tone="ok">ok</span></td>';
 const actions =
   '<td data-kind="actions"><button type="button" class="os-icon-button" aria-label="More" data-size="sm">…</button></td>';
+const thumbLead =
+  '<td data-kind="thumb" data-part="lead"><span class="os-thumb" data-size="micro" data-probe="thumb"><span class="os-thumb-fallback" aria-hidden="true">f</span></span></td>';
 const tag =
   '<span class="os-tag" data-hue="blue" title="perf"><i class="os-tag-dot" aria-hidden="true"></i><span class="os-tag-text">perf</span></span>';
 const labelled = (text, placement) =>
@@ -42,6 +44,8 @@ const TABLES = {
   leadOnOneRow:
     row(lead + title('With lead') + meta('#12') + trailing + actions) +
     row(title('No lead') + meta('#13') + trailing),
+  glyphLead: row(lead + title('Glyph lead') + meta('#12') + trailing),
+  thumbLead: row(thumbLead + title('Thumb lead') + meta('#12') + trailing + actions),
   labelsBelow: row(labelled('Short title') + meta('2h ago') + trailing),
   labelsInlineShort: row(labelled('Short title', 'inline') + meta('2h ago') + trailing),
   labelsInlineLong: row(labelled(LONG, 'inline') + meta('2h ago') + trailing),
@@ -243,4 +247,19 @@ test('inline labels change nothing above 640px wide', async () => {
   const b = await boxes(desktop, 'labelsInlineShort');
   assert.ok(b.labels.left >= b.text.right, JSON.stringify(b));
   assert.equal(Math.round(b.row.bottom - b.row.top), 36, JSON.stringify(b.row));
+});
+
+test('the lead column fits a micro Thumb and keeps 8px before the title', async () => {
+  const b = await boxes(phone, 'thumbLead');
+  assert.equal(Math.round(b.textInk.left - b.thumb.right), 8, JSON.stringify(b));
+});
+
+test('a glyph lead keeps the title where it was, 44px from the row edge', async () => {
+  const [glyph] = await insets(phone, 'glyphLead');
+  assert.equal(glyph.title, 44, JSON.stringify(glyph));
+});
+
+test('a table with no lead and no actions keeps the template it had', async () => {
+  const [bare] = await insets(phone, 'bare');
+  assert.deepEqual(bare, { title: 16, meta: 16, trailing: 16 });
 });

@@ -636,6 +636,53 @@ function InlineLabelFiles() {
   );
 }
 
+const LEAD_FILES = [
+  { name: 'Release notes', updated: '2h ago' },
+  { name: 'Ledger migration plan', updated: 'Yesterday' },
+] as const;
+
+/** List rows on a phone with a lead cell: a status glyph, then a micro Thumb. The lead column is as wide as its cell, at least 20px, with 8px before the title. */
+function LeadFiles() {
+  return (
+    <>
+      {(['glyph', 'thumb'] as const).map((lead) => (
+        <Table key={lead} aria-label={`Files with a ${lead} lead`} phone="list">
+          <thead>
+            <tr>
+              <TableCell header kind={lead === 'thumb' ? 'thumb' : 'mark'}>
+                <VisuallyHidden>Lead</VisuallyHidden>
+              </TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header>Updated</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {LEAD_FILES.map((file) => (
+              <TableRow key={file.name}>
+                <TableCell kind={lead === 'thumb' ? 'thumb' : 'mark'} part="lead">
+                  {lead === 'thumb' ? (
+                    <Thumb alt="" fallback={<Icon name="file-text" />} />
+                  ) : (
+                    <Status tone="ok">
+                      <VisuallyHidden>Passed</VisuallyHidden>
+                    </Status>
+                  )}
+                </TableCell>
+                <TableCell part="title">
+                  <TableTitle>{file.name}</TableTitle>
+                </TableCell>
+                <TableCell kind="muted" part="meta">
+                  {file.updated}
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -670,7 +717,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback, then list rows whose labels stay on the title's line. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback, then list rows whose labels stay on the title's line, then list rows led by a status glyph and by a micro Thumb. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -747,6 +794,7 @@ export const AllVariants: Story = {
       <LinkedFiles />
       <FilesWithPreviews />
       <InlineLabelFiles />
+      <LeadFiles />
     </div>
   ),
   parameters: {
