@@ -56,6 +56,7 @@ export * from './components/Tabs';
 export * from './components/Tag';
 export * from './components/Text';
 export * from './components/Textarea';
+export * from './components/Thumb';
 export * from './components/Tile';
 export * from './components/Timeline';
 export * from './components/Toast';
