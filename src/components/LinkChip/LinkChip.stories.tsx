@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Thumb } from '../Thumb/Thumb';
 import { LinkChip, LinkChips } from './LinkChip';
@@ -35,7 +36,7 @@ export const AllVariants: Story = {
       <LinkChip
         href="#pricing"
         label="Pricing page"
-        picture={<Thumb alt="" size="micro" />}
+        picture={<Thumb src={PAGES[0]} alt="" size="micro" />}
         meta="Edited today"
         count="12"
       />

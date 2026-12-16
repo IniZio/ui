@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { after, before, test } from 'node:test';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { LinkChip, LinkChips, Thumb } from '@iniz/ui';
+import { readFileSync } from 'node:fs';
+import { launch, open } from './support/styled-page.mjs';
 
 const html = (props, row) => {
   const chip = h(LinkChip, props);
@@ -59,4 +61,42 @@ test('a row is a labelled list that holds each chip in a list item', () => {
   assert.match(out, /aria-label="Shortcuts"/);
   assert.match(out, /class="os-link-chip-row/);
   assert.match(out, /<div[^>]*role="listitem"[^>]*><a [^>]*class="os-link-chip"/);
+});
+
+let browser;
+before(async () => {
+  browser = await launch();
+});
+after(() => browser?.close());
+
+test('a chip alone hugs its content in a grid, a column and a block', async () => {
+  const chip = html({ href: '/a', label: 'Saved' });
+  const body =
+    '<div style="display:grid;width:600px">' +
+    chip +
+    '</div>' +
+    '<div style="display:flex;flex-direction:column;width:600px">' +
+    chip +
+    '</div>' +
+    '<div style="width:600px">' +
+    chip +
+    '</div>';
+  const page = await open(browser, body);
+  const widths = await page
+    .locator('.os-link-chip')
+    .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().width));
+  assert.equal(widths.length, 3);
+  for (const w of widths) assert.ok(w < 150, String(widths));
+  assert.equal(new Set(widths.map((w) => Math.round(w))).size, 1, String(widths));
+});
+
+test('the picture specimen shows a real micro Thumb, in the story and the fixture', () => {
+  const dir = 'src/components/LinkChip/';
+  const story = readFileSync(dir + 'LinkChip.stories.tsx', 'utf8');
+  assert.match(story, /<Thumb src=\{PAGES\[\d\]\} alt="" size="micro" \/>/);
+  const fixture = readFileSync(dir + 'LinkChip.html', 'utf8');
+  assert.match(
+    fixture,
+    /os-link-chip-lead" aria-hidden="true"><span class="os-thumb" data-size="micro"><img class="os-thumb-image" src="\/specimen\/pages\/blue\.svg"/,
+  );
 });

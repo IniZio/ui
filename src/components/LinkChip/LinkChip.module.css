@@ -4,6 +4,8 @@
   .root {
     display: inline-flex;
     align-items: center;
+    width: fit-content;
+    max-width: 100%;
     gap: var(--os-space-2);
     box-sizing: border-box;
     height: var(--os-h-row);
