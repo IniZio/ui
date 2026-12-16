@@ -59,6 +59,15 @@
     box-shadow: none;
     font-weight: var(--os-weight-strong);
   }
+  /* Quiet hugs its value, so the chevron sits close after the text however short it is. A browser without
+     field-sizing keeps the width of its widest option. */
+  @supports (field-sizing: content) {
+    .control[data-variant='quiet'] {
+      field-sizing: content;
+      width: auto;
+      padding-inline-end: calc(8px + var(--os-glyph) + 5px);
+    }
+  }
   .control[data-variant='quiet']:is(:disabled, [aria-disabled='true'], [data-disabled]) {
     background: transparent;
     box-shadow: none;

@@ -78,6 +78,44 @@ test('mono sets the value in the mono face and default does not', async () => {
   assert.notEqual((await style(page, '#q', ['fontFamily'])).fontFamily, mono);
 });
 
+test('a quiet select hugs its value: the chevron sits 4 to 6px after the text', async () => {
+  const two = renderToStaticMarkup(
+    h(
+      Select,
+      { 'aria-label': 'Branch', variant: 'quiet', id: 'hug' },
+      h('option', null, 'main'),
+      h('option', null, 'feature/a-much-longer-branch-name-than-main'),
+    ),
+  );
+  const page = await open(
+    browser,
+    two + '<span id="ruler" style="position:absolute;white-space:pre">main</span>',
+  );
+  const m = await page.evaluate(() => {
+    const sel = globalThis.document.querySelector('#hug');
+    const ruler = globalThis.document.querySelector('#ruler');
+    const cs = globalThis.getComputedStyle(sel);
+    Object.assign(ruler.style, {
+      font: cs.font,
+      fontVariationSettings: cs.fontVariationSettings,
+      letterSpacing: cs.letterSpacing,
+    });
+    const glyph = sel.parentElement.querySelector('.os-select-glyph svg').getBoundingClientRect();
+    return {
+      textEnd:
+        sel.getBoundingClientRect().left +
+        parseFloat(cs.paddingLeft) +
+        ruler.getBoundingClientRect().width,
+      glyphLeft: glyph.left,
+      root: sel.parentElement.getBoundingClientRect().width,
+      select: sel.getBoundingClientRect().width,
+    };
+  });
+  const gap = m.glyphLeft - m.textEnd;
+  assert.ok(gap >= 4 && gap <= 6, 'gap ' + gap);
+  assert.equal(m.root, m.select);
+});
+
 test('a disabled quiet select stays flat and dims', async () => {
   const page = await open(browser, body);
   const d = await style(page, '#d', ['backgroundColor', 'boxShadow', 'color']);
