@@ -598,20 +598,19 @@ function LinkedFiles() {
   );
 }
 
+const LONG_NAME =
+  'Quarterly reconciliation across every merchant region and settlement window, replayed';
+
 const INLINE_LABELS = [
-  { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago' },
-  {
-    name: 'Quarterly reconciliation across every merchant region and settlement window, replayed',
-    tag: 'finance',
-    hue: 'teal',
-    updated: 'Yesterday',
-  },
+  { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
+  { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago', placement: 'inline' },
+  { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'inline' },
 ] as const;
 
-/** Labels that stay on the title's line in a list row on a phone: a short title with its label beside it, and a long title that ends in an ellipsis while its label stays whole. */
+/** Labels in a list row on a phone: first below the title, as before, then on the title's line, with a short title and with a long one that ends in an ellipsis while its label stays whole. */
 function InlineLabelFiles() {
   return (
-    <Table aria-label="Files with inline labels" phone="list">
+    <Table aria-label="Files with inline labels" density="compact" phone="list">
       <thead>
         <tr>
           <TableCell header>Name</TableCell>
@@ -620,9 +619,12 @@ function InlineLabelFiles() {
       </thead>
       <tbody>
         {INLINE_LABELS.map((file) => (
-          <TableRow key={file.name}>
+          <TableRow key={file.name + file.placement}>
             <TableCell part="title">
-              <TableTitle labelsPlacement="inline" labels={<Tag hue={file.hue}>{file.tag}</Tag>}>
+              <TableTitle
+                labelsPlacement={file.placement}
+                labels={<Tag hue={file.hue}>{file.tag}</Tag>}
+              >
                 {file.name}
               </TableTitle>
             </TableCell>
@@ -637,8 +639,8 @@ function InlineLabelFiles() {
 }
 
 const LEAD_FILES = [
+  { name: LONG_NAME, updated: 'Yesterday' },
   { name: 'Release notes', updated: '2h ago' },
-  { name: 'Ledger migration plan', updated: 'Yesterday' },
 ] as const;
 
 /** List rows on a phone with a lead cell: a status glyph, then a micro Thumb. The lead column is as wide as its cell, at least 20px, with 8px before the title. */
@@ -646,7 +648,7 @@ function LeadFiles() {
   return (
     <>
       {(['glyph', 'thumb'] as const).map((lead) => (
-        <Table key={lead} aria-label={`Files with a ${lead} lead`} phone="list">
+        <Table key={lead} aria-label={`Files with a ${lead} lead`} density="compact" phone="list">
           <thead>
             <tr>
               <TableCell header kind={lead === 'thumb' ? 'thumb' : 'mark'}>
@@ -717,7 +719,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback, then list rows whose labels stay on the title's line, then list rows led by a status glyph and by a micro Thumb. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -793,8 +795,6 @@ export const AllVariants: Story = {
       <RunsByWidth />
       <LinkedFiles />
       <FilesWithPreviews />
-      <InlineLabelFiles />
-      <LeadFiles />
     </div>
   ),
   parameters: {
@@ -873,6 +873,17 @@ export const Selection: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <SelectableFiles />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */
+export const PhoneRows: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <InlineLabelFiles />
+      <LeadFiles />
     </div>
   ),
   parameters: { controls: { disable: true } },

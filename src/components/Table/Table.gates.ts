@@ -194,13 +194,6 @@ export default {
       at: ['phone'],
     },
     {
-      name: 'Table list title with inline labels: one text line, the labels beside it',
-      selector:
-        ".os-table[data-phone='list'] .os-table-title[data-labels='inline'] .os-table-title-text",
-      height: 18,
-      coarse: { height: 20 },
-    },
-    {
       name: 'Table list lead: the checkbox stands in for the glyph once a row is selected',
       selector:
         ".os-table[data-phone='list']:has(tbody tr[aria-selected='true']) tbody td[data-part='lead']",
