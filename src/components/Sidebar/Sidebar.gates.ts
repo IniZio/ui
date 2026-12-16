@@ -148,6 +148,12 @@ export default {
       height: 18,
     },
     {
+      name: 'Sidebar large rail glyph at rest is ink',
+      selector:
+        '.os-sidebar[data-rail-size="lg"] .os-sidebar-link:not([aria-current="page"]) > svg',
+      color: 'text',
+    },
+    {
       name: 'Sidebar large rail search glyph',
       selector: '.os-sidebar[data-rail-size="lg"] .os-sidebar-rail-search > svg',
       width: 18,

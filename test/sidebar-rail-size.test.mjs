@@ -207,6 +207,56 @@ test('the phone bar draws 18px glyphs with the badge placed for the 44px target'
   await page.context().close();
 });
 
+// A glyph-only main navigation needs ink at rest: a link that is not current draws its glyph in the
+// text colour in the lg rail, the tablet lg rail and the lg phone bar. The md rail keeps the icon ink.
+const glyphInk = (page) =>
+  page.evaluate(() => {
+    const doc = globalThis.document;
+    const probe = doc.createElement('i');
+    doc.body.append(probe);
+    const token = (name) => {
+      probe.style.color = 'var(--os-' + name + ')';
+      return globalThis.getComputedStyle(probe).color;
+    };
+    const glyph = doc.querySelector('.os-sidebar-link:not([aria-current]) > svg');
+    const out = {
+      glyph: globalThis.getComputedStyle(glyph).color,
+      text: token('text'),
+      icon: token('icon'),
+    };
+    probe.remove();
+    return out;
+  });
+
+test('a link that is not current draws its glyph in ink in the lg rail', async () => {
+  const page = await open(markup({ rail: true, railSize: 'lg' }));
+  const m = await glyphInk(page);
+  assert.notEqual(m.text, m.icon);
+  assert.equal(m.glyph, m.text);
+  await page.close();
+});
+
+test('the tablet lg rail draws a resting glyph in ink too', async () => {
+  const page = await open(markup({ railSize: 'lg' }), 820);
+  const m = await glyphInk(page);
+  assert.equal(m.glyph, m.text);
+  await page.close();
+});
+
+test('the md rail keeps the icon ink at rest', async () => {
+  const page = await open(markup({ rail: true }));
+  const m = await glyphInk(page);
+  assert.equal(m.glyph, m.icon);
+  await page.close();
+});
+
+test('the lg phone bar draws a resting glyph in ink', async () => {
+  const page = await shell(390, { mode: 'bar' });
+  const m = await glyphInk(page);
+  assert.equal(m.glyph, m.text);
+  await page.context().close();
+});
+
 test('a bottom pinned group shows its link over the person in the rail, and the actions give way', async () => {
   const html = renderToStaticMarkup(
     h(Sidebar, {

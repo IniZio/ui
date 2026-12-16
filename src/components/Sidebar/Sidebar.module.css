@@ -843,6 +843,10 @@
   .root[data-rail-size='lg'][data-rail][data-rail-count='number'] .count[data-unread] {
     top: calc((36px - 18px) / 2 - 6px);
   }
+  /* The glyph is all a link shows here, so it takes the ink at rest, not the icon's quieter ink. */
+  .root[data-rail-size='lg'][data-rail] .link > svg {
+    color: var(--os-text);
+  }
   @media (pointer: coarse) {
     .root[data-rail-size='lg'][data-rail] .list {
       gap: 8px;
@@ -905,6 +909,15 @@
         [data-rail],
         [data-full],
         :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link
+      > svg {
+      color: var(--os-text);
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
       )[data-rail-count='number']
       .count[data-unread] {
       top: calc((36px - 18px) / 2 - 6px);
@@ -928,6 +941,7 @@
       > svg {
       width: 18px;
       height: 18px;
+      color: var(--os-text);
     }
     :where([class~='os-app-shell'][data-phone-nav='bar'])
       .root[data-rail-size='lg']
