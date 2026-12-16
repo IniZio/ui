@@ -86,6 +86,8 @@ export type TileProps = Omit<ComponentProps<'div'>, 'children'> & {
   actions?: ReactNode;
   /** Draws the selected fill. Give the tile a role that takes aria-selected, such as gridcell, and it also sets aria-selected. */
   selected?: boolean;
+  /** Draws the frame with no card, for an item that is a container with no picture, such as a folder. The 16 by 10 box keeps its size so rows line up, but it has no fill and no framed shadow, and the glyph in it is 56% of its height, up to 64px. */
+  bare?: boolean;
   /** The tile's value in a grid with selection. The grid then sets selected, the gridcell role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
   value?: string;
 };
@@ -171,6 +173,7 @@ export function Tile({
   name,
   meta,
   actions,
+  bare = false,
   selected = false,
   value,
   className,
@@ -189,6 +192,7 @@ export function Tile({
         name={name}
         meta={meta}
         actions={actions}
+        bare={bare}
       />
     );
   return (
@@ -196,6 +200,7 @@ export function Tile({
       {...rest}
       className={cx(s.root, className)}
       data-selected={selected ? '' : undefined}
+      data-bare={bare ? '' : undefined}
       aria-selected={rest.role ? selected : undefined}
     >
       <div className={s.frame}>{thumbnail ?? glyph}</div>

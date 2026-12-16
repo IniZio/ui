@@ -97,6 +97,16 @@
   .frame > :is([class~='os-thumb'], [class~='os-thumb-mosaic'])::after {
     box-shadow: none;
   }
+  /* A bare frame is the box of a card with none of its paint, so a folder's tile lines up with a file's. Its
+     glyph is 56% of the box's height, which is 35% of its width at 16 by 10, up to 64px. */
+  .root[data-bare] .frame {
+    container-type: inline-size;
+    background: none;
+    box-shadow: none;
+  }
+  .root[data-bare] .frame > svg {
+    --os-glyph: min(35cqw, 64px);
+  }
   .label {
     display: flex;
     align-items: flex-start;
