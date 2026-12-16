@@ -206,7 +206,7 @@ export const AllVariants: Story = {
         rail
         railCount="number"
         railSearch={{ label: 'Search tasks', onClick: () => {} }}
-        label="Workspace rail, numbered"
+        label="Numbered rail"
         groups={NUMBERED}
         head={HEAD}
       />
