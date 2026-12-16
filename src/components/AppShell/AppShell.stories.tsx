@@ -66,6 +66,27 @@ const page = (
   </div>
 );
 
+const barSidebar = (
+  <Sidebar
+    label="Tabs"
+    groups={[
+      {
+        links: [
+          { label: 'Home', href: '#home', icon: 'message-square-plus', current: true },
+          { label: 'Tasks', href: '#tasks', icon: 'list', count: 12 },
+          { label: 'Inbox', href: '#inbox', icon: 'inbox', count: 3, unread: true },
+          { label: 'Saved', href: '#saved', icon: 'history' },
+          { label: 'Machines', href: '#machines', icon: 'layers' },
+        ],
+      },
+      {
+        label: 'Account',
+        links: [{ label: 'Profile', href: '#profile', icon: 'settings' }],
+      },
+    ]}
+  />
+);
+
 const meta = {
   title: 'Base Components/Navigation/AppShell',
   component: AppShell,
@@ -85,6 +106,7 @@ const meta = {
     topBar: { control: false },
     sidebar: { control: false },
     children: { control: false },
+    phoneNav: { control: 'inline-radio', options: ['drawer', 'bar'] },
   },
 } satisfies Meta<typeof AppShell>;
 
@@ -133,6 +155,11 @@ function ProjectsFrame() {
 export const ProjectsOpensNav: Story = {
   render: () => <ProjectsFrame />,
   parameters: { controls: { disable: true } },
+};
+
+/** With phoneNav "bar" the frame looks the same from 640px wide. On a phone the first group of the sidebar becomes a bottom tab bar of up to 5 glyph links, with the current link and an unread count marked, and no drawer. The head, the foot and the other groups are not shown there. Use a phone-width viewport to see it. */
+export const PhoneBar: Story = {
+  args: { phoneNav: 'bar', topBar: undefined, sidebar: barSidebar },
 };
 
 /** The frame with a top bar, a sidebar and a main region that scrolls, under the pane's header bar with its sidebar toggle. The top bar and sidebar stay put. Below 1024px wide the toggle opens the sidebar as a drawer. Leave the sidebar out for a page with none. */

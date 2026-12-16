@@ -13,7 +13,7 @@ import {
 import { tabbables, wrapTab } from '../../behaviour/dialog';
 import { cx } from '../../cx';
 import { useInstant } from '../../motion';
-import { DRAWER, useMedia } from '../../narrow';
+import { DRAWER, NARROW, useMedia } from '../../narrow';
 import type { GlyphName } from '../Icon';
 import { IconButton, type IconButtonProps } from '../IconButton';
 import s from './AppShell.module.css';
@@ -27,6 +27,8 @@ type Nav = {
   /** At 1024px and wider the sidebar is unfolded from the rail; narrower the drawer is open. */
   navOpen: boolean;
   setNavOpen: (open: boolean) => void;
+  /** What the sidebar is on a phone: the drawer, or the bottom bar. */
+  phoneNav: 'drawer' | 'bar';
 };
 
 const NavContext = createContext<Nav | null>(null);
@@ -105,6 +107,8 @@ export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   children: ReactNode;
   /** The main region neither scrolls nor keeps a scrollbar gutter, and its one child fills the pane, as an iframe viewer does. The child scrolls itself. */
   fill?: boolean;
+  /** What the sidebar is below 640px wide. "drawer" is the drawer the toggle opens. "bar" is a bottom tab bar made of the Sidebar's first group: up to 5 links, each its glyph alone with the label as its name, the current one marked as in the rail, an unread count as a numbered badge, in 44px targets over the safe-area inset. The other groups, the head and the foot are not shown on a phone, so put the destinations to reach there in the first group. The pane keeps room under its last row. Defaults to "drawer". */
+  phoneNav?: 'drawer' | 'bar';
   /** Whether the navigation is open, when the caller holds the state: at 1024px and wider the sidebar is unfolded from the rail, narrower the drawer is open. Pair it with onNavOpenChange. When the window crosses 1024px the shell asks for that width's default: unfolded when wider, closed when narrower. */
   navOpen?: boolean;
   /** Whether the navigation is open at first, when the AppShell holds the state. Defaults to unfolded at 1024px and wider and closed narrower. */
@@ -117,7 +121,7 @@ export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
  * The application frame: a top bar and a sidebar on the canvas, and a main region that scrolls on its own.
  * One navigation state drives the sidebar: at 1024px and wider it folds the sidebar to the rail, and
  * below 1024px wide, where the sidebar is a drawer (off the canvas on a phone, the rail on a tablet),
- * it opens the drawer over a scrim. An AppShellToggle, a control calling useAppShell or the navOpen
+ * it opens the drawer over a scrim. With phoneNav="bar" the sidebar is a bottom tab bar on a phone and no drawer opens there. An AppShellToggle, a control calling useAppShell or the navOpen
  * prop sets it. In the drawer Tab stays put, and Escape, a tap on the scrim or a link closes it and
  * puts focus back on the toggle.
  */
@@ -126,6 +130,7 @@ export function AppShell({
   sidebar,
   children,
   fill = false,
+  phoneNav = 'drawer',
   navOpen: held,
   defaultNavOpen,
   onNavOpenChange,
@@ -140,7 +145,9 @@ export function AppShell({
   const refocus = useRef(false);
   const drawer = useMedia(DRAWER);
   const [navOpen, setNavOpen] = useNavState(drawer, held, defaultNavOpen, onNavOpenChange);
-  const open = drawer && navOpen && Boolean(sidebar);
+  const narrow = useMedia(NARROW);
+  const bar = phoneNav === 'bar' && narrow;
+  const open = drawer && navOpen && Boolean(sidebar) && !bar;
   const instant = useInstant(open);
 
   useEffect(() => {
@@ -175,13 +182,14 @@ export function AppShell({
   };
 
   return (
-    <NavContext.Provider value={{ side: id, drawer, navOpen, setNavOpen }}>
+    <NavContext.Provider value={{ side: id, drawer, navOpen, setNavOpen, phoneNav }}>
       <div
         {...rest}
         ref={root}
         className={cx(s.root, className)}
         data-sidebar={sidebar ? '' : undefined}
         data-fill={fill ? '' : undefined}
+        data-phone-nav={phoneNav === 'bar' ? 'bar' : undefined}
         data-drawer={open ? '' : undefined}
         data-instant={instant ? '' : undefined}
         onClick={click}

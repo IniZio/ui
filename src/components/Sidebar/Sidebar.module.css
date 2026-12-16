@@ -440,6 +440,36 @@
     color: transparent;
     font-size: 0;
   }
+  /* railCount="number": the rail's unread count is a numbered badge on the glyph's top corner, with a ring in the canvas
+     colour so it reads over the glyph, and the current tile's colour on the current link. A count above 99 reads 99+. */
+  .root[data-rail][data-rail-count='number'] .count[data-unread] {
+    top: calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px);
+    inset-inline-start: calc(50% + 4px);
+    inset-inline-end: auto;
+    width: auto;
+    min-width: 15px;
+    height: 15px;
+    margin: 0;
+    padding: 0 3px;
+    box-sizing: border-box;
+    border-radius: var(--os-radius-full);
+    background: var(--os-accent-fill);
+    box-shadow: 0 0 0 2px var(--os-bg);
+    clip-path: none;
+    overflow: visible;
+    color: var(--os-on-accent);
+    font-size: 10px;
+    line-height: 15px;
+    font-weight: var(--os-weight-strong);
+    text-align: center;
+  }
+  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over] {
+    font-size: 0;
+  }
+  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over]::before {
+    content: '99+' / '';
+    font-size: 10px;
+  }
   .root[data-rail] .link[aria-current='page'] .count[data-unread] {
     box-shadow: 0 0 0 2px var(--os-nav-current);
   }
@@ -619,36 +649,6 @@
     }
   }
 
-  /* railCount="number": the rail's unread count is a numbered badge on the glyph's top corner, with a ring in the canvas
-     colour so it reads over the glyph, and the current tile's colour on the current link. A count above 99 reads 99+. */
-  .root[data-rail][data-rail-count='number'] .count[data-unread] {
-    top: calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px);
-    inset-inline-start: calc(50% + 4px);
-    inset-inline-end: auto;
-    width: auto;
-    min-width: 15px;
-    height: 15px;
-    margin: 0;
-    padding: 0 3px;
-    box-sizing: border-box;
-    border-radius: var(--os-radius-full);
-    background: var(--os-accent-fill);
-    box-shadow: 0 0 0 2px var(--os-bg);
-    clip-path: none;
-    overflow: visible;
-    color: var(--os-on-accent);
-    font-size: 10px;
-    line-height: 15px;
-    font-weight: var(--os-weight-strong);
-    text-align: center;
-  }
-  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over] {
-    font-size: 0;
-  }
-  .root[data-rail][data-rail-count='number'] .count[data-unread][data-over]::before {
-    content: '99+' / '';
-    font-size: 10px;
-  }
   @media (640px <= width < 1024px) {
     .root[data-rail-count='number']:not(
         [data-rail],
@@ -692,6 +692,120 @@
       .count[data-unread][data-over]::before {
       content: '99+' / '';
       font-size: 10px;
+    }
+  }
+
+  /* In an AppShell with phoneNav="bar" the first group is a tab bar on a phone: its links are 44px
+     targets showing the glyph alone, with the label as the name. The head, the foot and the other groups
+     give way, and so does a link past the fifth. The current link keeps the raised tile, and an unread
+     count is the numbered badge of the rail. */
+  @media (width < 640px) {
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root {
+      flex-direction: row;
+      gap: 0;
+      width: 100%;
+      padding: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .head,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .foot,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group:not([data-bar]),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .pinned:not(:has(> [data-bar])),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups:not(:has(> [data-bar])),
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      > :is(.label, .toggle),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .nest,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .disclosure,
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      li:nth-child(n + 6) {
+      display: none;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .pinned:has(> [data-bar]),
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups:has(> [data-bar]) {
+      display: contents;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups::before,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .groups::after {
+      content: none;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] {
+      flex: 1 1 auto;
+      margin: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] > .list,
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] > .list[hidden] {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      gap: 0;
+      height: 100%;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar']) .root .group[data-bar] .link {
+      align-items: center;
+      justify-content: center;
+      box-sizing: border-box;
+      width: var(--os-hit);
+      height: var(--os-hit);
+      min-height: 0;
+      padding: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      :is(.text, .count) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      white-space: nowrap;
+      clip-path: inset(50%);
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread] {
+      top: calc((var(--os-hit) - var(--os-glyph)) / 2 - 6px);
+      inset-inline-start: calc(50% + 4px);
+      inset-inline-end: auto;
+      width: auto;
+      min-width: 15px;
+      height: 15px;
+      margin: 0;
+      padding: 0 3px;
+      box-sizing: border-box;
+      border-radius: var(--os-radius-full);
+      background: var(--os-accent-fill);
+      box-shadow: 0 0 0 2px var(--os-bg);
+      clip-path: none;
+      overflow: visible;
+      color: var(--os-on-accent);
+      font-size: 10px;
+      line-height: 15px;
+      font-weight: var(--os-weight-strong);
+      text-align: center;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread][data-over] {
+      font-size: 0;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .count[data-unread][data-over]::before {
+      content: '99+';
+      font-size: 10px;
+    }
+    :where([class~='os-app-shell'][data-phone-nav='bar'])
+      .root
+      .group[data-bar]
+      .link[aria-current='page']
+      .count[data-unread] {
+      box-shadow: 0 0 0 2px var(--os-nav-current);
     }
   }
 

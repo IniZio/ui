@@ -204,7 +204,16 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
   );
 }
 
-function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
+function Section({
+  group,
+  rail,
+  bar,
+}: {
+  group: SidebarGroup;
+  rail: boolean;
+  /** The group is the one a phone bar is made of. */
+  bar: boolean;
+}) {
   const id = useId();
   const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
   const expanded = group.collapsible ? (group.expanded ?? open) : true;
@@ -218,6 +227,7 @@ function Section({ group, rail }: { group: SidebarGroup; rail: boolean }) {
       className={s.group}
       data-pinned={group.pinned}
       data-collapsible={group.collapsible ? '' : undefined}
+      data-bar={bar ? '' : undefined}
     >
       {group.collapsible ? (
         <button
@@ -274,6 +284,20 @@ function RailSearch({ search, shown }: { search: SidebarRailSearch; shown: boole
   );
 }
 
+function Head({
+  head,
+  railSearch,
+  shown,
+}: Pick<SidebarProps, 'head' | 'railSearch'> & { shown: boolean }) {
+  if (!head && !railSearch) return null;
+  return (
+    <div className={s.head}>
+      {head}
+      {railSearch ? <RailSearch search={railSearch} shown={shown} /> : null}
+    </div>
+  );
+}
+
 /** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. */
 export function Sidebar({
   groups,
@@ -294,7 +318,12 @@ export function Sidebar({
   const top = groups.filter((group) => group.pinned === 'top');
   const bottom = groups.filter((group) => group.pinned === 'bottom');
   const section = (group: SidebarGroup) => (
-    <Section key={group.label ?? groups.indexOf(group)} group={group} rail={shown} />
+    <Section
+      key={group.label ?? groups.indexOf(group)}
+      group={group}
+      rail={shown}
+      bar={nav?.phoneNav === 'bar' && group === groups[0]}
+    />
   );
   return (
     <nav
@@ -305,12 +334,7 @@ export function Sidebar({
       data-full={rail === false ? '' : undefined}
       data-rail-count={railCount === 'number' ? 'number' : undefined}
     >
-      {head || railSearch ? (
-        <div className={s.head}>
-          {head}
-          {railSearch ? <RailSearch search={railSearch} shown={shown} /> : null}
-        </div>
-      ) : null}
+      <Head head={head} railSearch={railSearch} shown={shown} />
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}
       <div className={s.groups}>{groups.filter((group) => !group.pinned).map(section)}</div>
       {bottom.length > 0 ? <div className={s.pinned}>{bottom.map(section)}</div> : null}
