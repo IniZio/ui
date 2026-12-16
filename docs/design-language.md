@@ -244,15 +244,16 @@ Components read only these. A theme never sets one.
 
 A theme sets only these, in at most 15 declarations.
 
-| Knob              | Changes                                 | Default           |
-| ----------------- | --------------------------------------- | ----------------- |
-| `--k-hue`         | The temperature of every neutral        | 265               |
-| `--k-chroma`      | How far the neutrals lean into that hue | 0.003             |
-| `--k-accent-hue`  | Focus ring and links                    | 255               |
-| `--k-primary`     | The primary fill                        | ink (`--os-text`) |
-| `--k-font-title`  | Page-title and greeting face            | the text face     |
-| `--k-title-serif` | 1 when the title face is a serif        | 0                 |
-| `--k-font-text`   | Text face                               | Inter             |
+| Knob              | Changes                                                                  | Default           |
+| ----------------- | ------------------------------------------------------------------------ | ----------------- |
+| `--k-hue`         | The temperature of every neutral                                         | 265               |
+| `--k-chroma`      | How far the neutrals lean into that hue                                  | 0.003             |
+| `--k-accent-hue`  | Focus ring and links                                                     | 255               |
+| `--k-primary`     | The primary fill                                                         | ink (`--os-text`) |
+| `--k-font-title`  | Page-title and greeting face                                             | the text face     |
+| `--k-title-serif` | 1 when the title face is a serif                                         | 0                 |
+| `--k-font-text`   | Text face                                                                | Inter             |
+| `--k-density`     | Row, nav, head, menu and toolbar heights on a fine pointer; 1 is compact | 0                 |
 
 ## Themes
 
@@ -263,7 +264,7 @@ A theme is four choices on the fixed rules. It is one block of knobs inside `@la
 3. **Primary action.** `--k-primary` fills the one primary button per layer. It is ink unless set. Text on it turns dark when the fill is light.
 4. **Title face.** `--k-font-title` sets the page title and greeting face. A serif sets `--k-title-serif: 1` too.
 
-`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices.
+`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change.
 
 Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are test themes, not part of the package.
 
