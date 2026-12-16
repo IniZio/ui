@@ -44,6 +44,7 @@ export * from './components/Separator';
 export * from './components/SettingRow';
 export * from './components/Sheet';
 export * from './components/Sidebar';
+export * from './components/SidebarBrand';
 export * from './components/Skeleton';
 export * from './components/SplitView';
 export * from './components/Stage';

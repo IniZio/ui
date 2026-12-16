@@ -198,6 +198,11 @@ os-sheet-popup
 os-sheet-title
 os-sidebar
 os-sidebar-branch
+os-sidebar-brand
+os-sidebar-brand-end
+os-sidebar-brand-home
+os-sidebar-brand-mark
+os-sidebar-brand-name
 os-sidebar-count
 os-sidebar-disclosure
 os-sidebar-foot
