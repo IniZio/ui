@@ -54,6 +54,43 @@
     box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
   }
+  .control[data-variant='quiet'] {
+    background: transparent;
+    box-shadow: none;
+    font-weight: var(--os-weight-strong);
+  }
+  .control[data-variant='quiet']:is(:disabled, [aria-disabled='true'], [data-disabled]) {
+    background: transparent;
+    box-shadow: none;
+  }
+  .control[data-variant='quiet']:where(
+      :not(:disabled, [aria-disabled='true'], [data-disabled])
+    ):hover {
+    background: var(--os-hover);
+    box-shadow: none;
+  }
+  .control[data-variant='quiet']:where(
+      :not(:disabled, [aria-disabled='true'], [data-disabled])
+    ):active {
+    background: var(--os-pressed);
+    box-shadow: none;
+  }
+  .control[data-variant='quiet']:is([aria-invalid='true'], [data-invalid]) {
+    box-shadow: 0 0 0 1px var(--os-bad);
+  }
+  .control[data-variant='quiet']:focus-visible {
+    box-shadow:
+      0 0 0 1px var(--os-focus),
+      0 0 0 3px var(--os-halo);
+  }
+  .control[data-variant='quiet']:is([aria-invalid='true'], [data-invalid]):focus-visible {
+    box-shadow:
+      0 0 0 1px var(--os-bad),
+      0 0 0 3px var(--os-bad-surface);
+  }
+  .control[data-mono] {
+    font-family: var(--os-font-mono);
+  }
   .glyph {
     position: absolute;
     inset: 0 8px 0 auto;

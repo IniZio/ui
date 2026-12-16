@@ -6,6 +6,10 @@ import s from './Select.module.css';
 export type SelectProps = Omit<ComponentProps<'select'>, 'size'> & {
   /** Control height. */
   size?: 'sm' | 'md';
+  /** Quiet has no border and no fill: the value as text with the chevron, a wash on hover and the focus ring on focus. */
+  variant?: 'default' | 'quiet';
+  /** Sets the value in the mono face, for identifiers such as a repository name. */
+  mono?: boolean;
   /** Marks the value as wrong with a boundary in the error colour. */
   invalid?: boolean;
 };
@@ -14,6 +18,8 @@ export type SelectProps = Omit<ComponentProps<'select'>, 'size'> & {
 export function Select({
   size = 'md',
   invalid = false,
+  variant = 'default',
+  mono = false,
   children,
   className,
   ...rest
@@ -24,6 +30,8 @@ export function Select({
         {...rest}
         className={s.control}
         data-size={size}
+        data-variant={variant === 'default' ? undefined : variant}
+        data-mono={mono ? '' : undefined}
         data-invalid={invalid ? '' : undefined}
         aria-invalid={invalid ? true : undefined}
       >
