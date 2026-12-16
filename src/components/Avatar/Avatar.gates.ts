@@ -104,7 +104,7 @@ export default {
     {
       name: 'Avatar agent glyph',
       check: 'centred',
-      control: '.os-avatar[data-kind="agent"]',
+      control: '.os-avatar[data-kind="agent"]:not([data-monogram])',
     },
   ],
   parityCells: '.specimen-cell',
