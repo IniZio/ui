@@ -100,7 +100,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 
 ## How the pieces fit
 
-- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs. Where no knob exists, as for the mono face (`--os-font-mono`), a product may override the public `--os-*` token itself. Every public token is in [`public-api.lock`](public-api.lock).
+- [`tokens.css`](src/styles/tokens.css) derives the `--os-*` semantic tokens from `--k-*` knobs. A product theme sets knobs. A product sets a knob for each choice it makes, and never overrides an `--os-*` token. Every public token is in [`public-api.lock`](public-api.lock).
 - Each component has one CSS Module. The build turns class `root` in [`Button.module.css`](src/components/Button/Button.module.css) into `os-button`. Any other class `x` becomes `os-button-x`. There are no hashes.
 - Variants are props that render data attributes, such as `data-variant`.
 - Every rule sits in one cascade layer, `os`, split as `os.base, os.tokens, os.components`. Only base.css fills `os.base`. Unlayered product CSS wins without `!important`.
@@ -150,7 +150,7 @@ The package declares no side effects beyond its stylesheets and the plain-HTML s
 
 ### Theme knobs
 
-A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. A theme makes four choices. `--k-hue` and `--k-chroma` set the temperature of every neutral. `--k-accent-hue` colours the focus ring and links. `--k-primary` fills the primary action, ink by default. `--k-font-title` sets the page-title face, and `--k-title-serif: 1` marks it a serif. The text face is `--k-font-text`. `--k-density: 1` makes rows, nav rows, table heads, menu items and the toolbar compact on a fine pointer, and touch sizes stay as they are. The block below changes the accent, the neutral hue and the text face.
+A guest product sets its knobs in one block, inside `@layer os.tokens`, in a stylesheet that loads after os.css. A theme makes four choices. `--k-hue` and `--k-chroma` set the temperature of every neutral. `--k-accent-hue` colours the focus ring and links. `--k-primary` fills the primary action, ink by default. `--k-font-title` sets the page-title face, and `--k-title-serif: 1` marks it a serif. The text face is `--k-font-text`, the mono face `--k-font-mono` and the text weight `--k-weight-text` (400). `--k-density: 1` makes rows, nav rows, table heads, menu items and the toolbar compact on a fine pointer, and touch sizes stay as they are. `--k-radius: 1` rounds every corner by role. Controls become 10px, cards and menus 14px, the pane and dialogs 16px and marks 6px. `--k-title-size` and `--k-title-weight` set the page title (18px at 560 by default). `--k-canvas-chroma` tints the page behind the main pane on its own, so it can lean further into the hue than the neutrals. The block below changes the accent, the neutral hue and the text face.
 
 ```css
 @layer os.tokens {

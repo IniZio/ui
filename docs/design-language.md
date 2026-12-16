@@ -94,7 +94,7 @@ Never:
 | Dialog, side sheet's inner corners                      | 12     | `--os-radius-modal`   |
 | Switch track and knob, avatar, meter                    | full   | `--os-radius-full`    |
 
-A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
+The radii above are at `--k-radius: 0`. `--k-radius` raises each by role (see [Knobs](#knobs)). A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
 
 Gaps sit on a 4px scale. A lone glyph sits in the centre of its control, and a leading mark on the first line of its label. The alignment gate checks both, and the gaps of every bar, within 0.5px. Sizes are in the [token table](#tokens). The density gate checks the sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 
@@ -222,7 +222,7 @@ Components read only these. A theme never sets one.
 |           | `--os-size-check`, `--os-switch-w`, `--os-switch-h`, `--os-switch-knob`, `--os-switch-travel`                                                    | Checkbox 14px. Switch track 28 by 16px, knob 12px, travel 12px.                                                                          |
 |           | `--os-hit`, `--os-safe-top`, `--os-safe-right`, `--os-safe-bottom`, `--os-safe-left`                                                             | Touch hit area 44px. The screen's safe-area insets, 0 without a notch.                                                                   |
 |           | `--os-pad-pane`, `--os-pad-dialog`, `--os-gap-section`                                                                                           | Pane padding 16px, dialog and side sheet padding 20px, the gap under a section title 8px.                                                |
-| Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text face and title face from the knobs. Mono is Geist Mono.                                                                             |
+| Type      | `--os-font-text`, `--os-font-title`, `--os-font-mono`                                                                                            | Text, title and mono faces from the knobs. Mono is Geist Mono.                                                                           |
 |           | `--os-text-field`                                                                                                                                | Text in an input, select or text area. Body size, 16px under a coarse pointer.                                                           |
 |           | `--os-text-body`, `--os-lh-body`, `--os-lh-row`, `--os-weight-ui`                                                                                | Body 13 / 20 in prose and 13 / 18 in rows. Controls and nav at 400.                                                                      |
 |           | `--os-text-label`, `--os-lh-label`, `--os-weight-strong`                                                                                         | Label 13 / 18 at 480.                                                                                                                    |
@@ -244,16 +244,22 @@ Components read only these. A theme never sets one.
 
 A theme sets only these, in at most 15 declarations.
 
-| Knob              | Changes                                                                  | Default           |
-| ----------------- | ------------------------------------------------------------------------ | ----------------- |
-| `--k-hue`         | The temperature of every neutral                                         | 265               |
-| `--k-chroma`      | How far the neutrals lean into that hue                                  | 0.003             |
-| `--k-accent-hue`  | Focus ring and links                                                     | 255               |
-| `--k-primary`     | The primary fill                                                         | ink (`--os-text`) |
-| `--k-font-title`  | Page-title and greeting face                                             | the text face     |
-| `--k-title-serif` | 1 when the title face is a serif                                         | 0                 |
-| `--k-font-text`   | Text face                                                                | Inter             |
-| `--k-density`     | Row, nav, head, menu and toolbar heights on a fine pointer; 1 is compact | 0                 |
+| Knob                | Changes                                                                                                                       | Default                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `--k-hue`           | The temperature of every neutral                                                                                              | 265                                               |
+| `--k-chroma`        | How far the neutrals lean into that hue                                                                                       | 0.003                                             |
+| `--k-accent-hue`    | Focus ring and links                                                                                                          | 255                                               |
+| `--k-primary`       | The primary fill                                                                                                              | ink (`--os-text`)                                 |
+| `--k-font-title`    | Page-title and greeting face                                                                                                  | the text face                                     |
+| `--k-title-serif`   | 1 when the title face is a serif                                                                                              | 0                                                 |
+| `--k-font-text`     | Text face                                                                                                                     | Inter                                             |
+| `--k-density`       | Row, nav, head, menu and toolbar heights on a fine pointer; 1 is compact                                                      | 0                                                 |
+| `--k-font-mono`     | Mono face                                                                                                                     | Geist Mono                                        |
+| `--k-radius`        | Corner radius by role. Per step: check +1.5px, mark +2px, control +4px, sheet +6px, pane +4px, modal +4px. Full does not move | 0 (1 is controls 10, sheets 14, pane 16, marks 6) |
+| `--k-title-size`    | Page-title size. The line height stays 28px                                                                                   | 18px, 22px with `--k-title-serif: 1`              |
+| `--k-title-weight`  | Page-title weight                                                                                                             | 560, 500 with `--k-title-serif: 1`                |
+| `--k-weight-text`   | Weight of controls and nav (`--os-weight-ui`)                                                                                 | 400                                               |
+| `--k-canvas-chroma` | Chroma of the page behind the main pane alone. Dark takes 0.9 of it, as the neutrals do                                       | the neutral chroma, at most 0.007 in light        |
 
 ## Themes
 
@@ -264,7 +270,7 @@ A theme is four choices on the fixed rules. It is one block of knobs inside `@la
 3. **Primary action.** `--k-primary` fills the one primary button per layer. It is ink unless set. Text on it turns dark when the fill is light.
 4. **Title face.** `--k-font-title` sets the page title and greeting face. A serif sets `--k-title-serif: 1` too.
 
-`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change.
+`--k-font-text` changes the text face. It exists so a product can keep its own font while it moves pages over. It is not one of the four choices. `--k-density: 1` is compact. It gives 28px rows, 24px nav rows and table heads, 26px menu items and a 36px toolbar on a fine pointer. Touch sizes do not change. `--k-radius`, `--k-font-mono`, `--k-title-size`, `--k-title-weight`, `--k-weight-text` and `--k-canvas-chroma` follow the same rule. Each default leaves every token as it was.
 
 Six fixtures in [`fixtures/themes`](../fixtures/themes) show the range. They are test themes, not part of the package.
 
