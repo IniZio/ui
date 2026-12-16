@@ -28,6 +28,8 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   badge?: AvatarBadge;
   /** The hue of a person, from the names a Tag takes: a soft tint of it with initials in a deep shade of it. Neutral is the ink tint. */
   hue?: TagHue;
+  /** One or two characters shown in an agent's square in place of the bot glyph, such as "Cl". A person ignores it. */
+  monogram?: string;
 };
 
 function initialsOf(name: string): string {
@@ -48,12 +50,14 @@ export function Avatar({
   size = 'md',
   badge,
   hue = 'neutral',
+  monogram,
   className,
   'aria-label': label,
   ...rest
 }: AvatarProps) {
-  const mark = kind === 'agent' ? <Icon name="bot" /> : (initials ?? initialsOf(name));
+  const mark = kind === 'agent' ? monogram || <Icon name="bot" /> : (initials ?? initialsOf(name));
   const agent = kind === 'agent' ? 'agent' : undefined;
+  const lettered = kind === 'agent' && monogram ? '' : undefined;
   if (!badge) {
     return (
       <span
@@ -63,6 +67,7 @@ export function Avatar({
         aria-label={label ?? name}
         data-size={size}
         data-kind={agent}
+        data-monogram={lettered}
         data-hue={hue === 'neutral' ? undefined : hue}
       >
         {mark}
@@ -78,6 +83,7 @@ export function Avatar({
         aria-label={label ?? `${name}, ${badge.label}`}
         data-size={size}
         data-kind={agent}
+        data-monogram={lettered}
         data-hue={hue === 'neutral' ? undefined : hue}
       >
         {mark}

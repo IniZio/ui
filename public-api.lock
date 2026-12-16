@@ -163,6 +163,9 @@ os-property-list-row
 os-property-list-term
 os-property-list-trigger
 os-property-list-value
+os-provenance
+os-provenance-sep
+os-provenance-source
 os-save-bar
 os-save-bar-actions
 os-save-bar-message
@@ -227,6 +230,7 @@ os-split-view-tabs
 os-split-view-toggle
 os-stage
 os-stage-sheet
+os-stamp
 os-stat
 os-stat-delta
 os-stat-figure
