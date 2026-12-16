@@ -558,6 +558,7 @@ os-workspace-switcher-name
 [knobs]
 --k-accent-hue
 --k-chroma
+--k-density
 --k-font-text
 --k-font-title
 --k-hue
