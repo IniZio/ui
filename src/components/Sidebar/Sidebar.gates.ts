@@ -142,12 +142,14 @@ export default {
     {
       name: 'Sidebar unread badge',
       selector: '.os-sidebar:not([data-rail]) .os-sidebar-count[data-unread]',
-      height: 20,
+      height: 18,
       fontSize: 12,
       lineHeight: 16,
       fontWeight: 480,
-      padding: { left: 6, right: 6 },
-      coarse: { height: 22, fontSize: 13, lineHeight: 18 },
+      padding: { left: 5, right: 5 },
+      color: 'on-accent',
+      background: 'accent-fill',
+      coarse: { height: 20, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'Sidebar rail unread dot',

@@ -31,7 +31,7 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick
   dot?: SidebarDot;
   /** A number at the end of the row, such as the runs in a list. Plain numerals, muted. */
   count?: number | string;
-  /** The count is unread items. It is drawn as a badge, and as a dot in the rail. */
+  /** The count is unread items. It is drawn as a filled accent badge, and as a dot in the rail. */
   unread?: boolean;
 } & DataAttributes;
 

@@ -261,7 +261,7 @@
   .link > [class~='os-status-dot'] {
     margin-block: calc((var(--os-lh-row) - 7px) / 2);
   }
-  /* A count is plain numerals. An unread count is a pill of the badge tint, with a ring on the current link, where the tint alone would not show. */
+  /* A count is plain muted numerals. An unread count is a filled accent circle. */
   .count {
     display: inline-flex;
     align-items: center;
@@ -277,10 +277,12 @@
     font-variant-numeric: tabular-nums;
   }
   .count[data-unread] {
-    min-width: var(--os-h-badge);
-    padding: 0 6px;
-    border-radius: calc(var(--os-h-badge) / 2);
-    background: var(--os-badge);
+    height: calc(var(--os-h-badge) - 2px);
+    min-width: calc(var(--os-h-badge) - 2px);
+    padding: 0 5px;
+    border-radius: var(--os-radius-full);
+    background: var(--os-accent-fill);
+    color: var(--os-on-accent);
     font-weight: var(--os-weight-strong);
   }
   .link:hover {
@@ -298,9 +300,6 @@
   }
   .link[aria-current='page'] > svg {
     color: var(--os-text);
-  }
-  .link[aria-current='page'] .count[data-unread] {
-    box-shadow: inset 0 0 0 1px var(--os-badge-ring);
   }
   /* A row steps its content in by level and keeps the full width. The step is the glyph and the gap; a list
      with a branch keeps the chevron's column on every row, and a nested list always does. Six levels. */
