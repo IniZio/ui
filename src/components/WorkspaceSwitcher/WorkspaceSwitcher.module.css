@@ -62,6 +62,31 @@
     height: var(--os-glyph);
     color: var(--os-icon);
   }
+  /* Quiet sits beside a brand, so it is as wide as its text, small and muted, and has no mark. It still
+     shrinks and ends its name in an ellipsis when the row is narrow. */
+  .root[data-variant='quiet'] {
+    display: inline-flex;
+    gap: 2px;
+    width: auto;
+    min-width: 0;
+    height: 22px;
+    padding: 0 4px 0 6px;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-ui);
+  }
+  .root[data-variant='quiet']:is(:hover, :active, [aria-expanded='true']) {
+    color: var(--os-ink);
+  }
+  .root[data-variant='quiet'] .name {
+    flex: 0 1 auto;
+  }
+  .root[data-variant='quiet'] > svg {
+    margin-left: 0;
+    width: 12px;
+    height: 12px;
+  }
   @media (pointer: coarse) {
     .root {
       position: relative;

@@ -17,15 +17,21 @@
     );
     gap: var(--os-space-3);
   }
-  .grid[data-density='compact'],
   .grid[data-size='sm'] {
-    --os-tile-min: 160px;
-  }
-  .grid[data-size='md'] {
-    --os-tile-min: 200px;
+    --os-tile-min: 140px;
   }
   .grid[data-size='lg'] {
-    --os-tile-min: 260px;
+    --os-tile-min: 268px;
+  }
+  /* Compact is 0.8 of the size in use, so a grid beside a pane keeps a person's size and still gains columns. */
+  .grid[data-density='compact'] {
+    --os-tile-min: calc(200px * 0.8);
+  }
+  .grid[data-density='compact'][data-size='sm'] {
+    --os-tile-min: calc(140px * 0.8);
+  }
+  .grid[data-density='compact'][data-size='lg'] {
+    --os-tile-min: calc(268px * 0.8);
   }
   /* A grid with selection holds its tiles in one row, for the grid role, that the layout looks through. */
   .row {
