@@ -1,8 +1,16 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Sidebar } from '../Sidebar';
+import { SidebarBrand } from '../SidebarBrand';
 import { WorkspaceSwitcher } from './WorkspaceSwitcher';
 
 const STATES = ['rest', 'hover', 'pressed', 'focus'] as const;
+
+const MARK = (
+  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+    <rect width="18" height="18" fill="currentColor" />
+  </svg>
+);
 
 const meta = {
   title: 'Base Components/Navigation/WorkspaceSwitcher',
@@ -45,4 +53,33 @@ export const AllVariants: Story = {
       focusVisible: '[data-state="focus"]',
     },
   },
+};
+
+/** The quiet variant at the end of a SidebarBrand in a sidebar head, where a letter mark would read as a second logo. */
+export const QuietBesideBrand: Story = {
+  render: () => (
+    <div className="specimen-sidebars">
+      <Sidebar
+        label="Sections"
+        groups={[
+          {
+            links: [
+              { label: 'Overview', href: '#', current: true },
+              { label: 'Runs', href: '#' },
+              { label: 'Jobs', href: '#' },
+            ],
+          },
+        ]}
+        head={
+          <SidebarBrand
+            mark={MARK}
+            name="artifacts"
+            href="/"
+            end={<WorkspaceSwitcher name="Northwind" variant="quiet" />}
+          />
+        }
+      />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };
