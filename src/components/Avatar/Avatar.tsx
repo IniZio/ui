@@ -28,7 +28,7 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   badge?: AvatarBadge;
   /** The hue of a person, from the names a Tag takes: a soft tint of it with initials in a deep shade of it. Neutral is the ink tint. */
   hue?: TagHue;
-  /** One or two characters shown in an agent's square in place of the bot glyph, such as "Cl". A person ignores it. */
+  /** One or two characters shown in an agent's square in place of the bot glyph, such as "Cl". At xs only the first shows, since two do not read in 16px. A person ignores it. */
   monogram?: string;
 };
 
@@ -55,7 +55,8 @@ export function Avatar({
   'aria-label': label,
   ...rest
 }: AvatarProps) {
-  const mark = kind === 'agent' ? monogram || <Icon name="bot" /> : (initials ?? initialsOf(name));
+  const letters = size === 'xs' && monogram ? Array.from(monogram)[0] : monogram;
+  const mark = kind === 'agent' ? letters || <Icon name="bot" /> : (initials ?? initialsOf(name));
   const agent = kind === 'agent' ? 'agent' : undefined;
   const lettered = kind === 'agent' && monogram ? '' : undefined;
   if (!badge) {

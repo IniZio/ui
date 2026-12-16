@@ -19,6 +19,31 @@ test('an agent without a monogram keeps the bot glyph', () => {
   assert.match(out, /<svg [^>]*data-glyph="bot"/);
 });
 
+test('at xs a monogram shows only its first character, and the name stays whole', () => {
+  const out = html({ kind: 'agent', monogram: 'Cl', size: 'xs' });
+  assert.match(out, /data-monogram=""[^>]*>C<\/span>/);
+  assert.doesNotMatch(out, />Cl</);
+  assert.match(out, /aria-label="Claude"/);
+  assert.match(html({ kind: 'agent', monogram: 'Ünal', size: 'xs' }), />Ü<\/span>/);
+});
+
+test('from sm up a monogram keeps both characters', () => {
+  for (const size of ['sm', 'md', 'lg']) {
+    assert.match(html({ kind: 'agent', monogram: 'Cl', size }), />Cl<\/span>/, size);
+  }
+});
+
+test('at xs a badge joins the name and the monogram still shows one character', () => {
+  const out = html({
+    kind: 'agent',
+    monogram: 'Cl',
+    size: 'xs',
+    badge: { glyph: 'tick', label: 'finished' },
+  });
+  assert.match(out, /aria-label="Claude, finished"/);
+  assert.match(out, /data-monogram=""[^>]*>C<\/span>/);
+});
+
 test('a person ignores the monogram', () => {
   const out = html({ name: 'Priya Nair', monogram: 'Cl' });
   assert.match(out, />PN<\/span>/);

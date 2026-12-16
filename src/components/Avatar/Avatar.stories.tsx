@@ -36,7 +36,8 @@ const meta = {
     initials: { control: 'text', description: 'Letters to show. Defaults to the name initials.' },
     monogram: {
       control: 'text',
-      description: 'One or two characters in an agent square, in place of the glyph.',
+      description:
+        'One or two characters in an agent square, in place of the glyph. At xs only the first shows.',
     },
     size: { control: 'inline-radio', options: SIZES },
     hue: {
