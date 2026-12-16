@@ -58,8 +58,16 @@ export const KNOBS = {
     '--k-title-size',
     '--k-title-weight',
     '--k-weight-text',
+    '--k-weight-strong',
   ],
-  colour: ['--k-hue', '--k-chroma', '--k-accent-hue', '--k-primary', '--k-canvas-chroma'],
+  colour: [
+    '--k-hue',
+    '--k-chroma',
+    '--k-accent-hue',
+    '--k-primary',
+    '--k-canvas-chroma',
+    '--k-accent-chroma',
+  ],
 } as const;
 
 /**

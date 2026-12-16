@@ -4,7 +4,7 @@ import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
 import { Panel } from './Panel';
 
-const VARIANTS = ['section', 'well', 'terminal'] as const;
+const VARIANTS = ['section', 'well'] as const;
 
 const actions = (
   <>
@@ -28,13 +28,6 @@ const foot = (
 
 const body = <p>Runner linux-x64. Started 2 min ago.</p>;
 
-const output = (
-  <>
-    <div>$ pnpm test</div>
-    <div>PASS test/panel.test.mjs</div>
-  </>
-);
-
 const meta = {
   title: 'Base Components/Data Display/Panel',
   component: Panel,
@@ -56,7 +49,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with every prop via controls. */
 export const Default: Story = {};
 
-/** The section and well variants with a bare head, with actions and with a foot, and the terminal variant bare and with both. A panel has no hover or focus state of its own. */
+/** Both variants with a bare head, with actions and with a foot. A panel has no hover or focus state of its own. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-surfaces">
@@ -81,14 +74,6 @@ export const AllVariants: Story = {
       <span>well · actions · foot</span>
       <Panel title="Jobs" variant="well" actions={actions} foot={foot}>
         {body}
-      </Panel>
-      <span>terminal</span>
-      <Panel title="Shell" variant="terminal">
-        {output}
-      </Panel>
-      <span>terminal · actions · foot</span>
-      <Panel title="Build log" variant="terminal" actions={actions} foot={foot}>
-        {output}
       </Panel>
     </div>
   ),

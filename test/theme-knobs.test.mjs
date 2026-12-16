@@ -47,6 +47,11 @@ const resolve = async (theme = '') => {
       titleTracking: read('letter-spacing', 'var(--os-tracking-title)'),
       weightUi: read('font-weight', 'var(--os-weight-ui)'),
       weightStrong: read('font-weight', 'var(--os-weight-strong)'),
+      accent: read('background-color', 'var(--os-accent)'),
+      accentFill: read('background-color', 'var(--os-accent-fill)'),
+      onAccent: read('color', 'var(--os-on-accent)'),
+      focus: read('color', 'var(--os-focus)'),
+      halo: read('color', 'var(--os-halo)'),
       canvas: read('background-color', 'var(--os-bg)'),
       chrome: read('background-color', 'var(--os-chrome)'),
       raised: read('background-color', 'var(--os-raised)'),
@@ -102,7 +107,7 @@ describe('defaults leave every token as it was', () => {
   test('every knob set to its documented default equals the knob unset', async () => {
     const unset = await resolve();
     const set = await resolve(
-      knobs(`--k-radius: 0; --k-weight-text: 400; --k-title-size: 18px; --k-title-weight: 560;
+      knobs(`--k-radius: 0; --k-weight-text: 400; --k-weight-strong: 480; --k-accent-chroma: 0.19; --k-title-size: 18px; --k-title-weight: 560;
         --k-font-mono: 'Geist Mono', ui-monospace, monospace;`),
     );
     assert.deepEqual(set, unset);
@@ -140,6 +145,59 @@ describe('--k-radius', () => {
   });
 });
 
+describe('--k-accent-chroma', () => {
+  test('0.19 is the default, so the accent tokens are as they were in both schemes', async () => {
+    for (const scheme of ['light', 'dark']) {
+      const unset = await resolve(knobs('', scheme));
+      const set = await resolve(knobs('--k-accent-chroma: 0.19;', scheme));
+      assert.deepEqual(set, unset, scheme);
+    }
+  });
+  test('a muted chroma moves every accent token, and the dark arms keep the 0.15 to 0.19 ratio', async () => {
+    const light = await resolve(knobs('--k-accent-chroma: 0.11;'));
+    assert.equal(light.accent, await literal('oklch(0.45 0.11 255)'));
+    assert.equal(light.accentFill, await literal('oklch(0.45 0.11 255)'));
+    assert.equal(light.focus, await literal('oklch(0.54 0.11 255)'));
+    assert.equal(light.halo, await literal('oklch(0.54 0.11 255 / 0.2)'));
+    const dark = await resolve(knobs('--k-accent-chroma: 0.19;', 'dark'));
+    assert.equal(dark.focus, await literal('oklch(0.7 0.15 255)'));
+    const mutedDark = await resolve(knobs('--k-accent-chroma: 0.095;', 'dark'));
+    assert.equal(mutedDark.accent, await literal('oklch(0.7 0.075 255)'));
+    assert.equal(mutedDark.halo, await literal('oklch(0.7 0.075 255 / 0.3)'));
+  });
+  test('white text keeps 4.5:1 on the accent fill from chroma 0.08 to 0.19, at any hue', async () => {
+    for (const hue of [30, 85, 150, 255, 318]) {
+      for (const chroma of [0.08, 0.11, 0.15, 0.19]) {
+        await resolve(knobs(`--k-accent-hue: ${hue}; --k-accent-chroma: ${chroma};`));
+        const value = await page.evaluate(() => {
+          const rgb = (v) => {
+            const c = document.createElement('canvas').getContext('2d');
+            c.fillStyle = v;
+            c.fillRect(0, 0, 1, 1);
+            return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+          };
+          const lum = ([r, g, b]) => {
+            const lin = (x) => ((x /= 255) <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4);
+            return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+          };
+          const read = (property, v) => {
+            const el = document.createElement('i');
+            el.style.setProperty(property, v);
+            document.body.append(el);
+            const out = getComputedStyle(el).getPropertyValue(property);
+            el.remove();
+            return out;
+          };
+          const fill = lum(rgb(read('background-color', 'var(--os-accent-fill)')));
+          const on = lum(rgb(read('color', 'var(--os-on-accent)')));
+          return (Math.max(fill, on) + 0.05) / (Math.min(fill, on) + 0.05);
+        });
+        assert.ok(value >= 4.5, `hue ${hue} chroma ${chroma} is ${value.toFixed(2)}:1`);
+      }
+    }
+  });
+});
+
 describe('type knobs', () => {
   test('--k-font-mono sets the mono face', async () => {
     const t = await resolve(knobs("--k-font-mono: 'Courier Prime', monospace;"));
@@ -160,6 +218,14 @@ describe('type knobs', () => {
     assert.equal(t.titleSize, '24px');
     assert.equal(t.titleWeight, '650');
   });
+  test('--k-weight-strong sets the strong weight and nothing else, 480 by default', async () => {
+    const base = await resolve();
+    assert.equal(base.weightStrong, '480');
+    const t = await resolve(knobs('--k-weight-strong: 560;'));
+    assert.equal(t.weightStrong, '560');
+    assert.equal(t.weightUi, base.weightUi);
+    assert.equal(t.titleWeight, base.titleWeight);
+  });
   test('--k-weight-text sets the ui weight and nothing else', async () => {
     const base = await resolve();
     const t = await resolve(knobs('--k-weight-text: 420;'));
@@ -169,12 +235,66 @@ describe('type knobs', () => {
 });
 
 describe('--k-canvas-chroma', () => {
+  test('the light canvas falls in lightness by 1.1 per unit of chroma, and unset stays 0.985', async () => {
+    const light = async (declarations) => (await resolve(knobs(declarations))).canvas;
+    assert.equal(await light('--k-canvas-chroma: 0.01;'), await literal('oklch(0.974 0.01 265)'));
+    assert.equal(await light('--k-canvas-chroma: 0;'), await literal('oklch(0.985 0 265)'));
+    assert.equal(await light(''), await literal('oklch(0.985 0.003 265)'));
+  });
+  test('the dark canvas keeps its lightness at any chroma', async () => {
+    const t = await resolve(knobs('--k-canvas-chroma: 0.018;', 'dark'));
+    assert.equal(t.canvas, await literal('oklch(0.165 calc(0.018 * 0.9) 265)'));
+  });
+  test('text, links and the chrome steps keep their contrast on a 0.018 canvas, in both schemes', async () => {
+    for (const scheme of ['light', 'dark']) {
+      await resolve(knobs('--k-canvas-chroma: 0.018;', scheme));
+      const ratios = await page.evaluate(() => {
+        const rgb = (value) => {
+          const c = document.createElement('canvas').getContext('2d');
+          c.fillStyle = '#000';
+          c.fillStyle = value;
+          c.fillRect(0, 0, 1, 1);
+          return [...c.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+        };
+        const lum = ([r, g, b]) => {
+          const lin = (v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+        };
+        const read = (property, value) => {
+          const el = document.createElement('i');
+          el.style.setProperty(property, value);
+          document.body.append(el);
+          const out = getComputedStyle(el).getPropertyValue(property);
+          el.remove();
+          return out;
+        };
+        const paint = (name, prop = 'background-color') =>
+          lum(rgb(read(prop, `var(--os-${name})`)));
+        const ratio = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const bg = paint('bg');
+        return Object.fromEntries(
+          [
+            ['ink', bg],
+            ['text', bg],
+            ['muted', bg],
+            ['faint', bg],
+            ['accent', bg],
+            ['ink', paint('chrome-hover')],
+            ['ink', paint('chrome-current')],
+          ].map(([name, under], i) => [`${i}:${name}`, ratio(paint(name, 'color'), under)]),
+        );
+      });
+      for (const [name, value] of Object.entries(ratios)) {
+        assert.ok(value >= 4.5, `${scheme} ${name} is ${value.toFixed(2)}:1`);
+      }
+    }
+  });
   test('tints the canvas and the chrome on it, and no other surface or ink', async () => {
     const base = await resolve();
     const t = await resolve(knobs('--k-canvas-chroma: 0.018;'));
     assert.notEqual(t.canvas, base.canvas);
     assert.equal(t.chrome, t.canvas);
-    assert.equal(t.canvas, await literal('oklch(0.985 0.018 265)'));
+    assert.equal(t.canvas, await literal('oklch(0.9652 0.018 265)'));
     assert.equal(t.raised, base.raised);
     assert.equal(t.ink, base.ink);
     assert.equal(t.muted, base.muted);

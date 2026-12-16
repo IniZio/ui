@@ -13,8 +13,8 @@ type IconButtonOwn = {
   size?: 'sm' | 'md';
   /** Accent fills the button with the theme's accent colour, for the one brand action of a screen. */
   variant?: 'default' | 'accent';
-  /** Round is a full circle, 8px larger than the control square, such as a send button. */
-  shape?: 'default' | 'round';
+  /** A full circle, 8px larger than the control square, such as a send button. */
+  round?: boolean;
 };
 
 /** A native button, or with `href` a link with the same look, name and tooltip. */
@@ -26,7 +26,7 @@ export function IconButton({
   icon,
   size = 'md',
   variant = 'default',
-  shape = 'default',
+  round = false,
   className,
   ...rest
 }: IconButtonProps) {
@@ -39,7 +39,7 @@ export function IconButton({
         aria-label={label}
         data-size={size}
         data-variant={variant === 'default' ? undefined : variant}
-        data-shape={shape === 'default' ? undefined : shape}
+        data-round={round ? '' : undefined}
       >
         <Icon name={icon} />
       </Tag>

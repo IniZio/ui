@@ -458,10 +458,6 @@ os-workspace-switcher-name
 --os-pad-dialog
 --os-pad-pane
 --os-pad-side
---os-panel-term
---os-panel-term-dim
---os-panel-term-head
---os-panel-term-text
 --os-press
 --os-press-drop
 --os-pressed
@@ -495,6 +491,8 @@ os-workspace-switcher-name
 --os-shadow-bad-pressed
 --os-shadow-check
 --os-shadow-check-on
+--os-shadow-composer
+--os-shadow-composer-lift
 --os-shadow-control
 --os-shadow-control-focus
 --os-shadow-control-hover
@@ -587,6 +585,7 @@ os-workspace-switcher-name
 --os-z-toast
 
 [knobs]
+--k-accent-chroma
 --k-accent-hue
 --k-canvas-chroma
 --k-chroma
@@ -600,4 +599,5 @@ os-workspace-switcher-name
 --k-title-serif
 --k-title-size
 --k-title-weight
+--k-weight-strong
 --k-weight-text

@@ -7,8 +7,8 @@ type PanelBase = Omit<ComponentProps<'section'>, 'title'> & {
   foot?: ReactNode;
   /** The panel body. */
   children: ReactNode;
-  /** A section opens on the window under one rule. A well is also one tone step from the window. A terminal is a dark well for command output that stays dark in both colour schemes. Its body is in the mono face, scrolls, and can be focused to scroll by key. */
-  variant?: 'section' | 'well' | 'terminal';
+  /** A section opens on the window under one rule. A well is also one tone step from the window. */
+  variant?: 'section' | 'well';
   /** Level of the title heading, so the page outline stays in order. */
   headingLevel?: 2 | 3 | 4;
 };
@@ -61,9 +61,7 @@ export function Panel({
           ) : null}
         </div>
       ) : null}
-      <div className={s.body} tabIndex={variant === 'terminal' ? 0 : undefined}>
-        {children}
-      </div>
+      <div className={s.body}>{children}</div>
       {foot ? <div className={s.foot}>{foot}</div> : null}
     </section>
   );

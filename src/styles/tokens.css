@@ -19,12 +19,18 @@
     --k-title-size: calc(18px + 4px * var(--k-title-serif));
     --k-title-weight: calc(560 - 60 * var(--k-title-serif));
     --k-weight-text: 400;
-    /* Unset on purpose: the canvas then takes the neutral chroma, capped at 0.007 in light. */
+    --k-weight-strong: 480;
+    --k-accent-chroma: 0.19;
+    /* Unset on purpose: the canvas then takes the neutral chroma, capped at 0.007 in light. Set, the light
+       canvas also falls in lightness, 1.1 per unit of chroma, so a tint stays visible. */
     --k-canvas-chroma: initial;
 
     /* ---- surfaces. Light: white panes on a near-white page. Dark: each step up is lighter. ---- */
     --os-bg: light-dark(
-      oklch(0.985 var(--k-canvas-chroma, min(var(--k-chroma), 0.007)) var(--k-hue)),
+      oklch(
+        calc(0.985 - 1.1 * var(--k-canvas-chroma, 0))
+          var(--k-canvas-chroma, min(var(--k-chroma), 0.007)) var(--k-hue)
+      ),
       oklch(0.165 calc(var(--k-canvas-chroma, var(--k-chroma)) * 0.9) var(--k-hue))
     );
     --os-raised: light-dark(oklch(1 0 0), oklch(0.2 calc(var(--k-chroma) * 0.9) var(--k-hue)));
@@ -125,18 +131,18 @@
 
     /* ---- accent: the focus ring and links, nothing else ---- */
     --os-focus: light-dark(
-      oklch(0.54 0.19 var(--k-accent-hue)),
-      oklch(0.7 0.15 var(--k-accent-hue))
+      oklch(0.54 var(--k-accent-chroma) var(--k-accent-hue)),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue))
     );
     --os-halo: light-dark(
-      oklch(0.54 0.19 var(--k-accent-hue) / 0.2),
-      oklch(0.7 0.15 var(--k-accent-hue) / 0.3)
+      oklch(0.54 var(--k-accent-chroma) var(--k-accent-hue) / 0.2),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue) / 0.3)
     );
     --os-accent: light-dark(
-      oklch(0.45 0.19 var(--k-accent-hue)),
-      oklch(0.7 0.15 var(--k-accent-hue))
+      oklch(0.45 var(--k-accent-chroma) var(--k-accent-hue)),
+      oklch(0.7 calc(var(--k-accent-chroma) * 0.15 / 0.19) var(--k-accent-hue))
     );
-    --os-accent-fill: oklch(0.45 0.19 var(--k-accent-hue));
+    --os-accent-fill: oklch(0.45 var(--k-accent-chroma) var(--k-accent-hue));
     --os-on-accent: oklch(1 0 0);
 
     /* ---- primary action: a lit fill, near-black by default ---- */
@@ -286,7 +292,7 @@
     --os-text-number: 28px;
     --os-lh-number: 32px;
     --os-weight-ui: var(--k-weight-text);
-    --os-weight-strong: 480;
+    --os-weight-strong: var(--k-weight-strong);
     --os-weight-head: 560;
     --os-weight-title: var(--k-title-weight);
 
@@ -837,6 +843,36 @@
         light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.16)),
       0 8px 8px -4px
         light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.12));
+    /* A hero composer: a hairline ring and three tucked drops, tinted like the other shadows. It rests on
+       the first and lifts onto the second with focus inside. Dark draws the drops in black, heavier. */
+    --os-shadow-composer:
+      0 0 0 0.5px var(--os-ring),
+      0 1px 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 3px 8px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06), transparent),
+      0 3px 8px -2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.3)),
+      0 12px 32px -12px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.12), transparent),
+      0 12px 32px -12px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.4));
+    --os-shadow-composer-lift:
+      0 0 0 0.5px var(--os-ring),
+      0 1px 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.26)),
+      0 6px 14px -4px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.09), transparent),
+      0 6px 14px -4px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36)),
+      0 22px 48px -16px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.2), transparent),
+      0 22px 48px -16px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.5));
     --os-shadow-float:
       0 0 0 var(--os-hair)
         light-dark(
@@ -919,19 +955,6 @@
       oklch(0.205 calc(var(--k-chroma) * 0.7) var(--k-hue) / 0.06),
       oklch(0.97 calc(var(--k-chroma) * 0.4) var(--k-hue) / 0.07)
     );
-    /* A terminal panel is dark in both schemes. Its colours take the theme's hue from the ink. The
-       well and its head have a step for each scheme and the text is one light colour, so the well
-       reads dark on a light page too. */
-    --os-panel-term: light-dark(
-      oklch(from var(--os-ink) 0.19 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.155 calc(c * 7) h)
-    );
-    --os-panel-term-head: light-dark(
-      oklch(from var(--os-ink) 0.235 calc(c * 4) h),
-      oklch(from var(--os-ink) 0.2 calc(c * 7) h)
-    );
-    --os-panel-term-text: oklch(from var(--os-ink) 0.93 calc(c * 4) h);
-    --os-panel-term-dim: oklch(from var(--os-ink) 0.72 calc(c * 4) h);
     --os-shadow-framed:
       var(--os-shadow-sheet), 0 0 0 4px var(--os-frame),
       0 0 0 calc(4px + var(--os-hair)) var(--os-frame-ring);
