@@ -91,18 +91,18 @@
   }
 
   /* Hero: a raised white box, rounder than a sheet by one space step. Hover changes nothing; focus inside
-     lifts it onto the float shadow, 1px up unless motion is reduced, and keeps the focus ring. */
+     lifts it onto the lift shadow, 1px up unless motion is reduced, and keeps the focus ring. */
   .root[data-variant='hero'] {
     border-radius: calc(var(--os-radius-sheet) + var(--os-space-2));
     background: var(--os-raised);
-    box-shadow: var(--os-shadow-sheet);
+    box-shadow: var(--os-shadow-composer);
     transition:
       box-shadow var(--os-dur-state) var(--os-ease),
       transform var(--os-dur-state) var(--os-ease-out);
   }
   .root[data-variant='hero']:is(:focus-within, :focus-visible) {
     box-shadow:
-      var(--os-shadow-float),
+      var(--os-shadow-composer-lift),
       0 0 0 1px var(--os-focus);
     transition-duration: var(--os-dur-state);
   }

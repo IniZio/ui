@@ -843,6 +843,36 @@
         light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.16)),
       0 8px 8px -4px
         light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.12));
+    /* A hero composer: a hairline ring and three tucked drops, tinted like the other shadows. It rests on
+       the first and lifts onto the second with focus inside. Dark draws the drops in black, heavier. */
+    --os-shadow-composer:
+      0 0 0 0.5px var(--os-ring),
+      0 1px 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.03), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.22)),
+      0 3px 8px -2px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.06), transparent),
+      0 3px 8px -2px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.3)),
+      0 12px 32px -12px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.12), transparent),
+      0 12px 32px -12px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.4));
+    --os-shadow-composer-lift:
+      0 0 0 0.5px var(--os-ring),
+      0 1px 1px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.04), transparent),
+      0 1px 1px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.26)),
+      0 6px 14px -4px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.09), transparent),
+      0 6px 14px -4px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.36)),
+      0 22px 48px -16px
+        light-dark(oklch(0.26 min(0.1, calc(var(--k-chroma) * 6)) var(--k-hue) / 0.2), transparent),
+      0 22px 48px -16px
+        light-dark(transparent, oklch(0.1 min(0.03, calc(var(--k-chroma) * 3)) var(--k-hue) / 0.5));
     --os-shadow-float:
       0 0 0 var(--os-hair)
         light-dark(

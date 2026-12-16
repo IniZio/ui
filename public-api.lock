@@ -491,6 +491,8 @@ os-workspace-switcher-name
 --os-shadow-bad-pressed
 --os-shadow-check
 --os-shadow-check-on
+--os-shadow-composer
+--os-shadow-composer-lift
 --os-shadow-control
 --os-shadow-control-focus
 --os-shadow-control-hover
