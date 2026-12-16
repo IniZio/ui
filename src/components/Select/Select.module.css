@@ -68,6 +68,12 @@
       padding-inline-end: calc(8px + var(--os-glyph) + 5px);
     }
   }
+  /* The wrapper hugs the control, so the chevron stays inside the wash and the ring in a stretching cell. */
+  @supports (field-sizing: content) {
+    .root:has(> .control[data-variant='quiet']) {
+      width: fit-content;
+    }
+  }
   .control[data-variant='quiet']:is(:disabled, [aria-disabled='true'], [data-disabled]) {
     background: transparent;
     box-shadow: none;

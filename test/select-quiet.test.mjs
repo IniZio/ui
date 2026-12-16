@@ -116,6 +116,24 @@ test('a quiet select hugs its value: the chevron sits 4 to 6px after the text', 
   assert.equal(m.root, m.select);
 });
 
+test('in a stretching cell the chevron stays inside the quiet select, mono or not', async () => {
+  const cell = (props) =>
+    '<div style="display:grid;grid-template-columns:400px">' + html(props) + '</div>';
+  const page = await open(
+    browser,
+    cell({ variant: 'quiet', id: 'in-q' }) + cell({ variant: 'quiet', mono: true, id: 'in-m' }),
+  );
+  for (const id of ['in-q', 'in-m']) {
+    const m = await page.evaluate((sel) => {
+      const el = globalThis.document.querySelector(sel);
+      const box = el.getBoundingClientRect();
+      const glyph = el.parentElement.querySelector('.os-select-glyph svg').getBoundingClientRect();
+      return { left: box.left, right: box.right, glyphLeft: glyph.left, glyphRight: glyph.right };
+    }, '#' + id);
+    assert.ok(m.glyphLeft >= m.left && m.glyphRight <= m.right, id + ' ' + JSON.stringify(m));
+  }
+});
+
 test('a disabled quiet select stays flat and dims', async () => {
   const page = await open(browser, body);
   const d = await style(page, '#d', ['backgroundColor', 'boxShadow', 'color']);
