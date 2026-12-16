@@ -109,10 +109,10 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   align?: 'start' | 'end';
   /**
    * An id is muted, in the text face with tabular figures. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
-   * select is the 42px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark.
+   * select is the 42px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark. thumb is a column just wide enough for a micro Thumb, centred on the row.
    * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer.
    */
-  kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'actions';
+  kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'thumb' | 'actions';
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:

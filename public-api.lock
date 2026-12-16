@@ -261,6 +261,11 @@ os-tag-remove
 os-tag-text
 os-text
 os-textarea
+os-thumb
+os-thumb-cell
+os-thumb-fallback
+os-thumb-image
+os-thumb-mosaic
 os-tile
 os-tile-actions
 os-tile-frame

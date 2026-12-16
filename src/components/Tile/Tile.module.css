@@ -17,8 +17,15 @@
     );
     gap: var(--os-space-3);
   }
-  .grid[data-density='compact'] {
+  .grid[data-density='compact'],
+  .grid[data-size='sm'] {
     --os-tile-min: 160px;
+  }
+  .grid[data-size='md'] {
+    --os-tile-min: 200px;
+  }
+  .grid[data-size='lg'] {
+    --os-tile-min: 260px;
   }
   /* A grid with selection holds its tiles in one row, for the grid role, that the layout looks through. */
   .row {
@@ -73,6 +80,16 @@
     --os-glyph: var(--os-space-7);
     place-self: center;
     color: var(--os-muted);
+  }
+  /* A Thumb or ThumbMosaic fills the frame to its edge, which clips its corners and draws the one ring. */
+  .frame > :is([class~='os-thumb'], [class~='os-thumb-mosaic']) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+  }
+  .frame > :is([class~='os-thumb'], [class~='os-thumb-mosaic'])::after {
+    box-shadow: none;
   }
   .label {
     display: flex;

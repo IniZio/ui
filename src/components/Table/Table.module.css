@@ -132,6 +132,14 @@
     padding: 0 4px;
     text-align: center;
   }
+  /* A micro Thumb and the cell's start padding, 4px after it, so the column is no wider than its picture. */
+  .root :is(th, td)[data-kind='thumb'] {
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5 + 16px);
+    padding: 0 4px 0 12px;
+  }
+  .root td[data-kind='thumb'] {
+    line-height: 0;
+  }
   /* A mark or a checkbox centres on the row, as the title does, rather than sit on the text baseline. */
   .root td:is([data-kind='mark'], [data-kind='select']) {
     line-height: 0;
