@@ -155,12 +155,12 @@
     .root[data-variant='segmented'][data-size='xs'] .tab::before {
       height: var(--os-hit);
     }
-    .root[data-variant='segmented'][data-size='xs'] .panel {
-      margin-top: calc((var(--os-hit) - 20px) / 2 + var(--os-space-1));
-    }
     .panel {
       min-height: var(--os-hit);
       margin-top: calc((var(--os-hit) - var(--os-h-control)) / 2);
+    }
+    .root[data-variant='segmented'][data-size='xs'] .panel {
+      margin-top: calc((var(--os-hit) - 20px) / 2 + var(--os-space-1));
     }
   }
 
@@ -177,10 +177,6 @@
       margin-block: calc((var(--os-h-control) - var(--os-hit)) / 2);
       padding-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
     }
-    /* A sized control is a short switch that never scrolls, so its segments' hit areas reach past the track. */
-    .root[data-variant='segmented'][data-size] .list {
-      overflow-x: visible;
-    }
     .root[data-fill='narrow'] {
       width: 100%;
     }
@@ -191,6 +187,10 @@
     .root[data-fill='narrow'] .tab {
       flex: 1 1 0;
       justify-content: center;
+    }
+    /* A sized control is a short switch that never scrolls, so its segments' hit areas reach past the track. */
+    .root[data-variant='segmented'][data-size] .list {
+      overflow-x: visible;
     }
   }
 }
