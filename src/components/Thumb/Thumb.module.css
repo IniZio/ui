@@ -32,6 +32,7 @@
     width: 100%;
     aspect-ratio: 16 / 10;
     border-radius: var(--os-radius-mark);
+    container-type: inline-size;
   }
   .image,
   .cell {
@@ -55,6 +56,10 @@
   }
   .root[data-size='micro'] .fallback {
     --os-glyph: 12px;
+  }
+  /* The glyph is 17% of the box's width, which puts it at 31px in a tile of the medium size. */
+  .root[data-size='fill'] .fallback {
+    --os-glyph: clamp(20px, 17cqw, 40px);
   }
   .mosaic {
     display: grid;
