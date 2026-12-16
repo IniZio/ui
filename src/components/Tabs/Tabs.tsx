@@ -14,6 +14,8 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
   variant?: 'underline' | 'segmented';
   /** Stretches the list to the width of its container and shares it equally among the tabs. `'narrow'` does so below 640px wide only, so a control that sits inline on a wide screen spans the row on a phone. */
   fill?: boolean | 'narrow';
+  /** Height of the segmented control: `md` is the control height, `sm` the small control height, and `xs` a 20px control with 11px text for a StatusBar. Each segment of `xs` keeps a 24px tall hit area. The underline variant ignores it. */
+  size?: 'md' | 'sm' | 'xs';
 };
 
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
@@ -23,6 +25,7 @@ export function Tabs({
   onValueChange,
   variant = 'underline',
   fill = false,
+  size = 'md',
   className,
   ...rest
 }: TabsProps) {
@@ -30,6 +33,7 @@ export function Tabs({
     <BaseTabs.Root
       {...rest}
       data-variant={variant}
+      data-size={size === 'md' ? undefined : size}
       data-fill={fill === 'narrow' ? 'narrow' : fill ? '' : undefined}
       value={value}
       defaultValue={defaultValue}

@@ -201,6 +201,11 @@ os-sheet-popup
 os-sheet-title
 os-sidebar
 os-sidebar-branch
+os-sidebar-brand
+os-sidebar-brand-end
+os-sidebar-brand-home
+os-sidebar-brand-mark
+os-sidebar-brand-name
 os-sidebar-count
 os-sidebar-disclosure
 os-sidebar-foot
@@ -238,6 +243,10 @@ os-stat-label
 os-stat-unit
 os-stat-value
 os-status
+os-status-bar
+os-status-bar-end
+os-status-bar-item
+os-status-bar-start
 os-status-dot
 os-switch
 os-switch-description

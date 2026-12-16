@@ -38,10 +38,37 @@ export default {
     },
     {
       name: 'Segmented track',
-      selector: '.os-tabs[data-variant="segmented"] .os-tabs-list',
+      selector: '.os-tabs[data-variant="segmented"]:not([data-size]) .os-tabs-list',
       height: 28,
       padding: 2,
       radius: 'sheet',
+      coarse: { height: 44 },
+    },
+    {
+      name: 'Small segmented track keeps its height under a finger',
+      selector: '.os-tabs[data-size="sm"] .os-tabs-list',
+      height: 24,
+      padding: 2,
+    },
+    {
+      name: 'Extra small segmented track, for a StatusBar',
+      selector: '.os-tabs[data-size="xs"] .os-tabs-list',
+      height: 20,
+      padding: 1,
+    },
+    {
+      name: 'Extra small segment: 18px tall, 11px text, 20px wide at least',
+      selector: '.os-tabs[data-size="xs"] .os-tabs-tab',
+      height: 18,
+      fontSize: 11,
+      lineHeight: 16,
+      fontWeight: 480,
+    },
+    {
+      name: 'Extra small segment hit area: 24px tall, 44px under a finger',
+      selector: '.os-tabs[data-size="xs"] .os-tabs-tab',
+      pseudo: '::before',
+      height: 24,
       coarse: { height: 44 },
     },
     {
