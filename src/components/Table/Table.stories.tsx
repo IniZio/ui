@@ -654,6 +654,9 @@ export const AllVariants: Story = {
             <TableCell header width="lg">
               lg
             </TableCell>
+            <TableCell header width="xl">
+              xl
+            </TableCell>
             <TableCell header width="fill">
               fill
             </TableCell>
@@ -667,6 +670,9 @@ export const AllVariants: Story = {
             <TableCell truncate>Nightly regression across all supported browsers</TableCell>
             <TableCell truncate>
               Nightly regression across all supported browsers and locales
+            </TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers, locales and screen sizes
             </TableCell>
             <TableCell truncate>
               Nightly regression across all supported browsers, locales and screen sizes, then a

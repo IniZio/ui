@@ -101,6 +101,11 @@
     width: 224px;
     min-width: 224px;
   }
+  .root :is(th, td)[data-width='xl'] {
+    box-sizing: border-box;
+    width: 288px;
+    min-width: 288px;
+  }
   .root :is(th, td)[data-width='fill'] {
     width: 100%;
   }
