@@ -259,8 +259,8 @@ const columns = async (props) => {
     .evaluate((el) => globalThis.getComputedStyle(el).gridTemplateColumns.split(' ').length);
 };
 
-test('grid size sets the column minimum to 160, 200 and 260px, and compact stays the sm minimum', async () => {
-  assert.equal(await columns({ size: 'sm' }), 5);
+test('grid size sets the column minimum to 140, 200 and 268px, and compact scales it', async () => {
+  assert.equal(await columns({ size: 'sm' }), 6);
   assert.equal(await columns({ size: 'md' }), 4);
   assert.equal(await columns({ size: 'lg' }), 3);
   assert.equal(await columns({}), 4);
