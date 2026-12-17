@@ -41,6 +41,7 @@ const menu = (part) => h(design.Menu, { open: true, trigger: h('button', null, '
 const CASES = {
   AppShell: { props: { topBar: 'Top', children: 'Main' } },
   Avatar: { props: { name: 'Ada Lovelace' } },
+  Byline: { props: { name: 'Staff' } },
   Banner: { props: { children: 'Saved' } },
   Breadcrumb: { props: { items: [{ label: 'Acme', href: '/acme' }], current: 'Review 482' } },
   Button: { props: { children: 'Save' } },

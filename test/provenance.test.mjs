@@ -28,3 +28,20 @@ test('with no source the label stands alone', () => {
   assert.match(out, /uploaded/);
   assert.doesNotMatch(out, /sep|source|·/);
 });
+
+test('with no label the source stands alone, with no dot before it', () => {
+  const out = html({ source: 'acme/site@9c1d2e3' });
+  assert.match(out, /class="os-provenance"><span class="os-provenance-source">acme\/site@9c1d2e3</);
+  assert.doesNotMatch(out, /sep|·/);
+});
+
+test('leadingDot draws one dot before the line, for a line that follows a name', () => {
+  const out = html({ label: 'via MCP', leadingDot: true });
+  assert.match(
+    out,
+    /class="os-provenance"><span class="os-provenance-sep" aria-hidden="true">·<\/span>via MCP</,
+  );
+  assert.equal(out.match(/os-provenance-sep/g).length, 1);
+  const both = html({ source: 'acme/site', leadingDot: true });
+  assert.equal(both.match(/os-provenance-sep/g).length, 1);
+});

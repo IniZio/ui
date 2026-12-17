@@ -25,6 +25,9 @@ os-breadcrumb-list
 os-button
 os-button-glyph
 os-button-keys
+os-byline
+os-byline-name
+os-byline-note
 os-checkbox
 os-checkbox-box
 os-checkbox-dash

@@ -40,6 +40,11 @@ export default {
     { name: 'Table lg column', selector: '.os-table th[data-width="lg"]', width: 224 },
     { name: 'Table xl column', selector: '.os-table th[data-width="xl"]', width: 288 },
     {
+      name: 'Table hug truncate column',
+      selector: '.os-table th[data-width="hug"][data-truncate]',
+      width: 288,
+    },
+    {
       name: 'Table first row is a 36px row',
       selector: '.os-table:not([data-phone]) tbody tr:first-child td',
       height: 36,

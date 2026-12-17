@@ -1,0 +1,40 @@
+@layer os.components {
+  /* The name never shrinks, it only stops at the line less the mark, so a narrow line cuts the note to
+     nothing first. The mark is Avatar's own flex none, so it never gives way. */
+  .root {
+    display: inline-flex;
+    align-items: center;
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    font-weight: var(--os-weight-ui);
+  }
+  .name,
+  .note {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .name {
+    flex: none;
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .root > [data-size='xs'] + .name {
+    max-width: calc(100% - var(--os-size-avatar-xs) - var(--os-space-1));
+    margin-inline-start: var(--os-space-1);
+  }
+  .root > [data-size='sm'] + .name {
+    max-width: calc(100% - var(--os-size-avatar-sm) - var(--os-space-1));
+    margin-inline-start: var(--os-space-1);
+  }
+  /* pre keeps the space before the bracket, which a flex item would otherwise trim as a line start. */
+  .note {
+    flex: 0 1 auto;
+    color: var(--os-muted);
+    white-space: pre;
+  }
+}

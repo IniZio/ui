@@ -50,7 +50,7 @@ test('a hero composer is rounder than a sheet by the space-2 step, from the toke
   assert.equal(parseFloat(input.borderTopLeftRadius), sheet + 8);
 });
 
-test('a hero composer rests on the composer shadow and lifts to the lift shadow with focus inside', async () => {
+test('a hero composer rests on the composer shadow and lifts to the lift shadow with focus in the input', async () => {
   const page = await open(browser, html({ variant: 'hero' }));
   const rest = await lift(page);
   assert.equal(rest.boxShadow, await token(page, 'shadow-composer', 'boxShadow'));
@@ -61,6 +61,14 @@ test('a hero composer rests on the composer shadow and lifts to the lift shadow 
   const float = await token(page, 'shadow-composer-lift', 'boxShadow');
   assert.ok(lifted.boxShadow.includes(float), 'the lift draws the lift shadow');
   assert.notEqual(lifted.transform, 'none');
+});
+
+test('focus on a footer control leaves a hero composer at rest, so one ring shows', async () => {
+  const page = await open(browser, html({ variant: 'hero' }));
+  const rest = await lift(page);
+  await page.locator('#send').focus();
+  await page.waitForTimeout(400);
+  assert.deepEqual(await lift(page), rest);
 });
 
 test('the composer shadows are a hairline ring and three drops, deeper with the lift', async () => {

@@ -121,6 +121,11 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A hug column that truncates stops at the xl width. Hug alone has no cap. */
+  .root:not([data-phone='list']) :is(th, td)[data-width='hug'][data-truncate],
+  .root[data-phone='list'] :is(th, td)[data-width='hug'][data-truncate]:not([data-part='meta']) {
+    max-width: 288px;
+  }
   .root :is(th, td)[data-kind='select'] {
     width: 42px;
     padding: 0 4px 0 var(--os-pad-pane);
