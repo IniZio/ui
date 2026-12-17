@@ -40,6 +40,15 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
+      name: 'Button inline has no box',
+      selector: '.os-button[data-variant="inline"][data-state="rest"]',
+      padding: 0,
+      border: 0,
+      fontSize: 13,
+      fontWeight: 400,
+      coarse: { fontSize: 15 },
+    },
+    {
       name: 'Button default',
       selector: '.os-button[data-variant="default"][data-state="rest"]',
       color: 'text',
@@ -130,4 +139,20 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  guestExceptions: [
+    {
+      selector: '.os-button[data-variant="inline"]',
+      props: [
+        'color',
+        'font-family',
+        'font-size',
+        'font-weight',
+        'line-height',
+        'letter-spacing',
+        'height',
+      ],
+      reason:
+        'An inline button takes the type and colour of the sentence it sits in, so in a host sentence it reads as that sentence does, by design.',
+    },
+  ],
 } satisfies ComponentGates;

@@ -5,6 +5,7 @@ import { Button } from './Button';
 
 const VARIANTS = ['default', 'quiet', 'primary', 'danger', 'destructive', 'accent'] as const;
 const SIZES = ['sm', 'md'] as const;
+const INLINE_STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled'] as const;
 const STATES = ['rest', 'hover', 'pressed', 'focus', 'disabled', 'busy'] as const;
 
 const meta = {
@@ -19,7 +20,7 @@ const meta = {
       description:
         'An action is running. Shows a turning glyph and ignores presses, and the button keeps focus.',
     },
-    variant: { control: 'inline-radio', options: VARIANTS },
+    variant: { control: 'inline-radio', options: [...VARIANTS, 'inline'] },
     size: { control: 'inline-radio', options: SIZES },
   },
 } satisfies Meta<typeof Button>;
@@ -65,6 +66,16 @@ export const AllVariants: Story = {
       <span />
       <span />
       <span />
+      <span />
+      <span>inline</span>
+      {INLINE_STATES.map((state) => (
+        <span key={state}>
+          Drop a file, or{' '}
+          <Button variant="inline" disabled={state === 'disabled'} data-state={state}>
+            choose…
+          </Button>
+        </span>
+      ))}
       <span />
     </div>
   ),
