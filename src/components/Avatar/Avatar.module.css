@@ -73,12 +73,13 @@
   .wrap > .root {
     grid-area: 1 / 1;
   }
-  /* Half outside the avatar, and in the avatar's own cell so a stretched row cannot pull it away. */
+  /* In the avatar's own cell so a stretched row cannot pull it away. A larger circle leaves more of its
+     corner empty, so the badge moves in as the avatar grows and cuts about 2px into the circle at every size. */
   .badge {
     display: grid;
     grid-area: 1 / 1;
     place-self: end;
-    margin: 0 -6px -6px 0;
+    margin: 0 -5px -5px 0;
     place-items: center;
     box-sizing: border-box;
     width: 12px;
@@ -87,6 +88,13 @@
     background: var(--os-muted);
     box-shadow: 0 0 0 2px var(--os-raised);
     color: var(--os-raised);
+  }
+  .root[data-size='xs'] ~ .badge,
+  .root[data-size='sm'] ~ .badge {
+    margin: 0 -6px -6px 0;
+  }
+  .root[data-size='lg'] ~ .badge {
+    margin: 0 -4px -4px 0;
   }
   .badge > svg {
     width: 10px;
