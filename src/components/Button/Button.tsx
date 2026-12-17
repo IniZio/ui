@@ -6,8 +6,11 @@ import { Kbd } from '../Kbd';
 import s from './Button.module.css';
 
 type ButtonOwn = {
-  /** Visual weight of the button. Accent is the theme's accent fill, for the one brand action of a screen. */
-  variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive' | 'accent';
+  /**
+   * Visual weight of the button. Accent is the theme's accent fill, for the one brand action of a screen.
+   * Inline is an action inside a sentence: no box, the sentence's type and colour, an underline. It stays on one line, and has no size and no busy glyph.
+   */
+  variant?: 'default' | 'quiet' | 'primary' | 'danger' | 'destructive' | 'accent' | 'inline';
   /** Control height. */
   size?: 'sm' | 'md';
   /** Keys of the shortcut that does the same thing, shown as a hint after the label. */
@@ -59,7 +62,7 @@ export function Button({
           ))}
         </span>
       ) : null}
-      {busy ? <Icon className={s.glyph} name="status-run" /> : null}
+      {busy && variant !== 'inline' ? <Icon className={s.glyph} name="status-run" /> : null}
     </Tag>
   );
 }

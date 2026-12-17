@@ -160,10 +160,48 @@
     background: var(--os-hover);
     box-shadow: var(--os-shadow-disabled);
   }
+  /* Inline is a link in a sentence: no box, the sentence's own type and colour, and an underline that
+     carries hover and press. */
+  .root[data-variant='inline'][data-size] {
+    display: inline-block;
+    height: auto;
+    min-width: 0;
+    padding: 0;
+    border-radius: 2px;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .root[data-variant='inline'][data-size]:where(:not(:disabled, [aria-disabled='true'])) {
+    cursor: pointer;
+  }
+  .root[data-variant='inline'][data-size]:is(:hover, :active) {
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .root[data-variant='inline'][data-size]:where(:not(:disabled, [aria-disabled='true'])):hover {
+    color: var(--os-text);
+    text-decoration-color: currentcolor;
+  }
+  .root[data-variant='inline'][data-size]:where(:not(:disabled, [aria-disabled='true'])):active {
+    text-underline-offset: 1px;
+  }
+  .root[data-variant='inline'][data-size]:is(
+      :disabled,
+      [aria-disabled='true']:where(:not([aria-busy='true']))
+    ) {
+    color: var(--os-disabled);
+  }
   .root[aria-busy='true'] {
     cursor: progress;
   }
-  .root[aria-busy='true']:not(:has(> svg:first-child:not(.glyph))) {
+  .root[aria-busy='true']:not([data-variant='inline'], :has(> svg:first-child:not(.glyph))) {
     color: transparent;
   }
   .root[aria-busy='true'] > svg:first-child:not(.glyph) {
