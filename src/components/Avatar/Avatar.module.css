@@ -66,15 +66,19 @@
     color: var(--os-on-avatar-teal);
   }
   .wrap {
-    position: relative;
     display: inline-grid;
     flex: none;
+    align-content: start;
   }
+  .wrap > .root {
+    grid-area: 1 / 1;
+  }
+  /* Half outside the avatar, and in the avatar's own cell so a stretched row cannot pull it away. */
   .badge {
-    position: absolute;
-    right: -4px;
-    bottom: -4px;
     display: grid;
+    grid-area: 1 / 1;
+    place-self: end;
+    margin: 0 -6px -6px 0;
     place-items: center;
     box-sizing: border-box;
     width: 12px;
