@@ -122,9 +122,9 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   part?: 'lead' | 'title' | 'meta' | 'trailing';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
-  /** The width of the column, set on its head cell. hug fits the content, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
+  /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
-  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. A meta cell of a list table is cut only in the list row. */
+  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. */
   truncate?: boolean;
   /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
   sort?: 'ascending' | 'descending' | 'none';

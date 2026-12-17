@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
+import { Byline } from '../Byline';
 import { Checkbox } from '../Checkbox';
 import { GroupHeader } from '../GroupHeader';
 import { Icon } from '../Icon';
@@ -192,6 +193,41 @@ function SelectableRuns() {
         />
       ) : null}
     </>
+  );
+}
+
+const EDITS = [
+  { change: 'Tighten the retry window', name: 'Staff', note: 'Claude Code' },
+  {
+    change: 'Rewrite the webhook queue',
+    name: 'Staff',
+    note: 'Claude Code via the nightly review queue, run on behalf of the release rota',
+  },
+] as const;
+
+/** A hug column that truncates stops at the xl width. Each Byline cuts its note first, so the cell shows no second ellipsis. */
+function HugBylines() {
+  return (
+    <Table aria-label="Edits by who made them">
+      <thead>
+        <tr>
+          <TableCell header>Change</TableCell>
+          <TableCell header width="hug" truncate>
+            By
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {EDITS.map((edit) => (
+          <TableRow key={edit.change}>
+            <TableCell>{edit.change}</TableCell>
+            <TableCell width="hug" truncate>
+              <Byline name={edit.name} note={edit.note} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 
@@ -768,6 +804,7 @@ export const AllVariants: Story = {
           </TableRow>
         </tbody>
       </Table>
+      <HugBylines />
       <RunsByStatus />
       <Table {...args}>
         <Head />
