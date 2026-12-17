@@ -42,6 +42,12 @@ function initialsOf(name: string): string {
     .toLocaleUpperCase();
 }
 
+/** The letters an avatar shows. An agent with no monogram has none and shows the bot glyph. */
+function lettersOf({ name, kind, initials, size, monogram }: AvatarProps) {
+  if (kind !== 'agent') return initials ?? initialsOf(name);
+  return (size === 'xs' && monogram ? Array.from(monogram)[0] : monogram) || undefined;
+}
+
 /** A round person mark with initials, or a rounded square agent mark with a glyph, on the ink tint or on a person's hue. No accent. */
 export function Avatar({
   name,
@@ -55,8 +61,8 @@ export function Avatar({
   'aria-label': label,
   ...rest
 }: AvatarProps) {
-  const letters = size === 'xs' && monogram ? Array.from(monogram)[0] : monogram;
-  const mark = kind === 'agent' ? letters || <Icon name="bot" /> : (initials ?? initialsOf(name));
+  const text = lettersOf({ name, kind, initials, size, monogram });
+  const mark = text === undefined ? <Icon name="bot" /> : <span className={s.letters}>{text}</span>;
   const agent = kind === 'agent' ? 'agent' : undefined;
   const lettered = kind === 'agent' && monogram ? '' : undefined;
   if (!badge) {
