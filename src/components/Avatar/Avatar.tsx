@@ -28,7 +28,7 @@ export type AvatarProps = Omit<ComponentProps<'span'>, 'children'> & {
   badge?: AvatarBadge;
   /** The hue of a person, from the names a Tag takes: a soft tint of it with initials in a deep shade of it. Neutral is the ink tint. */
   hue?: TagHue;
-  /** One or two characters shown in an agent's square in place of the bot glyph, such as "Cl". A person ignores it. */
+  /** One or two characters shown in an agent's square in place of the bot glyph, such as "Cl". At xs only the first shows, since two do not read in 16px. A person ignores it. */
   monogram?: string;
 };
 
@@ -40,6 +40,12 @@ function initialsOf(name: string): string {
     .flatMap((word) => (word ? [Array.from(word)[0] ?? ''] : []))
     .join('')
     .toLocaleUpperCase();
+}
+
+/** The letters an avatar shows. An agent with no monogram has none and shows the bot glyph. */
+function lettersOf({ name, kind, initials, size, monogram }: AvatarProps) {
+  if (kind !== 'agent') return initials ?? initialsOf(name);
+  return (size === 'xs' && monogram ? Array.from(monogram)[0] : monogram) || undefined;
 }
 
 /** A round person mark with initials, or a rounded square agent mark with a glyph, on the ink tint or on a person's hue. No accent. */
@@ -55,7 +61,8 @@ export function Avatar({
   'aria-label': label,
   ...rest
 }: AvatarProps) {
-  const mark = kind === 'agent' ? monogram || <Icon name="bot" /> : (initials ?? initialsOf(name));
+  const text = lettersOf({ name, kind, initials, size, monogram });
+  const mark = text === undefined ? <Icon name="bot" /> : <span className={s.letters}>{text}</span>;
   const agent = kind === 'agent' ? 'agent' : undefined;
   const lettered = kind === 'agent' && monogram ? '' : undefined;
   if (!badge) {

@@ -5,7 +5,7 @@ import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { Table, TableCell, TableRow, Thumb, ThumbMosaic, Tile, TileGrid } from '@iniz/ui';
+import { Icon, Table, TableCell, TableRow, Thumb, ThumbMosaic, Tile, TileGrid } from '@iniz/ui';
 import { bundle } from './support/react-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
@@ -265,4 +265,46 @@ test('grid size sets the column minimum to 140, 200 and 268px, and compact scale
   assert.equal(await columns({ size: 'lg' }), 3);
   assert.equal(await columns({}), 4);
   assert.equal(await columns({ density: 'compact' }), 5);
+});
+
+const glyphOf = (selector) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((el) => el.getBoundingClientRect().width);
+
+test('the fallback glyph of a fill Thumb is 15.5% of its width, from 20px to 40px, and micro stays 12px', async () => {
+  const mark = h(Icon, { name: 'file-text' });
+  for (const [width, glyph] of [
+    [100, 20],
+    [120, 20],
+    [200, 31],
+    [320, 40],
+    [600, 40],
+  ]) {
+    await show(h(Thumb, { alt: '', size: 'fill', fallback: mark }), {
+      host: 'width:' + width + 'px',
+    });
+    const drawn = await glyphOf('.os-thumb .os-icon');
+    assert.ok(Math.abs(drawn - glyph) <= 0.1, 'width ' + width + ' drew ' + drawn);
+  }
+  await show(h(Thumb, { alt: '', size: 'micro', fallback: mark }));
+  assert.equal(await glyphOf('.os-thumb .os-icon'), 12);
+});
+
+test('a fill Thumb in a medium tile draws its fallback glyph at 28 to 32px', async () => {
+  await show(
+    h(
+      TileGrid,
+      { size: 'md', style: { width: '836px' } },
+      h(Tile, {
+        name: 'A',
+        thumbnail: h(Thumb, { alt: '', size: 'fill', fallback: h(Icon, { name: 'file-text' }) }),
+      }),
+    ),
+  );
+  const frame = await rect('.os-tile-frame');
+  assert.equal(frame.width, 184, 'a medium column is 200px less the tile padding');
+  const drawn = await glyphOf('.os-thumb .os-icon');
+  assert.ok(drawn >= 28 && drawn <= 32, 'drew ' + drawn);
 });

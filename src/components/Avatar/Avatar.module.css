@@ -19,20 +19,27 @@
     overflow: hidden;
     user-select: none;
   }
+  /* The letters' box is their capitals, so the square centres the ink and not the font's line. A browser
+     puts a baseline on a whole pixel, so each type size is the one whose capitals sit an equal number of
+     pixels from top and bottom: 6px tall in 16, 8 in 24, 10 in 32, and 7.6 in 20, the nearest that
+     still leaves a pair with a W inside the circle. */
+  .letters {
+    text-box: trim-both cap alphabetic;
+  }
   .root[data-size='xs'] {
     width: var(--os-size-avatar-xs);
     height: var(--os-size-avatar-xs);
-    font-size: 8px;
+    font-size: 8.25px;
   }
   .root[data-size='sm'] {
     width: var(--os-size-avatar-sm);
     height: var(--os-size-avatar-sm);
-    font-size: 10px;
+    font-size: 10.5px;
   }
   .root[data-size='lg'] {
     width: var(--os-size-avatar-lg);
     height: var(--os-size-avatar-lg);
-    font-size: var(--os-text-small);
+    font-size: 13.75px;
   }
   .root[data-hue='red'] {
     background-color: var(--os-avatar-red);

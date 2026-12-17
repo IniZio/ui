@@ -38,6 +38,7 @@ export default {
     { name: 'Table sm column', selector: '.os-table th[data-width="sm"]', width: 96 },
     { name: 'Table md column', selector: '.os-table th[data-width="md"]', width: 144 },
     { name: 'Table lg column', selector: '.os-table th[data-width="lg"]', width: 224 },
+    { name: 'Table xl column', selector: '.os-table th[data-width="xl"]', width: 288 },
     {
       name: 'Table first row is a 36px row',
       selector: '.os-table:not([data-phone]) tbody tr:first-child td',

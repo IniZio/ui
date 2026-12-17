@@ -25,10 +25,16 @@ export default {
     },
     {
       name: 'Tile thumbnail frame',
-      selector: '.os-tile-frame',
+      selector: '.os-tile:not([data-bare]) .os-tile-frame',
       border: 0,
       radius: 'mark',
       background: 'bg',
+    },
+    {
+      name: 'Tile bare frame',
+      selector: '.os-tile[data-bare] .os-tile-frame',
+      border: 0,
+      radius: 'mark',
     },
     {
       name: 'Tile name',

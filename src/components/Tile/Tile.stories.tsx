@@ -19,6 +19,7 @@ const meta = {
     name: 'Checkout flow, Android',
     meta: 'v3 · 2h ago',
     selected: false,
+    bare: false,
     thumbnail,
     glyph: <Icon name="file-text" />,
     actions: <IconButton icon="dots" size="sm" label="Actions for Checkout flow, Android" />,
@@ -27,6 +28,10 @@ const meta = {
     name: { control: 'text', description: 'The name, on one line.' },
     meta: { control: 'text', description: 'Muted text under the name.' },
     selected: { control: 'boolean' },
+    bare: {
+      control: 'boolean',
+      description: 'Draws the frame with no card, for an item with no picture such as a folder.',
+    },
     thumbnail: { control: false },
     glyph: { control: false },
     actions: { control: false },
@@ -96,7 +101,7 @@ function SelectableTiles() {
   );
 }
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, then a compact grid of 160px columns, a grid of size sm and one of size lg with a picture and a folder mosaic, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, a bare folder with no card, then a compact grid of 160px columns, a grid of size sm and one of size lg with a picture and a folder mosaic, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -132,6 +137,7 @@ export const AllVariants: Story = {
           meta="MP4 · 48 MB"
         />
         <Tile glyph={<Icon name="file-audio" />} name="Support call.m4a" meta="M4A · 6 MB" />
+        <Tile bare glyph={<Icon name="folder" />} name="Archive" meta="9 items · Mon" />
         <Tile
           glyph={<Icon name="folder" />}
           name="Design reviews"
@@ -210,6 +216,54 @@ export const CompactSizes: Story = {
           </Fragment>
         )),
       )}
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+const BROWSE = [
+  { folder: true, name: 'Design reviews', meta: '14 items · 1h ago' },
+  { folder: false, name: 'Brief', meta: 'v1 · 1h ago' },
+  { folder: true, name: 'Archive', meta: '9 items · Mon' },
+  { folder: false, name: 'Wireframes', meta: 'v4 · 2h ago' },
+  { folder: false, name: 'Ledger notes', meta: 'v7 · Just now' },
+  { folder: true, name: 'Research', meta: '3 items · Dec 1' },
+  { folder: false, name: 'Launch plan', meta: 'v2 · Mon' },
+  { folder: true, name: 'Interviews', meta: '22 items · Nov 28' },
+] as const;
+
+/** A file browser's grid at each tile size, folders and files mixed. A folder is a bare tile with a large glyph and no card, a file with no picture shows a Thumb whose glyph follows the frame, and one file has its picture. Each folder's name sits on the same line as its neighbours' across a row. */
+export const Folders: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gridTemplateColumns: 'max-content 688px', gap: 12 }}>
+      {SIZES.map(({ size, name }) => (
+        <Fragment key={size}>
+          <Text tone="muted" size="small">
+            {name}
+          </Text>
+          <TileGrid size={size} aria-label={`${name} folders and files`}>
+            {BROWSE.slice(0, size === 'sm' ? 8 : size === 'md' ? 6 : 4).map((item, at) => (
+              <Tile
+                key={item.name}
+                bare={item.folder}
+                thumbnail={
+                  item.folder ? undefined : (
+                    <Thumb
+                      src={at === 1 ? PAGES[0] : undefined}
+                      alt=""
+                      size="fill"
+                      fallback={<Icon name="file-text" />}
+                    />
+                  )
+                }
+                glyph={<Icon name={item.folder ? 'folder' : 'file-text'} />}
+                name={item.name}
+                meta={item.meta}
+              />
+            ))}
+          </TileGrid>
+        </Fragment>
+      ))}
     </div>
   ),
   parameters: { controls: { disable: true } },

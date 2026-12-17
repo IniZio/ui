@@ -598,6 +598,93 @@ function LinkedFiles() {
   );
 }
 
+const LONG_NAME =
+  'Quarterly reconciliation across every merchant region and settlement window, replayed';
+
+const INLINE_LABELS = [
+  { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
+  { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago', placement: 'inline' },
+  { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'inline' },
+] as const;
+
+/** Labels in a list row on a phone: first below the title, as before, then on the title's line, with a short title and with a long one that ends in an ellipsis while its label stays whole. */
+function InlineLabelFiles() {
+  return (
+    <Table aria-label="Files with inline labels" density="compact" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Updated</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {INLINE_LABELS.map((file) => (
+          <TableRow key={file.name + file.placement}>
+            <TableCell part="title">
+              <TableTitle
+                labelsPlacement={file.placement}
+                labels={<Tag hue={file.hue}>{file.tag}</Tag>}
+              >
+                {file.name}
+              </TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {file.updated}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const LEAD_FILES = [
+  { name: LONG_NAME, updated: 'Yesterday' },
+  { name: 'Release notes', updated: '2h ago' },
+] as const;
+
+/** List rows on a phone with a lead cell: a status glyph, then a micro Thumb. The lead column is as wide as its cell, at least 20px, with 8px before the title. */
+function LeadFiles() {
+  return (
+    <>
+      {(['glyph', 'thumb'] as const).map((lead) => (
+        <Table key={lead} aria-label={`Files with a ${lead} lead`} density="compact" phone="list">
+          <thead>
+            <tr>
+              <TableCell header kind={lead === 'thumb' ? 'thumb' : 'mark'}>
+                <VisuallyHidden>Lead</VisuallyHidden>
+              </TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header>Updated</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {LEAD_FILES.map((file) => (
+              <TableRow key={file.name}>
+                <TableCell kind={lead === 'thumb' ? 'thumb' : 'mark'} part="lead">
+                  {lead === 'thumb' ? (
+                    <Thumb alt="" fallback={<Icon name="file-text" />} />
+                  ) : (
+                    <Status tone="ok">
+                      <VisuallyHidden>Passed</VisuallyHidden>
+                    </Status>
+                  )}
+                </TableCell>
+                <TableCell part="title">
+                  <TableTitle>{file.name}</TableTitle>
+                </TableCell>
+                <TableCell kind="muted" part="meta">
+                  {file.updated}
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -654,6 +741,9 @@ export const AllVariants: Story = {
             <TableCell header width="lg">
               lg
             </TableCell>
+            <TableCell header width="xl">
+              xl
+            </TableCell>
             <TableCell header width="fill">
               fill
             </TableCell>
@@ -667,6 +757,9 @@ export const AllVariants: Story = {
             <TableCell truncate>Nightly regression across all supported browsers</TableCell>
             <TableCell truncate>
               Nightly regression across all supported browsers and locales
+            </TableCell>
+            <TableCell truncate>
+              Nightly regression across all supported browsers, locales and screen sizes
             </TableCell>
             <TableCell truncate>
               Nightly regression across all supported browsers, locales and screen sizes, then a
@@ -780,6 +873,17 @@ export const Selection: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <SelectableFiles />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */
+export const PhoneRows: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <InlineLabelFiles />
+      <LeadFiles />
     </div>
   ),
   parameters: { controls: { disable: true } },
