@@ -8,6 +8,7 @@ export * from './components/Badge';
 export * from './components/Banner';
 export * from './components/Breadcrumb';
 export * from './components/Button';
+export * from './components/Byline';
 export * from './components/Checkbox';
 export * from './components/Composer';
 export * from './components/Dialog';
