@@ -6,8 +6,10 @@ export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';
 export type { FrameTarget } from './behaviour/frame-gesture';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { moveInSelection } from './behaviour/selection-bar';
+export { sidebarKeys } from './behaviour/sidebar-keys';
 export { attachSheet, isNarrow } from './behaviour/sheet';
 export { tileKey, tileStep, type TileKey } from './behaviour/tile-select';
+export { typeOnto, type Typed } from './behaviour/type-ahead';
 export {
   TREE_ITEM,
   rowOf,
