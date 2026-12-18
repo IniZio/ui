@@ -148,6 +148,11 @@
   .label:has(> .description) {
     display: grid;
   }
+  /* One glyph in a popup reserves the glyph column for every item in it, so the labels share a left edge.
+     A submenu is a popup of its own and a heading is no item. */
+  .popup:has(.item > :is(svg, .lead):first-child) .item > .label:first-child {
+    margin-inline-start: calc(var(--os-glyph) + 8px);
+  }
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
