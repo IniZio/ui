@@ -176,14 +176,38 @@
     --os-on-avatar-purple: light-dark(oklch(0.36 0.06 305), oklch(0.9 0.04 305));
     --os-avatar-teal: light-dark(oklch(0.9 0.035 200), oklch(0.38 0.05 200));
     --os-on-avatar-teal: light-dark(oklch(0.36 0.06 200), oklch(0.9 0.04 200));
-    --os-ok-surface: light-dark(oklch(0.55 0.14 150 / 0.1), oklch(0.74 0.15 150 / 0.16));
-    --os-warn-surface: light-dark(oklch(0.62 0.14 65 / 0.1), oklch(0.8 0.14 75 / 0.16));
-    --os-bad-surface: light-dark(oklch(0.52 0.2 27 / 0.1), oklch(0.7 0.17 25 / 0.16));
-    --os-info-surface: light-dark(oklch(0.55 0.16 255 / 0.1), oklch(0.72 0.13 250 / 0.16));
-    --os-ok-line: light-dark(oklch(0.55 0.14 150 / 0.24), oklch(0.74 0.15 150 / 0.3));
-    --os-warn-line: light-dark(oklch(0.62 0.14 65 / 0.28), oklch(0.8 0.14 75 / 0.3));
-    --os-bad-line: light-dark(oklch(0.52 0.2 27 / 0.24), oklch(0.7 0.17 25 / 0.3));
-    --os-info-line: light-dark(oklch(0.55 0.16 255 / 0.24), oklch(0.72 0.13 250 / 0.3));
+    --os-ok-surface: light-dark(
+      color-mix(in oklch, var(--os-ok) 10%, transparent),
+      color-mix(in oklch, var(--os-ok) 16%, transparent)
+    );
+    --os-warn-surface: light-dark(
+      color-mix(in oklch, var(--os-warn) 10%, transparent),
+      color-mix(in oklch, var(--os-warn) 16%, transparent)
+    );
+    --os-bad-surface: light-dark(
+      color-mix(in oklch, var(--os-bad) 10%, transparent),
+      color-mix(in oklch, var(--os-bad) 16%, transparent)
+    );
+    --os-info-surface: light-dark(
+      color-mix(in oklch, var(--os-info) 10%, transparent),
+      color-mix(in oklch, var(--os-info) 16%, transparent)
+    );
+    --os-ok-line: light-dark(
+      color-mix(in oklch, var(--os-ok) 24%, transparent),
+      color-mix(in oklch, var(--os-ok) 30%, transparent)
+    );
+    --os-warn-line: light-dark(
+      color-mix(in oklch, var(--os-warn) 28%, transparent),
+      color-mix(in oklch, var(--os-warn) 30%, transparent)
+    );
+    --os-bad-line: light-dark(
+      color-mix(in oklch, var(--os-bad) 24%, transparent),
+      color-mix(in oklch, var(--os-bad) 30%, transparent)
+    );
+    --os-info-line: light-dark(
+      color-mix(in oklch, var(--os-info) 24%, transparent),
+      color-mix(in oklch, var(--os-info) 30%, transparent)
+    );
     --os-bad-fill: oklch(0.52 0.2 27);
     --os-on-bad: oklch(1 0 0);
 
