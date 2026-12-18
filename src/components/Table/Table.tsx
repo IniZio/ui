@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { attachRef } from '../../attach-ref';
 import type { FrameTarget } from '../../behaviour/frame-gesture';
+import { typeOnto, type Typed } from '../../behaviour/type-ahead';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import { useFrame } from '../../use-frame';
@@ -60,6 +61,10 @@ export type TableProps = ComponentProps<'table'> & {
    * Makes the rows selectable. A click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range.
    * The rows are one tab stop: the arrow keys, Home and End move along them and the selection follows, Shift
    * extends it, Cmd or Ctrl moves focus alone, Space toggles the focused row and Cmd or Ctrl A selects every row.
+   * Typing a name jumps to the next row whose title starts with it and selects that row alone, as an arrow does. Keys typed within 700 ms
+   * extend the word and search from the current row, and one letter typed again cycles through the rows that start with it. A row's title is
+   * its TableTitle text, or its textValue. Space joins a word once it has started, and Escape, an arrow, Home, End or a press ends it. Nothing
+   * moves while Cmd, Ctrl or Alt is held or a control in the row has focus.
    * Put a TableSelectAll in the head and a TableSelectCell in each row for the checkboxes.
    */
   selection?: TableSelection;
@@ -74,6 +79,10 @@ type SelectionModel = {
   /** Makes the row the tab stop and focuses it. */
   focus: (row: string) => void;
   place: (row: string, element: HTMLTableRowElement | null) => void;
+  /** The selectable rows on the page now, in order, with their elements. */
+  shown: () => [string, HTMLTableRowElement][];
+  /** The word being typed. */
+  typed: Typed;
   frameTarget: (surface: HTMLElement) => FrameTarget;
 };
 
@@ -84,6 +93,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
   const anchor = useRef<string | undefined>(undefined);
   const elements = useRef(new Map<string, HTMLTableRowElement>());
   const [focused, setFocused] = useState<string | undefined>(undefined);
+  const typed = useRef<Typed>({});
   if (!selection) return null;
   const { rows, selected, onSelectedChange } = selection;
   const stop =
@@ -107,7 +117,14 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
       if (element) elements.current.set(row, element);
       else elements.current.delete(row);
     },
+    shown: () =>
+      rows.flatMap((row) => {
+        const element = elements.current.get(row);
+        return element ? [[row, element] as [string, HTMLTableRowElement]] : [];
+      }),
+    typed: typed.current,
     frameTarget(surface) {
+      typed.current.word = undefined;
       const values = new Map<HTMLElement, string>();
       const valueOf = (element: HTMLElement) => values.get(element) ?? '';
       return {
@@ -143,6 +160,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   interactive?: boolean;
   /** The row's value in a table with selection. The table then sets selected, interactive and the row's tab stop. A disabled row, or one whose value is not in the selection's rows, is not selectable. */
   value?: string;
+  /** What the row is called when a name is typed, for a row whose title is not plain text. Leave it out to use the text of its TableTitle. Plain HTML: data-text-value. */
+  textValue?: string;
 };
 
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
@@ -335,9 +354,11 @@ function SelectableRow({
     });
     focus(value);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
-    rest.onKeyDown?.(event);
-    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+  const visit = (to: string) => {
+    focus(to);
+    apply({ type: 'pick', item: to });
+  };
+  const navigate = (event: KeyboardEvent<HTMLTableRowElement>) => {
     const toggle = event.metaKey || event.ctrlKey;
     const index = step(event.key, rows.indexOf(value), rows.length - 1);
     if (index !== undefined) {
@@ -354,6 +375,19 @@ function SelectableRow({
       event.preventDefault();
       apply({ type: 'all' });
     }
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
+    rest.onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const typing = typeOnto(
+      model.typed,
+      event.nativeEvent,
+      event.currentTarget,
+      model.shown,
+      `.${s.titleText}`,
+      visit,
+    );
+    if (!typing) navigate(event);
   };
   return (
     <RowContext value={value}>
@@ -372,6 +406,10 @@ function SelectableRow({
         interactive
         onClick={onClick}
         onKeyDown={onKeyDown}
+        onPointerDown={(event) => {
+          rest.onPointerDown?.(event);
+          model.typed.word = undefined;
+        }}
         onMouseDown={(event) => {
           rest.onMouseDown?.(event);
           if (event.shiftKey) event.preventDefault();
@@ -387,15 +425,22 @@ export function TableRow({
   disabled = false,
   interactive = false,
   value,
+  textValue,
   ...rest
 }: TableRowProps) {
   const model = use(SelectionContext);
   if (model && value !== undefined) {
     if (!disabled && model.rows.includes(value))
-      return <SelectableRow {...rest} model={model} value={value} />;
+      return <SelectableRow {...rest} model={model} value={value} textValue={textValue} />;
     return (
       <RowContext value={value}>
-        <TableRow {...rest} selected={selected} disabled={disabled} interactive={interactive} />
+        <TableRow
+          {...rest}
+          selected={selected}
+          disabled={disabled}
+          interactive={interactive}
+          textValue={textValue}
+        />
       </RowContext>
     );
   }
@@ -407,6 +452,7 @@ export function TableRow({
       data-selected={selected ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       data-interactive={interactive ? '' : undefined}
+      data-text-value={textValue}
     />
   );
 }

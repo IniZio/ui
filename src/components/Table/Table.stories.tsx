@@ -1431,7 +1431,7 @@ function SelectableFiles() {
   );
 }
 
-/** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. The head checkbox shows a dash while only some rows are selected. */
+/** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. Typing a name jumps to the next row whose title starts with it. The head checkbox shows a dash while only some rows are selected. */
 export const Selection: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">

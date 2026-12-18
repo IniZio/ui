@@ -349,6 +349,7 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - A click selects one tile, Cmd or Ctrl adds or drops one, Shift selects the range from the last tile picked.
 - Left and Right step in reading order. Up and Down move one row in the columns the grid shows at its width, to the nearest tile on a short row. Home and End go to the ends. The selection follows focus, Shift extends it, and Cmd or Ctrl moves focus alone.
 - Space toggles the focused tile, Cmd or Ctrl A selects every tile, and Escape clears them.
+- Typing a name moves to the next tile whose `os-tile-name` text starts with it and selects that tile alone. Keys typed within 700 ms extend the word, and one letter typed again cycles through the tiles that start with it. Write `data-text-value` on a tile whose name is not plain text, and it is used instead. Space joins a word once it has started, and Escape, an arrow, Home, End or a press ends it.
 - os.js keeps `aria-selected`, `data-selected` and the roving `tabindex` in step.
 - Enter or a double click sends a bubbling `os-activate` event from the tile. Listen for it on the page to open the item.
 - A press on a button or link inside a tile is its own, and leaves the selection alone.

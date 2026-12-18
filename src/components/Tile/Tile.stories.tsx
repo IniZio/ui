@@ -320,7 +320,7 @@ export const Folders: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Narrow the window and Up and Down follow the new columns. Each tile's menu opens from its actions button, a right-click, or Shift+F10 and the ContextMenu key on the focused tile. */
+/** A grid with selection, as a table's rows select: a click selects one tile, Cmd or Ctrl adds or drops one, Shift selects a range. The tiles are one tab stop; Left and Right step in reading order, Up and Down move a row in the columns shown, Home and End go to the ends, and the selection follows. Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a tile, Cmd or Ctrl A selects them all, Escape clears them, and Enter or a double click opens a tile. Typing a name jumps to the next tile whose name starts with it. Narrow the window and Up and Down follow the new columns. Each tile's menu opens from its actions button, a right-click, or Shift+F10 and the ContextMenu key on the focused tile. */
 export const Selection: Story = {
   render: () => <FileTiles />,
   parameters: { controls: { disable: true } },

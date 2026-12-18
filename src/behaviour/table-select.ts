@@ -1,5 +1,6 @@
 import type { Behaviour } from './behaviour';
 import { pressFrame, surfaceFor } from './frame-gesture';
+import { claim, typeOnto, type Typed } from './type-ahead';
 
 const TABLE = '.os-table[data-selectable]';
 const FRAMED = `${TABLE}[data-frame-select]`;
@@ -54,7 +55,22 @@ const framedRows = (table: HTMLTableElement) =>
     return row && !box.disabled ? [row] : [];
   });
 
+/** The word being typed, which a press or a key that is not a letter ends. */
+const typed: Typed = {};
+
 const boxOf = (row: Element) => row.querySelector<HTMLInputElement>('input[data-select-row]');
+
+/** Checks the row alone, makes it the tab stop and focuses it. */
+function checkOnly(table: HTMLTableElement, rows: HTMLTableRowElement[], to: HTMLTableRowElement) {
+  for (const row of rows) {
+    const box = boxOf(row);
+    if (box) box.checked = row === to;
+    if (row.hasAttribute('tabindex')) row.tabIndex = -1;
+  }
+  to.tabIndex = 0;
+  refresh(table);
+  to.focus();
+}
 
 /**
  * In a selectable table, a row's checkbox marks the row selected, and the checkbox in the head selects
@@ -62,6 +78,8 @@ const boxOf = (row: Element) => row.querySelector<HTMLInputElement>('input[data-
  * data-selection-bar is shown while a row is selected, and its data-selection-count holds the count.
  * Marked data-frame-select too, a mouse drag from blank space or a row draws a frame that checks the
  * rows it spans, as Table's selection frame does.
+ * Typing a name on a focused row moves to the next row whose os-table-title-text, or data-text-value, starts with it
+ * and checks that row alone, as Table's does.
  */
 export const tableSelect: Behaviour = {
   click(event) {
@@ -73,6 +91,7 @@ export const tableSelect: Behaviour = {
     refresh(table);
   },
   pointerdown(event) {
+    typed.word = undefined;
     const table = surfaceFor(event.target, FRAMED) as HTMLTableElement | null;
     if (!table) return;
     pressFrame(event, {
@@ -90,5 +109,21 @@ export const tableSelect: Behaviour = {
         refresh(table);
       },
     });
+  },
+  keydown(event) {
+    const row = event.target instanceof HTMLTableRowElement ? event.target : null;
+    const table = row?.closest<HTMLTableElement>(TABLE);
+    if (!row || !table || event.defaultPrevented) return;
+    const rows = framedRows(table);
+    if (!rows.includes(row)) return;
+    claim(typed, table);
+    typeOnto(
+      typed,
+      event,
+      row,
+      () => rows.map((one): [HTMLTableRowElement, HTMLElement] => [one, one]),
+      '.os-table-title-text',
+      (to) => checkOnly(table, rows, to),
+    );
   },
 };

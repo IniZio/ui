@@ -10,6 +10,7 @@ import {
 } from 'react';
 import type { FrameTarget } from '../../behaviour/frame-gesture';
 import { tileKey } from '../../behaviour/tile-select';
+import { typeOnto, type Typed } from '../../behaviour/type-ahead';
 import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
@@ -46,6 +47,8 @@ type TileModel = {
   place: (tile: string, element: HTMLDivElement | null) => void;
   /** The selectable tiles on the page now, in order, with their elements. */
   shown: () => [string, HTMLDivElement][];
+  /** The word being typed. */
+  typed: Typed;
   frameTarget: (surface: HTMLElement) => FrameTarget;
 };
 
@@ -55,6 +58,7 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
   const anchor = useRef<string | undefined>(undefined);
   const elements = useRef(new Map<string, HTMLDivElement>());
   const [focused, setFocused] = useState<string | undefined>(undefined);
+  const typed = useRef<Typed>({});
   if (!selection) return null;
   const { tiles, selected, onSelectedChange } = selection;
   const stop =
@@ -82,7 +86,9 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
         const element = elements.current.get(tile);
         return element ? [[tile, element] as [string, HTMLDivElement]] : [];
       }),
+    typed: typed.current,
     frameTarget(surface) {
+      typed.current.word = undefined;
       const values = new Map<HTMLElement, string>();
       const valueOf = (element: HTMLElement) => values.get(element) ?? '';
       return {
@@ -127,6 +133,8 @@ export type TileProps = Omit<ComponentProps<'div'>, 'children'> &
     bare?: boolean;
     /** The tile's value in a grid with selection. The grid then sets selected, the gridcell role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
     value?: string;
+    /** What the tile is called when a name is typed, for a tile whose name is not plain text. Leave it out to use the text of its name. Plain HTML: data-text-value. */
+    textValue?: string;
   };
 
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
@@ -162,9 +170,11 @@ function SelectableTile({
     if (event.defaultPrevented || (control && event.currentTarget.contains(control))) return;
     selection.onActivate?.(value);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    rest.onKeyDown?.(event);
-    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+  const visit = (to: string) => {
+    focus(to);
+    apply({ type: 'pick', item: to });
+  };
+  const navigate = (event: KeyboardEvent<HTMLDivElement>) => {
     const shown = model.shown();
     const at = shown.findIndex(([tile]) => tile === value);
     const boxes = shown.map(([, element]) => element.getBoundingClientRect());
@@ -179,6 +189,19 @@ function SelectableTile({
     if (to === undefined || to === value) return;
     focus(to);
     if (key.gesture) apply(named(key.gesture));
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    rest.onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const typing = typeOnto(
+      model.typed,
+      event.nativeEvent,
+      event.currentTarget,
+      model.shown,
+      `.${s.name}`,
+      visit,
+    );
+    if (!typing) navigate(event);
   };
   return (
     <Tile
@@ -199,6 +222,10 @@ function SelectableTile({
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       onKeyDown={onKeyDown}
+      onPointerDown={(event) => {
+        rest.onPointerDown?.(event);
+        model.typed.word = undefined;
+      }}
     />
   );
 }
@@ -213,6 +240,7 @@ export function Tile({
   bare = false,
   selected = false,
   value,
+  textValue,
   href,
   target,
   rel,
@@ -236,6 +264,7 @@ export function Tile({
         meta={meta}
         actions={actions}
         bare={bare}
+        textValue={textValue}
         href={href}
         target={target}
         rel={rel}
@@ -250,6 +279,7 @@ export function Tile({
       className={cx(s.root, className)}
       data-selected={selected ? '' : undefined}
       data-bare={bare ? '' : undefined}
+      data-text-value={textValue}
       aria-selected={rest.role ? selected : undefined}
     >
       <div className={s.frame}>{thumbnail ?? glyph}</div>
@@ -292,6 +322,10 @@ export type TileGridProps = ComponentProps<'div'> & {
    * row in the columns the grid shows at its width, Home and End go to the ends, and the selection follows.
    * Shift extends it, Cmd or Ctrl moves focus alone, Space toggles the focused tile, Cmd or Ctrl A selects
    * every tile and Escape clears them. Enter or a double click calls onActivate. Give each Tile its value.
+   * Typing a name jumps to the next tile whose name starts with it and selects that tile alone, as an arrow does. Keys typed within 700 ms
+   * extend the word and search from the current tile, and one letter typed again cycles through the tiles that start with it. A tile's title
+   * is its name text, or its textValue. Space joins a word once it has started, and Escape, an arrow, Home, End or a press ends it. Nothing
+   * moves while Cmd, Ctrl or Alt is held or a control in the tile has focus.
    * Leave it out in a TileGroups, which holds the selection of every grid inside it.
    */
   selection?: TileSelection;

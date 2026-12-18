@@ -1,6 +1,7 @@
 import { nextSelection, type SelectionGesture } from '../selection';
 import type { Behaviour } from './behaviour';
 import { pressFrame, surfaceFor } from './frame-gesture';
+import { claim, typeOnto, type Typed } from './type-ahead';
 
 /** Where a tile sits on screen, as getBoundingClientRect gives it. */
 type Box = { top: number; left: number; width: number };
@@ -90,6 +91,7 @@ const CONTROL =
 const GRID = '.os-tile-grid[data-selectable]';
 const GROUPS = '.os-tile-groups[data-selectable]';
 const TILE = '.os-tile[role="gridcell"]';
+const NAME = '.os-tile-name';
 const FRAMED = `${GROUPS}[data-frame-select], ${GRID}[data-frame-select]`;
 
 /** The element that holds a tile's selection: its groups when it has them, else its grid. */
@@ -97,6 +99,9 @@ const scopeOf = (tile: Element) => tile.closest(GROUPS) ?? tile.closest(GRID);
 
 /** The tile a Shift range starts from, per selection. */
 const anchors = new WeakMap<Element, HTMLElement>();
+
+/** The word being typed, which a press or a key that is not a letter ends. */
+const typed: Typed = {};
 
 function tilesOf(scope: Element) {
   return [...scope.querySelectorAll<HTMLElement>(TILE)].filter(
@@ -141,6 +146,23 @@ function target(event: Event) {
   return tiles.includes(tile) ? { tile, grid, tiles } : null;
 }
 
+/** Types a key on the focused tile and goes to the tile it names, as an arrow does. True when the key was type-ahead's. */
+function typeTile(event: KeyboardEvent, at: NonNullable<ReturnType<typeof target>>) {
+  claim(typed, at.grid);
+  return typeOnto(
+    typed,
+    event,
+    at.tile,
+    () => at.tiles.map((tile, i): [number, HTMLElement] => [i, tile]),
+    NAME,
+    (to) => {
+      const tile = at.tiles[to];
+      if (tile) focusTile(at.tiles, tile);
+      apply(at.grid, at.tiles, { type: 'pick', item: to });
+    },
+  );
+}
+
 const activate = (tile: HTMLElement) =>
   tile.dispatchEvent(new CustomEvent('os-activate', { bubbles: true }));
 
@@ -149,6 +171,7 @@ const activate = (tile: HTMLElement) =>
  * do, and Enter or a double click sends a bubbling os-activate event from the tile. The grids inside
  * an os-tile-groups marked data-selectable are one selection, and the arrows cross between them.
  * A grid or groups marked data-frame-select too draws a selection frame on a mouse drag, as TileGrid's does.
+ * Typing a name moves to the next tile whose os-tile-name text, or data-text-value, starts with it, as TileGrid's does.
  */
 export const tileSelect: Behaviour = {
   click(event) {
@@ -161,6 +184,7 @@ export const tileSelect: Behaviour = {
     focusTile(at.tiles, at.tile);
   },
   pointerdown(event) {
+    typed.word = undefined;
     const scope = surfaceFor(event.target, FRAMED);
     if (!scope) return;
     pressFrame(event, {
@@ -182,6 +206,7 @@ export const tileSelect: Behaviour = {
   keydown(event) {
     const at = target(event);
     if (!at || event.defaultPrevented || event.target !== at.tile) return;
+    if (typeTile(event, at)) return;
     const index = at.tiles.indexOf(at.tile);
     const boxes = at.tiles.map((tile) => tile.getBoundingClientRect());
     const key = tileKey(event, boxes, index);
