@@ -1,4 +1,59 @@
 import type { ComponentGates } from '../../../gates/density.ts';
+import type { ByRole, KeyStep } from '../../../gates/overlay.ts';
+
+const link = (name: string): ByRole => ({ role: 'link', name });
+const button = (name: string): ByRole => ({ role: 'button', name });
+const rowMenu: ByRole = { role: 'menu' };
+const moreExports = button('Actions for Exports');
+const moreProject = button('Actions for payments-api');
+
+/** The tree's rows with a menu and its failed branch, which the AllVariants story and the fixture share. */
+const keyboard: readonly KeyStep[] = [
+  {
+    name: 'Tab from a link with a menu reaches its more button',
+    do: [{ focus: link('Exports') }, { press: 'Tab' }],
+    expect: { focused: moreExports },
+  },
+  {
+    name: 'Tab from a branch link goes to its chevron, then to its more button',
+    do: [{ focus: link('payments-api 4') }, { press: 'Tab' }, { press: 'Tab' }],
+    expect: { focused: moreProject },
+  },
+  {
+    name: 'Enter on the more button opens the row menu',
+    do: [{ focus: moreExports }, { press: 'Enter' }],
+    expect: { shown: { role: 'menu', name: 'Actions for Exports' } },
+  },
+  {
+    name: 'focus moves to the first item',
+    expect: { focused: { role: 'menuitem', name: 'Open' } },
+  },
+  {
+    name: 'Escape closes it and gives focus back to the more button',
+    do: [{ press: 'Escape' }],
+    expect: { focused: moreExports },
+  },
+  {
+    name: 'Shift+F10 on the row opens the same menu',
+    do: [{ focus: link('Exports') }, { press: 'Shift+F10' }],
+    expect: { shown: rowMenu },
+  },
+  {
+    name: 'ArrowDown moves to the first item',
+    do: [{ press: 'ArrowDown' }],
+    expect: { focused: { role: 'menuitem', name: 'Open' } },
+  },
+  {
+    name: 'Escape closes it and gives focus back to the row',
+    do: [{ press: 'Escape' }],
+    expect: { focused: link('Exports') },
+  },
+  {
+    name: 'Tab from the chevron of a failed branch reaches Retry',
+    do: [{ focus: button('Links under identity') }, { press: 'Tab' }],
+    expect: { focused: button('Retry') },
+  },
+];
 
 export default {
   density: [
@@ -206,6 +261,56 @@ export default {
       background: 'control',
     },
     {
+      name: 'Sidebar more button',
+      selector: '.os-sidebar .os-sidebar-more',
+      width: 24,
+      height: 24,
+      border: 0,
+      padding: 0,
+      radius: 'control',
+      coarse: { width: 36, height: 36 },
+    },
+    {
+      name: 'Sidebar loading row is as tall as a link',
+      selector: '.os-sidebar .os-sidebar-note[data-state="loading"]',
+      height: 28,
+      coarse: { height: 40 },
+    },
+    {
+      name: 'Sidebar failed row',
+      selector: '.os-sidebar .os-sidebar-note[data-state="failed"]',
+      height: 28,
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+      coarse: { height: 40, fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Sidebar empty line',
+      selector: '.os-sidebar .os-sidebar-note[data-state="empty"]',
+      height: 28,
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+      coarse: { height: 40, fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Sidebar pending row indent matches a nested link',
+      selector:
+        '.os-sidebar[data-full] .os-sidebar-nest:not([hidden], .os-sidebar-nest *) > li > .os-sidebar-note',
+      padding: { left: 32, right: 6 },
+      coarse: { padding: { left: 40, right: 6 } },
+    },
+    {
+      name: 'Sidebar retry button',
+      selector: '.os-sidebar .os-sidebar-retry',
+      height: 20,
+      border: 0,
+      padding: { left: 6, right: 6 },
+      radius: 'mark',
+      coarse: { height: 22 },
+    },
+    {
       name: 'Sidebar pinned dot',
       selector: '.os-sidebar:not([data-rail]) .os-sidebar-link .os-status-dot',
       width: 7,
@@ -323,5 +428,13 @@ export default {
     },
   ],
   states: ['hover', 'pressed', 'focus'],
+  keyboard,
+  hitAreaExceptions: [
+    {
+      selector: 'li[data-menu]:has(> .os-sidebar-link .os-sidebar-count) > .os-sidebar-more',
+      reason:
+        'On touch a row with a count keeps its count and hides the more button; a long press on the row opens the same menu.',
+    },
+  ],
   slots: ['.os-sidebar-head', '.os-sidebar-foot'],
 } satisfies ComponentGates;

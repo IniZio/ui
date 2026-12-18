@@ -237,12 +237,16 @@ os-sidebar-head
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-sidebar-more
 os-sidebar-nest
+os-sidebar-note
+os-sidebar-note-text
 os-sidebar-person
 os-sidebar-person-actions
 os-sidebar-person-name
 os-sidebar-pinned
 os-sidebar-rail-search
+os-sidebar-retry
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton
