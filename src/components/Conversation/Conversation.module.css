@@ -31,4 +31,50 @@
     font-family: var(--os-font-mono);
     font-size: var(--os-text-small);
   }
+  .activitySummary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: 18px;
+    cursor: pointer;
+    list-style: none;
+  }
+  .activitySummary::-webkit-details-marker {
+    display: none;
+  }
+  .activitySummary > svg {
+    width: 13px;
+    height: 13px;
+  }
+  .activity[open] > .activitySummary > svg:last-child {
+    rotate: 90deg;
+  }
+  .activity[data-status='failed'] > .activitySummary {
+    color: var(--os-text);
+  }
+  .activityLines {
+    margin: 4px 0 0;
+    padding: 0 0 0 19px;
+    list-style: none;
+    color: var(--os-muted);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: 18px;
+  }
+  @media (pointer: coarse) {
+    .activitySummary {
+      position: relative;
+    }
+    .activitySummary::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
 }

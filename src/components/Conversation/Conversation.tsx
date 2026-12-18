@@ -1,5 +1,7 @@
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 import { cx } from '../../cx';
+import type { GlyphName } from '../../icons/glyphs';
+import { Icon } from '../Icon';
 import s from './Conversation.module.css';
 
 export type ConversationProps = Omit<ComponentProps<'div'>, 'role'> & {
@@ -20,4 +22,48 @@ export type ConversationMessageProps = ComponentProps<'div'> & {
 /** One message in a Conversation. Inline code inside it is set in mono. */
 export function ConversationMessage({ from, className, ...rest }: ConversationMessageProps) {
   return <div {...rest} className={cx(s.message, className)} data-from={from} />;
+}
+
+export type ConversationActivityStatus = 'running' | 'failed';
+
+export type ConversationActivityProps = Omit<ComponentProps<'details'>, 'open' | 'label'> & {
+  /** The text of the folded line. */
+  label: ReactNode;
+  /** The leading glyph. A status replaces it. */
+  glyph: GlyphName;
+  /** running swaps the glyph for the running status glyph. failed swaps it for the bad one and sets the label in the body text colour. */
+  status?: ConversationActivityStatus;
+  /** Whether the lines show at first. The reader opens and closes it from then on. */
+  defaultOpen?: boolean;
+  /** The detail lines, as list items. A ConversationStep is a line of a plan. */
+  children?: ReactNode;
+};
+
+const STATUS_GLYPH = { running: 'status-run', failed: 'status-bad' } as const;
+
+/** One folded line of what the agent did, which opens to its detail lines. */
+export function ConversationActivity({
+  label,
+  glyph,
+  status,
+  defaultOpen = false,
+  children,
+  className,
+  ...rest
+}: ConversationActivityProps) {
+  return (
+    <details
+      {...rest}
+      className={cx(s.activity, className)}
+      data-status={status}
+      open={defaultOpen || undefined}
+    >
+      <summary className={s.activitySummary}>
+        <Icon name={status ? STATUS_GLYPH[status] : glyph} />
+        <span>{label}</span>
+        <Icon name="chevron-right" />
+      </summary>
+      <ul className={s.activityLines}>{children}</ul>
+    </details>
+  );
 }
