@@ -40,6 +40,25 @@
     font-weight: var(--os-weight-ui);
     font-variant-numeric: tabular-nums;
   }
+  /* The note gives way before the name does: it takes nearly all of a shortfall and can shrink to nothing. */
+  .note {
+    flex: 0 1000 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-weight: var(--os-weight-ui);
+  }
+  /* A plain head is the band without its fill: the name at body weight and the line of a lined row under it. */
+  .root[data-surface='plain'] {
+    background: transparent;
+    box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-line-row);
+  }
+  .root[data-surface='plain'] .name {
+    font-weight: var(--os-weight-ui);
+  }
   .end {
     display: flex;
     flex: none;
@@ -102,8 +121,36 @@
     text-align: start;
     white-space: normal;
   }
-  :where(thead) + tbody > .row:first-child .root {
+  /* A sticky head: the row sticks, not its cell, since a row under a fine pointer clips what leaves
+     it. It takes the offsets of a Table's sticky column heads, and sits under them in such a Table. */
+  .row[data-sticky] {
+    position: sticky;
+    top: calc(var(--os-h-title-bar) + var(--os-safe-top));
+    z-index: var(--os-z-sticky);
+  }
+  :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *)) .row[data-sticky] {
+    top: var(--os-h-title-bar);
+  }
+  :where([data-sticky-head]) > tbody > .row[data-sticky] {
+    top: calc(var(--os-h-title-bar) + var(--os-safe-top) + var(--os-h-head));
+  }
+  :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+    :where([data-sticky-head])
+    > tbody
+    > .row[data-sticky] {
+    top: calc(var(--os-h-title-bar) + var(--os-h-head));
+  }
+  .row[data-sticky] > .cell {
+    background: var(--os-raised);
+  }
+  :where(thead) + tbody > .row:first-child .root:not([data-surface='plain']) {
     box-shadow: none;
+  }
+  /* A row head with no toggle and no actions has no tap target to make room for, so it keeps the head
+     height of a fine pointer under a finger. */
+  .row > .cell:has(> .root[data-collapsible='false']),
+  .row .root[data-collapsible='false']:not(:has(> .end > .actions)) {
+    height: var(--os-h-head-fine);
   }
   @media (pointer: coarse) {
     .toggle {

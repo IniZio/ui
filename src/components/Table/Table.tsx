@@ -18,10 +18,10 @@ import s from './Table.module.css';
 
 /** One column of a table, in order. Its col element carries what the column does at each width. A product that hides a column's cells itself must hide the matching col too, or the later columns take the wrong widths. */
 export type TableColumn = {
-  /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
-  hide?: 'tablet';
-  /** An exact width in px, set on the column's col element as its width attribute. When any column has one the table lays out fixed: each such column is exactly that wide and a column without one shares the rest. A truncate cell then cuts with an ellipsis. Leave it out of every column to keep the auto layout, where a head cell's width is a hint. */
-  width?: number;
+  /** The widths at which the column gives way, its head and every cell, so a fill column keeps a usable width. tablet is 640 to 1023px wide, below-900 is 640 to 899 and below-1200 is 640 to 1199. A hidden column takes no width, in a fixed layout too. Under 640px the phone list or the product decides. Leave it out for a column that always shows. */
+  hide?: 'tablet' | 'below-900' | 'below-1200';
+  /** A width set on the column's col element as its width attribute. A number is an exact width in px. A percent, such as '30%', is that share of the table. When any column has one the table lays out fixed: each such column takes its width and a column without one shares the rest. Exact widths that add up to more than the pane make the table wider than the pane, and a share does not. A truncate cell then cuts with an ellipsis. Leave it out of every column to keep the auto layout, where a head cell's width is a hint. */
+  width?: number | `${number}%`;
 };
 
 /** The rows a person can select, kept by the product. Each selectable TableRow names its value. */
@@ -35,7 +35,7 @@ export type TableSelection = {
 };
 
 export type TableProps = ComponentProps<'table'> & {
-  /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, for a dense list of runs or issues whose first column is a select column. */
+  /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, and leaves a GroupHeader row's cell as it is, for a dense list of runs or issues whose first column is a select column. */
   density?: 'default' | 'compact';
   /** rounded is the default: rows with rounded ends and no line between them. lined puts a hairline under every row, the last included, with square ends and no clip, so a hover fill runs edge to edge. A phone list gets the same line under each row. */
   rows?: 'rounded' | 'lined';
@@ -121,8 +121,8 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'thumb' | 'actions';
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
-   * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
-   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line. A cell of kind actions is the row menu.
+   * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
+   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu.
    * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing';
@@ -130,7 +130,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
-  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. */
+  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. A title cell is one line in a list row too, where it would otherwise take two; its labels stay where labelsPlacement puts them. */
   truncate?: boolean;
   /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
   sort?: 'ascending' | 'descending' | 'none';
@@ -187,6 +187,8 @@ export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick
     children: ReactNode;
     /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
     labels?: ReactNode;
+    /** The title text at the strong weight, for a list whose title must lead a muted second column. */
+    strong?: boolean;
     /** Where the labels go in a list row below 640px wide. below is the third line. inline keeps them on the title's line: the title ends in an ellipsis, the labels follow it 8px on and never shrink, and the row keeps two lines. Above 640px wide it changes nothing. */
     labelsPlacement?: 'below' | 'inline';
     /** With an href, a press on the link; without one, a press on the title. */
@@ -207,6 +209,7 @@ export function TableTitle({
   children,
   labels,
   labelsPlacement,
+  strong = false,
   covers = 'title',
   className,
   href,
@@ -225,6 +228,7 @@ export function TableTitle({
       {...(link ? span : rest)}
       className={cx(s.title, className)}
       data-labels={labelsPlacement}
+      data-strong={strong ? '' : undefined}
       data-covers={link && covers === 'row' ? covers : undefined}
       onClick={link ? undefined : onClick}
     >

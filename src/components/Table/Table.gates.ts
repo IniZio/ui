@@ -100,6 +100,11 @@ export default {
       coarse: { height: 44 },
     },
     {
+      name: 'Table compact group head cell has no padding, as at the default density',
+      selector: '.os-table[data-density="compact"] .os-group-header-cell',
+      padding: 0,
+    },
+    {
       name: 'Table compact figure at the end keeps 12px after it',
       selector: '.os-table[data-density="compact"]:not([data-phone]) :is(th, td)[data-align="end"]',
       padding: { top: 0, right: 12, bottom: 0, left: 4 },
@@ -151,6 +156,20 @@ export default {
       at: ['tablet'],
     },
     {
+      name: 'Table columns that give way below 900 and below 1200 take no width at 820px wide',
+      selector:
+        ".os-table[aria-label='Records by repository'] tr > :is(:nth-child(3), :nth-child(4))",
+      width: 0,
+      padding: 0,
+      at: ['tablet'],
+    },
+    {
+      name: 'Table share column: 30% of the table, head and cells, on a desktop',
+      selector: ".os-table[aria-label='Columns with a share'] tr > :nth-child(3)",
+      width: 284,
+      at: ['desktop'],
+    },
+    {
       name: 'Table list row on a phone: 10px over and under, 16 before, 8 after',
       selector: ".os-table[data-phone='list'] tbody tr:has(> td)",
       padding: { top: 10, right: 8, bottom: 10, left: 16 },
@@ -171,6 +190,15 @@ export default {
       lineHeight: 18,
       coarse: { height: 20, fontSize: 15, lineHeight: 20 },
       phone: { height: 40 },
+    },
+    {
+      name: 'Table list truncate title: one line in a table and in a list row',
+      selector:
+        ".os-table[data-phone='list'] td[data-part='title'][data-truncate] .os-table-title-text",
+      height: 18,
+      fontSize: 13,
+      lineHeight: 18,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Table list meta: small muted text on the second line of a list row',
@@ -227,6 +255,11 @@ export default {
       coarse: { height: 44 },
     },
     {
+      name: 'Table sticky group head: its cell on the pane paper',
+      selector: '.os-table .os-group-header-row[data-sticky] > .os-group-header-cell',
+      background: 'raised',
+    },
+    {
       name: 'Table lined row keeps its 36px row, a hairline under it',
       selector: ".os-table[data-rows='lined'] tbody tr td:not([data-part='title'])",
       height: 36,
@@ -252,10 +285,43 @@ export default {
       at: ['desktop', 'tablet'],
     },
     {
+      name: 'Table group head without a toggle: the mouse head height under a finger too',
+      selector: '.os-table .os-group-header[data-collapsible="false"]',
+      height: 28,
+      border: 0,
+    },
+    {
+      name: 'Table group head without a toggle: the cell is 28px too',
+      selector: '.os-table .os-group-header-cell:has(> .os-group-header[data-collapsible="false"])',
+      height: 28,
+    },
+    {
+      name: 'Table plain group head: the name at body weight',
+      selector: '.os-table .os-group-header[data-surface="plain"] .os-group-header-name',
+      fontWeight: 400,
+    },
+    {
+      name: 'Table group note: small muted text after the count',
+      selector: '.os-table .os-group-header-note',
+      fontSize: 12,
+      lineHeight: 18,
+      fontWeight: 400,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
+    {
       name: 'Table list trailing cell holds its button: as tall as the 36px button',
       selector: ".os-table[data-phone='list'] tbody td[data-part='trailing']:has(.os-button)",
       height: 36,
       at: ['phone'],
+    },
+    {
+      name: 'Table strong title: the title text at the strong weight, 480',
+      selector: '.os-table .os-table-title[data-strong] .os-table-title-text',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
@@ -382,6 +448,11 @@ export default {
       name: 'Space on a run checkbox while every run is selected keeps the bar',
       do: [{ focus: box('Select run 1504') }, { press: 'Space' }],
       expect: { shown: selection },
+    },
+    {
+      name: 'a sticky group head stays under the 48px title bar while its rows scroll',
+      do: [{ scrollTo: { role: 'cell', name: 'run_5a03e1' } }],
+      expect: { top: { of: { role: 'button', name: 'Collapse Running' }, min: 48, max: 52 } },
     },
   ],
   phoneKeyboard: [

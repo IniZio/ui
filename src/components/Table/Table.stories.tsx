@@ -711,6 +711,75 @@ function StickyRuns() {
   );
 }
 
+const STICKY_GROUPS = [
+  {
+    name: 'Running',
+    glyph: 'circle-dot',
+    runs: [
+      { id: 'run_5a01c2', name: 'Checkout flow regression', started: '1 min ago' },
+      { id: 'run_5a02d7', name: 'Refund webhooks', started: '3 min ago' },
+      { id: 'run_5a03e1', name: 'Ledger contract tests', started: '4 min ago' },
+      { id: 'run_5a04f9', name: 'Payments nightly', started: '6 min ago' },
+    ],
+  },
+  {
+    name: 'Queued',
+    glyph: 'circle-dashed',
+    runs: [
+      { id: 'run_5b01a4', name: 'Visual diff on checkout', started: '8 min ago' },
+      { id: 'run_5b02b8', name: 'Lint and format', started: '9 min ago' },
+      { id: 'run_5b03c3', name: 'Stale preview deploy', started: '11 min ago' },
+    ],
+  },
+] as const;
+
+const STICKY_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }];
+
+/** Group heads that stick under the pane's title bar while their group's rows scroll, on the pane's paper, until the next head takes their place. In a table with stickyHead they sit right under the column heads. */
+function StickyGroups() {
+  return (
+    <Table
+      aria-label="Runs with sticky group heads"
+      density="compact"
+      phone="list"
+      columns={STICKY_COLUMNS}
+    >
+      <thead>
+        <tr>
+          <TableCell header>Run</TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Started</TableCell>
+        </tr>
+      </thead>
+      {STICKY_GROUPS.map((group) => (
+        <tbody key={group.name}>
+          <GroupHeader
+            as="row"
+            colSpan={3}
+            sticky
+            name={group.name}
+            glyph={group.glyph}
+            count={group.runs.length}
+            expanded
+            controls={group.runs.map((run) => run.id).join(' ')}
+          />
+          {group.runs.map((run) => (
+            <TableRow key={run.id} id={run.id}>
+              <TableCell kind="id" part="meta">
+                {run.id}
+              </TableCell>
+              <TableCell part="title">{run.name}</TableCell>
+              <TableCell kind="muted" part="meta">
+                {run.started}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      ))}
+    </Table>
+  );
+}
+
 const LINED_RUNS = [
   { ...STICKY_RUNS[0], name: LONG_TITLE },
   STICKY_RUNS[1],
@@ -868,6 +937,63 @@ function SavedList() {
   );
 }
 
+const AGED_RUNS = [
+  {
+    name: LONG_TITLE,
+    branch: 'exp/velocity-rules-for-every-merchant-region',
+    age: '9m',
+    truncate: false,
+  },
+  {
+    name: 'Backfill missing invoice ids for every merchant region and settlement window',
+    branch: 'backfill-invoice-ids',
+    age: '2h',
+    truncate: true,
+  },
+] as const;
+
+const AGED_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }, {}];
+
+/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. The first title takes two lines; the second truncates, so it is one line that ends in an ellipsis. Branch gives way at tablet width. */
+function AgedRuns() {
+  return (
+    <Table aria-label="Runs by age" density="compact" phone="list" columns={AGED_COLUMNS}>
+      <thead>
+        <tr>
+          <TableCell header kind="mark">
+            <VisuallyHidden>Status</VisuallyHidden>
+          </TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {AGED_RUNS.map((run) => (
+          <TableRow key={run.name}>
+            <TableCell kind="mark" part="lead">
+              <Status tone="ok">
+                <VisuallyHidden>Passed</VisuallyHidden>
+              </Status>
+            </TableCell>
+            <TableCell part="title" truncate={run.truncate}>
+              <TableTitle>{run.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta" truncate>
+              {run.branch}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="trailing">
+              {run.age}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const INLINE_LABELS = [
   { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
   { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago', placement: 'inline' },
@@ -898,6 +1024,163 @@ function InlineLabelFiles() {
             <TableCell kind="muted" part="meta">
               {file.updated}
             </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const RECORD_COLUMNS: readonly TableColumn[] = [
+  {},
+  {},
+  { hide: 'below-1200' },
+  { hide: 'below-900' },
+  {},
+];
+
+const REPOSITORIES = [
+  {
+    name: 'ledger-service',
+    note: '1 needs review · 2 items',
+    rows: [
+      {
+        title: 'Retry settlement batches on timeout',
+        outcome: 'Merged after review',
+        branch: 'retry-settlement',
+        reviewer: 'Dov Almeida',
+        updated: '2h',
+      },
+      {
+        title: 'Backfill missing invoice ids',
+        outcome: 'Needs review',
+        branch: 'backfill-invoice-ids',
+        reviewer: 'Sam Kade',
+        updated: '1d',
+      },
+    ],
+  },
+  {
+    name: 'checkout-web',
+    note: '1 item',
+    rows: [
+      {
+        title: 'Fix tax rounding in the cart summary',
+        outcome: 'Merged',
+        branch: 'cart-tax-rounding',
+        reviewer: 'Ines Varga',
+        updated: '3d',
+      },
+    ],
+  },
+] as const;
+
+/** A record list grouped by repository. Each head has no toggle, a note after its count and no fill, and a hairline under it. The titles are strong, so they lead the muted outcome. The Branch column gives way below 1200px wide and Reviewer below 900. */
+function RecordsByRepository() {
+  return (
+    <Table
+      aria-label="Records by repository"
+      density="compact"
+      phone="list"
+      rows="lined"
+      columns={RECORD_COLUMNS}
+    >
+      <thead>
+        <tr>
+          <TableCell header>Task</TableCell>
+          <TableCell header>Outcome</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Reviewer</TableCell>
+          <TableCell header align="end">
+            Updated
+          </TableCell>
+        </tr>
+      </thead>
+      {REPOSITORIES.map((repository) => (
+        <tbody key={repository.name}>
+          <GroupHeader
+            as="row"
+            colSpan={5}
+            collapsible={false}
+            surface="plain"
+            name={repository.name}
+            glyph="git-branch"
+            count={repository.rows.length}
+            note={repository.note}
+          />
+          {repository.rows.map((row) => (
+            <TableRow key={row.title} interactive>
+              <TableCell part="title">
+                <TableTitle strong>{row.title}</TableTitle>
+              </TableCell>
+              <TableCell part="meta" kind="muted">
+                {row.outcome}
+              </TableCell>
+              <TableCell kind="muted">{row.branch}</TableCell>
+              <TableCell>{row.reviewer}</TableCell>
+              <TableCell part="meta" kind="muted" align="end">
+                {row.updated}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      ))}
+    </Table>
+  );
+}
+
+const SHARE_COLUMNS: readonly TableColumn[] = [
+  { width: 232 },
+  { width: 156 },
+  { width: '30%' },
+  { width: 48 },
+  {},
+];
+
+const SHARE_ROWS = [
+  {
+    task: 'Retry settlement batches on timeout',
+    outcome: 'Merged after review',
+    branch: 'retry-settlement-batches-on-timeout',
+    age: '2h',
+    reviewer: 'Dov Almeida',
+  },
+  {
+    task: 'Backfill missing invoice ids',
+    outcome: 'Needs review',
+    branch: 'backfill-invoice-ids',
+    age: '1d',
+    reviewer: 'Sam Kade',
+  },
+] as const;
+
+/** Columns of mixed widths: 232, 156 and 48px exact, one that is 30% of the table, and one with no width that takes the rest. The shares keep the table inside its pane. */
+function SharedColumns() {
+  return (
+    <Table aria-label="Columns with a share" density="compact" columns={SHARE_COLUMNS}>
+      <thead>
+        <tr>
+          <TableCell header>Task</TableCell>
+          <TableCell header>Outcome</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+          <TableCell header>Reviewer</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {SHARE_ROWS.map((row) => (
+          <TableRow key={row.task}>
+            <TableCell truncate>{row.task}</TableCell>
+            <TableCell truncate>{row.outcome}</TableCell>
+            <TableCell kind="muted" truncate>
+              {row.branch}
+            </TableCell>
+            <TableCell kind="muted" align="end">
+              {row.age}
+            </TableCell>
+            <TableCell truncate>{row.reviewer}</TableCell>
           </TableRow>
         ))}
       </tbody>
@@ -986,7 +1269,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then one whose group heads stick while their rows scroll, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then list rows whose trailing cell holds only an age, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a table with exact widths and a share, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -1064,9 +1347,13 @@ export const AllVariants: Story = {
       <LinkedFiles />
       <RowLinkedFiles />
       <StickyRuns />
+      <StickyGroups />
       <LinedRuns />
       <ExactColumns />
       <SavedList />
+      <AgedRuns />
+      <RecordsByRepository />
+      <SharedColumns />
       <FilesWithPreviews />
     </div>
   ),

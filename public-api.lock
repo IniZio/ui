@@ -91,6 +91,7 @@ os-group-header-count
 os-group-header-end
 os-group-header-label
 os-group-header-name
+os-group-header-note
 os-group-header-row
 os-group-header-toggle
 os-hit
@@ -403,7 +404,9 @@ os-workspace-switcher-name
 --os-h-control-sm
 --os-h-field
 --os-h-head
+--os-h-head-fine
 --os-h-key
+--os-h-list-row
 --os-h-menu-item
 --os-h-meter
 --os-h-nav
