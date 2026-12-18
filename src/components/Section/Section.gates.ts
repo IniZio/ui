@@ -39,6 +39,18 @@ export default {
       phone: { padding: { left: 12, right: 12 } },
     },
     {
+      name: 'Section status slot, the card column: no inset or edge of its own',
+      selector: '.os-section-status',
+      padding: 0,
+      border: 0,
+    },
+    {
+      name: 'Section status banner, the card corner: concentric with the frame',
+      selector: '.os-section-status > .os-banner',
+      border: 0,
+      radius: 'sheet',
+    },
+    {
       name: 'Section title',
       selector: '.os-section[data-tone="default"] .os-section-title',
       color: 'muted',
@@ -49,5 +61,5 @@ export default {
       color: 'bad',
     },
   ],
-  slots: ['.os-section-body', '.os-section-actions'],
+  slots: ['.os-section-body', '.os-section-actions', '.os-section-status'],
 } satisfies ComponentGates;
