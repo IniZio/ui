@@ -67,3 +67,26 @@ export function ConversationActivity({
     </details>
   );
 }
+
+export type ConversationStepState = 'done' | 'now' | 'next';
+
+export type ConversationStepProps = ComponentProps<'li'> & {
+  /** done is checked, now is the step in hand in the body text colour, next is still to come. */
+  state: ConversationStepState;
+};
+
+const STEP_GLYPH = {
+  done: 'circle-check',
+  now: 'circle-dot',
+  next: 'circle-dashed',
+} as const;
+
+/** A line of a plan, placed in a ConversationActivity. */
+export function ConversationStep({ state, className, children, ...rest }: ConversationStepProps) {
+  return (
+    <li {...rest} className={cx(s.step, className)} data-state={state}>
+      <Icon name={STEP_GLYPH[state]} />
+      <span>{children}</span>
+    </li>
+  );
+}

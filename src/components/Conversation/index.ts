@@ -6,4 +6,7 @@ export {
   ConversationActivity,
   type ConversationActivityProps,
   type ConversationActivityStatus,
+  ConversationStep,
+  type ConversationStepProps,
+  type ConversationStepState,
 } from './Conversation';

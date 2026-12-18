@@ -77,4 +77,19 @@
       transform: translate(-50%, -50%);
     }
   }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 22px;
+    font-family: var(--os-font-text);
+  }
+  .step > svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+  .step[data-state='now'] {
+    color: var(--os-text);
+  }
 }
