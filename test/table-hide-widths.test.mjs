@@ -94,6 +94,12 @@ test('a hidden column leaves no width behind in a fixed layout', async () => {
   assert.deepEqual(head.slice(1, 3), [0, 0]);
   assert.equal(head[3], 200);
   assert.equal(head[0] + head[3], pane);
+  const shared = await open(
+    browser,
+    table([[], ['below-900', '30%'], ['below-1200', 150], [null, 200]]),
+    { width: 800 },
+  );
+  assert.deepEqual((await widths(shared)).head.slice(1, 3), [0, 0]);
   const wide = await open(browser, table(sized), { width: 1280 });
   assert.deepEqual((await widths(wide)).head.slice(1, 4), [300, 150, 200]);
 });

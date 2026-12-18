@@ -159,6 +159,12 @@ export default {
       at: ['tablet'],
     },
     {
+      name: 'Table share column: 30% of the table, head and cells, on a desktop',
+      selector: ".os-table[aria-label='Columns with a share'] tr > :nth-child(3)",
+      width: 284,
+      at: ['desktop'],
+    },
+    {
       name: 'Table list row on a phone: 10px over and under, 16 before, 8 after',
       selector: ".os-table[data-phone='list'] tbody tr:has(> td)",
       padding: { top: 10, right: 8, bottom: 10, left: 16 },
