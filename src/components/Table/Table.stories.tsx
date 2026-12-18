@@ -816,9 +816,15 @@ const SAVED_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }, {}, {
 const SAVED = [
   { name: LONG_TITLE, starts: 'Every weekday', last: 'Passed', age: '3d' },
   { name: 'Fraud rules backtest', starts: 'On a pull request', last: '', age: '12h' },
+  {
+    name: 'Nightly regression',
+    starts: 'Daily',
+    last: 'Failed on the browser matrix step after two retries',
+    age: '7d',
+  },
 ] as const;
 
-/** List rows on a phone with a button in the last cell, which centres on the row and makes it grow to fit; a meta cell aligned to the end, which sits at the end of the second line; and an empty meta cell, which leaves no dot behind. */
+/** List rows on a phone with a button in the last cell, which centres on the row and makes it grow to fit; a meta cell aligned to the end, which sits at the end of the second line; an empty meta cell, which leaves no dot behind; and a long truncate meta cell, which ends in an ellipsis before the end cell. */
 function SavedList() {
   return (
     <Table aria-label="Saved tasks" density="compact" phone="list" columns={SAVED_COLUMNS}>
@@ -844,7 +850,7 @@ function SavedList() {
             <TableCell kind="muted" part="meta">
               {task.starts}
             </TableCell>
-            <TableCell kind="muted" part="meta">
+            <TableCell kind="muted" part="meta" truncate>
               {task.last}
             </TableCell>
             <TableCell kind="muted" align="end" part="meta">

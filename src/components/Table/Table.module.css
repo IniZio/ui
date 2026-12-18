@@ -473,7 +473,7 @@
       display: grid;
       grid-template-columns:
         minmax(calc(20px + var(--os-space-2)), max-content) repeat(6, auto)
-        minmax(0, 1fr) auto 36px;
+        minmax(auto, 1fr) auto 36px;
       align-items: center;
       gap: var(--os-space-1) 0;
       box-sizing: border-box;
@@ -491,7 +491,7 @@
       > tr:has(> td):not([hidden]) {
       grid-template-columns:
         minmax(calc(20px + var(--os-space-2)), max-content) repeat(6, auto)
-        minmax(0, 1fr) auto 0;
+        minmax(auto, 1fr) auto 0;
     }
     .root[data-phone='list']:not(:has(> tbody > tr > td[data-part='lead'])):not(
         :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
@@ -500,7 +500,7 @@
       )
       > tbody
       > tr:has(> td):not([hidden]) {
-      grid-template-columns: 0 repeat(6, auto) minmax(0, 1fr) auto 36px;
+      grid-template-columns: 0 repeat(6, auto) minmax(auto, 1fr) auto 36px;
     }
     .root[data-phone='list']:not(:has(> tbody > tr > td[data-part='lead'])):not(
         :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
@@ -509,7 +509,7 @@
       ):not(:has(> tbody > tr > td[data-kind='actions']))
       > tbody
       > tr:has(> td):not([hidden]) {
-      grid-template-columns: 0 repeat(6, auto) minmax(0, 1fr) auto 0;
+      grid-template-columns: 0 repeat(6, auto) minmax(auto, 1fr) auto 0;
     }
     .root[data-phone='list'] > tbody > tr > td {
       display: none;
@@ -569,6 +569,7 @@
     }
     .root[data-phone='list'] .labels {
       grid-area: 3 / 2 / 4 / 10;
+      min-width: 0;
       flex-wrap: wrap;
       height: var(--os-h-badge);
     }
@@ -654,10 +655,12 @@
       grid-column: 7;
     }
     /* An end meta cell sits at the end of the second line, apart from the cells before it, so it has no
-       dot. An empty one is dropped, and the dots count only the cells that show. */
+       dot. An empty one is dropped, and the dots count only the cells that show. It keeps its width: its
+       column's auto minimum holds it, and the cells before it give way. */
     .root[data-phone='list'] > tbody > tr > td[data-part='meta'][data-align='end'] {
       grid-column: 8;
       justify-self: end;
+      min-width: max-content;
     }
     /* Meta cells share what the line has, so the line never runs past the row. In a row with a
        truncate meta cell, that cell gives way and the others stay whole. */
