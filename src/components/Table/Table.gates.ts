@@ -227,6 +227,13 @@ export default {
       coarse: { height: 44 },
     },
     {
+      name: 'Table lined row keeps its 36px row, a hairline under it',
+      selector: ".os-table[data-rows='lined'] tbody tr td:not([data-part='title'])",
+      height: 36,
+      coarse: { height: 44 },
+      at: ['desktop', 'tablet'],
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,

@@ -35,6 +35,8 @@ export type TableSelection = {
 export type TableProps = ComponentProps<'table'> & {
   /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, for a dense list of runs or issues whose first column is a select column. */
   density?: 'default' | 'compact';
+  /** rounded is the default: rows with rounded ends and no line between them. lined puts a hairline under every row, the last included, with square ends and no clip, so a hover fill runs edge to edge. A phone list gets the same line under each row. */
+  rows?: 'rounded' | 'lined';
   /** The column heads stay under the title bar while the rows scroll, on the pane surface, with their hairline, below menus. */
   stickyHead?: boolean;
   /** One entry per column, rendered as a colgroup. A column that gives way at tablet width says so here, once. */
@@ -134,7 +136,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
-/** A data table with a hairline under the column heads and rows on a 36px pitch, a hairline between them only in a phone list. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
+/** A data table with a hairline under the column heads and rows on a 36px pitch, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
   density = 'default',
   columns,
@@ -142,6 +144,7 @@ export function Table({
   selecting = false,
   selection,
   stickyHead = false,
+  rows = 'rounded',
   className,
   children,
   ...rest
@@ -155,6 +158,7 @@ export function Table({
       data-phone={phone}
       data-selecting={selecting ? '' : undefined}
       data-sticky-head={stickyHead ? '' : undefined}
+      data-rows={rows === 'lined' ? rows : undefined}
     >
       {columns && (
         <colgroup>
