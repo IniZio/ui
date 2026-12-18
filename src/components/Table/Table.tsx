@@ -16,7 +16,7 @@ import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
 
-/** One column of a table, in order. Its col element carries what the column does at each width. */
+/** One column of a table, in order. Its col element carries what the column does at each width. A product that hides a column's cells itself must hide the matching col too, or the later columns take the wrong widths. */
 export type TableColumn = {
   /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
   hide?: 'tablet';
