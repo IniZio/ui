@@ -237,7 +237,9 @@
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background-color: var(--os-selected-pressed);
   }
-  .root[data-density='compact'] :is(th, td):not([data-kind='select'], [data-kind='actions']) {
+  /* A row group head spans the row and pads its own band, so the density leaves its cell alone. */
+  .root[data-density='compact']
+    :is(th, td):not([data-kind='select'], [data-kind='actions'], [scope='rowgroup']) {
     padding: 0 4px;
   }
   .root[data-density='compact'] :is(th, td)[data-align='end'] {

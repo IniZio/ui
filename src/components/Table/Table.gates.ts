@@ -100,6 +100,11 @@ export default {
       coarse: { height: 44 },
     },
     {
+      name: 'Table compact group head cell has no padding, as at the default density',
+      selector: '.os-table[data-density="compact"] .os-group-header-cell',
+      padding: 0,
+    },
+    {
       name: 'Table compact figure at the end keeps 12px after it',
       selector: '.os-table[data-density="compact"]:not([data-phone]) :is(th, td)[data-align="end"]',
       padding: { top: 0, right: 12, bottom: 0, left: 4 },
