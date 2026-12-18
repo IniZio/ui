@@ -192,6 +192,15 @@ export default {
       phone: { height: 40 },
     },
     {
+      name: 'Table list truncate title: one line in a table and in a list row',
+      selector:
+        ".os-table[data-phone='list'] td[data-part='title'][data-truncate] .os-table-title-text",
+      height: 18,
+      fontSize: 13,
+      lineHeight: 18,
+      coarse: { height: 20, fontSize: 15, lineHeight: 20 },
+    },
+    {
       name: 'Table list meta: small muted text on the second line of a list row',
       selector: ".os-table[data-phone='list'] tbody td[data-part='meta']",
       fontSize: 13,

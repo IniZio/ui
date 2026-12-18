@@ -869,11 +869,21 @@ function SavedList() {
 }
 
 const AGED_RUNS = [
-  { name: LONG_TITLE, branch: 'exp/velocity-rules-for-every-merchant-region', age: '9m' },
-  { name: 'Backfill missing invoice ids', branch: 'backfill-invoice-ids', age: '2h' },
+  {
+    name: LONG_TITLE,
+    branch: 'exp/velocity-rules-for-every-merchant-region',
+    age: '9m',
+    truncate: false,
+  },
+  {
+    name: 'Backfill missing invoice ids for every merchant region and settlement window',
+    branch: 'backfill-invoice-ids',
+    age: '2h',
+    truncate: true,
+  },
 ] as const;
 
-/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. */
+/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. The first title takes two lines; the second truncates, so it is one line that ends in an ellipsis. */
 function AgedRuns() {
   return (
     <Table aria-label="Runs by age" density="compact" phone="list">
@@ -897,7 +907,7 @@ function AgedRuns() {
                 <VisuallyHidden>Passed</VisuallyHidden>
               </Status>
             </TableCell>
-            <TableCell part="title">
+            <TableCell part="title" truncate={run.truncate}>
               <TableTitle>{run.name}</TableTitle>
             </TableCell>
             <TableCell kind="muted" part="meta" truncate>

@@ -121,7 +121,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'thumb' | 'actions';
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
-   * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
+   * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
    * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu.
    * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
@@ -130,7 +130,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
-  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. */
+  /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. A title cell is one line in a list row too, where it would otherwise take two; its labels stay where labelsPlacement puts them. */
   truncate?: boolean;
   /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
   sort?: 'ascending' | 'descending' | 'none';

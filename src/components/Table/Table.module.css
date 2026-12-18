@@ -826,6 +826,17 @@
       -webkit-box-orient: vertical;
       -webkit-line-clamp: 2;
     }
+    /* A truncate title is one line that ends in an ellipsis. Its labels stay where they were. */
+    .root[data-phone='list']
+      > tbody
+      > tr
+      > td[data-part='title'][data-truncate]:not(:has(> .title)),
+    .root[data-phone='list'] > tbody > tr > td[data-part='title'][data-truncate] .titleText {
+      display: block;
+      max-width: none;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
     /* A cell clips what does not fit, but a link or button in it keeps its 44px tap area: the clip
        edge sits far enough past the 20px line, and the mask hides the clamped lines that the wider
        clip would show. A mask with no clip leaves taps alone. Chrome reads a calc() here as 0. The mask
