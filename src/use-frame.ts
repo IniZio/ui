@@ -2,10 +2,7 @@ import { useCallback, useLayoutEffect, useRef, type Ref } from 'react';
 import { attachRef } from './attach-ref';
 import { pressFrame, pressedOn, type FrameTarget } from './behaviour/frame-gesture';
 
-/**
- * Lets a press on a part's root, or on the blank space of the scroll area that holds it, draw a
- * selection frame. Returns the ref for the root, which also hands the element to the caller's ref.
- */
+/** Lets a press on a part's root or the blank space around it draw a selection frame, and returns the root's ref. */
 export function useFrame<T extends HTMLElement>(
   on: boolean,
   target: (surface: HTMLElement) => FrameTarget,

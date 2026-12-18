@@ -383,7 +383,7 @@ export type TileGroupsProps = ComponentProps<'div'> & {
  */
 export function TileGroups({ selection, className, ...rest }: TileGroupsProps) {
   const model = useTileModel(selection);
-  const frame = selection.frame === true;
+  const frame = model !== null && selection.frame === true;
   const ref = useFrame(frame, (surface) => (model as TileModel).frameTarget(surface), rest.ref);
   return (
     <TileContext value={model}>
