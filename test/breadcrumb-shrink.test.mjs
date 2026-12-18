@@ -7,6 +7,7 @@ import { launch, open } from './support/styled-page.mjs';
 
 const TITLE =
   'Rework the nightly export so that it streams in small checkpointed batches, retries each failed batch twice and parks the rest on a dead letter queue for the job owner to review';
+const LONG = `${TITLE} ${TITLE}`.slice(0, 200);
 const ITEMS = [
   { label: 'Tasks', href: '#tasks' },
   { label: 'shop-web', href: '#shop-web' },
@@ -55,6 +56,7 @@ const measure = (page) =>
     return {
       text: texts.map((t) => t.getBoundingClientRect().width),
       cut: texts.map((t) => t.scrollWidth > t.clientWidth + 0.5),
+      fits: texts.map((t) => t.scrollWidth <= t.clientWidth),
       ellipsis: texts.map((t) => globalThis.getComputedStyle(t).textOverflow),
       item: items.map((li) => li.getBoundingClientRect().width),
       separator: items.slice(1).map((li) => globalThis.getComputedStyle(li, '::before').width),
@@ -85,8 +87,8 @@ for (const form of Object.keys(FORMS)) {
     const natural = await at(form, 'x', wide);
     for (const width of [roomy, roomy - 150]) {
       const got = await at(form, TITLE, width);
-      close(got.text[0], natural.text[0], `Tasks at ${width}`);
-      close(got.text[1], natural.text[1], `shop-web at ${width}`);
+      assert.equal(got.text[0], natural.text[0], `Tasks at ${width}`);
+      assert.equal(got.text[1], natural.text[1], `shop-web at ${width}`);
       assert.deepEqual(got.cut, [false, false, true]);
       assert.equal(got.ellipsis[2], 'ellipsis');
       assert.equal(got.overflows, false);
@@ -106,6 +108,21 @@ for (const form of Object.keys(FORMS)) {
     assert.equal(got.listHeight, natural.listHeight);
     assert.deepEqual(got.separator, natural.separator);
   });
+
+  if (form.includes('top bar')) {
+    test(`${form}: earlier items lose no sub-pixel while the current page is above its floor`, async () => {
+      const natural = await at(form, 'x', 3000);
+      const lossy = [];
+      for (let width = 500; width <= 1400; width += 37) {
+        const got = await at(form, LONG, width);
+        assert.ok(got.item[2] > got.eightChars, `the current page is above its floor at ${width}`);
+        const lost = [0, 1].some((i) => got.text[i] !== natural.text[i] || !got.fits[i]);
+        if (lost)
+          lossy.push(`${width}: ${got.text.slice(0, 2)} against ${natural.text.slice(0, 2)}`);
+      }
+      assert.deepEqual(lossy, []);
+    });
+  }
 
   test(`${form}: a short trail with room is unchanged`, async () => {
     const natural = await at(form, 'Overview', wide);
