@@ -1,1 +1,6 @@
-export { Conversation, type ConversationProps } from './Conversation';
+export {
+  Conversation,
+  type ConversationProps,
+  ConversationMessage,
+  type ConversationMessageProps,
+} from './Conversation';

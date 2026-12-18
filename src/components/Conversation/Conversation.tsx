@@ -11,3 +11,13 @@ export type ConversationProps = Omit<ComponentProps<'div'>, 'role'> & {
 export function Conversation({ className, ...rest }: ConversationProps) {
   return <div {...rest} role="log" className={cx(s.root, className)} />;
 }
+
+export type ConversationMessageProps = ComponentProps<'div'> & {
+  /** person is a box at the end side with the accent tint. agent is unboxed text. */
+  from: 'person' | 'agent';
+};
+
+/** One message in a Conversation. Inline code inside it is set in mono. */
+export function ConversationMessage({ from, className, ...rest }: ConversationMessageProps) {
+  return <div {...rest} className={cx(s.message, className)} data-from={from} />;
+}
