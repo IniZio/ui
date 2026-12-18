@@ -59,6 +59,7 @@ jobs:
         with:
           name: gates-out-${{ matrix.shard }}
           path: gates/.out
+          include-hidden-files: true
           if-no-files-found: ignore
 
   storybook:
