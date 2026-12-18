@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { sidebarKeys } from './sidebar-keys';
 
 const TOGGLE = '.os-sidebar-toggle, .os-sidebar-disclosure';
 const NAMED = '.os-sidebar-link, .os-sidebar-label, .os-sidebar-toggle';
@@ -26,6 +27,7 @@ function titleWhenCut(row: HTMLElement, text: HTMLElement) {
 /**
  * A press on a sidebar group's heading, or on a branch's chevron, flips aria-expanded and hides or
  * shows the list it controls. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
+ * The keys of a focused row are those of sidebarKeys.
  */
 export const sidebar: Behaviour = {
   click(event) {
@@ -36,6 +38,10 @@ export const sidebar: Behaviour = {
     toggle.setAttribute('aria-expanded', String(expanded));
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
     if (list) list.hidden = !expanded;
+  },
+  keydown(event) {
+    const nav = event.target instanceof Element ? event.target.closest('.os-sidebar') : null;
+    if (nav) sidebarKeys(event, nav);
   },
   mouseover(event) {
     const row = event.target instanceof Element ? event.target.closest<HTMLElement>(NAMED) : null;

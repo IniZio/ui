@@ -21,10 +21,18 @@ function parentOf(rows: readonly TreeRow[], at: number): number {
   return at;
 }
 
-/** The next row after at, round the end, whose text starts with the letter. */
-function typeAhead(rows: readonly TreeRow[], at: number, letter: string): number {
-  const want = letter.toLocaleLowerCase();
-  for (let step = 1; step <= rows.length; step++) {
+/**
+ * The next row after at, round the end, whose text starts with what was typed. From 0 the search
+ * begins at the row at itself, so a word that grows keeps the row it already matches.
+ */
+export function typeAhead(
+  rows: readonly TreeRow[],
+  at: number,
+  typed: string,
+  from: 0 | 1 = 1,
+): number {
+  const want = typed.toLocaleLowerCase();
+  for (let step = from; step < rows.length + from; step++) {
     const i = (at + step) % rows.length;
     if (rows[i]?.text.trim().toLocaleLowerCase().startsWith(want)) return i;
   }

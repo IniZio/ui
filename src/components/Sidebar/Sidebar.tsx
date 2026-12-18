@@ -6,6 +6,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { sidebarKeys } from '../../behaviour/sidebar-keys';
 import { cx } from '../../cx';
 import { TABLET, useMedia } from '../../narrow';
 import { useShellNav } from '../AppShell/AppShell';
@@ -440,7 +441,7 @@ function Head({
   );
 }
 
-/** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. */
+/** A vertical navigation list on the canvas, with a current link, counts, status dots, folding groups and a rail form. With focus on a row, Down, Up, Home and End move over the rows that show, Right and Left open, close and climb branches, and typing a name moves to the next row that starts with it. Every link stays a Tab stop. */
 export function Sidebar({
   groups,
   label = 'Sections',
@@ -451,6 +452,7 @@ export function Sidebar({
   railSearch,
   railSize = 'md',
   className,
+  onKeyDown,
   ...rest
 }: SidebarProps) {
   const tablet = useMedia(TABLET);
@@ -477,6 +479,10 @@ export function Sidebar({
       data-full={rail === false ? '' : undefined}
       data-rail-count={railCount === 'number' ? 'number' : undefined}
       data-rail-size={railSize === 'lg' ? 'lg' : undefined}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        sidebarKeys(event.nativeEvent, event.currentTarget);
+      }}
     >
       <Head head={head} railSearch={railSearch} shown={shown} />
       {top.length > 0 ? <div className={s.pinned}>{top.map(section)}</div> : null}
