@@ -138,7 +138,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
-/** A data table with a hairline under the column heads and rows on a 36px pitch, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
+/** A data table with a hairline under the column heads and rows at the row height token, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
   density = 'default',
   columns,
@@ -250,7 +250,6 @@ export function TableTitle({
   );
 }
 
-/** Hands element to the caller's ref, and returns what lets it go again. */
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';
