@@ -197,6 +197,7 @@ os-section-actions
 os-section-body
 os-section-description
 os-section-head
+os-section-status
 os-section-text
 os-section-title
 os-select
@@ -237,12 +238,16 @@ os-sidebar-head
 os-sidebar-label
 os-sidebar-link
 os-sidebar-list
+os-sidebar-more
 os-sidebar-nest
+os-sidebar-note
+os-sidebar-note-text
 os-sidebar-person
 os-sidebar-person-actions
 os-sidebar-person-name
 os-sidebar-pinned
 os-sidebar-rail-search
+os-sidebar-retry
 os-sidebar-text
 os-sidebar-toggle
 os-skeleton
@@ -307,6 +312,7 @@ os-tile-groups
 os-tile-label
 os-tile-meta
 os-tile-name
+os-tile-name-link
 os-tile-row
 os-tile-text
 os-timeline

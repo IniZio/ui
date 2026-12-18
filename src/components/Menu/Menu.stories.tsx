@@ -132,3 +132,48 @@ export const AllVariants: Story = {
   ),
   parameters: { controls: { disable: true } },
 };
+
+/** One item has a glyph, so every item keeps the glyph column and the labels start on one line. A heading keeps its edge. */
+export const MixedGlyphs: Story = {
+  args: {
+    open: true,
+    children: (
+      <>
+        <MenuItem icon="eye-off">Hide from list</MenuItem>
+        <MenuCheckboxItem defaultChecked>Withhold from viewers</MenuCheckboxItem>
+        <MenuRadioGroup label="Sort by" defaultValue="updated">
+          <MenuRadioItem value="updated">Updated</MenuRadioItem>
+          <MenuRadioItem value="priority">Priority</MenuRadioItem>
+        </MenuRadioGroup>
+        <MenuSubmenu label="Move to">
+          <MenuItem>Archive</MenuItem>
+          <MenuItem>Trash</MenuItem>
+        </MenuSubmenu>
+        <MenuItem icon="box">Archive</MenuItem>
+      </>
+    ),
+  },
+  parameters: { controls: { disable: true } },
+};
+
+/** No item has a glyph, so no column is reserved and labels sit at the item padding. */
+export const NoGlyphs: Story = {
+  args: {
+    open: true,
+    children: (
+      <>
+        <MenuItem>Rerun</MenuItem>
+        <MenuCheckboxItem defaultChecked>Withhold from viewers</MenuCheckboxItem>
+        <MenuRadioGroup label="Sort by" defaultValue="updated">
+          <MenuRadioItem value="updated">Updated</MenuRadioItem>
+          <MenuRadioItem value="priority">Priority</MenuRadioItem>
+        </MenuRadioGroup>
+        <MenuSubmenu label="Move to">
+          <MenuItem>Archive</MenuItem>
+          <MenuItem>Trash</MenuItem>
+        </MenuSubmenu>
+      </>
+    ),
+  },
+  parameters: { controls: { disable: true } },
+};

@@ -12,6 +12,7 @@ import { tileKey } from '../../behaviour/tile-select';
 import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
+import type { TableTitleLink } from '../Table/Table';
 import s from './Tile.module.css';
 
 /** The tiles a person can select, kept by the product, as a table's selection is. Each selectable Tile names its value. A TileGroups holds one for the TileGrids inside it. */
@@ -73,24 +74,25 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
   };
 }
 
-export type TileProps = Omit<ComponentProps<'div'>, 'children'> & {
-  /** The picture of the item, such as an img or a scaled iframe. It sits in a 16 by 10 frame with the framed shadow, and a lone glyph sits in its middle at 32px. Leave it out for an item with no picture, such as a folder: the frame then holds the glyph. */
-  thumbnail?: ReactNode;
-  /** The item's kind, such as a code or folder glyph. It sits before the name on the name's line, or in the frame when there is no thumbnail. */
-  glyph?: ReactNode;
-  /** The item's name, on one line, cut short where it does not fit. */
-  name: ReactNode;
-  /** Muted text under the name, such as a version and a time, on one line. */
-  meta?: ReactNode;
-  /** Controls at the end of the name line, such as the item's menu button. In a grid with selection they are for the pointer and leave the tab order: the tiles are one tab stop, so put the tile in a ContextMenu with the same items, which opens on Shift+F10, the ContextMenu key and a right-click. */
-  actions?: ReactNode;
-  /** Draws the selected fill. Give the tile a role that takes aria-selected, such as gridcell, and it also sets aria-selected. */
-  selected?: boolean;
-  /** Draws the frame with no card, for an item that is a container with no picture, such as a folder. The 16 by 10 box keeps its size so rows line up, but it has no fill and no framed shadow, and the glyph in it is 56% of its height, up to 64px. */
-  bare?: boolean;
-  /** The tile's value in a grid with selection. The grid then sets selected, the gridcell role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
-  value?: string;
-};
+export type TileProps = Omit<ComponentProps<'div'>, 'children'> &
+  TableTitleLink & {
+    /** The picture of the item, such as an img or a scaled iframe. It sits in a 16 by 10 frame with the framed shadow, and a lone glyph sits in its middle at 32px. Leave it out for an item with no picture, such as a folder: the frame then holds the glyph. */
+    thumbnail?: ReactNode;
+    /** The item's kind, such as a code or folder glyph. It sits before the name on the name's line, or in the frame when there is no thumbnail. */
+    glyph?: ReactNode;
+    /** The item's name, on one line, cut short where it does not fit. With an href it is a link that keeps the name's look and ellipsis, underlined on hover, and covers the whole name line, and on a touch screen the meta line too. In a grid with selection a press on it follows the link and leaves the selection alone, and it stays in the tab order, as a TableTitle's link does. The rest of the tile selects. */
+    name: ReactNode;
+    /** Muted text under the name, such as a version and a time, on one line. */
+    meta?: ReactNode;
+    /** Controls at the end of the name line, such as the item's menu button. In a grid with selection they are for the pointer and leave the tab order: the tiles are one tab stop, so put the tile in a ContextMenu with the same items, which opens on Shift+F10, the ContextMenu key and a right-click. */
+    actions?: ReactNode;
+    /** Draws the selected fill. Give the tile a role that takes aria-selected, such as gridcell, and it also sets aria-selected. */
+    selected?: boolean;
+    /** Draws the frame with no card, for an item that is a container with no picture, such as a folder. The 16 by 10 box keeps its size so rows line up, but it has no fill and no framed shadow, and the glyph in it is 56% of its height, up to 64px. */
+    bare?: boolean;
+    /** The tile's value in a grid with selection. The grid then sets selected, the gridcell role and the tile's tab stop. A tile whose value is not in the selection's tiles is not selectable. */
+    value?: string;
+  };
 
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
@@ -176,6 +178,12 @@ export function Tile({
   bare = false,
   selected = false,
   value,
+  href,
+  target,
+  rel,
+  download,
+  hrefLang,
+  referrerPolicy,
   className,
   ...rest
 }: TileProps) {
@@ -193,6 +201,12 @@ export function Tile({
         meta={meta}
         actions={actions}
         bare={bare}
+        href={href}
+        target={target}
+        rel={rel}
+        download={download}
+        hrefLang={hrefLang}
+        referrerPolicy={referrerPolicy}
       />
     );
   return (
@@ -207,7 +221,23 @@ export function Tile({
       <div className={s.label}>
         {thumbnail !== undefined && glyph !== undefined && <span className={s.glyph}>{glyph}</span>}
         <span className={s.text}>
-          <span className={s.name}>{name}</span>
+          <span className={s.name}>
+            {href === undefined ? (
+              name
+            ) : (
+              <a
+                className={s.nameLink}
+                href={href}
+                target={target}
+                rel={rel}
+                download={download}
+                hrefLang={hrefLang}
+                referrerPolicy={referrerPolicy}
+              >
+                {name}
+              </a>
+            )}
+          </span>
           {meta !== undefined && <span className={s.meta}>{meta}</span>}
         </span>
         {actions !== undefined && <span className={s.actions}>{actions}</span>}

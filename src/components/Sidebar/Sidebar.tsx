@@ -1,11 +1,22 @@
-import { useId, useState, type ComponentProps, type MouseEvent, type ReactNode } from 'react';
+import {
+  useId,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 import { cx } from '../../cx';
 import { TABLET, useMedia } from '../../narrow';
 import { useShellNav } from '../AppShell/AppShell';
 import { Avatar } from '../Avatar';
 import { Icon, type GlyphName } from '../Icon';
+import { IconButton } from '../IconButton';
+import { ContextMenu, Menu } from '../Menu';
+import { Skeleton } from '../Skeleton';
 import { StatusDot, type StatusDotTone } from '../StatusDot';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { VisuallyHidden } from '../VisuallyHidden';
 import s from './Sidebar.module.css';
 
 type DataAttributes = { [attribute: `data-${string}`]: string | undefined };
@@ -33,14 +44,39 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick
   count?: number | string;
   /** The count is unread items. It is drawn as a filled accent badge, and in the rail as a dot, or as a numbered badge when the Sidebar sets railCount to "number". */
   unread?: boolean;
+  /** MenuItem, MenuSeparator and MenuSubmenu elements for this link. The row shows a "more" icon button at its end on hover and on keyboard focus within the row, in place of the count, and a right-click, a long press, Shift+F10 or the ContextMenu key on the row opens the same items. The rail has no more button; its context menu still works. */
+  menu?: ReactNode;
+  /** The accessible name of the more button. Defaults to "Actions for" and the label. */
+  menuLabel?: string;
 } & DataAttributes;
+
+/** How the links of a branch stand while they are not all here, such as folders fetched when it is first opened. A branch is loading or has failed, never both, and a failure comes with the way to retry it. */
+export type SidebarPending =
+  | {
+      state: 'loading';
+      /** What assistive technology hears while the links load. Defaults to "Loading". */
+      label?: string;
+    }
+  | {
+      state: 'failed';
+      /** What went wrong, in a few words that fit one or two lines of the row, such as "Couldn't load folders". */
+      message: string;
+      /** The name of the retry button. Defaults to "Retry". */
+      retryLabel?: string;
+      /** Called when the retry button is pressed. */
+      onRetry: () => void;
+    };
 
 /** A link. With links of its own, such as a project's folders, it is a branch: a chevron button at the start of its row, where a group heading's chevron is, shows and hides them without following the link, and each level indents so a child's glyph sits under its parent's label. The rail shows the top level only. */
 export type SidebarLink =
   | (LinkBase & { links?: undefined })
   | (LinkBase & {
-      /** Links under this one, in order. They may hold links of their own. */
+      /** Links under this one, in order. They may hold links of their own. An empty list keeps the chevron. */
       links: SidebarLink[];
+      /** How links that are still to come stand. Loading shows one placeholder row under the open branch and marks the list busy. Failed shows the message and a retry button. Links already given stay above it. */
+      pending?: SidebarPending;
+      /** A muted line under the open branch when it has no links and is not pending, such as "No folders". Without it an open branch with no links shows nothing. */
+      empty?: string;
       /** The accessible name of the chevron. Defaults to "Links under" and the label. Its state is aria-expanded, so the name says no state. */
       toggleLabel?: string;
       /** Whether the links are shown, when the caller holds the state. Pair it with onExpandedChange. */
@@ -129,54 +165,144 @@ const nameInFull = (event: MouseEvent<HTMLElement>) => {
 /** `rail`: the rail shows now, so the link carries its label as a tooltip. */
 function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
   if (link.links) return <BranchRow link={link} rail={rail} />;
-  return <li>{linkAnchor(link, rail)}</li>;
+  const { menu, menuLabel, ...anchor } = link;
+  return (
+    <li data-menu={menu && !rail ? '' : undefined}>
+      {linkAnchor(anchor, rail, menu)}
+      {menu && <MoreButton label={link.label} menuLabel={menuLabel} rail={rail} menu={menu} />}
+    </li>
+  );
 }
 
-function linkAnchor(link: LinkBase, rail: boolean) {
-  const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
-  const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
-  const row = {
-    className: cx(s.link, linkClass),
-    'aria-current': current ? ('page' as const) : undefined,
-    onMouseEnter: (event: MouseEvent<HTMLElement>) => {
-      rest.onMouseEnter?.(event as MouseEvent<HTMLAnchorElement>);
-      nameInFull(event);
-    },
-    children: (
-      <>
-        {lead}
-        <span className={s.text}>{text}</span>
-        {count !== undefined && (
-          <span
-            className={s.count}
-            data-unread={unread ? '' : undefined}
-            data-over={Number(count) > 99 ? '' : undefined}
-          >
-            {count}
-          </span>
-        )}
-      </>
-    ),
-  };
-  const anchor =
-    rest.href === undefined && rest.onClick ? (
-      <button {...(rest as ComponentProps<'button'>)} {...row} type="button" />
-    ) : (
-      <a {...rest} {...row} />
-    );
+type RowProps = Omit<ComponentProps<'a'>, 'ref'> & {
+  /** The row is a button, as a link with no href and an onClick is. */
+  button: boolean;
+  text: string;
+  rail: boolean;
+};
+
+/** The link or button of a row, a component of its own so a ContextMenu can hand its handlers to it and the rail's Tooltip can wrap the very element they land on. */
+function RowControl({ button, text, rail, ...rest }: RowProps) {
+  const control = button ? (
+    <button {...(rest as ComponentProps<'button'>)} type="button" />
+  ) : (
+    <a {...rest} />
+  );
   return rail ? (
     <Tooltip label={text} side="end">
-      {anchor}
+      {control}
     </Tooltip>
   ) : (
-    anchor
+    control
+  );
+}
+
+function linkAnchor(
+  link: Omit<LinkBase, 'menu' | 'menuLabel'>,
+  rail: boolean,
+  menu?: ReactNode,
+): ReactElement {
+  const { label: text, current, icon, dot, count, unread, className: linkClass, ...rest } = link;
+  const lead = dot ? <StatusDot tone={dot.tone} label={dot.label} /> : icon && <Icon name={icon} />;
+  const row = (
+    <RowControl
+      {...rest}
+      button={rest.href === undefined && Boolean(rest.onClick)}
+      text={text}
+      rail={rail}
+      className={cx(s.link, linkClass)}
+      aria-current={current ? 'page' : undefined}
+      onMouseEnter={(event) => {
+        rest.onMouseEnter?.(event as MouseEvent<HTMLAnchorElement>);
+        nameInFull(event);
+      }}
+    >
+      {lead}
+      <span className={s.text}>{text}</span>
+      {count !== undefined && (
+        <span
+          className={s.count}
+          data-unread={unread ? '' : undefined}
+          data-over={Number(count) > 99 ? '' : undefined}
+        >
+          {count}
+        </span>
+      )}
+    </RowControl>
+  );
+  return menu ? <ContextMenu target={row}>{menu}</ContextMenu> : row;
+}
+
+/** The button at the end of a row that opens its menu. The rail has none, and the row's context menu serves there. */
+function MoreButton({
+  label,
+  menuLabel,
+  rail,
+  menu,
+}: {
+  label: string;
+  menuLabel?: string;
+  rail: boolean;
+  menu: ReactNode;
+}) {
+  if (rail) return null;
+  return (
+    <Menu
+      trigger={
+        <IconButton
+          className={s.more}
+          icon="dots"
+          size="sm"
+          label={menuLabel ?? `Actions for ${label}`}
+        />
+      }
+    >
+      {menu}
+    </Menu>
   );
 }
 
 type Branch = Extract<SidebarLink, { links: SidebarLink[] }>;
 
+/** The row under an open branch that says its links are on the way or did not come. */
+function PendingRow({ pending }: { pending: SidebarPending }) {
+  if (pending.state === 'loading') {
+    return (
+      <li>
+        <div className={s.note} data-state="loading">
+          <VisuallyHidden role="status">{pending.label ?? 'Loading'}</VisuallyHidden>
+          <Skeleton variant="text" length="long" />
+        </div>
+      </li>
+    );
+  }
+  return (
+    <li>
+      <div className={s.note} data-state="failed">
+        <span className={s.noteText} role="status">
+          {pending.message}
+        </span>
+        <button type="button" className={s.retry} onClick={pending.onRetry}>
+          {pending.retryLabel ?? 'Retry'}
+        </button>
+      </div>
+    </li>
+  );
+}
+
 function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
-  const { links, toggleLabel, expanded: held, defaultExpanded, onExpandedChange, ...anchor } = link;
+  const {
+    links,
+    pending,
+    empty,
+    toggleLabel,
+    expanded: held,
+    defaultExpanded,
+    onExpandedChange,
+    menu,
+    menuLabel,
+    ...anchor
+  } = link;
   const id = useId();
   const [open, setOpen] = useState(() => defaultExpanded ?? links.some(holdsCurrent));
   const expanded = held ?? open;
@@ -185,8 +311,8 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
     onExpandedChange?.(!expanded);
   };
   return (
-    <li className={s.branch}>
-      {linkAnchor(anchor, rail)}
+    <li className={s.branch} data-menu={menu && !rail ? '' : undefined}>
+      {linkAnchor(anchor, rail, menu)}
       <button
         type="button"
         className={s.disclosure}
@@ -197,10 +323,24 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
       >
         <Icon name="chevron-down" />
       </button>
-      <ul className={s.nest} id={id} hidden={!expanded}>
+      {menu && <MoreButton label={link.label} menuLabel={menuLabel} rail={rail} menu={menu} />}
+      <ul
+        className={s.nest}
+        id={id}
+        hidden={!expanded}
+        aria-busy={pending?.state === 'loading' ? true : undefined}
+      >
         {links.map((child) => (
           <LinkRow key={child.label} link={child} rail={false} />
         ))}
+        {pending && <PendingRow pending={pending} />}
+        {!pending && empty && links.length === 0 && (
+          <li>
+            <div className={s.note} data-state="empty">
+              <span className={s.noteText}>{empty}</span>
+            </div>
+          </li>
+        )}
       </ul>
     </li>
   );

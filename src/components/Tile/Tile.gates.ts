@@ -10,6 +10,12 @@ const WIREFRAMES = cell('Wireframes', 'v4 · 2h ago');
 const SELECTED = cell('Ledger notes', 'v7 · Just now');
 const LAUNCH = cell('Launch plan', 'v2 · Mon');
 const RETRO = cell('Retro', 'v3 · Dec 1');
+const SPEC = cell('Spec', 'v1 · 1h ago');
+const PLAN = cell('Plan', 'v4 · 2h ago');
+const CHECKOUT = cell(
+  'Checkout flow regression across every supported browser',
+  'v12 · 3 days ago',
+);
 
 export default {
   density: [
@@ -53,6 +59,16 @@ export default {
       fontWeight: 400,
       color: 'muted',
       coarse: { fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Tile name link: the name line, no shorter than it, in the name colour',
+      selector: '.os-tile-name-link',
+      height: 20,
+      fontSize: 13,
+      lineHeight: 20,
+      fontWeight: 480,
+      color: 'text',
+      coarse: { fontSize: 15, lineHeight: 20 },
     },
     {
       name: 'Tile glyph',
@@ -148,6 +164,36 @@ export default {
       name: 'Tab leaves the tiles, past their actions buttons',
       do: [{ press: 'Tab' }],
       expect: { focused: { role: 'button', name: 'Collapse Earlier' } },
+    },
+    {
+      name: 'A tile with no href has no link in it',
+      expect: { hidden: { role: 'link', name: 'Rest' } },
+    },
+    {
+      name: 'A name with an href is a link no shorter than the name line',
+      expect: { height: { of: { role: 'link', name: 'Spec' }, min: 20 } },
+    },
+    {
+      name: 'A click on a name follows its link',
+      do: [{ click: { role: 'link', name: 'Spec' } }],
+      expect: { hash: '#spec' },
+    },
+    {
+      name: 'A click on a name leaves the selected tile selected',
+      expect: { shown: { ...PLAN, selected: true } },
+    },
+    {
+      name: 'A click on a name does not select its tile',
+      expect: { shown: { ...SPEC, selected: false } },
+    },
+    {
+      name: 'A click on a frame does not follow the link',
+      do: [{ click: CHECKOUT }],
+      expect: { hash: '#spec' },
+    },
+    {
+      name: 'A click on a frame selects the tile',
+      expect: { shown: { ...CHECKOUT, selected: true } },
     },
   ],
   states: ['hover', 'pressed', 'focus'],

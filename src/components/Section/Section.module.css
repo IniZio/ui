@@ -55,12 +55,25 @@
     background: var(--os-raised);
     box-shadow: var(--os-shadow-sheet);
   }
+  /* The banner is a sheet in the card's column, so it has the card's width and corner. A card below it is a
+     frame step away. */
+  .status:has(+ .body) {
+    margin-bottom: var(--os-space-1);
+  }
   .root[data-tone='danger'] {
     background: var(--os-bad-frame);
     box-shadow: 0 0 0 var(--os-hair) color-mix(in srgb, var(--os-bad) 22%, transparent);
   }
   .root[data-tone='danger'] .title {
     color: var(--os-bad);
+  }
+
+  /* A finger's 44px target for a banner link reaches 3px above the banner, over the head's buttons, so the
+     banner steps down a frame step. */
+  @media (pointer: coarse) {
+    .head + .status {
+      margin-top: var(--os-space-1);
+    }
   }
 
   /* Below 640px wide the card pads 12px at its sides, so rows keep their width on a narrow window. */

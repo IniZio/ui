@@ -113,6 +113,7 @@
     gap: var(--os-space-2);
   }
   .text {
+    position: relative;
     display: grid;
     flex: 1;
     min-width: 0;
@@ -125,6 +126,37 @@
   }
   .name {
     font-weight: var(--os-weight-strong);
+  }
+  /* A name link keeps the name's look: text colour, no underline until hover. It is a block, so its box is
+     the whole name line, from the name's start to the end of the text column. The name clips, so the
+     focus ring is drawn inside the link's box. */
+  .nameLink {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+  }
+  .nameLink:hover {
+    text-decoration-line: underline;
+  }
+  .nameLink:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  /* A finger gets the whole text column: the name line and the meta line, at least 44px tall. The link
+     clips, so its press area is a pseudo-element placed against the text column, an ancestor that does not
+     clip it. A shorter column grows evenly above and below, but never up into the frame: a column with no
+     meta grows the rest below. The ring and the text stay where they are. */
+  @media (pointer: coarse) {
+    .nameLink::after {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      top: min(0px, max(calc(-1 * var(--os-space-2)), calc((100% - var(--os-hit)) / 2)));
+      height: max(100%, var(--os-hit));
+    }
   }
   .meta {
     color: var(--os-muted);
