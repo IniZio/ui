@@ -207,6 +207,7 @@ os-select-glyph
 os-selection-bar
 os-selection-bar-actions
 os-selection-bar-count
+os-selection-bar-start
 os-separator
 os-separator-handle
 os-setting-row
@@ -485,6 +486,7 @@ os-workspace-switcher-name
 --os-pad-dialog
 --os-pad-list-row
 --os-pad-pane
+--os-pad-pane-start
 --os-pad-side
 --os-press
 --os-press-drop

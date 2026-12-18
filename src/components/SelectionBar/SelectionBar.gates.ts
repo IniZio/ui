@@ -6,16 +6,37 @@ const clear: ByRole = { role: 'button', name: 'Clear selection' };
 const copy: ByRole = { role: 'button', name: 'Copy links' };
 const download: ByRole = { role: 'button', name: 'Download' };
 const trash: ByRole = { role: 'button', name: 'Move to Trash' };
+const header: ByRole = { role: 'toolbar', name: 'Header selection' };
+const toggle: ByRole = { role: 'button', name: 'Toggle sidebar' };
+const clearAll: ByRole = { role: 'button', name: 'Clear all' };
+const share: ByRole = { role: 'button', name: 'Share' };
+const remove: ByRole = { role: 'button', name: 'Delete' };
 
 export default {
   density: [
     {
       name: 'SelectionBar row: the filter row box',
-      selector: '.os-selection-bar',
+      selector: '.os-selection-bar[data-variant="row"]',
       height: 40,
       padding: { left: 16, right: 16, top: 8, bottom: 8 },
       border: 0,
       coarse: { height: 52 },
+    },
+    {
+      name: 'SelectionBar bar: the page header box, as a pane TopBar with a fixed edge',
+      selector: '.os-selection-bar[data-variant="bar"]',
+      height: 48,
+      padding: { left: 10, right: 16, top: 0, bottom: 0 },
+      phone: { padding: { left: 8, right: 8, top: 0, bottom: 0 } },
+      border: 0,
+      background: 'raised',
+    },
+    {
+      name: 'SelectionBar bar start toggle',
+      selector: '.os-selection-bar-start .os-icon-button',
+      height: 28,
+      width: 28,
+      coarse: { height: 36, width: 36 },
     },
     {
       name: 'SelectionBar count',
@@ -61,6 +82,12 @@ export default {
       freeGaps: 'the bulk actions sit at the far end of the bar',
     },
     { name: 'SelectionBar actions', check: 'bar', bar: '.os-selection-bar-actions' },
+    { name: 'SelectionBar bar start', check: 'bar', bar: '.os-selection-bar-start' },
+    {
+      name: 'SelectionBar start glyph centred',
+      check: 'centred',
+      control: '.os-selection-bar-start .os-icon-button',
+    },
     {
       name: 'SelectionBar clear glyph centred',
       check: 'centred',
@@ -103,6 +130,32 @@ export default {
       name: 'ArrowLeft stops at clear',
       do: [{ press: 'ArrowLeft' }],
       expect: { focused: clear },
+    },
+    { name: 'the bar form is a toolbar', expect: { shown: header } },
+    {
+      name: 'the bar form: ArrowRight moves from the start slot to clear',
+      do: [{ focus: toggle }, { press: 'ArrowRight' }],
+      expect: { focused: clearAll },
+    },
+    {
+      name: 'the bar form: ArrowRight moves to the first action',
+      do: [{ press: 'ArrowRight' }],
+      expect: { focused: share },
+    },
+    {
+      name: 'the bar form: End moves to the last action',
+      do: [{ press: 'End' }],
+      expect: { focused: remove },
+    },
+    {
+      name: 'the bar form: Home moves to the start slot',
+      do: [{ press: 'Home' }],
+      expect: { focused: toggle },
+    },
+    {
+      name: 'the bar form: ArrowLeft stops at the start slot',
+      do: [{ press: 'ArrowLeft' }],
+      expect: { focused: toggle },
     },
   ],
 } satisfies ComponentGates;

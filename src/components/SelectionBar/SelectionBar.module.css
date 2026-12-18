@@ -1,7 +1,8 @@
 @layer os.components {
-  /* The filter row's box: a 40px toolbar row, 8px block padding, the pane inset and one hairline under
-     it, so swapping one for the other moves nothing. The clear button and the count sit 8px apart. The
-     actions take the free space before them, 4px apart, and wrap onto a further row when it runs out. */
+  /* The row form is the filter row's box: a 40px toolbar row, 8px block padding, the pane inset and one
+     hairline under it, so swapping one for the other moves nothing. The clear button and the count sit
+     8px apart. The actions take the free space before them, 4px apart, and wrap onto a further row when
+     it runs out. */
   .root {
     display: flex;
     flex-wrap: wrap;
@@ -14,6 +15,32 @@
     color: var(--os-text);
     user-select: none;
   }
+  /* The bar form is the page header's box, the one of a pane TopBar with edge="always": its height, its
+     inline padding, its opaque paper, the ring hairline under it and its place in the pane's stack. It
+     keeps one line, so the actions never wrap. The start slot is the header's start slot. */
+  .root[data-variant='bar'] {
+    position: sticky;
+    top: 0;
+    z-index: calc(var(--os-z-sticky) + 1);
+    flex-wrap: nowrap;
+    box-sizing: content-box;
+    height: var(--os-h-title-bar);
+    min-height: 0;
+    padding-block: 0;
+    padding-inline: var(--os-pad-pane-start) var(--os-pad-pane);
+    background: var(--os-raised);
+    box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-ring);
+  }
+  .start {
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-1);
+    min-width: 0;
+  }
+  /* The header keeps its start slot 12px from what follows. The bar's own gap is 8px. */
+  .root[data-variant='bar'] .start {
+    margin-inline-end: calc(var(--os-space-3) - var(--os-space-2));
+  }
   .count {
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -24,6 +51,9 @@
     align-items: center;
     gap: var(--os-space-1);
     margin-inline-start: auto;
+  }
+  .root[data-variant='bar'] .actions {
+    flex-wrap: nowrap;
   }
   /* The danger action is a quiet button in the danger tone, as a toolbar's danger text is: no fill, no ring,
      no shadow, the hover fill of its quiet neighbours. A raised button among them would be the only box. */
@@ -62,6 +92,25 @@
   @media (pointer: coarse) {
     .actions {
       gap: calc(var(--os-hit) - var(--os-h-control));
+    }
+    .start {
+      gap: var(--os-space-2);
+    }
+  }
+
+  /* Below 640px wide the bar form keeps the header's phone box: it clears the safe area at the top of the
+     window, unless a canvas bar above it already does, and pads and spaces 8px. */
+  @media (width < 640px) {
+    .root[data-variant='bar'] {
+      padding-top: var(--os-safe-top);
+      padding-inline: var(--os-space-2);
+    }
+    :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+      .root[data-variant='bar'] {
+      padding-top: 0;
+    }
+    .root[data-variant='bar'] .start {
+      margin-inline-end: 0;
     }
   }
 }
