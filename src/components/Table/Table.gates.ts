@@ -234,6 +234,24 @@ export default {
       at: ['desktop', 'tablet'],
     },
     {
+      name: 'Table exact columns: 232, 156 and 48px, head and cells',
+      selector: '.os-table:has(> colgroup > col[width]) :is(th, td):nth-child(1)',
+      width: 232,
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'Table exact column, second: 156px',
+      selector: '.os-table:has(> colgroup > col[width]) :is(th, td):nth-child(2)',
+      width: 156,
+      at: ['desktop', 'tablet'],
+    },
+    {
+      name: 'Table exact column, fourth: 48px',
+      selector: '.os-table:has(> colgroup > col[width]) :is(th, td):nth-child(4)',
+      width: 48,
+      at: ['desktop', 'tablet'],
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,

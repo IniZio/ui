@@ -136,6 +136,18 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* A table whose cols carry a width lays out fixed, so a sized column is exactly that wide. A truncate
+     cell cuts there, a meta cell of a list table too while the table is a table. */
+  .root:has(> colgroup > col[width]) {
+    table-layout: fixed;
+  }
+  @media (width >= 640px) {
+    .root[data-phone='list']:has(> colgroup > col[width]) :is(th, td)[data-truncate] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
   /* A hug column that truncates stops at the xl width. Hug alone has no cap. */
   .root:not([data-phone='list']) :is(th, td)[data-width='hug'][data-truncate],
   .root[data-phone='list'] :is(th, td)[data-width='hug'][data-truncate]:not([data-part='meta']) {

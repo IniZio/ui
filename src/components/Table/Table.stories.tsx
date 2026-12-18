@@ -736,6 +736,69 @@ function LinedRuns() {
   );
 }
 
+const EXACT_COLUMNS: readonly TableColumn[] = [
+  { width: 232 },
+  { width: 156 },
+  {},
+  { width: 48 },
+  {},
+];
+
+const EXACT_ROWS = [
+  {
+    name: 'Nightly regression',
+    starts: 'Every weekday at 02:00 UTC',
+    runs: 'every repository',
+    age: '3d',
+    next: 'Tomorrow, 02:00',
+  },
+  {
+    name: 'Fraud rules backtest across every merchant region and settlement window',
+    starts: 'On a pull request that touches the rules directory',
+    runs: 'ledger-service, refund-webhooks, checkout-web, card-network-sandbox',
+    age: '12h',
+    next: 'When the next pull request opens against the main branch',
+  },
+] as const;
+
+/** Columns with an exact width: 232, 156 and 48px, while the two without one share the rest. A truncate cell cuts with an ellipsis in its column, a meta cell of the list table too. */
+function ExactColumns() {
+  return (
+    <Table aria-label="Columns with an exact width" phone="list" columns={EXACT_COLUMNS}>
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Starts</TableCell>
+          <TableCell header>Runs on</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+          <TableCell header>Next</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {EXACT_ROWS.map((row) => (
+          <TableRow key={row.name}>
+            <TableCell part="title">
+              <TableTitle>{row.name}</TableTitle>
+            </TableCell>
+            <TableCell part="meta" truncate>
+              {row.starts}
+            </TableCell>
+            <TableCell truncate>{row.runs}</TableCell>
+            <TableCell part="meta" kind="muted" align="end">
+              {row.age}
+            </TableCell>
+            <TableCell kind="muted" truncate>
+              {row.next}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const LONG_NAME =
   'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
@@ -857,7 +920,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -936,6 +999,7 @@ export const AllVariants: Story = {
       <RowLinkedFiles />
       <StickyRuns />
       <LinedRuns />
+      <ExactColumns />
       <FilesWithPreviews />
     </div>
   ),
