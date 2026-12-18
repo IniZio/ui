@@ -60,11 +60,12 @@
 
   /* The pane's header. It sticks to the top of the pane that scrolls, on the pane's own paper at 84% with
      a blur, so rows pass under it. Its bottom hairline is drawn by the pane's scroll position: nothing
-     at the top, the full line a few pixels in. A browser without scroll-driven animations shows no line. */
+     at the top, the full line a few pixels in. A browser without scroll-driven animations shows no line.
+     It sits a layer above the pane's sticky heads, so they pass under it. */
   .root[data-variant='pane'] {
     position: sticky;
     top: 0;
-    z-index: 6;
+    z-index: calc(var(--os-z-sticky) + 1);
     background: color-mix(in oklab, var(--os-raised) 84%, transparent);
     backdrop-filter: blur(12px) saturate(1.4);
     color: var(--os-text);
