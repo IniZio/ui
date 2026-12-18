@@ -953,10 +953,12 @@ const AGED_RUNS = [
   },
 ] as const;
 
-/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. The first title takes two lines; the second truncates, so it is one line that ends in an ellipsis. */
+const AGED_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }, {}];
+
+/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. The first title takes two lines; the second truncates, so it is one line that ends in an ellipsis. Branch gives way at tablet width. */
 function AgedRuns() {
   return (
-    <Table aria-label="Runs by age" density="compact" phone="list">
+    <Table aria-label="Runs by age" density="compact" phone="list" columns={AGED_COLUMNS}>
       <thead>
         <tr>
           <TableCell header kind="mark">
