@@ -3,6 +3,22 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
+      name: 'DropOverlay idle: hidden, so it paints no layer under what sits above it',
+      selector: '.os-drop-overlay:not([data-active])',
+      visibility: 'hidden',
+    },
+    {
+      name: 'DropOverlay idle live region: visible, so it stays in the accessibility tree',
+      selector: '.os-drop-overlay:not([data-active]) > [role="status"]',
+      visibility: 'visible',
+    },
+    {
+      name: 'DropOverlay active: visible, and on top at its centre, where a drop lands',
+      selector: '.os-drop-overlay[data-active]',
+      visibility: 'visible',
+      onTop: true,
+    },
+    {
       name: 'DropOverlay wash',
       selector: '.os-drop-overlay[data-active]',
       background: 'wash',
@@ -73,6 +89,12 @@ export default {
       row: '.os-drop-overlay[data-active] .os-drop-overlay-card:has(.os-drop-overlay-description)',
       mark: ':scope > svg.os-icon',
       label: '.os-drop-overlay-label',
+    },
+  ],
+  keyboard: [
+    {
+      name: 'Every live region is exposed, the one in the idle overlay too',
+      expect: { exposed: { role: 'status' }, count: 4 },
     },
   ],
   slots: [],

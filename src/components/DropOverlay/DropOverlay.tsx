@@ -60,7 +60,7 @@ export function DropOverlay({
           {description && <span className={s.description}>{description}</span>}
         </div>
       </div>
-      <VisuallyHidden role="status" aria-live="polite">
+      <VisuallyHidden className={s.status} role="status" aria-live="polite">
         {active ? (description ? `${label}. ${description}` : label) : null}
       </VisuallyHidden>
     </div>

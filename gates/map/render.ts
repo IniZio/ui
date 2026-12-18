@@ -1,4 +1,4 @@
-import type { Action, Expectation } from '../overlay.ts';
+import type { Action, Counted, Expectation } from '../overlay.ts';
 import type { HitTarget, RowBoxes } from '../gate-data.ts';
 import type { Cell, ComponentPage, Model, ViewportId } from './model.ts';
 import { VIEWPORTS } from './model.ts';
@@ -157,13 +157,20 @@ function sentenceOf(a: Action): string {
   return 'click outside the popup';
 }
 
+const isCounted = (e: Expectation): e is Counted => 'hidden' in e || 'exposed' in e;
+
+const countSentence = (e: Counted, who: (t: { role: string; name?: string }) => string) =>
+  'hidden' in e
+    ? `${who(e.hidden)} is gone`
+    : `the accessibility tree holds ${e.count} of ${who(e.exposed)}`;
+
 function expectOf(e: Expectation): string {
   const who = (t: { role: string; name?: string }) =>
     `the ${t.role}${t.name ? ` "${t.name}"` : ''}`;
   if ('focused' in e) return `${who(e.focused)} has focus`;
   if ('focusIn' in e) return `focus is inside ${who(e.focusIn)}`;
   if ('shown' in e) return `${who(e.shown)} is visible`;
-  if ('hidden' in e) return `${who(e.hidden)} is gone`;
+  if (isCounted(e)) return countSentence(e, who);
   if ('height' in e)
     return `${who(e.height.of)} is ${e.height.min ?? 0} to ${e.height.max ?? 'any'} px tall`;
   if ('submits' in e) return `the form has been submitted ${e.submits} time(s)`;
