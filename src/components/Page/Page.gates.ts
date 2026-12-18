@@ -7,8 +7,13 @@ export default {
     { name: 'Page wide column fills', selector: '.os-page[data-width="wide"]', width: 1120 },
     {
       name: 'Page body padding',
-      selector: '.os-page-body',
+      selector: '.os-page:not([data-flush]) .os-page-body',
       padding: 16,
+    },
+    {
+      name: 'Page flush body: no padding above, the page padding on the other sides',
+      selector: '.os-page[data-flush] .os-page-body',
+      padding: { top: 0, right: 16, bottom: 16, left: 16 },
     },
     {
       name: 'Page foot bar',

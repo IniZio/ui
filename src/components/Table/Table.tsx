@@ -16,10 +16,12 @@ import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
 
-/** One column of a table, in order. Its col element carries what the column does at each width. */
+/** One column of a table, in order. Its col element carries what the column does at each width. A product that hides a column's cells itself must hide the matching col too, or the later columns take the wrong widths. */
 export type TableColumn = {
   /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
   hide?: 'tablet';
+  /** An exact width in px, set on the column's col element as its width attribute. When any column has one the table lays out fixed: each such column is exactly that wide and a column without one shares the rest. A truncate cell then cuts with an ellipsis. Leave it out of every column to keep the auto layout, where a head cell's width is a hint. */
+  width?: number;
 };
 
 /** The rows a person can select, kept by the product. Each selectable TableRow names its value. */
@@ -35,6 +37,10 @@ export type TableSelection = {
 export type TableProps = ComponentProps<'table'> & {
   /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, for a dense list of runs or issues whose first column is a select column. */
   density?: 'default' | 'compact';
+  /** rounded is the default: rows with rounded ends and no line between them. lined puts a hairline under every row, the last included, with square ends and no clip, so a hover fill runs edge to edge. A phone list gets the same line under each row. */
+  rows?: 'rounded' | 'lined';
+  /** The column heads stay under the title bar while the rows scroll, on the pane surface, with their hairline, below menus. */
+  stickyHead?: boolean;
   /** One entry per column, rendered as a colgroup. A column that gives way at tablet width says so here, once. */
   columns?: readonly TableColumn[];
   /** list: below 640px wide each row becomes a list row laid out by its cells' parts, and the column heads go. Leave it out for a table that stays a table. */
@@ -132,13 +138,15 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
-/** A data table with a hairline under the column heads and rows on a 36px pitch, a hairline between them only in a phone list. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
+/** A data table with a hairline under the column heads and rows at the row height token, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
   density = 'default',
   columns,
   phone,
   selecting = false,
   selection,
+  stickyHead = false,
+  rows = 'rounded',
   className,
   children,
   ...rest
@@ -151,11 +159,13 @@ export function Table({
       data-density={density === 'compact' ? density : undefined}
       data-phone={phone}
       data-selecting={selecting ? '' : undefined}
+      data-sticky-head={stickyHead ? '' : undefined}
+      data-rows={rows === 'lined' ? rows : undefined}
     >
       {columns && (
         <colgroup>
           {columns.map((column, i) => (
-            <col key={i} data-hide={column.hide} />
+            <col key={i} data-hide={column.hide} width={column.width} />
           ))}
         </colgroup>
       )}
@@ -181,17 +191,23 @@ export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick
     labelsPlacement?: 'below' | 'inline';
     /** With an href, a press on the link; without one, a press on the title. */
     onClick?: (event: MouseEvent<HTMLElement>) => void;
+    /**
+     * What a press on the link covers. title is the title text. row is the whole row: a press anywhere on it follows the link, a link or button in another cell stays above it
+     * and takes its own press, the focus ring goes round the row, the title does not underline on hover, and the row fills as an interactive row does. It needs an href. A table with selection keeps title, since a press on a link leaves the selection alone.
+     */
+    covers?: 'title' | 'row';
   };
 
 /**
  * The content of a title cell: the title, then its labels. With an href the title is a link that keeps
  * the title's look and ellipsis, underlined on hover; the labels stay outside it. The row is not a link,
- * so a click elsewhere on it is the row's. data-state names the link's state, so it goes to the link.
+ * so a click elsewhere on it is the row's, unless covers is row. data-state names the link's state, so it goes to the link.
  */
 export function TableTitle({
   children,
   labels,
   labelsPlacement,
+  covers = 'title',
   className,
   href,
   target,
@@ -209,6 +225,7 @@ export function TableTitle({
       {...(link ? span : rest)}
       className={cx(s.title, className)}
       data-labels={labelsPlacement}
+      data-covers={link && covers === 'row' ? covers : undefined}
       onClick={link ? undefined : onClick}
     >
       {link ? (
@@ -233,7 +250,6 @@ export function TableTitle({
   );
 }
 
-/** Hands element to the caller's ref, and returns what lets it go again. */
 /** A press inside one of these is the control's own, so it leaves the selection alone. */
 const CONTROL =
   'a, button, input, select, textarea, label, [role="button"], [contenteditable="true"]';

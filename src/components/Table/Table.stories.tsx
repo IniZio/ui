@@ -376,6 +376,8 @@ function RunsByWidth() {
   );
 }
 
+const LONG_TITLE = WIDTH_RUNS[0]!.name;
+
 const rowId = (run: WidthRun) => `table-run-${run.id}`;
 
 const BY_STATUS = [
@@ -637,6 +639,235 @@ function LinkedFiles() {
 const LONG_NAME =
   'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
+const ROW_LINKED = [
+  { slug: 'ledger', name: 'Ledger migration plan.pdf', kind: 'PDF' },
+  { slug: 'refunds', name: 'Refund webhooks notes.md', kind: 'Markdown' },
+  {
+    slug: 'reconciliation',
+    name: 'Quarterly reconciliation across every merchant region and settlement window, replayed.pdf',
+    kind: 'PDF',
+  },
+] as const;
+
+/** Titles whose link covers the row: a press anywhere on the row follows it, the title does not underline, the row fills on hover and the focus ring goes round the row. The button in the last cell keeps its own press. */
+function RowLinkedFiles() {
+  return (
+    <Table aria-label="Files that open as a row">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header align="end">
+            <VisuallyHidden>Download</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {ROW_LINKED.map((file) => (
+          <TableRow key={file.slug}>
+            <TableCell part="title">
+              <TableTitle href={`#${file.slug}`} covers="row">
+                {file.name}
+              </TableTitle>
+            </TableCell>
+            <TableCell align="end" part="trailing">
+              <Button size="sm" aria-label={`Download ${file.name}`}>
+                Download
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const STICKY_RUNS = [
+  { id: 'run_8f3a2c', name: 'Fix flaky login test', started: '2 min ago' },
+  { id: 'run_7b91de', name: 'Bump Tailwind to 4.3.5', started: '9 min ago' },
+  { id: 'run_6c44aa', name: 'Add contrast test', started: '12 min ago' },
+] as const;
+
+/** Column heads that stay under the pane's title bar while the rows scroll, on the pane's paper with their hairline. */
+function StickyRuns() {
+  return (
+    <Table aria-label="Runs with sticky heads" stickyHead>
+      <thead>
+        <tr>
+          <TableCell header>Run</TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Started</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {STICKY_RUNS.map((run) => (
+          <TableRow key={run.id}>
+            <TableCell kind="id">{run.id}</TableCell>
+            <TableCell>{run.name}</TableCell>
+            <TableCell kind="muted">{run.started}</TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const LINED_RUNS = [
+  { ...STICKY_RUNS[0], name: LONG_TITLE },
+  STICKY_RUNS[1],
+  STICKY_RUNS[2],
+] as const;
+
+/** Rows with a hairline under each one, the last included, square ends and a hover fill that runs edge to edge. The list row on a phone gets the same line. */
+function LinedRuns() {
+  return (
+    <Table aria-label="Runs with lined rows" rows="lined" density="compact" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Started</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {LINED_RUNS.map((run) => (
+          <TableRow key={run.id} interactive>
+            <TableCell part="title">
+              <TableTitle>{run.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {run.started}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const EXACT_COLUMNS: readonly TableColumn[] = [
+  { width: 232 },
+  { width: 156 },
+  { hide: 'tablet' },
+  { width: 48 },
+  {},
+];
+
+const EXACT_ROWS = [
+  {
+    name: LONG_TITLE,
+    starts: 'Every weekday at 02:00 UTC',
+    runs: 'every repository',
+    age: '3d',
+    next: 'Tomorrow, 02:00',
+  },
+  {
+    name: 'Fraud rules backtest across every merchant region and settlement window',
+    starts: 'On a pull request that touches the rules directory',
+    runs: 'ledger-service, refund-webhooks, checkout-web, card-network-sandbox',
+    age: '12h',
+    next: 'When the next pull request opens against the main branch',
+  },
+] as const;
+
+/** Columns with an exact width: 232, 156 and 48px, while the two without one share the rest. A truncate cell cuts with an ellipsis in its column, a meta cell of the list table too. */
+function ExactColumns() {
+  return (
+    <Table
+      aria-label="Columns with an exact width"
+      density="compact"
+      phone="list"
+      columns={EXACT_COLUMNS}
+    >
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Starts</TableCell>
+          <TableCell header>Runs on</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+          <TableCell header>Next</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {EXACT_ROWS.map((row) => (
+          <TableRow key={row.name}>
+            <TableCell part="title">
+              <TableTitle>{row.name}</TableTitle>
+            </TableCell>
+            <TableCell part="meta" truncate>
+              {row.starts}
+            </TableCell>
+            <TableCell truncate>{row.runs}</TableCell>
+            <TableCell part="meta" kind="muted" align="end">
+              {row.age}
+            </TableCell>
+            <TableCell kind="muted" truncate>
+              {row.next}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+const SAVED_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }, {}, {}];
+
+const SAVED = [
+  { name: LONG_TITLE, starts: 'Every weekday', last: 'Passed', age: '3d' },
+  { name: 'Fraud rules backtest', starts: 'On a pull request', last: '', age: '12h' },
+  {
+    name: 'Nightly regression',
+    starts: 'Daily',
+    last: 'Failed on the browser matrix step after two retries',
+    age: '7d',
+  },
+] as const;
+
+/** List rows on a phone with a button in the last cell, which centres on the row and makes it grow to fit; a meta cell aligned to the end, which sits at the end of the second line; an empty meta cell, which leaves no dot behind; and a long truncate meta cell, which ends in an ellipsis before the end cell. */
+function SavedList() {
+  return (
+    <Table aria-label="Saved tasks" density="compact" phone="list" columns={SAVED_COLUMNS}>
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Starts</TableCell>
+          <TableCell header>Last run</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+          <TableCell header align="end">
+            <VisuallyHidden>Run</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {SAVED.map((task) => (
+          <TableRow key={task.name}>
+            <TableCell part="title">
+              <TableTitle>{task.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {task.starts}
+            </TableCell>
+            <TableCell kind="muted" part="meta" truncate>
+              {task.last}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
+              {task.age}
+            </TableCell>
+            <TableCell align="end" part="trailing">
+              <Button size="sm" aria-label={`Run ${task.name}`}>
+                Run
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const INLINE_LABELS = [
   { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
   { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago', placement: 'inline' },
@@ -755,7 +986,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -831,6 +1062,11 @@ export const AllVariants: Story = {
       <SelectableRuns />
       <RunsByWidth />
       <LinkedFiles />
+      <RowLinkedFiles />
+      <StickyRuns />
+      <LinedRuns />
+      <ExactColumns />
+      <SavedList />
       <FilesWithPreviews />
     </div>
   ),
