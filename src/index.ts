@@ -11,6 +11,7 @@ export * from './components/Button';
 export * from './components/Byline';
 export * from './components/Checkbox';
 export * from './components/Composer';
+export * from './components/Conversation';
 export * from './components/Dialog';
 export * from './components/DropOverlay';
 export * from './components/EmptyState';
