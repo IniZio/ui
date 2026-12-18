@@ -47,6 +47,8 @@ const CASES = {
   Button: { props: { children: 'Save' } },
   Checkbox: { props: { children: 'Agree' }, control: 'input' },
   Composer: { props: { label: 'Message' } },
+  ConversationActivity: { props: { label: 'Read 3 files', glyph: 'file-text' } },
+  ConversationStep: { props: { state: 'done' } },
   DialogTrigger: { props: { children: 'Open' }, wrap: (el) => dialog(el), bare: true },
   EmptyState: { props: { title: 'Nothing here' } },
   ErrorState: { props: { title: 'Failed' } },
