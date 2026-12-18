@@ -78,6 +78,17 @@ const THEMES = [
   { value: 'system', label: 'System' },
 ] as const;
 
+const LINKS = [
+  { href: '#runs', label: 'Runs' },
+  { href: '#versions', label: 'Versions' },
+  { href: '#settings', label: 'Settings' },
+] as const;
+
+const LINK_NAVS = [
+  { variant: 'underline', label: 'Run sections, links' },
+  { variant: 'segmented', label: 'Run sections, segmented links' },
+] as const;
+
 const INBOX = [
   { value: 'all', label: 'All', count: 12 },
   { value: 'needs', label: 'Needs you', count: 4 },
@@ -92,7 +103,7 @@ const VIEWS = [
   { value: 'mine', label: 'Mine', count: 7 },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The next two groups put a count beside each label. Row size is the segmented control at its small and extra small sizes. The gates drive the keys of the first. */
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The next two groups put a count beside each label. Row size is the segmented control at its small and extra small sizes. The last two groups are tabs written as links, as a server-rendered page writes them: a `nav` of `a` tabs where `aria-current="page"` marks the current one, with no script and no CSS of the page's own. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -211,6 +222,22 @@ export const AllVariants: Story = {
           </TabsPanel>
         ))}
       </Tabs>
+      {LINK_NAVS.map(({ variant, label }) => (
+        <nav key={variant} className="os-tabs" data-variant={variant} aria-label={label}>
+          <div className="os-tabs-list">
+            {LINKS.map(({ href, label }) => (
+              <a
+                key={href}
+                className="os-tabs-tab"
+                href={href}
+                aria-current={href === '#runs' ? 'page' : undefined}
+              >
+                {label}
+              </a>
+            ))}
+          </div>
+        </nav>
+      ))}
     </div>
   ),
   parameters: {
