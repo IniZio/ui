@@ -351,7 +351,7 @@ test('a long title wraps inside the card, and nothing scrolls sideways at 240px'
 
 test('the plain-HTML reference uses exactly the classes the React part renders', async () => {
   const fixture = await readFile(
-    fileURLToPath(new URL('../src/components/Conversation/ConversationCard.html', import.meta.url)),
+    fileURLToPath(new URL('../src/components/Conversation/Conversation.html', import.meta.url)),
     'utf8',
   );
   const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');

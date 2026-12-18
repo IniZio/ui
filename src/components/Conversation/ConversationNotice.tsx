@@ -13,7 +13,9 @@ export type ConversationNoticeProps = Omit<ComponentProps<'div'>, 'title'> & {
   action?: ReactNode;
   /** What the machine reported, such as an error code or a log line, in mono across the card. */
   detail?: ReactNode;
-  /** Text under the title, in the same column. */
+  /** A paragraph the part renders under the title, in the same column. */
+  text?: ReactNode;
+  /** Your own content after the text, in the same column. The part sets no margin or gap on it. */
   children?: ReactNode;
 };
 
@@ -30,6 +32,7 @@ export function ConversationNotice({
   title,
   action,
   detail,
+  text,
   role,
   children,
   className,
@@ -48,6 +51,7 @@ export function ConversationNotice({
         <span className={s.title}>{title}</span>
         {action ? <span className={s.action}>{actionOf(action)}</span> : null}
       </div>
+      {text ? <p className={s.text}>{text}</p> : null}
       {children ? <div className={s.body}>{children}</div> : null}
       {detail ? <pre className={s.detail}>{detail}</pre> : null}
     </div>

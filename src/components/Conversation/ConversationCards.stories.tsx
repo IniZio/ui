@@ -45,19 +45,17 @@ const column = (
       mark={<Icon name="status-wait" />}
       title="Waiting for a runner"
       action={<a href="#status">View status</a>}
-    >
-      The queue has 3 jobs ahead.
-    </ConversationNotice>
+      text="The queue has 3 jobs ahead."
+    />
     <ConversationMessage from="person">Use release/24.</ConversationMessage>
     <ConversationNotice
       tone="bad"
       mark={<Icon name="status-bad" />}
       title="The build failed"
       action={<button type="button">Retry</button>}
+      text="One test still pins the old Node version."
       detail={'exit code 1\nci/node-image.test.ts: expected 24, got 22'}
-    >
-      One test still pins the old Node version.
-    </ConversationNotice>
+    />
     <ConversationMessage from="agent">
       I will fix the test and run the build again.
     </ConversationMessage>

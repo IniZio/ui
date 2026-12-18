@@ -2,6 +2,8 @@ import type { ComponentGates } from '../../../gates/density.ts';
 
 const SUMMARY = '.os-conversation-activity-summary';
 const LINES = 'ul.os-conversation-activity-lines';
+const CARD = '.os-conversation-card';
+const NOTICE = '.os-conversation-notice';
 
 export default {
   density: [
@@ -131,6 +133,124 @@ export default {
       lineHeight: 18,
       color: 'muted',
     },
+    {
+      name: 'Conversation card: a raised sheet with 12px padding',
+      selector: CARD,
+      padding: 12,
+      radius: 'sheet',
+      background: 'raised',
+    },
+    {
+      name: 'Conversation card head: a strong small line',
+      selector: `${CARD}-head`,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: 480,
+      color: 'text',
+      coarse: { fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Conversation card glyph',
+      selector: `${CARD}-mark > svg`,
+      height: 14,
+      width: 14,
+      coarse: { height: 16, width: 16 },
+    },
+    {
+      name: 'Conversation card attention mark takes the accent',
+      selector: `${CARD}[data-tone="attention"] ${CARD}-mark`,
+      color: 'accent',
+    },
+    {
+      name: 'Conversation card time is muted',
+      selector: `${CARD}-time`,
+      color: 'muted',
+    },
+    {
+      name: 'Conversation card title: a heading in the ink colour',
+      selector: `${CARD}-title`,
+      fontSize: 15,
+      lineHeight: 20,
+      fontWeight: 600,
+      color: 'ink',
+    },
+    {
+      name: 'Conversation card text: muted body text',
+      selector: `${CARD}-text`,
+      fontSize: 13,
+      lineHeight: 18,
+      color: 'muted',
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Conversation card meta: muted small text',
+      selector: `${CARD}-meta`,
+      fontSize: 12,
+      lineHeight: 16,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'Conversation notice: a raised card with a hairline',
+      selector: NOTICE,
+      padding: { top: 10, bottom: 10, left: 12, right: 12 },
+      radius: 'sheet',
+      background: 'raised',
+      fontSize: 13,
+      lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Conversation notice title: strong body text',
+      selector: `${NOTICE}-title`,
+      fontWeight: 480,
+    },
+    {
+      name: 'Conversation bad notice title is in the bad colour',
+      selector: `${NOTICE}[data-tone="bad"] ${NOTICE}-title`,
+      color: 'bad',
+    },
+    {
+      name: 'Conversation notice glyph',
+      selector: `${NOTICE}-mark > svg`,
+      height: 14,
+      width: 14,
+      coarse: { height: 16, width: 16 },
+    },
+    {
+      name: 'Conversation plain notice mark is muted',
+      selector: `${NOTICE}[data-tone="plain"] ${NOTICE}-mark`,
+      color: 'muted',
+    },
+    {
+      name: 'Conversation bad notice mark is in the bad colour',
+      selector: `${NOTICE}[data-tone="bad"] ${NOTICE}-mark`,
+      color: 'bad',
+    },
+    {
+      name: 'Conversation notice text: body size',
+      selector: `${NOTICE}-text`,
+      fontSize: 13,
+      lineHeight: 18,
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
+      name: 'Conversation notice action: small and muted',
+      selector: `${NOTICE}-link`,
+      fontSize: 12,
+      color: 'muted',
+      coarse: { fontSize: 13 },
+    },
+    {
+      name: 'Conversation notice detail: mono small text in a well',
+      selector: `${NOTICE}-detail`,
+      fontSize: 12,
+      lineHeight: 18,
+      padding: 8,
+      radius: 'control',
+      background: 'well',
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
   ],
   align: [
     {
@@ -147,6 +267,21 @@ export default {
       mark: 'svg',
       label: 'span',
     },
+    {
+      name: 'Conversation card glyph sits on the label',
+      check: 'on-text',
+      row: `${CARD}-head:has(> ${CARD}-mark)`,
+      mark: `${CARD}-mark > svg`,
+      label: `${CARD}-label`,
+    },
+    {
+      name: 'Conversation notice glyph sits on the title',
+      check: 'on-text',
+      row: `${NOTICE}[data-mark]`,
+      mark: `${NOTICE}-mark > svg`,
+      label: `${NOTICE}-title`,
+    },
+    { name: 'Conversation card actions', check: 'bar', bar: `${CARD}-actions` },
   ],
   hitAreaExceptions: [
     { selector: '.os-conversation-message a', reason: 'A link inside a sentence of a message.' },
@@ -157,5 +292,14 @@ export default {
     '.os-conversation-message:not([data-prose])',
     '.os-conversation-status > span',
     '.os-conversation-status-lead',
+    `${CARD}-label`,
+    `${CARD}-title`,
+    `${CARD}-text`,
+    `${CARD}-meta`,
+    `${CARD}-actions`,
+    `${NOTICE}-title`,
+    `${NOTICE}-text`,
+    `${NOTICE}-action`,
+    `${NOTICE}-detail`,
   ],
 } satisfies ComponentGates;

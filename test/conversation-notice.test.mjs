@@ -2,28 +2,23 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
-import { ConversationNotice, Icon } from '@iniz/ui';
+import { ConversationCard, ConversationNotice, Icon } from '@iniz/ui';
 import { h, paint, read, render } from './support/conversation.mjs';
 import { launch, open, token } from './support/styled-page.mjs';
 
 // ConversationNotice: a quiet card that reports a state, a wait or a failure. A mark column, a content
-// column with the title, its action and the text, and a detail block across both.
+// column with the title, its action, the text and the children, and a detail block across both.
 
 const MARK = h(Icon, { name: 'status-wait' });
 const FULL = {
   mark: MARK,
   title: 'Waiting for the runner',
   action: h('a', { href: '#status' }, 'View status'),
+  text: 'It usually takes under a minute.',
   detail: 'queue: ci-linux\nposition: 3',
 };
 const notice = (props = {}, ...children) =>
-  render(
-    h(
-      ConversationNotice,
-      { ...FULL, ...props },
-      ...(children.length ? children : [h('p', { key: 'p' }, 'It usually takes under a minute.')]),
-    ),
-  );
+  render(h(ConversationNotice, { ...FULL, ...props }, ...children));
 const frame = (width, body) => '<div style="width:' + width + 'px">' + body + '</div>';
 const NOTICE = '.os-conversation-notice';
 
@@ -35,13 +30,14 @@ test('a plain notice is a status, a bad notice an alert, and a given role wins',
   assert.match(notice(), /data-tone="plain"/);
 });
 
-test('the parts come in order: mark, title, action, children, detail', () => {
-  const out = notice();
+test('the parts come in order: mark, title, action, text, children, detail', () => {
+  const out = notice({}, h('div', { key: 'kid', id: 'kid' }, 'Child'));
   const order = [
     'os-conversation-notice-mark',
     'os-conversation-notice-title',
     'os-conversation-notice-action',
-    'It usually takes',
+    'os-conversation-notice-text',
+    'id="kid"',
     'os-conversation-notice-detail',
   ].map((needle) => out.indexOf(needle));
   assert.ok(
@@ -58,7 +54,7 @@ test('the parts come in order: mark, title, action, children, detail', () => {
 test('the action link takes the package class and an empty slot renders nothing', () => {
   assert.match(notice(), /<a href="#status" class="os-conversation-notice-link">/);
   const bare = render(h(ConversationNotice, { title: 'Done' }));
-  for (const slot of ['mark', 'action', 'detail']) {
+  for (const slot of ['mark', 'action', 'text', 'body', 'detail']) {
     assert.doesNotMatch(bare, new RegExp('os-conversation-notice-' + slot), slot);
   }
 });
@@ -181,12 +177,12 @@ test('the text sits under the title, in the content column', async () => {
       range.selectNodeContents(node);
       return range.getBoundingClientRect().left;
     };
-    const p = el.querySelector('p');
+    const p = el.querySelector('.os-conversation-notice-text');
     return {
       title: left(el.querySelector('.os-conversation-notice-title')),
       text: left(p),
       top: p.getBoundingClientRect().top,
-      head: el.querySelector('.os-conversation-notice-title').getBoundingClientRect().bottom,
+      head: el.querySelector('.os-conversation-notice-head').getBoundingClientRect().bottom,
       font:
         globalThis.getComputedStyle(p).fontSize + '/' + globalThis.getComputedStyle(p).lineHeight,
       margin: globalThis.getComputedStyle(p).marginTop,
@@ -195,19 +191,63 @@ test('the text sits under the title, in the content column', async () => {
   assert.ok(Math.abs(got.title - got.text) <= 0.5, JSON.stringify(got));
   assert.equal(got.font, '13px/18px');
   assert.equal(got.margin, '0px');
-  assert.ok(got.top > got.head);
+  assert.equal(got.top - got.head, 4);
 });
 
-test('blocks in the children are 4px apart', async () => {
+test('a child element keeps its own margin, and the card sets none on it', async () => {
   const page = await open(
     browser,
-    frame(480, notice({}, h('p', { key: 'a' }, 'First'), h('p', { key: 'b' }, 'Second'))),
+    frame(480, notice({}, h('p', { key: 'a', id: 'kid' }, 'Product text'))),
   );
-  const gap = await page.locator(NOTICE + ' p').evaluateAll((ps) => {
-    const [a, b] = ps.map((p) => p.getBoundingClientRect());
-    return b.top - a.bottom;
+  const got = await page.evaluate(() => {
+    const kid = globalThis.document.getElementById('kid');
+    const cs = globalThis.getComputedStyle(kid);
+    return {
+      kid: cs.marginTop + ' ' + cs.marginBottom,
+      browser: cs.fontSize + ' ' + cs.fontSize,
+      inBody: kid.parentElement.classList.contains('os-conversation-notice-body'),
+      hasClass: kid.hasAttribute('class'),
+    };
   });
-  assert.equal(gap, 4);
+  assert.equal(got.kid, got.browser, 'the browser default of 1em');
+  assert.ok(got.inBody);
+  assert.equal(got.hasClass, false);
+});
+
+test('the rows between title, text, children and detail are 4px each', async () => {
+  const page = await open(
+    browser,
+    frame(480, notice({}, h('div', { key: 'k', id: 'kid' }, 'Child'))),
+  );
+  const gaps = await page.locator(NOTICE).evaluate((el) => {
+    const box = (sel) => el.querySelector(sel).getBoundingClientRect();
+    const rows = [
+      box('.os-conversation-notice-head'),
+      box('.os-conversation-notice-text'),
+      box('#kid'),
+      box('.os-conversation-notice-detail'),
+    ];
+    return rows.slice(1).map((r, i) => r.top - rows[i].bottom);
+  });
+  assert.deepEqual(gaps, [4, 4, 4]);
+});
+
+test('the card label and the notice title take the strong weight of the page', async () => {
+  const page = await open(
+    browser,
+    frame(
+      480,
+      notice() +
+        render(h(ConversationCard, { label: 'Question', title: 'Which branch should I use?' })),
+    ),
+  );
+  await page.addStyleTag({ content: '@layer os.tokens { :root { --k-weight-strong: 600; } }' });
+  const strong = await token(page, 'weight-strong', 'fontWeight');
+  assert.equal(strong, '600');
+  const title = await read(page, '.os-conversation-notice-title', ['fontWeight']);
+  const label = await read(page, '.os-conversation-card-label', ['fontWeight']);
+  assert.equal(title.fontWeight, strong);
+  assert.equal(label.fontWeight, strong);
 });
 
 test('the detail is a mono well across both columns', async () => {
@@ -315,9 +355,7 @@ test('nothing scrolls sideways at 240px, with a long unbroken detail and title',
 
 test('the plain-HTML reference uses exactly the classes the React part renders', async () => {
   const fixture = await readFile(
-    fileURLToPath(
-      new URL('../src/components/Conversation/ConversationNotice.html', import.meta.url),
-    ),
+    fileURLToPath(new URL('../src/components/Conversation/Conversation.html', import.meta.url)),
     'utf8',
   );
   const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');

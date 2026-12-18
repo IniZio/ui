@@ -11,13 +11,14 @@ const meta = {
     mark: <Icon name="status-wait" />,
     title: 'Waiting for a runner',
     action: <a href="#status">View status</a>,
-    children: 'The queue has 3 jobs ahead. This usually takes under a minute.',
+    text: 'The queue has 3 jobs ahead. This usually takes under a minute.',
     detail: 'queue: ci-linux\nposition: 3',
   },
   argTypes: {
     tone: { control: 'inline-radio', options: ['plain', 'bad'] },
     title: { control: 'text' },
-    children: { control: 'text' },
+    text: { control: 'text' },
+    children: { control: false },
     detail: { control: 'text' },
     mark: { control: false },
     action: { control: false },
@@ -45,19 +46,17 @@ export const Tones: Story = {
         mark={<Icon name="status-wait" />}
         title="Waiting for a runner"
         action={<a href="#status">View status</a>}
+        text="The queue has 3 jobs ahead. This usually takes under a minute."
         detail={'queue: ci-linux\nposition: 3'}
-      >
-        The queue has 3 jobs ahead. This usually takes under a minute.
-      </ConversationNotice>
+      />
       <ConversationNotice
         tone="bad"
         mark={<Icon name="status-bad" />}
         title="The build failed"
         action={<button type="button">Retry</button>}
+        text="One test still pins the old Node version."
         detail={'exit code 1\nci/node-image.test.ts: expected 24, got 22'}
-      >
-        One test still pins the old Node version.
-      </ConversationNotice>
+      />
     </div>
   ),
   parameters: { controls: { disable: true } },
@@ -86,8 +85,29 @@ export const NoMark: Story = {
         title="Waiting for the builds"
         action={<a href="#status">View status</a>}
       />
-      <ConversationNotice tone="bad" title="Could not save the draft">
-        Check your connection and try again.
+      <ConversationNotice
+        tone="bad"
+        title="Could not save the draft"
+        text="Check your connection and try again."
+      />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** Your own element goes after the text, and the part leaves its margin alone. */
+export const WithChildren: Story = {
+  render: () => (
+    <div className="specimen-cards">
+      <ConversationNotice
+        mark={<Icon name="status-wait" />}
+        title="Waiting for a runner"
+        text="The queue has 3 jobs ahead."
+      >
+        <ul>
+          <li>ci-linux</li>
+          <li>ci-macos</li>
+        </ul>
       </ConversationNotice>
     </div>
   ),

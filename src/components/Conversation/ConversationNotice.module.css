@@ -1,6 +1,6 @@
 @layer os.components {
   /* A card with a hairline and no drop shadow, so it sits in the column rather than over it. The mark has
-     its own column, and the head, the text and the detail follow in rows. */
+     its own column, and the head, the text, your content and the detail follow in rows. */
   .root {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -81,16 +81,18 @@
       transform: translate(-50%, -50%);
     }
   }
+  .text {
+    grid-column: -2 / -1;
+    min-inline-size: 0;
+    margin: 0;
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    overflow-wrap: anywhere;
+  }
   .body {
     grid-column: -2 / -1;
     min-inline-size: 0;
     overflow-wrap: anywhere;
-  }
-  .body > :where(p) {
-    margin: 0;
-  }
-  .body > * + * {
-    margin-block-start: 4px;
   }
   .detail {
     grid-column: 1 / -1;
