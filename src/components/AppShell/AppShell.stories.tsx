@@ -1,11 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
 import { Breadcrumb } from '../Breadcrumb';
 import { Sidebar } from '../Sidebar';
 import { TopBar } from '../TopBar';
-import { AppShell, AppShellToggle } from './AppShell';
+import { AppShell, AppShellToggle, type AppShellNavChange } from './AppShell';
 
 const topBar = (
   <TopBar
@@ -116,14 +116,22 @@ type Story = StoryObj<typeof meta>;
 /** The frame at a fixed height, so its main region scrolls. */
 export const Default: Story = {};
 
+const WIDE = '(width >= 1024px)';
+
 function ProjectsFrame() {
   const [navOpen, setNavOpen] = useState(false);
+  const remembered = useRef<boolean>(undefined);
+  const change = (open: boolean, { reason }: AppShellNavChange) => {
+    const wide = matchMedia(WIDE).matches;
+    if (reason === 'press' && wide) remembered.current = open;
+    setNavOpen(reason === 'width' && wide ? (remembered.current ?? open) : open);
+  };
   return (
     <AppShell
       className="specimen-app"
       topBar={topBar}
       navOpen={navOpen}
-      onNavOpenChange={setNavOpen}
+      onNavOpenChange={change}
       sidebar={
         <Sidebar
           id="app-shell-nav"
@@ -133,7 +141,7 @@ function ProjectsFrame() {
                 {
                   label: 'Projects',
                   icon: 'folder',
-                  onClick: () => setNavOpen(true),
+                  onClick: () => change(true, { reason: 'press' }),
                   'aria-expanded': navOpen,
                   'aria-controls': 'app-shell-nav',
                 },
@@ -151,7 +159,7 @@ function ProjectsFrame() {
   );
 }
 
-/** A fixed "Projects" row in the sidebar opens the navigation through the shell's navOpen state: on the rail at 1024px and wider it unfolds the sidebar, narrower it opens the drawer. The toggle flips the same state. */
+/** A fixed "Projects" row in the sidebar opens the navigation through the shell's navOpen state: on the rail at 1024px and wider it unfolds the sidebar, narrower it opens the drawer. The toggle flips the same state. The frame remembers the fold: it keeps navOpen from a "press" at 1024px and wider, and answers a "width" call there with it, so crossing 1024px and back keeps the fold the person chose. A product keeps it in session storage to survive reloads. */
 export const ProjectsOpensNav: Story = {
   render: () => <ProjectsFrame />,
   parameters: { controls: { disable: true } },
