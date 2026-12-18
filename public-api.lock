@@ -375,6 +375,7 @@ os-workspace-switcher-name
 --os-chrome
 --os-chrome-current
 --os-chrome-hover
+--os-composer-row
 --os-control
 --os-control-light
 --os-control-light-hover
