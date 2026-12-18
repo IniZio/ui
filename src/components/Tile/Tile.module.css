@@ -173,4 +173,31 @@
   .glyph {
     color: var(--os-muted);
   }
+  :is(.grid, .groups)[data-frame-select] {
+    position: relative;
+  }
+  :is(.grid, .groups)[data-framing],
+  :is(.grid, .groups)[data-framing] :where(*) {
+    cursor: default;
+  }
+  :is(.grid, .groups)[data-framing] .nameLink:hover {
+    text-decoration-line: none;
+  }
+  /* The selection frame a drag draws: a hairline of the accent over a low fill of it, on the content,
+     above the rows and under the sticky heads and popups. While one is live nothing in the grid
+     selects text, shows a hand, or underlines. */
+  .selectionFrame {
+    position: absolute;
+    z-index: 1;
+    border-radius: calc(var(--os-radius-mark) / 2);
+    background-color: var(--os-halo);
+    box-shadow: inset 0 0 0 1px var(--os-focus);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .selectionFrame {
+      border: 1px solid Highlight;
+      background-color: transparent;
+    }
+  }
 }

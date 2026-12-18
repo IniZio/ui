@@ -16,6 +16,7 @@ import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
 import { Thumb } from '../Thumb';
 import { VisuallyHidden } from '../VisuallyHidden';
+import { holdFrame } from '../../storybook/drag-frame';
 import {
   Table,
   TableCell,
@@ -95,6 +96,7 @@ function SelectableRuns() {
         density="compact"
         aria-label="Selectable runs"
         data-selectable=""
+        data-frame-select=""
         data-selection-bar="table-selection-bar"
       >
         <thead>
@@ -179,6 +181,7 @@ function SelectableRuns() {
           ))}
         </tbody>
       </Table>
+      <div className="os-table-selection-frame" aria-hidden="true" hidden />
       {some ? (
         <SaveBar
           id="table-selection-bar"
@@ -1436,6 +1439,77 @@ export const Selection: Story = {
     </div>
   ),
   parameters: { controls: { disable: true } },
+};
+
+const FRAMED = Array.from({ length: 20 }, (_, i) => ({
+  name: `report-${String(i + 1).padStart(2, '0')}.pdf`,
+  size: `${(i * 37) % 900} KB`,
+  updated: `${i + 1}h ago`,
+}));
+
+function FramedFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['report-02.pdf']));
+  return (
+    <div className="specimen-scroll">
+      <Table
+        aria-label="Reports"
+        density="compact"
+        selection={{
+          rows: FRAMED.map((file) => file.name),
+          selected,
+          onSelectedChange: setSelected,
+          frame: true,
+        }}
+      >
+        <thead>
+          <tr>
+            <TableSelectAll label="Select all reports" />
+            <TableCell header width="fill">
+              Name
+            </TableCell>
+            <TableCell header align="end" width="sm">
+              Size
+            </TableCell>
+            <TableCell header align="end" width="sm">
+              Updated
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {FRAMED.map((file) => (
+            <TableRow key={file.name} value={file.name}>
+              <TableSelectCell label={`Select ${file.name}`} />
+              <TableCell>
+                <TableTitle>{file.name}</TableTitle>
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {file.size}
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {file.updated}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  );
+}
+
+/** A table with selection and frame, in a scroll area 320px tall. Drag the mouse from a row or from blank space and a frame selects every row it spans, as it moves. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it back. Near the top or bottom edge the area scrolls and the frame grows. A plain drag from a selected row draws no frame, and a click on blank space clears the selection. */
+export const FrameSelection: Story = {
+  render: () => <FramedFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** The frame held mid-drag, from the third row to the sixth, for its look over the rows it selects. */
+export const FrameSelectionDragging: Story = {
+  render: () => <FramedFiles />,
+  parameters: { controls: { disable: true } },
+  play: ({ canvasElement }) => {
+    const sizes = canvasElement.querySelectorAll('tbody tr td:nth-child(3)');
+    if (sizes[2] && sizes[5]) holdFrame(sizes[2], sizes[5]);
+  },
 };
 
 /** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */

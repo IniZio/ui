@@ -81,6 +81,13 @@ export default {
       background: 'selected',
     },
     {
+      name: 'Tile selection frame: a hairline of the accent over a low fill of it',
+      selector: '.os-tile-selection-frame',
+      border: 0,
+      background: 'halo',
+      edge: 'focus',
+    },
+    {
       name: 'Tile grid',
       selector: '.os-tile-grid',
       padding: 0,

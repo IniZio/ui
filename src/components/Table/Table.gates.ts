@@ -11,6 +11,13 @@ export default {
   density: [
     { name: 'Table sheet', selector: '.os-table', border: 0, radius: 'flat' },
     {
+      name: 'Table selection frame: a hairline of the accent over a low fill of it',
+      selector: '.os-table-selection-frame',
+      border: 0,
+      background: 'halo',
+      edge: 'focus',
+    },
+    {
       name: 'Table head cell',
       selector:
         '.os-table:not([data-density]) th:not([data-kind="select"], [data-kind="mark"], [data-kind="thumb"], [data-kind="actions"])',

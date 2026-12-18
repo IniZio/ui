@@ -8,10 +8,12 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import type { FrameTarget } from '../../behaviour/frame-gesture';
 import { tileKey } from '../../behaviour/tile-select';
 import { attachRef } from '../../attach-ref';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
+import { useFrame } from '../../use-frame';
 import type { TableTitleLink } from '../Table/Table';
 import s from './Tile.module.css';
 
@@ -21,10 +23,17 @@ export type TileSelection = {
   tiles: readonly string[];
   /** The values selected now. */
   selected: ReadonlySet<string>;
-  /** Called with the values to select after a click or a key. */
+  /** Called with the values to select after a click or a key, and as a selection frame changes what it crosses. */
   onSelectedChange: (selected: ReadonlySet<string>) => void;
   /** Called with a tile's value when Enter or a double click opens it. */
   onActivate?: (tile: string) => void;
+  /**
+   * Dragging the mouse from blank space or a tile draws a frame that selects every tile whose box it
+   * touches. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it back. A plain
+   * drag from a selected tile draws no frame, so the product can drag the selection itself. A click on
+   * blank space clears the selection. Mouse only.
+   */
+  frame?: boolean;
 };
 
 type TileModel = {
@@ -37,6 +46,7 @@ type TileModel = {
   place: (tile: string, element: HTMLDivElement | null) => void;
   /** The selectable tiles on the page now, in order, with their elements. */
   shown: () => [string, HTMLDivElement][];
+  frameTarget: (surface: HTMLElement) => FrameTarget;
 };
 
 const TileContext = createContext<TileModel | null>(null);
@@ -47,12 +57,13 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
   const [focused, setFocused] = useState<string | undefined>(undefined);
   if (!selection) return null;
   const { tiles, selected, onSelectedChange } = selection;
+  const stop =
+    focused !== undefined && tiles.includes(focused)
+      ? focused
+      : (tiles.find((tile) => selected.has(tile)) ?? tiles[0]);
   return {
     selection,
-    stop:
-      focused !== undefined && tiles.includes(focused)
-        ? focused
-        : (tiles.find((tile) => selected.has(tile)) ?? tiles[0]),
+    stop,
     apply(gesture) {
       const next = nextSelection(tiles, { selected, anchor: anchor.current }, gesture);
       anchor.current = next.anchor;
@@ -71,6 +82,30 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
         const element = elements.current.get(tile);
         return element ? [[tile, element] as [string, HTMLDivElement]] : [];
       }),
+    frameTarget(surface) {
+      const values = new Map<HTMLElement, string>();
+      const valueOf = (element: HTMLElement) => values.get(element) ?? '';
+      return {
+        surface,
+        frameClass: s.selectionFrame,
+        hit: 'boxes',
+        notStart: `.${s.actions}`,
+        items: () =>
+          tiles.flatMap((tile) => {
+            const element = elements.current.get(tile);
+            if (element) values.set(element, tile);
+            return element ? [element] : [];
+          }),
+        isSelected: (element) => selected.has(valueOf(element)),
+        begin: () => setFocused(stop),
+        select: (next) => onSelectedChange(new Set([...next].map(valueOf))),
+        settle(element) {
+          anchor.current = valueOf(element);
+          setFocused(valueOf(element));
+          element.focus({ preventScroll: true });
+        },
+      };
+    },
   };
 }
 
@@ -273,12 +308,16 @@ export function TileGrid({
 }: TileGridProps) {
   const own = useTileModel(selection);
   const model = own ?? use(TileContext);
+  const frame = own !== null && selection?.frame === true;
+  const ref = useFrame(frame, (surface) => (own as TileModel).frameTarget(surface), rest.ref);
   const grid = (
     <div
       role={model ? 'grid' : undefined}
       aria-multiselectable={model ? true : undefined}
       {...rest}
+      ref={frame ? ref : rest.ref}
       className={cx(s.grid, className)}
+      data-frame-select={frame ? '' : undefined}
       data-density={density === 'compact' ? density : undefined}
       data-size={size}
       data-selectable={model ? '' : undefined}
@@ -310,9 +349,17 @@ export type TileGroupsProps = ComponentProps<'div'> & {
  */
 export function TileGroups({ selection, className, ...rest }: TileGroupsProps) {
   const model = useTileModel(selection);
+  const frame = selection.frame === true;
+  const ref = useFrame(frame, (surface) => (model as TileModel).frameTarget(surface), rest.ref);
   return (
     <TileContext value={model}>
-      <div {...rest} className={cx(s.groups, className)} data-selectable="" />
+      <div
+        {...rest}
+        ref={frame ? ref : rest.ref}
+        className={cx(s.groups, className)}
+        data-selectable=""
+        data-frame-select={frame ? '' : undefined}
+      />
     </TileContext>
   );
 }

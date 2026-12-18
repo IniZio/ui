@@ -10,8 +10,10 @@ import {
   type ReactNode,
 } from 'react';
 import { attachRef } from '../../attach-ref';
+import type { FrameTarget } from '../../behaviour/frame-gesture';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
+import { useFrame } from '../../use-frame';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
@@ -30,8 +32,15 @@ export type TableSelection = {
   rows: readonly string[];
   /** The values selected now. */
   selected: ReadonlySet<string>;
-  /** Called with the values to select after a click, a key or a checkbox. */
+  /** Called with the values to select after a click, a key or a checkbox, and as a selection frame changes what it crosses. */
   onSelectedChange: (selected: ReadonlySet<string>) => void;
+  /**
+   * Dragging the mouse from blank space or a row draws a frame that selects what it crosses: every row
+   * whose height it spans. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it
+   * back. A plain drag from a selected row draws no frame, so the product can drag the selection itself.
+   * A click on blank space clears the selection. Mouse only.
+   */
+  frame?: boolean;
 };
 
 export type TableProps = ComponentProps<'table'> & {
@@ -65,6 +74,7 @@ type SelectionModel = {
   /** Makes the row the tab stop and focuses it. */
   focus: (row: string) => void;
   place: (row: string, element: HTMLTableRowElement | null) => void;
+  frameTarget: (surface: HTMLElement) => FrameTarget;
 };
 
 const SelectionContext = createContext<SelectionModel | null>(null);
@@ -76,13 +86,14 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
   const [focused, setFocused] = useState<string | undefined>(undefined);
   if (!selection) return null;
   const { rows, selected, onSelectedChange } = selection;
+  const stop =
+    focused !== undefined && rows.includes(focused)
+      ? focused
+      : (rows.find((row) => selected.has(row)) ?? rows[0]);
   return {
     selected,
     rows,
-    stop:
-      focused !== undefined && rows.includes(focused)
-        ? focused
-        : (rows.find((row) => selected.has(row)) ?? rows[0]),
+    stop,
     apply(gesture) {
       const next = nextSelection(rows, { selected, anchor: anchor.current }, gesture);
       anchor.current = next.anchor;
@@ -95,6 +106,30 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
     place(row, element) {
       if (element) elements.current.set(row, element);
       else elements.current.delete(row);
+    },
+    frameTarget(surface) {
+      const values = new Map<HTMLElement, string>();
+      const valueOf = (element: HTMLElement) => values.get(element) ?? '';
+      return {
+        surface,
+        frameClass: s.selectionFrame,
+        hit: 'rows',
+        notStart: '[data-kind="select"]',
+        items: () =>
+          rows.flatMap((row) => {
+            const element = elements.current.get(row);
+            if (element) values.set(element, row);
+            return element ? [element] : [];
+          }),
+        isSelected: (element) => selected.has(valueOf(element)),
+        begin: () => setFocused(stop),
+        select: (next) => onSelectedChange(new Set([...next].map(valueOf))),
+        settle(element) {
+          anchor.current = valueOf(element);
+          setFocused(valueOf(element));
+          element.focus({ preventScroll: true });
+        },
+      };
     },
   };
 }
@@ -152,10 +187,18 @@ export function Table({
   ...rest
 }: TableProps) {
   const model = useSelectionModel(selection);
+  const frame = model !== null && selection?.frame === true;
+  const ref = useFrame(
+    frame,
+    (surface) => (model as SelectionModel).frameTarget(surface),
+    rest.ref,
+  );
   const table = (
     <table
       {...rest}
+      ref={frame ? ref : rest.ref}
       className={cx(s.root, className)}
+      data-frame-select={frame ? '' : undefined}
       data-density={density === 'compact' ? density : undefined}
       data-phone={phone}
       data-selecting={selecting ? '' : undefined}

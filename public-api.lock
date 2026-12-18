@@ -284,6 +284,7 @@ os-switch-thumb
 os-switch-track
 os-table
 os-table-labels
+os-table-selection-frame
 os-table-sort
 os-table-title
 os-table-title-text
@@ -314,6 +315,7 @@ os-tile-meta
 os-tile-name
 os-tile-name-link
 os-tile-row
+os-tile-selection-frame
 os-tile-text
 os-timeline
 os-timeline-end

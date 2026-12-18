@@ -8,6 +8,7 @@ import { IconButton } from '../IconButton';
 import { ContextMenu, MenuItem } from '../Menu';
 import { Text } from '../Text';
 import { Thumb, ThumbMosaic } from '../Thumb';
+import { holdFrame } from '../../storybook/drag-frame';
 import { Tile, TileGrid, TileGroups } from './Tile';
 
 const thumbnail = <Icon name="file-text" />;
@@ -72,6 +73,7 @@ function SelectableTiles() {
         tiles: PICKS.map((pick) => pick.name),
         selected,
         onSelectedChange: setSelected,
+        frame: true,
       }}
     >
       {GROUPS.map((group) => (
@@ -212,6 +214,7 @@ export const AllVariants: Story = {
         <Tile thumbnail={thumbnail} name="Large three" meta="v3 · 3h ago" />
       </TileGrid>
       <SelectableTiles />
+      <div className="os-tile-selection-frame" aria-hidden="true" hidden />
       <LinkedTiles />
     </div>
   ),
@@ -363,6 +366,47 @@ function FileTiles() {
     </div>
   );
 }
+
+const FRAMED = Array.from({ length: 12 }, (_, i) => `Sketch ${i + 1}`);
+
+function FramedTiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Sketch 12']));
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <TileGrid
+        aria-label="Sketches"
+        selection={{ tiles: FRAMED, selected, onSelectedChange: setSelected, frame: true }}
+      >
+        {FRAMED.map((name) => (
+          <Tile
+            key={name}
+            value={name}
+            thumbnail={thumbnail}
+            name={name}
+            meta="v1 · 2h ago"
+            actions={<IconButton icon="dots" size="sm" label={`Actions for ${name}`} />}
+          />
+        ))}
+      </TileGrid>
+    </div>
+  );
+}
+
+/** A grid with selection and frame. Drag the mouse from a tile or from the space between them and a frame selects every tile whose box it touches, as it moves. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it back. A plain drag from a selected tile draws no frame, and a click on blank space clears the selection. */
+export const FrameSelection: Story = {
+  render: () => <FramedTiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** The frame held mid-drag from the second tile to the sixth, for its look over the tiles it selects and the gaps between them. */
+export const FrameSelectionDragging: Story = {
+  render: () => <FramedTiles />,
+  parameters: { controls: { disable: true } },
+  play: ({ canvasElement }) => {
+    const frames = canvasElement.querySelectorAll('.os-tile .os-tile-frame');
+    if (frames[1] && frames[5]) holdFrame(frames[1], frames[5]);
+  },
+};
 
 /** A browse screen groups its tiles under headers, as a file browser groups by date. TileGroups holds one selection for every grid inside it, and the tiles are one tab stop. Down from the last row of Today goes to the nearest column of Earlier's first row, Up comes back, and Left and Right step on in reading order. */
 export const Groups: Story = {

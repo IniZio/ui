@@ -1,5 +1,6 @@
 import { nextSelection, type SelectionGesture } from '../selection';
 import type { Behaviour } from './behaviour';
+import { pressFrame, surfaceFor } from './frame-gesture';
 
 /** Where a tile sits on screen, as getBoundingClientRect gives it. */
 type Box = { top: number; left: number; width: number };
@@ -89,6 +90,7 @@ const CONTROL =
 const GRID = '.os-tile-grid[data-selectable]';
 const GROUPS = '.os-tile-groups[data-selectable]';
 const TILE = '.os-tile[role="gridcell"]';
+const FRAMED = `${GROUPS}[data-frame-select], ${GRID}[data-frame-select]`;
 
 /** The element that holds a tile's selection: its groups when it has them, else its grid. */
 const scopeOf = (tile: Element) => tile.closest(GROUPS) ?? tile.closest(GRID);
@@ -115,15 +117,17 @@ function apply(grid: Element, tiles: HTMLElement[], gesture: SelectionGesture<nu
   );
   const to = next.anchor === undefined ? undefined : tiles[next.anchor];
   if (to) anchors.set(grid, to);
-  tiles.forEach((tile, i) => {
-    tile.toggleAttribute('data-selected', next.selected.has(i));
-    tile.setAttribute('aria-selected', String(next.selected.has(i)));
-  });
+  tiles.forEach((tile, i) => mark(tile, next.selected.has(i)));
 }
 
-function focusTile(tiles: HTMLElement[], tile: HTMLElement) {
+function mark(tile: HTMLElement, selected: boolean) {
+  tile.toggleAttribute('data-selected', selected);
+  tile.setAttribute('aria-selected', String(selected));
+}
+
+function focusTile(tiles: HTMLElement[], tile: HTMLElement, options?: FocusOptions) {
   for (const other of tiles) other.tabIndex = other === tile ? 0 : -1;
-  tile.focus();
+  tile.focus(options);
 }
 
 /** The selectable tile an event lands on, outside any control of its own, and its grid. */
@@ -144,6 +148,7 @@ const activate = (tile: HTMLElement) =>
  * Plain-HTML tile grids marked data-selectable: the tiles with role gridcell select as a table's rows
  * do, and Enter or a double click sends a bubbling os-activate event from the tile. The grids inside
  * an os-tile-groups marked data-selectable are one selection, and the arrows cross between them.
+ * A grid or groups marked data-frame-select too draws a selection frame on a mouse drag, as TileGrid's does.
  */
 export const tileSelect: Behaviour = {
   click(event) {
@@ -154,6 +159,25 @@ export const tileSelect: Behaviour = {
     const item = at.tiles.indexOf(at.tile);
     apply(at.grid, at.tiles, { type: 'pick', item, toggle, extend: event.shiftKey });
     focusTile(at.tiles, at.tile);
+  },
+  pointerdown(event) {
+    const scope = surfaceFor(event.target, FRAMED);
+    if (!scope) return;
+    pressFrame(event, {
+      surface: scope,
+      frameClass: 'os-tile-selection-frame',
+      hit: 'boxes',
+      notStart: '.os-tile-actions',
+      items: () => tilesOf(scope),
+      isSelected: (tile) => tile.hasAttribute('data-selected'),
+      select(next) {
+        for (const tile of tilesOf(scope)) mark(tile, next.has(tile));
+      },
+      settle(tile) {
+        anchors.set(scope, tile);
+        focusTile(tilesOf(scope), tile, { preventScroll: true });
+      },
+    });
   },
   keydown(event) {
     const at = target(event);
