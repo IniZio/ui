@@ -35,6 +35,21 @@ export default {
       coarse: { fontSize: 13 },
     },
     {
+      name: 'Conversation code block: mono small text in a well',
+      selector: '.os-conversation-message pre',
+      fontSize: 12,
+      lineHeight: 18,
+      padding: { top: 8, bottom: 8, left: 10, right: 10 },
+      radius: 'mark',
+      background: 'well',
+      coarse: { fontSize: 13 },
+    },
+    {
+      name: 'Conversation link in a message',
+      selector: '.os-conversation-message a',
+      color: 'accent',
+    },
+    {
       name: 'Conversation activity summary',
       selector: SUMMARY,
       fontSize: 12,
@@ -125,9 +140,13 @@ export default {
       label: 'span',
     },
   ],
+  hitAreaExceptions: [
+    { selector: '.os-conversation-message a', reason: 'A link inside a sentence of a message.' },
+  ],
   slots: [
     '.os-conversation',
-    '.os-conversation-message',
+    // A prose message styles its blocks, so they are package-owned. A plain message stays a slot.
+    '.os-conversation-message:not([data-prose])',
     '.os-conversation-status > span',
     '.os-conversation-status-lead',
   ],

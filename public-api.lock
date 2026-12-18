@@ -573,6 +573,7 @@ os-workspace-switcher-name
 --os-text-heading
 --os-text-label
 --os-text-number
+--os-text-reading
 --os-text-section
 --os-text-small
 --os-text-title

@@ -153,12 +153,13 @@
   }
   /* With phoneNav="bar" the sidebar is not a drawer on a phone but a tab bar on the bottom edge, over the
      safe-area inset, so the pane keeps that much room under its last row. The Sidebar draws the bar from
-     its first group. Each selector outranks the drawer rules above, so it wins whatever their order. */
+     its first group. Each selector outranks the drawer rules above, so it wins whatever their order. The
+     bar sits a layer above the pane's sticky heads, so they pass under it. */
   @media (width < 640px) {
     .root[data-phone-nav='bar'] .side {
       inset-block: auto 0;
       inset-inline: 0;
-      z-index: var(--os-z-sticky);
+      z-index: calc(var(--os-z-sticky) + 1);
       width: auto;
       height: calc(56px + var(--os-safe-bottom));
       padding-block: 0 var(--os-safe-bottom);

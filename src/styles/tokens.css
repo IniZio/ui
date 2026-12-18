@@ -274,6 +274,7 @@
     --os-font-mono: var(--k-font-mono);
     --os-text-body: 13px;
     --os-text-field: var(--os-text-body);
+    --os-text-reading: var(--os-text-body);
     --os-lh-body: 20px;
     --os-text-small: 12px;
     --os-lh-small: 16px;
