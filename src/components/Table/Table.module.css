@@ -244,9 +244,56 @@
   a.titleText:focus-visible {
     outline: none;
   }
-  .root td:has(> .title > a.titleText:focus-visible) {
+  .root td:has(> .title:not([data-covers='row']) > a.titleText:focus-visible) {
     outline: 2px solid var(--os-focus);
     outline-offset: -2px;
+  }
+  /* A covering link stretches over its row, so the row is the box it fills and the ring goes round.
+     A press on the row follows the link. A control in another cell sits above it, and the rest of
+     that cell lets the press through to the link. */
+  .root tbody tr:has(> td > .title[data-covers='row'] > a.titleText) {
+    position: relative;
+  }
+  .title[data-covers='row'] > a.titleText::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .title[data-covers='row'] > a.titleText:hover {
+    text-decoration-line: none;
+  }
+  .root tbody tr:has(> td > .title[data-covers='row'] > a.titleText:focus-visible) {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  .root tbody tr:has(> td > .title[data-covers='row'] > a.titleText) > td:not(:has(> .title)) {
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .root
+    tbody
+    tr:has(> td > .title[data-covers='row'] > a.titleText)
+    > td:not(:has(> .title))
+    :is(a, button, input, select, textarea, label, [role='button'], [tabindex]) {
+    pointer-events: auto;
+  }
+  .root
+    tbody
+    tr:has(> td > .title[data-covers='row'] > a.titleText):not(
+      [aria-disabled='true'],
+      [data-disabled]
+    ):hover {
+    background-color: var(--os-hover);
+    transition-duration: 0s;
+  }
+  .root
+    tbody
+    tr:has(> td > .title[data-covers='row'] > a.titleText):not(
+      [aria-disabled='true'],
+      [data-disabled]
+    ):active {
+    background-color: var(--os-pressed);
   }
   @media (pointer: coarse) {
     .root:not([data-phone='list']) a.titleText {

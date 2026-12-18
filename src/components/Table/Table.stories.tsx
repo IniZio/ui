@@ -634,6 +634,52 @@ function LinkedFiles() {
   );
 }
 
+const ROW_LINKED = [
+  { slug: 'ledger', name: 'Ledger migration plan.pdf', kind: 'PDF' },
+  { slug: 'refunds', name: 'Refund webhooks notes.md', kind: 'Markdown' },
+  {
+    slug: 'reconciliation',
+    name: 'Quarterly reconciliation across every merchant region and settlement window, replayed.pdf',
+    kind: 'PDF',
+  },
+] as const;
+
+/** Titles whose link covers the row: a press anywhere on the row follows it, the title does not underline, the row fills on hover and the focus ring goes round the row. The button in the last cell keeps its own press. */
+function RowLinkedFiles() {
+  return (
+    <Table aria-label="Files that open as a row" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Kind</TableCell>
+          <TableCell header align="end">
+            <VisuallyHidden>Download</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {ROW_LINKED.map((file) => (
+          <TableRow key={file.slug}>
+            <TableCell part="title">
+              <TableTitle href={`#${file.slug}`} covers="row">
+                {file.name}
+              </TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {file.kind}
+            </TableCell>
+            <TableCell align="end" part="trailing">
+              <Button size="sm" aria-label={`Download ${file.name}`}>
+                Download
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const LONG_NAME =
   'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
@@ -755,7 +801,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -831,6 +877,7 @@ export const AllVariants: Story = {
       <SelectableRuns />
       <RunsByWidth />
       <LinkedFiles />
+      <RowLinkedFiles />
       <FilesWithPreviews />
     </div>
   ),

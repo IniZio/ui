@@ -215,6 +215,11 @@ export default {
       at: ['phone'],
     },
     {
+      name: 'Table covered row: the button in the last cell stays above the title link',
+      selector: ".os-table tbody tr:has(.os-table-title[data-covers='row']) td .os-button",
+      onTop: true,
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,

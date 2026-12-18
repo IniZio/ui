@@ -181,17 +181,23 @@ export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick
     labelsPlacement?: 'below' | 'inline';
     /** With an href, a press on the link; without one, a press on the title. */
     onClick?: (event: MouseEvent<HTMLElement>) => void;
+    /**
+     * What a press on the link covers. title is the title text. row is the whole row: a press anywhere on it follows the link, a link or button in another cell stays above it
+     * and takes its own press, the focus ring goes round the row, the title does not underline on hover, and the row fills as an interactive row does. It needs an href. A table with selection keeps title, since a press on a link leaves the selection alone.
+     */
+    covers?: 'title' | 'row';
   };
 
 /**
  * The content of a title cell: the title, then its labels. With an href the title is a link that keeps
  * the title's look and ellipsis, underlined on hover; the labels stay outside it. The row is not a link,
- * so a click elsewhere on it is the row's. data-state names the link's state, so it goes to the link.
+ * so a click elsewhere on it is the row's, unless covers is row. data-state names the link's state, so it goes to the link.
  */
 export function TableTitle({
   children,
   labels,
   labelsPlacement,
+  covers = 'title',
   className,
   href,
   target,
@@ -209,6 +215,7 @@ export function TableTitle({
       {...(link ? span : rest)}
       className={cx(s.title, className)}
       data-labels={labelsPlacement}
+      data-covers={link && covers === 'row' ? covers : undefined}
       onClick={link ? undefined : onClick}
     >
       {link ? (
