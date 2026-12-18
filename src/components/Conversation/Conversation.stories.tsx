@@ -49,7 +49,7 @@ export const Default: Story = {
   ),
 };
 
-/** A full conversation: a person's message, a folded turn that opens to messages and activities, a plan with a step done, in hand and next, a running and a failed activity, two result links in a List, the status line, and the Composer under the column. */
+/** A full conversation: a person's message, a message from someone else under their name, a folded turn that opens to messages and activities, a plan with a step done, in hand and next, a running and a failed activity, two result links in a List, the status line, and the Composer under the column. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-conversation">
@@ -107,6 +107,9 @@ export const AllVariants: Story = {
         <ConversationActivity label="Building the node:24 image" glyph="terminal" status="running">
           <li>docker build -f Dockerfile.ci .</li>
         </ConversationActivity>
+        <ConversationMessage from="person" author="Eli">
+          Did the old image still build before the change?
+        </ConversationMessage>
         <ConversationMessage from="agent">
           One test pinned the old version, so I fixed it. Both pull requests are open.
         </ConversationMessage>

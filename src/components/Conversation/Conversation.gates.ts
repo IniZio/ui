@@ -57,6 +57,14 @@ export default {
       coarse: { fontSize: 13 },
     },
     {
+      name: 'Conversation author name: small muted text',
+      selector: '.os-conversation-author',
+      fontSize: 12,
+      lineHeight: 18,
+      color: 'muted',
+      coarse: { fontSize: 13 },
+    },
+    {
       name: 'Conversation activity summary is muted',
       selector: `.os-conversation-activity:not([data-status="failed"]) > ${SUMMARY}`,
       color: 'muted',

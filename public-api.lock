@@ -47,6 +47,7 @@ os-conversation
 os-conversation-activity
 os-conversation-activity-lines
 os-conversation-activity-summary
+os-conversation-author
 os-conversation-message
 os-conversation-status
 os-conversation-status-lead
