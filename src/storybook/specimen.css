@@ -366,6 +366,15 @@
   width: 320px;
 }
 
+.specimen-disclosure {
+  width: 240px;
+}
+
+/* A 24px head takes a 44px tap under a finger, 10px into the gap each side, so heads sit 20px or more apart. */
+.specimen-disclosures {
+  row-gap: 24px;
+}
+
 .specimen-section {
   display: grid;
   gap: 12px;

@@ -13,6 +13,7 @@ export * from './components/Checkbox';
 export * from './components/Composer';
 export * from './components/Conversation';
 export * from './components/Dialog';
+export * from './components/Disclosure';
 export * from './components/DropOverlay';
 export * from './components/EmptyState';
 export * from './components/ErrorState';

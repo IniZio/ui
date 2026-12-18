@@ -77,6 +77,10 @@ os-dialog-hint
 os-dialog-popup
 os-dialog-text
 os-dialog-title
+os-disclosure
+os-disclosure-head
+os-disclosure-label
+os-disclosure-marker
 os-drop-overlay
 os-drop-overlay-card
 os-drop-overlay-description
