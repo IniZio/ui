@@ -90,3 +90,23 @@ export function ConversationStep({ state, className, children, ...rest }: Conver
     </li>
   );
 }
+
+export type ConversationStatusProps = ComponentProps<'p'> & {
+  /** A small picture before the text, such as a spinner or an avatar. */
+  lead?: ReactNode;
+};
+
+/** The one status line under the items of a Conversation. */
+export function ConversationStatus({
+  lead,
+  className,
+  children,
+  ...rest
+}: ConversationStatusProps) {
+  return (
+    <p {...rest} className={cx(s.status, className)}>
+      {lead ? <span className={s.statusLead}>{lead}</span> : null}
+      <span>{children}</span>
+    </p>
+  );
+}

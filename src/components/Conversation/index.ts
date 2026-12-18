@@ -9,4 +9,6 @@ export {
   ConversationStep,
   type ConversationStepProps,
   type ConversationStepState,
+  ConversationStatus,
+  type ConversationStatusProps,
 } from './Conversation';
