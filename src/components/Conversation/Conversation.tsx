@@ -1,3 +1,4 @@
+import { Children, isValidElement } from 'react';
 import type { ComponentProps, ReactNode } from 'react';
 import { cx } from '../../cx';
 import type { GlyphName } from '../../icons/glyphs';
@@ -27,7 +28,7 @@ export function ConversationMessage({ from, className, ...rest }: ConversationMe
 export type ConversationActivityStatus = 'running' | 'failed';
 
 export type ConversationActivityProps = Omit<ComponentProps<'details'>, 'open' | 'label'> & {
-  /** The text of the folded line. */
+  /** The text of the folded line. It stays on one line and ends in an ellipsis when the column is narrower. A string or number label also sets the span's title to the full text. For a label with elements, set the title on the element, as plain HTML does on the span. */
   label: ReactNode;
   /** The leading glyph. A status replaces it. */
   glyph: GlyphName;
@@ -42,6 +43,12 @@ export type ConversationActivityProps = Omit<ComponentProps<'details'>, 'open' |
 };
 
 const STATUS_GLYPH = { running: 'status-run', failed: 'status-bad' } as const;
+
+/** The label as plain text for a hover title, or nothing when it holds an element. */
+function labelTitle(label: ReactNode) {
+  const parts = Children.toArray(label);
+  return parts.some(isValidElement) ? undefined : parts.join('') || undefined;
+}
 
 /** One folded line of what the agent did, which opens to its detail lines. */
 export function ConversationActivity({
@@ -64,7 +71,7 @@ export function ConversationActivity({
     >
       <summary className={s.activitySummary}>
         <Icon name={status ? STATUS_GLYPH[status] : glyph} />
-        <span>{label}</span>
+        <span title={labelTitle(label)}>{label}</span>
         <Icon name="chevron-right" />
       </summary>
       {nested ? (

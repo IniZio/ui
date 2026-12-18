@@ -98,6 +98,12 @@ export const AllVariants: Story = {
           <li>12 passed, 1 failed</li>
           <li>FAIL ci/node-image.test.ts</li>
         </ConversationActivity>
+        <ConversationActivity
+          label="Ran docker build --build-arg NODE_VERSION=24 --target ci --tag registry.example.com/ci/node:24 -f Dockerfile.ci ."
+          glyph="terminal"
+        >
+          <li>Image built in 41s</li>
+        </ConversationActivity>
         <ConversationActivity label="Building the node:24 image" glyph="terminal" status="running">
           <li>docker build -f Dockerfile.ci .</li>
         </ConversationActivity>

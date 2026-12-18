@@ -119,6 +119,7 @@
   .activitySummary {
     display: inline-flex;
     align-items: center;
+    max-inline-size: 100%;
     gap: 6px;
     color: var(--os-muted);
     font-size: var(--os-text-small);
@@ -130,8 +131,15 @@
     display: none;
   }
   .activitySummary > svg {
+    flex: none;
     width: 13px;
     height: 13px;
+  }
+  .activitySummary > span {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .activity[open] > .activitySummary > svg:last-child {
     rotate: 90deg;
