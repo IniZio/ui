@@ -22,6 +22,8 @@ type GroupHeaderBase = Omit<ComponentProps<'div'>, 'children' | 'onToggle'> & {
   as?: 'div' | 'row';
   /** How many columns the band spans when as is row. */
   colSpan?: number;
+  /** When as is row: the head stays at the top of the scrolling pane while its group's rows scroll, on the pane surface, below menus, and right under the column heads of a Table with stickyHead. The next sticky head covers it. Below 640px a phone list's heads stick with or without it. */
+  sticky?: boolean;
 };
 
 type CollapsibleHead = {
@@ -62,6 +64,7 @@ export function GroupHeader({
   controls,
   as = 'div',
   colSpan = 1,
+  sticky = false,
   toggleProps,
   className,
   ...rest
@@ -101,7 +104,7 @@ export function GroupHeader({
   );
   if (as === 'div') return band;
   return (
-    <tr className={s.row}>
+    <tr className={s.row} data-sticky={sticky ? '' : undefined}>
       <th className={s.cell} scope="rowgroup" colSpan={colSpan}>
         {band}
       </th>

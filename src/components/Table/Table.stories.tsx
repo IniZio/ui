@@ -711,6 +711,76 @@ function StickyRuns() {
   );
 }
 
+const STICKY_GROUPS = [
+  {
+    name: 'Running',
+    glyph: 'circle-dot',
+    runs: [
+      { id: 'run_5a01c2', name: 'Checkout flow regression', started: '1 min ago' },
+      { id: 'run_5a02d7', name: 'Refund webhooks', started: '3 min ago' },
+      { id: 'run_5a03e1', name: 'Ledger contract tests', started: '4 min ago' },
+      { id: 'run_5a04f9', name: 'Payments nightly', started: '6 min ago' },
+    ],
+  },
+  {
+    name: 'Queued',
+    glyph: 'circle-dashed',
+    runs: [
+      { id: 'run_5b01a4', name: 'Visual diff on checkout', started: '8 min ago' },
+      { id: 'run_5b02b8', name: 'Lint and format', started: '9 min ago' },
+      { id: 'run_5b03c3', name: 'Stale preview deploy', started: '11 min ago' },
+    ],
+  },
+] as const;
+
+const STICKY_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }];
+
+/** Group heads that stick right under the sticky column heads while their group's rows scroll, on the pane's paper, until the next head takes their place. */
+function StickyGroups() {
+  return (
+    <Table
+      aria-label="Runs with sticky group heads"
+      density="compact"
+      phone="list"
+      stickyHead
+      columns={STICKY_COLUMNS}
+    >
+      <thead>
+        <tr>
+          <TableCell header>Run</TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Started</TableCell>
+        </tr>
+      </thead>
+      {STICKY_GROUPS.map((group) => (
+        <tbody key={group.name}>
+          <GroupHeader
+            as="row"
+            colSpan={3}
+            sticky
+            name={group.name}
+            glyph={group.glyph}
+            count={group.runs.length}
+            expanded
+            controls={group.runs.map((run) => run.id).join(' ')}
+          />
+          {group.runs.map((run) => (
+            <TableRow key={run.id} id={run.id}>
+              <TableCell kind="id" part="meta">
+                {run.id}
+              </TableCell>
+              <TableCell part="title">{run.name}</TableCell>
+              <TableCell kind="muted" part="meta">
+                {run.started}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      ))}
+    </Table>
+  );
+}
+
 const LINED_RUNS = [
   { ...STICKY_RUNS[0], name: LONG_TITLE },
   STICKY_RUNS[1],
@@ -1198,7 +1268,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then list rows whose trailing cell holds only an age, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a table with exact widths and a share, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then one whose group heads stick under them, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then list rows whose trailing cell holds only an age, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a table with exact widths and a share, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -1276,6 +1346,7 @@ export const AllVariants: Story = {
       <LinkedFiles />
       <RowLinkedFiles />
       <StickyRuns />
+      <StickyGroups />
       <LinedRuns />
       <ExactColumns />
       <SavedList />

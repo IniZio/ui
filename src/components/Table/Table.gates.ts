@@ -255,6 +255,11 @@ export default {
       coarse: { height: 44 },
     },
     {
+      name: 'Table sticky group head: its cell on the pane paper',
+      selector: '.os-table .os-group-header-row[data-sticky] > .os-group-header-cell',
+      background: 'raised',
+    },
+    {
       name: 'Table lined row keeps its 36px row, a hairline under it',
       selector: ".os-table[data-rows='lined'] tbody tr td:not([data-part='title'])",
       height: 36,
@@ -443,6 +448,11 @@ export default {
       name: 'Space on a run checkbox while every run is selected keeps the bar',
       do: [{ focus: box('Select run 1504') }, { press: 'Space' }],
       expect: { shown: selection },
+    },
+    {
+      name: 'a sticky group head stays right under the sticky column heads while its rows scroll',
+      do: [{ scrollTo: { role: 'cell', name: 'run_5a03e1' } }],
+      expect: { top: { of: { role: 'button', name: 'Collapse Running' }, min: 76, max: 80 } },
     },
   ],
   phoneKeyboard: [

@@ -121,6 +121,28 @@
     text-align: start;
     white-space: normal;
   }
+  /* A sticky head: the row sticks, not its cell, since a row under a fine pointer clips what leaves
+     it. It takes the offsets of a Table's sticky column heads, and sits under them in such a Table. */
+  .row[data-sticky] {
+    position: sticky;
+    top: calc(var(--os-h-title-bar) + var(--os-safe-top));
+    z-index: var(--os-z-sticky);
+  }
+  :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *)) .row[data-sticky] {
+    top: var(--os-h-title-bar);
+  }
+  :where([data-sticky-head]) > tbody > .row[data-sticky] {
+    top: calc(var(--os-h-title-bar) + var(--os-safe-top) + var(--os-h-head));
+  }
+  :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+    :where([data-sticky-head])
+    > tbody
+    > .row[data-sticky] {
+    top: calc(var(--os-h-title-bar) + var(--os-h-head));
+  }
+  .row[data-sticky] > .cell {
+    background: var(--os-raised);
+  }
   :where(thead) + tbody > .row:first-child .root:not([data-surface='plain']) {
     box-shadow: none;
   }

@@ -22,6 +22,7 @@ const meta = {
     expanded: { control: 'boolean' },
     onExpandedChange: { control: false },
     as: { control: 'inline-radio', options: ['div', 'row'] },
+    sticky: { control: 'boolean' },
     toggleProps: { control: false },
   },
 } satisfies Meta<typeof GroupHeader>;
