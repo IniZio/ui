@@ -127,9 +127,7 @@ export default {
   ],
   slots: [
     '.os-conversation',
-    '.os-conversation-activity-lines',
     '.os-conversation-message',
-    '.os-conversation-step > span',
     '.os-conversation-status > span',
     '.os-conversation-status-lead',
   ],
