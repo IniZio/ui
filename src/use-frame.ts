@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, type Ref } from 'react';
 import { attachRef } from './attach-ref';
-import { pressFrame, pressedOn, type FrameTarget } from './behaviour/frame-gesture';
+import { pressFrame, surfaceFor, SURFACE, type FrameTarget } from './behaviour/frame-gesture';
 
 /** Lets a press on a part's root or the blank space around it draw a selection frame, and returns the root's ref. */
 export function useFrame<T extends HTMLElement>(
@@ -17,7 +17,8 @@ export function useFrame<T extends HTMLElement>(
     if (!on) return;
     const press = (event: PointerEvent) => {
       const element = surface.current;
-      if (element && pressedOn(element, event.target)) pressFrame(event, latest.current(element));
+      if (element && surfaceFor(event.target, SURFACE) === element)
+        pressFrame(event, latest.current(element));
     };
     document.addEventListener('pointerdown', press);
     return () => document.removeEventListener('pointerdown', press);

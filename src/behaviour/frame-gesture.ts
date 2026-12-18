@@ -58,12 +58,24 @@ let gesture: Gesture = { phase: 'idle' };
 
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.userAgent);
 
+const scrolls = (element: Element) =>
+  /auto|scroll|overlay/.test(getComputedStyle(element).overflowY);
+
+/** What scrolls as the pointer nears an edge: the nearest ancestor that overflows now, else the page. */
 function scrollerOf(element: Element): Element {
-  for (let at = element.parentElement; at; at = at.parentElement) {
-    const { overflowY } = getComputedStyle(at);
-    if (/auto|scroll|overlay/.test(overflowY) && at.scrollHeight > at.clientHeight) return at;
-  }
+  for (let at = element.parentElement; at; at = at.parentElement)
+    if (scrolls(at) && at.scrollHeight > at.clientHeight) return at;
   return document.scrollingElement ?? document.documentElement;
+}
+
+/**
+ * The surface's ground: the nearest ancestor styled to scroll, whether or not it overflows now. A
+ * surface with no ground but the page has no blank space outside itself.
+ */
+function groundOf(surface: Element): Element | null {
+  for (let at = surface.parentElement; at && at !== document.body; at = at.parentElement)
+    if (scrolls(at)) return at;
+  return null;
 }
 
 const isPage = (scroller: Element) => scroller === document.scrollingElement;
@@ -85,22 +97,32 @@ function onScrollbar(element: Element, event: PointerEvent) {
 }
 
 /**
- * Whether a press belongs to the surface: inside it, or on the blank space of the scroll area that
- * holds it, the scroll area itself and not something else in it.
+ * Whether a press on the target is on the surface's blank space: its ground, or an element between the
+ * ground and the surface that holds the surface, as a wrapper's padding. Anything else in the ground,
+ * as a toolbar beside the surface, is not.
  */
-export function pressedOn(surface: Element, target: EventTarget | null): boolean {
-  if (!(target instanceof Element)) return false;
-  return surface.contains(target) || (!isPage(target) && scrollerOf(surface) === target);
+function blankOf(surface: Element, target: Element): boolean {
+  const ground = groundOf(surface);
+  return ground !== null && ground.contains(target) && target.contains(surface);
 }
 
-/** The surface a press belongs to, of those matching the selector. */
+/** Every surface that draws a frame, from either layer. */
+export const SURFACE = '[data-frame-select]';
+
+/**
+ * The surface a press belongs to, of those matching the selector: the one it is inside, or the one
+ * whose blank space it is on. A press on blank space two surfaces share, as the ground of both,
+ * belongs to neither.
+ */
 export function surfaceFor(target: EventTarget | null, selector: string): HTMLElement | null {
   if (!(target instanceof Element)) return null;
   const inside = target.closest<HTMLElement>(selector);
   if (inside) return inside;
-  return (
-    [...target.querySelectorAll<HTMLElement>(selector)].find((s) => pressedOn(s, target)) ?? null
+  const owners = [...target.querySelectorAll<HTMLElement>(SURFACE)].filter((surface) =>
+    blankOf(surface, target),
   );
+  const [owner] = owners;
+  return owners.length === 1 && owner?.matches(selector) ? owner : null;
 }
 
 /** The element under a press that may start a frame, or null for one that may not. */
