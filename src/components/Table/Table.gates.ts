@@ -151,6 +151,14 @@ export default {
       at: ['tablet'],
     },
     {
+      name: 'Table columns that give way below 900 and below 1200 take no width at 820px wide',
+      selector:
+        ".os-table[aria-label='Records by repository'] tr > :is(:nth-child(3), :nth-child(4))",
+      width: 0,
+      padding: 0,
+      at: ['tablet'],
+    },
+    {
       name: 'Table list row on a phone: 10px over and under, 16 before, 8 after',
       selector: ".os-table[data-phone='list'] tbody tr:has(> td)",
       padding: { top: 10, right: 8, bottom: 10, left: 16 },

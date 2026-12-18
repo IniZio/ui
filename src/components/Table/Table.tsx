@@ -18,8 +18,8 @@ import s from './Table.module.css';
 
 /** One column of a table, in order. Its col element carries what the column does at each width. A product that hides a column's cells itself must hide the matching col too, or the later columns take the wrong widths. */
 export type TableColumn = {
-  /** tablet: the column gives way from 640 to 1023px wide, its head and every cell, so a fill column keeps a usable width. Leave it out for a column that always shows. */
-  hide?: 'tablet';
+  /** The widths at which the column gives way, its head and every cell, so a fill column keeps a usable width. tablet is 640 to 1023px wide, below-900 is 640 to 899 and below-1200 is 640 to 1199. A hidden column takes no width, in a fixed layout too. Under 640px the phone list or the product decides. Leave it out for a column that always shows. */
+  hide?: 'tablet' | 'below-900' | 'below-1200';
   /** An exact width in px, set on the column's col element as its width attribute. When any column has one the table lays out fixed: each such column is exactly that wide and a column without one shares the rest. A truncate cell then cuts with an ellipsis. Leave it out of every column to keep the auto layout, where a head cell's width is a hint. */
   width?: number;
 };

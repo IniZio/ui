@@ -351,73 +351,340 @@
     gap: var(--os-space-2);
   }
 
-  /* From 640 to 1023px wide a column whose col says tablet gives way: it keeps its place, so a cell
-     that spans the row still lines up, but takes no width and shows nothing. */
-  @media (640px <= width < 1024px) {
-    .root > colgroup > col[data-hide~='tablet'] {
+  /* A column whose col says tablet gives way from 640 to 1023px wide, below-900 from 640 to 899 and
+     below-1200 from 640 to 1199. It keeps its place, so a cell that spans the row still lines up, but takes
+     no width, even in a fixed layout, and shows nothing. */
+  @media (640px <= width < 900px) {
+    .root
+      > colgroup
+      > col:is([data-hide~='tablet'], [data-hide~='below-900'], [data-hide~='below-1200']) {
       width: 0;
     }
-    .root:has(> colgroup > col:nth-child(1)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(1):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(1):not([colspan]),
-    .root:has(> colgroup > col:nth-child(2)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(2):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(2):not([colspan]),
-    .root:has(> colgroup > col:nth-child(3)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(3):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(3):not([colspan]),
-    .root:has(> colgroup > col:nth-child(4)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(4):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(4):not([colspan]),
-    .root:has(> colgroup > col:nth-child(5)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(5):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(5):not([colspan]),
-    .root:has(> colgroup > col:nth-child(6)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(6):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(6):not([colspan]),
-    .root:has(> colgroup > col:nth-child(7)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(7):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(7):not([colspan]),
-    .root:has(> colgroup > col:nth-child(8)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(8):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(8):not([colspan]),
-    .root:has(> colgroup > col:nth-child(9)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(9):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(9):not([colspan]),
-    .root:has(> colgroup > col:nth-child(10)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(10):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(10):not([colspan]),
-    .root:has(> colgroup > col:nth-child(11)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(11):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(11):not([colspan]),
-    .root:has(> colgroup > col:nth-child(12)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(12):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(12):not([colspan]),
-    .root:has(> colgroup > col:nth-child(13)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(13):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(13):not([colspan]),
-    .root:has(> colgroup > col:nth-child(14)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(14):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(14):not([colspan]),
-    .root:has(> colgroup > col:nth-child(15)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(15):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(15):not([colspan]),
-    .root:has(> colgroup > col:nth-child(16)[data-hide~='tablet'])
+    .root:has(
+        > colgroup
+          > col:nth-child(16):is(
+            [data-hide~='tablet'],
+            [data-hide~='below-900'],
+            [data-hide~='below-1200']
+          )
+      )
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(16):not([colspan]) {
+      width: 0;
+      min-width: 0;
+      max-width: 0;
+      padding: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+  @media (900px <= width < 1024px) {
+    .root > colgroup > col:is([data-hide~='tablet'], [data-hide~='below-1200']) {
+      width: 0;
+    }
+    .root:has(> colgroup > col:nth-child(1):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(1):not([colspan]),
+    .root:has(> colgroup > col:nth-child(2):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(2):not([colspan]),
+    .root:has(> colgroup > col:nth-child(3):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(3):not([colspan]),
+    .root:has(> colgroup > col:nth-child(4):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(4):not([colspan]),
+    .root:has(> colgroup > col:nth-child(5):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(5):not([colspan]),
+    .root:has(> colgroup > col:nth-child(6):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(6):not([colspan]),
+    .root:has(> colgroup > col:nth-child(7):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(7):not([colspan]),
+    .root:has(> colgroup > col:nth-child(8):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(8):not([colspan]),
+    .root:has(> colgroup > col:nth-child(9):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(9):not([colspan]),
+    .root:has(> colgroup > col:nth-child(10):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(10):not([colspan]),
+    .root:has(> colgroup > col:nth-child(11):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(11):not([colspan]),
+    .root:has(> colgroup > col:nth-child(12):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(12):not([colspan]),
+    .root:has(> colgroup > col:nth-child(13):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(13):not([colspan]),
+    .root:has(> colgroup > col:nth-child(14):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(14):not([colspan]),
+    .root:has(> colgroup > col:nth-child(15):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(15):not([colspan]),
+    .root:has(> colgroup > col:nth-child(16):is([data-hide~='tablet'], [data-hide~='below-1200']))
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(16):not([colspan]) {
+      width: 0;
+      min-width: 0;
+      max-width: 0;
+      padding: 0;
+      overflow: hidden;
+      visibility: hidden;
+    }
+  }
+  @media (1024px <= width < 1200px) {
+    .root > colgroup > col[data-hide~='below-1200'] {
+      width: 0;
+    }
+    .root:has(> colgroup > col:nth-child(1)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(1):not([colspan]),
+    .root:has(> colgroup > col:nth-child(2)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(2):not([colspan]),
+    .root:has(> colgroup > col:nth-child(3)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(3):not([colspan]),
+    .root:has(> colgroup > col:nth-child(4)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(4):not([colspan]),
+    .root:has(> colgroup > col:nth-child(5)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(5):not([colspan]),
+    .root:has(> colgroup > col:nth-child(6)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(6):not([colspan]),
+    .root:has(> colgroup > col:nth-child(7)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(7):not([colspan]),
+    .root:has(> colgroup > col:nth-child(8)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(8):not([colspan]),
+    .root:has(> colgroup > col:nth-child(9)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(9):not([colspan]),
+    .root:has(> colgroup > col:nth-child(10)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(10):not([colspan]),
+    .root:has(> colgroup > col:nth-child(11)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(11):not([colspan]),
+    .root:has(> colgroup > col:nth-child(12)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(12):not([colspan]),
+    .root:has(> colgroup > col:nth-child(13)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(13):not([colspan]),
+    .root:has(> colgroup > col:nth-child(14)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(14):not([colspan]),
+    .root:has(> colgroup > col:nth-child(15)[data-hide~='below-1200'])
+      > :is(thead, tbody, tfoot)
+      > tr
+      > :nth-child(15):not([colspan]),
+    .root:has(> colgroup > col:nth-child(16)[data-hide~='below-1200'])
       > :is(thead, tbody, tfoot)
       > tr
       > :nth-child(16):not([colspan]) {

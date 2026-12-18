@@ -905,37 +905,76 @@ function InlineLabelFiles() {
   );
 }
 
+const RECORD_COLUMNS: readonly TableColumn[] = [
+  {},
+  {},
+  { hide: 'below-1200' },
+  { hide: 'below-900' },
+  {},
+];
+
 const REPOSITORIES = [
   {
     name: 'ledger-service',
     note: '1 needs review · 2 items',
     rows: [
-      { title: 'Retry settlement batches on timeout', outcome: 'Merged after review' },
-      { title: 'Backfill missing invoice ids', outcome: 'Needs review' },
+      {
+        title: 'Retry settlement batches on timeout',
+        outcome: 'Merged after review',
+        branch: 'retry-settlement',
+        reviewer: 'Dov Almeida',
+        updated: '2h',
+      },
+      {
+        title: 'Backfill missing invoice ids',
+        outcome: 'Needs review',
+        branch: 'backfill-invoice-ids',
+        reviewer: 'Sam Kade',
+        updated: '1d',
+      },
     ],
   },
   {
     name: 'checkout-web',
     note: '1 item',
-    rows: [{ title: 'Fix tax rounding in the cart summary', outcome: 'Merged' }],
+    rows: [
+      {
+        title: 'Fix tax rounding in the cart summary',
+        outcome: 'Merged',
+        branch: 'cart-tax-rounding',
+        reviewer: 'Ines Varga',
+        updated: '3d',
+      },
+    ],
   },
 ] as const;
 
-/** A record list grouped by repository. Each head has no toggle, a note after its count and no fill, and a hairline under it. */
+/** A record list grouped by repository. Each head has no toggle, a note after its count and no fill, and a hairline under it. The Branch column gives way below 1200px wide and Reviewer below 900. */
 function RecordsByRepository() {
   return (
-    <Table aria-label="Records by repository" density="compact" phone="list" rows="lined">
+    <Table
+      aria-label="Records by repository"
+      density="compact"
+      phone="list"
+      rows="lined"
+      columns={RECORD_COLUMNS}
+    >
       <thead>
         <tr>
           <TableCell header>Task</TableCell>
           <TableCell header>Outcome</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Reviewer</TableCell>
+          <TableCell header align="end">
+            Updated
+          </TableCell>
         </tr>
       </thead>
       {REPOSITORIES.map((repository) => (
         <tbody key={repository.name}>
           <GroupHeader
             as="row"
-            colSpan={2}
+            colSpan={5}
             collapsible={false}
             surface="plain"
             name={repository.name}
@@ -950,6 +989,11 @@ function RecordsByRepository() {
               </TableCell>
               <TableCell part="meta" kind="muted">
                 {row.outcome}
+              </TableCell>
+              <TableCell kind="muted">{row.branch}</TableCell>
+              <TableCell>{row.reviewer}</TableCell>
+              <TableCell part="meta" kind="muted" align="end">
+                {row.updated}
               </TableCell>
             </TableRow>
           ))}
@@ -1040,7 +1084,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a record list grouped by repository under heads with a note and no toggle, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
