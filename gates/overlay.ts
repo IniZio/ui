@@ -46,6 +46,8 @@ export type Expectation =
   | { focusIn: ByRole }
   | { shown: ByRole }
   | { hidden: ByRole }
+  /** The accessibility tree holds this many elements with the role, as a screen reader finds them. One under visibility: hidden is not among them. */
+  | { exposed: ByRole; count: number }
   /** The element's height in px is at least min and at most max. */
   | { height: { of: ByRole; min?: number; max?: number } }
   /** The page has seen this many submit events since the table began. The runner stops them from navigating. */
@@ -114,11 +116,20 @@ async function act(page: Page, action: Action) {
   }
 }
 
+/** An expectation that counts the elements a role query finds: none for hidden. */
+export type Counted = Extract<Expectation, { hidden: ByRole } | { exposed: ByRole }>;
+const isCounted = (want: Expectation): want is Counted => 'hidden' in want || 'exposed' in want;
+const countOf = (want: Counted) =>
+  'hidden' in want ? { of: want.hidden, count: 0 } : { of: want.exposed, count: want.count };
+
 async function check(page: Page, want: Expectation, label: string) {
   if ('timedOut' in want) return checkTimer(page, want.timedOut.name, want.after, label);
   if ('focused' in want) return expect.soft(find(page, want.focused), label).toBeFocused();
   if ('shown' in want) return expect.soft(find(page, want.shown), label).toBeVisible();
-  if ('hidden' in want) return expect.soft(find(page, want.hidden), label).toHaveCount(0);
+  if (isCounted(want)) {
+    const { of, count } = countOf(want);
+    return expect.soft(find(page, of), label).toHaveCount(count);
+  }
   if ('height' in want) {
     const { of, min = 0, max = 1e9 } = want.height;
     const fits = find(page, of).evaluate(

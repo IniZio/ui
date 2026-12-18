@@ -64,6 +64,7 @@ os-drop-overlay-card
 os-drop-overlay-description
 os-drop-overlay-frame
 os-drop-overlay-label
+os-drop-overlay-status
 os-empty-state
 os-empty-state-action
 os-empty-state-text

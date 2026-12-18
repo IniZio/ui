@@ -2,8 +2,8 @@
   /* Covers the positioned container it sits in, taking its corner, under a near-opaque wash of the page, so the
      content beneath reads as a ghost and only the target reads. Idle it is transparent
      and takes no pointer events, so the container works as it did. Active it takes them, so a drop lands
-     on it. The live region stays in the accessibility tree throughout, as one that is hidden when it
-     changes is not announced. */
+     on it. Idle it is also hidden: at opacity 0 it still paints a layer, and Chrome then composites
+     everything above it, such as the shell bars, with greyscale text. */
   .root {
     position: absolute;
     inset: 0;
@@ -14,6 +14,7 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     opacity: 0;
+    visibility: hidden;
     pointer-events: none;
   }
   .root[data-fixed] {
@@ -23,13 +24,25 @@
   }
   .root[data-active] {
     opacity: 1;
+    visibility: visible;
     pointer-events: auto;
   }
-  /* A plain fade over the state duration. Reduced motion shows and hides it at once. */
+  /* A plain fade over the state duration; it hides only once the fade out ends. Reduced motion shows and
+     hides it at once. */
   @media (prefers-reduced-motion: no-preference) {
     .root {
-      transition: opacity var(--os-dur-state) var(--os-ease);
+      transition:
+        opacity var(--os-dur-state) var(--os-ease),
+        visibility 0s linear var(--os-dur-state);
     }
+    .root[data-active] {
+      transition-delay: 0s;
+    }
+  }
+  /* The live region stays in the accessibility tree while the overlay is hidden, as one that is hidden
+     when it changes is not announced. */
+  .status {
+    visibility: visible;
   }
   /* The dashed accent outline sits 8px in, at the sheet corner, with a faint accent tint inside it, and holds
      the label at its centre. */

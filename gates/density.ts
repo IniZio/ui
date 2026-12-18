@@ -87,6 +87,8 @@ export type DensityRow = {
   edge?: string;
   /** Nothing the page paints later covers the element's centre, as for a glyph drawn over a control. */
   onTop?: true;
+  /** The computed visibility, for a part that hides while idle and must not paint a layer. */
+  visibility?: 'visible' | 'hidden';
 };
 
 /** The reads of a row that the colour gate makes on every pair, each by the name of a token. */
@@ -110,6 +112,7 @@ export type Measure =
   | 'fontWeight'
   | 'radius'
   | 'onTop'
+  | 'visibility'
   | ColourRead
   | SideMeasure;
 
