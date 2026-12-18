@@ -36,6 +36,15 @@ export default {
       coarse: { fontSize: 13, lineHeight: 20 },
     },
     {
+      name: 'GroupHeader note: small muted text after the count',
+      selector: '.os-group-header-note',
+      fontSize: 12,
+      lineHeight: 18,
+      fontWeight: 400,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
+    {
       name: 'GroupHeader glyph',
       selector: '.os-group-header-label > svg',
       height: 14,

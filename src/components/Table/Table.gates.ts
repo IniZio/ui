@@ -252,6 +252,31 @@ export default {
       at: ['desktop', 'tablet'],
     },
     {
+      name: 'Table group head without a toggle: the mouse head height under a finger too',
+      selector: '.os-table .os-group-header[data-collapsible="false"]',
+      height: 28,
+      border: 0,
+    },
+    {
+      name: 'Table group head without a toggle: the cell is 28px too',
+      selector: '.os-table .os-group-header-cell:has(> .os-group-header[data-collapsible="false"])',
+      height: 28,
+    },
+    {
+      name: 'Table plain group head: the name at body weight',
+      selector: '.os-table .os-group-header[data-surface="plain"] .os-group-header-name',
+      fontWeight: 400,
+    },
+    {
+      name: 'Table group note: small muted text after the count',
+      selector: '.os-table .os-group-header-note',
+      fontSize: 12,
+      lineHeight: 18,
+      fontWeight: 400,
+      color: 'muted',
+      coarse: { fontSize: 13, lineHeight: 20 },
+    },
+    {
       name: 'Table list trailing cell holds its button: as tall as the 36px button',
       selector: ".os-table[data-phone='list'] tbody td[data-part='trailing']:has(.os-button)",
       height: 36,

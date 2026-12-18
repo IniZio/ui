@@ -14,8 +14,11 @@ const meta = {
   argTypes: {
     name: { control: 'text', description: 'Group name.' },
     count: { control: 'number' },
+    note: { control: 'text', description: 'Muted text after the name and count.' },
     glyph: { control: false },
     actions: { control: false },
+    surface: { control: 'inline-radio', options: ['band', 'plain'] },
+    collapsible: { control: 'boolean' },
     expanded: { control: 'boolean' },
     onExpandedChange: { control: false },
     as: { control: 'inline-radio', options: ['div', 'row'] },
@@ -139,11 +142,21 @@ function Groups() {
       <List id="gh-list-canceled" aria-label="Canceled runs" hidden={!open.canceled}>
         <ListItem title="Stale preview deploy" meta="Sun" />
       </List>
+      <GroupHeader
+        name="Archived"
+        count={1}
+        glyph="circle-check"
+        collapsible={false}
+        note="Kept for 30 days"
+      />
+      <List aria-label="Archived runs">
+        <ListItem title="Nightly regression" meta="Mon" />
+      </List>
     </div>
   );
 }
 
-/** A table row group header in a tbody and a list group header, each expanded and collapsed, with the toggle at rest, hover, pressed and focus. The toggle hides the group's rows. */
+/** A table row group header in a tbody and a list group header, each expanded and collapsed, with the toggle at rest, hover, pressed and focus. The toggle hides the group's rows. Then a head with no toggle and a note. */
 export const AllVariants: Story = {
   render: () => <Groups />,
   parameters: {
