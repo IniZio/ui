@@ -43,6 +43,14 @@ os-composer-input
 os-composer-note
 os-composer-send
 os-composer-start
+os-conversation
+os-conversation-activity
+os-conversation-activity-lines
+os-conversation-activity-summary
+os-conversation-message
+os-conversation-status
+os-conversation-status-lead
+os-conversation-step
 os-dialog-actions
 os-dialog-backdrop
 os-dialog-body
