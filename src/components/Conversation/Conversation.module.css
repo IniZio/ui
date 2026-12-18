@@ -31,6 +31,21 @@
     font-family: var(--os-font-mono);
     font-size: var(--os-text-small);
   }
+  .step {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-block-size: 22px;
+    font-family: var(--os-font-text);
+  }
+  .step > svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+  }
+  .step[data-state='now'] {
+    color: var(--os-text);
+  }
   .activitySummary {
     display: inline-flex;
     align-items: center;
@@ -63,6 +78,19 @@
     font-size: var(--os-text-small);
     line-height: 18px;
   }
+  /* A nested body holds conversation items, so it drops the mono, muted line style of detail lines. */
+  .activity[data-nested] > .activityLines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 6px 0 2px 6px;
+    padding: 0 0 0 12px;
+    border-inline-start: 1px solid var(--os-line);
+    color: var(--os-text);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
   @media (pointer: coarse) {
     .activitySummary {
       position: relative;
@@ -76,21 +104,6 @@
       height: max(100%, var(--os-hit));
       transform: translate(-50%, -50%);
     }
-  }
-  .step {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-block-size: 22px;
-    font-family: var(--os-font-text);
-  }
-  .step > svg {
-    flex: none;
-    width: 13px;
-    height: 13px;
-  }
-  .step[data-state='now'] {
-    color: var(--os-text);
   }
   .status {
     display: flex;

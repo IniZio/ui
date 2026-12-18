@@ -35,7 +35,9 @@ export type ConversationActivityProps = Omit<ComponentProps<'details'>, 'open' |
   status?: ConversationActivityStatus;
   /** Whether the lines show at first. The reader opens and closes it from then on. */
   defaultOpen?: boolean;
-  /** The detail lines, as list items. A ConversationStep is a line of a plan. */
+  /** Folds a stretch of the conversation. The children are then items such as messages and other activities, in a column with a start border, and each keeps its own style. */
+  nested?: boolean;
+  /** The detail lines, as list items, where a ConversationStep is a line of a plan. For a nested activity, the items. */
   children?: ReactNode;
 };
 
@@ -47,6 +49,7 @@ export function ConversationActivity({
   glyph,
   status,
   defaultOpen = false,
+  nested = false,
   children,
   className,
   ...rest
@@ -56,6 +59,7 @@ export function ConversationActivity({
       {...rest}
       className={cx(s.activity, className)}
       data-status={status}
+      data-nested={nested ? '' : undefined}
       open={defaultOpen || undefined}
     >
       <summary className={s.activitySummary}>
@@ -63,7 +67,11 @@ export function ConversationActivity({
         <span>{label}</span>
         <Icon name="chevron-right" />
       </summary>
-      <ul className={s.activityLines}>{children}</ul>
+      {nested ? (
+        <div className={s.activityLines}>{children}</div>
+      ) : (
+        <ul className={s.activityLines}>{children}</ul>
+      )}
     </details>
   );
 }
