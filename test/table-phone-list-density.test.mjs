@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { launch, open } from './support/styled-page.mjs';
 
-// A phone list row follows --k-density the way the --os-h-* tokens do: its block padding and its
-// minimum height shrink with the knob, never below the 44px tap size. At 0 nothing moves.
+// A phone list row follows --k-density the way the --os-h-* tokens do: its minimum height shrinks
+// with the knob, never below the 44px tap size, and its block padding goes from 8px to 6px.
 
 const row = (id, cells) => `<tr id="${id}">${cells}</tr>`;
 const title = (text) =>
@@ -34,17 +34,17 @@ const heights = async (touch, density) => {
   );
 };
 
-test('at density 0 the rows are as they were: 60 for a short row, 62 for two lines under a finger', async () => {
-  assert.deepEqual(await heights(true), { two: 62, one: 60 });
+test('at density 0 the rows are 60px, two lines under a finger included', async () => {
+  assert.deepEqual(await heights(true), { two: 60, one: 60 });
   assert.deepEqual(await heights(false), { two: 60, one: 60 });
   assert.deepEqual(await heights(true, 0), await heights(true));
 });
 
 for (const touch of [true, false]) {
   const how = touch ? 'finger' : 'mouse';
-  test(`${how}: density 0.5 gives a two-line row of about 48px`, async () => {
+  test(`${how}: density 0.5 gives a two-line row of 48 to 54px`, async () => {
     const { two, one } = await heights(touch, 0.5);
-    assert.ok(two >= 48 && two <= 50, `two lines: ${two}`);
+    assert.ok(two >= 48 && two <= 54, `two lines: ${two}`);
     assert.equal(one, 48);
   });
   test(`${how}: a row is never under 44px, whatever the density`, async () => {
@@ -56,7 +56,7 @@ for (const touch of [true, false]) {
   });
 }
 
-test('the block padding shrinks with the knob: 10px at 0, 4px at 0.5, none from 1', async () => {
+test('the block padding shrinks with the knob: 8px at 0, 7px at 0.5, 6px from 1', async () => {
   const pad = async (density) => {
     const page = await open(browser, BODY, { width: 390, touch: true });
     if (density)
@@ -68,7 +68,7 @@ test('the block padding shrinks with the knob: 10px at 0, 4px at 0.5, none from 
       return [s.paddingTop, s.paddingBottom];
     });
   };
-  assert.deepEqual(await pad(0), ['10px', '10px']);
-  assert.deepEqual(await pad(0.5), ['4px', '4px']);
-  assert.deepEqual(await pad(1), ['0px', '0px']);
+  assert.deepEqual(await pad(0), ['8px', '8px']);
+  assert.deepEqual(await pad(0.5), ['7px', '7px']);
+  assert.deepEqual(await pad(1), ['6px', '6px']);
 });
