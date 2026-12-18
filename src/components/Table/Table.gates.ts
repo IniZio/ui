@@ -450,9 +450,9 @@ export default {
       expect: { shown: selection },
     },
     {
-      name: 'a sticky group head stays right under the sticky column heads while its rows scroll',
+      name: 'a sticky group head stays under the 48px title bar while its rows scroll',
       do: [{ scrollTo: { role: 'cell', name: 'run_5a03e1' } }],
-      expect: { top: { of: { role: 'button', name: 'Collapse Running' }, min: 76, max: 80 } },
+      expect: { top: { of: { role: 'button', name: 'Collapse Running' }, min: 48, max: 52 } },
     },
   ],
   phoneKeyboard: [
