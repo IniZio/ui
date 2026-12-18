@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { ComponentProps } from 'react';
 import '../../storybook/specimen.css';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
@@ -22,7 +23,7 @@ const meta = {
     label: { control: 'text' },
     placeholder: { control: 'text' },
     hint: { control: 'boolean' },
-    variant: { control: 'inline-radio', options: ['default', 'hero'] },
+    variant: { control: 'inline-radio', options: ['default', 'hero', 'inline'] },
     note: { control: 'text' },
     disabled: { control: 'boolean' },
     start: { control: false },
@@ -90,7 +91,71 @@ export const Hero: Story = {
   ),
 };
 
-/** An empty box with the hint, one with the pointer on it, one with focus, one that has grown with its text, a docked one, a disabled one, a hero box with a note, and a hero box with focus inside. */
+const reply = (
+  <Button type="submit" size="sm">
+    Send
+  </Button>
+);
+
+/** Four one-row boxes: an empty one, one with three lines of text, a disabled one that gives its reason as the placeholder, and one with a quiet start control and a note. */
+function InlineBoxes(args: ComponentProps<typeof Composer>) {
+  return (
+    <>
+      <Composer
+        {...args}
+        label="Message, inline"
+        placeholder="Reply to the thread…"
+        hint={false}
+        variant="inline"
+        end={reply}
+      />
+      <Composer
+        {...args}
+        label="Message, inline, three lines"
+        hint={false}
+        variant="inline"
+        defaultValue={
+          'Fix the flaky login test.\nIt fails about one run in ten.\nCheck the retry first.'
+        }
+        end={reply}
+      />
+      <Composer
+        {...args}
+        label="Message, inline, disabled"
+        placeholder="Sam has the keyboard."
+        hint={false}
+        variant="inline"
+        disabled
+        end={
+          <Button type="submit" size="sm" disabled>
+            Send
+          </Button>
+        }
+      />
+      <Composer
+        {...args}
+        label="Message, inline, start and note"
+        placeholder="Reply to the thread…"
+        hint={false}
+        variant="inline"
+        note="Replies are public."
+        start={<IconButton icon="upload" label="Attach" />}
+        end={reply}
+      />
+    </>
+  );
+}
+
+/** The one-row box for a reply: inline variant, one control high at rest, growing with its text, with the controls on its last line. */
+export const Inline: Story = {
+  render: (args) => (
+    <div className="specimen-composers">
+      <InlineBoxes {...args} />
+    </div>
+  ),
+};
+
+/** An empty box with the hint, one with the pointer on it, one with focus, one that has grown with its text, a hero box with a note, a hero box with focus inside, four inline boxes, a docked one and a disabled one. The inline boxes come before the docked one, which covers the bottom of a phone window. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-composers">
@@ -164,6 +229,7 @@ export const AllVariants: Story = {
         start={<Button variant="quiet">Attach</Button>}
         end={send}
       />
+      <InlineBoxes {...args} />
       <Composer
         {...args}
         label="Message, docked"

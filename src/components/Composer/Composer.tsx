@@ -22,8 +22,8 @@ export type ComposerProps = Omit<ComponentProps<'form'>, 'children' | 'onChange'
   start?: ReactNode;
   /** Controls at the end of the foot row, usually the primary button. Give it type submit. */
   end?: ReactNode;
-  /** Hero is the large box a home screen opens with: rounder than a sheet, raised on a soft shadow that lifts while focus is inside. */
-  variant?: 'default' | 'hero';
+  /** Hero is the large box a home screen opens with: rounder than a sheet, raised on a soft shadow that lifts while focus is inside. Inline is one row for a reply: the text area and the foot controls share a row of control height, or of hit height under a finger, and the controls move under the text area below 320px. */
+  variant?: 'default' | 'hero' | 'inline';
   /** One muted line at the start of the foot row, such as a fixed promise about what the action does. It wraps under the controls on a phone. */
   note?: ReactNode;
   /** Shows the keys that submit, as a Kbd hint before the end slot. */
@@ -41,7 +41,7 @@ function submitOnChord(event: KeyboardEvent<HTMLTextAreaElement>) {
   event.currentTarget.form?.requestSubmit();
 }
 
-/** The prompt box: one sheet with a text area that grows with its text, and a foot row for controls. Ctrl or Cmd with Enter submits the form. */
+/** The prompt box: one sheet with a text area that grows with its text, and a foot row for controls. The inline variant puts both on one row. Ctrl or Cmd with Enter submits the form. */
 export function Composer({
   label,
   placeholder,

@@ -94,7 +94,7 @@ Never:
 | Dialog, side sheet's inner corners                      | 12     | `--os-radius-modal`   |
 | Switch track and knob, avatar, meter                    | full   | `--os-radius-full`    |
 
-The radii above are at `--k-radius: 0`. `--k-radius` raises each by role (see [Knobs](#knobs)). A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric.
+The radii above are at `--k-radius: 0`. `--k-radius` raises each by role (see [Knobs](#knobs)). A menu's 4px padding plus a 4px item corner meets its 8px corner, so nested corners stay concentric. An inline composer, one row high, takes the control radius plus its 2px padding for the same reason.
 
 Gaps sit on a 4px scale. A lone glyph sits in the centre of its control, and a leading mark on the first line of its label. The alignment gate checks both, and the gaps of every bar, within 0.5px. Sizes are in the [token table](#tokens). The density gate checks the sizes in every rendering a component has. Each component lists its rows in its own `<Name>.gates.ts`, typed by [`gates/density.ts`](../gates/density.ts).
 
