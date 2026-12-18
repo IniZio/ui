@@ -252,6 +252,12 @@ export default {
       at: ['desktop', 'tablet'],
     },
     {
+      name: 'Table list trailing cell holds its button: as tall as the 36px button',
+      selector: ".os-table[data-phone='list'] tbody td[data-part='trailing']:has(.os-button)",
+      height: 36,
+      at: ['phone'],
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,

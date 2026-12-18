@@ -618,9 +618,22 @@
       line-height: var(--os-lh-small);
       text-overflow: ellipsis;
     }
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta']:empty {
+      display: none;
+    }
     .root[data-phone='list'] > tbody > tr > td[data-part='meta'] ~ td[data-part='meta'],
     .root[data-phone='list'] > tbody > tr > td[data-part='trailing'] {
       padding-inline-start: var(--os-space-2);
+    }
+    /* A control in the trailing cell is taller than the text line, so the cell spans the first two lines
+       and centres on the row, which grows to fit it. */
+    .root[data-phone='list']
+      > tbody
+      > tr
+      > td[data-part='trailing']:has(:is(button, a, input, select, textarea, [role='button'])) {
+      grid-row: 1 / 3;
+      align-self: center;
+      height: auto;
     }
     .root[data-phone='list'] > tbody > tr > td:nth-child(1 of [data-part='meta']) {
       grid-column: 2;
@@ -640,6 +653,12 @@
     .root[data-phone='list'] > tbody > tr > td:nth-child(6 of [data-part='meta']) {
       grid-column: 7;
     }
+    /* An end meta cell sits at the end of the second line, apart from the cells before it, so it has no
+       dot. An empty one is dropped, and the dots count only the cells that show. */
+    .root[data-phone='list'] > tbody > tr > td[data-part='meta'][data-align='end'] {
+      grid-column: 8;
+      justify-self: end;
+    }
     /* Meta cells share what the line has, so the line never runs past the row. In a row with a
        truncate meta cell, that cell gives way and the others stay whole. */
     .root[data-phone='list']
@@ -648,7 +667,11 @@
       > td[data-part='meta']:not([data-truncate]) {
       min-width: max-content;
     }
-    .root[data-phone='list'] > tbody > tr > td[data-part='meta'] ~ td[data-part='meta']::before {
+    .root[data-phone='list']
+      > tbody
+      > tr
+      > td[data-part='meta']:not(:empty)
+      ~ td[data-part='meta']:not(:empty, [data-align='end'])::before {
       content: '\00b7';
       margin-right: var(--os-space-2);
       color: var(--os-faint);

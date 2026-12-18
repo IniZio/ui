@@ -799,6 +799,55 @@ function ExactColumns() {
   );
 }
 
+const SAVED = [
+  { name: 'Nightly regression', starts: 'Every weekday', last: 'Passed', age: '3d' },
+  { name: 'Fraud rules backtest', starts: 'On a pull request', last: '', age: '12h' },
+] as const;
+
+/** List rows on a phone with a button in the last cell, which centres on the row and makes it grow to fit; a meta cell aligned to the end, which sits at the end of the second line; and an empty meta cell, which leaves no dot behind. */
+function SavedList() {
+  return (
+    <Table aria-label="Saved tasks" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Starts</TableCell>
+          <TableCell header>Last run</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+          <TableCell header align="end">
+            <VisuallyHidden>Run</VisuallyHidden>
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {SAVED.map((task) => (
+          <TableRow key={task.name}>
+            <TableCell part="title">
+              <TableTitle>{task.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {task.starts}
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {task.last}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="meta">
+              {task.age}
+            </TableCell>
+            <TableCell align="end" part="trailing">
+              <Button size="sm" aria-label={`Run ${task.name}`}>
+                Run
+              </Button>
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const LONG_NAME =
   'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
@@ -920,7 +969,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -1000,6 +1049,7 @@ export const AllVariants: Story = {
       <StickyRuns />
       <LinedRuns />
       <ExactColumns />
+      <SavedList />
       <FilesWithPreviews />
     </div>
   ),
