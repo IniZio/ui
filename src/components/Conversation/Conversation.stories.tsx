@@ -71,6 +71,22 @@ export const AllVariants: Story = {
           The runner reads <code>.nvmrc</code>, so I will bump the base image and that file
           together.
         </ConversationMessage>
+        <ConversationMessage from="agent">
+          <p>
+            Three files pin the version, and the <a href="#runner-notes">runner notes</a> say why.
+          </p>
+          <ul>
+            <li>
+              <code>Dockerfile.ci</code> sets the base image
+            </li>
+            <li>
+              <code>.nvmrc</code> sets the runner version
+            </li>
+          </ul>
+          <pre>
+            <code>docker build -f Dockerfile.ci .</code>
+          </pre>
+        </ConversationMessage>
         <ConversationActivity label="Plan" glyph="list" defaultOpen>
           <ConversationStep state="done">Find the images that pin Node 22</ConversationStep>
           <ConversationStep state="now">
