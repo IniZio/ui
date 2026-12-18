@@ -1,0 +1,107 @@
+@layer os.components {
+  /* A card with a hairline and no drop shadow, so it sits in the column rather than over it. The mark has
+     its own column, and the head, the text and the detail follow in rows. */
+  .root {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 8px;
+    row-gap: 4px;
+    min-inline-size: 0;
+    padding: 10px 12px;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: inset 0 0 0 1px var(--os-line);
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  .root[data-mark] {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .root[data-tone='bad'] {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--os-bad) 30%, transparent);
+  }
+  /* A line high, so the glyph sits on the title's first line whatever the title does after it. */
+  .mark {
+    display: flex;
+    grid-row: 1;
+    grid-column: 1;
+    align-items: center;
+    block-size: var(--os-lh-row);
+    color: var(--os-muted);
+  }
+  .root[data-tone='bad'] .mark {
+    color: var(--os-bad);
+  }
+  .head {
+    grid-row: 1;
+    grid-column: -2 / -1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .title {
+    font-weight: var(--os-weight-strong);
+  }
+  .root[data-tone='bad'] .title {
+    color: var(--os-bad);
+  }
+  .action {
+    margin-inline-start: 8px;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-weight: var(--os-weight-ui);
+  }
+  /* The action is a link or a button with no fill. The underline carries hover, and the padding gives the
+     focus ring room. */
+  .link {
+    margin: -2px -4px;
+    padding: 2px 4px;
+    border: 0;
+    border-radius: var(--os-radius-control);
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .link:hover {
+    text-decoration: underline;
+  }
+  @media (pointer: coarse) {
+    .link {
+      position: relative;
+    }
+    .link::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+  .body {
+    grid-column: -2 / -1;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .body > :where(p) {
+    margin: 0;
+  }
+  .body > * + * {
+    margin-block-start: 4px;
+  }
+  .detail {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 8px;
+    border-radius: var(--os-radius-control);
+    background: var(--os-well);
+    font-family: var(--os-font-mono);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-row);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

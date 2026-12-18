@@ -250,6 +250,27 @@
   height: 600px;
 }
 
+.specimen-conversation-390,
+.specimen-conversation-720 {
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+}
+
+.specimen-conversation-390 {
+  width: 390px;
+}
+
+.specimen-conversation-720 {
+  width: 720px;
+}
+
+.specimen-cards {
+  display: grid;
+  gap: 12px;
+  width: 420px;
+}
+
 .specimen-composers {
   display: grid;
   gap: 16px;

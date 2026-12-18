@@ -93,6 +93,7 @@ React 19 and Base UI are peer dependencies.
 | Navigation   | AppShell, Page, PageHead, Breadcrumb, Sidebar, TopBar, Tabs, Pager                                              |
 | Forms        | Composer, Field, Input, Textarea, Select, Checkbox, Switch, Button, IconButton                                  |
 | Data Display | Panel, Table, List and ListItem, Stat, Text, VisuallyHidden, Status, Badge, Avatar, Meter, Kbd, Icon, Separator |
+| Conversation | Conversation, ConversationCard, ConversationNotice                                                              |
 | Feedback     | Banner, EmptyState, ErrorState, Skeleton, Toast                                                                 |
 | Overlays     | Dialog, Sheet, Menu, Tooltip                                                                                    |
 

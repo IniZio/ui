@@ -1,0 +1,86 @@
+@layer os.components {
+  /* A raised sheet in the column. The head, title, text, meta, your content and the actions stack 6px apart. */
+  .root {
+    display: grid;
+    gap: 6px;
+    min-inline-size: 0;
+    padding: 12px;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-sheet);
+    color: var(--os-text);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--os-text);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    font-weight: var(--os-weight-strong);
+  }
+  .mark {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    color: var(--os-muted);
+  }
+  .root[data-tone='attention'] .mark {
+    color: var(--os-accent);
+  }
+  .label {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+  .time {
+    flex: none;
+    margin-inline-start: auto;
+    color: var(--os-muted);
+    font-family: var(--os-font-mono);
+    font-weight: 400;
+  }
+  .title {
+    margin: 0;
+    color: var(--os-ink);
+    font-family: var(--os-font-title);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 20px;
+    letter-spacing: -0.01em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+  .text {
+    max-inline-size: 64ch;
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    overflow-wrap: anywhere;
+  }
+  .meta {
+    margin: 0;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-block-start: 2px;
+  }
+  .actions
+    > input:where([class^='os-'], [class*=' os-']):where(
+      :not([type]),
+      [type='text'],
+      [type='search'],
+      [type='email'],
+      [type='url']
+    ) {
+    flex: 1 1 160px;
+    min-inline-size: 140px;
+  }
+}
