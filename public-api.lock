@@ -483,6 +483,7 @@ os-workspace-switcher-name
 --os-on-tip
 --os-pad-control
 --os-pad-dialog
+--os-pad-list-row
 --os-pad-pane
 --os-pad-side
 --os-press

@@ -707,7 +707,12 @@
      glyph, the title over two lines at most, the trailing cell and the row menu on the first line; the
      meta cells on the second, apart by a dot; the labels on the third. The column heads go, a group
      band spans the width and sticks under the pane's title bar while its group scrolls, and the markup
-     stays a table. */
+     stays a table.
+     The lines of a row sit 2px apart and the row pads --os-pad-list-row above the first and under the
+     last (8px, 6px at the most compact density), so the gap inside a row is always smaller than the
+     space between rows and a second line reads as part of its own row. The lines stay together and
+     centre in the row: a one-line row is the 44px tap floor, or --os-h-list-row where that is taller,
+     and a row of more lines is its content plus the padding. */
   @media (width < 640px) {
     .root[data-phone='list'],
     .root[data-phone='list'] > tbody {
@@ -748,10 +753,11 @@
         minmax(calc(20px + var(--os-space-2)), max-content) repeat(6, auto)
         minmax(auto, 1fr) auto 36px;
       align-items: center;
-      gap: var(--os-space-1) 0;
+      align-content: center;
+      gap: 2px 0;
       box-sizing: border-box;
       min-height: max(var(--os-hit), var(--os-h-list-row));
-      padding-block: max(0px, calc((var(--os-h-list-row) - 40px) / 2));
+      padding-block: var(--os-pad-list-row);
       padding-inline: var(--os-pad-pane) var(--os-space-2);
       overflow-x: clip;
       border-radius: 0;
@@ -891,8 +897,43 @@
       height: var(--os-lh-row);
       padding-inline-end: var(--os-space-2);
     }
+    /* The row menu stays on the first line, centred on it, and does not grow the row. */
     .root[data-phone='list'] > tbody > tr > td[data-kind='actions'] {
-      grid-area: 1 / 10 / 3 / 11;
+      display: grid;
+      grid-area: 1 / 10 / 2 / 11;
+      align-self: start;
+      grid-template-rows: var(--os-lh-row);
+      place-items: center start;
+      height: var(--os-lh-row);
+    }
+    /* Under a finger its tap box is 44px, from the row's top edge, so a row with two lines still gives
+       the whole box to the menu and a sticky group head above the first row does not cut it. The box
+       hangs from the row, which the menu's own box would centre on the first line and push out of it.
+       It centres on the 36px menu column. */
+    @media (pointer: coarse) {
+      .root[data-phone='list'] > tbody > tr:has(> td[data-kind='actions']) {
+        position: relative;
+      }
+      .root[data-phone='list']
+        > tbody
+        > tr
+        > td[data-kind='actions']
+        > :where([class^='os-'], [class*=' os-']) {
+        position: static;
+      }
+      .root[data-phone='list']
+        > tbody
+        > tr
+        > td[data-kind='actions']
+        > :where([class^='os-'], [class*=' os-'])::before {
+        z-index: 1;
+        top: 0;
+        right: calc(var(--os-space-2) + (36px - var(--os-hit)) / 2);
+        left: auto;
+        width: var(--os-hit);
+        height: var(--os-hit);
+        transform: none;
+      }
     }
     .root[data-phone='list'] > tbody > tr > td[data-part='meta'] {
       grid-row: 2;
