@@ -14,7 +14,7 @@ import {
 } from 'react';
 import { cx } from '../../cx';
 import { useNarrow } from '../../narrow';
-import { isGlyphName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
+import { holdsName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
 import { Icon } from '../Icon';
 import { Kbd } from '../Kbd';
 import s from './Menu.module.css';
@@ -206,7 +206,7 @@ function Row({
   return (
     <>
       {icon !== undefined &&
-        (isGlyphName(icon) ? (
+        (holdsName(icon) ? (
           renderGlyph(icon)
         ) : (
           <span className={s.lead} aria-hidden="true">
