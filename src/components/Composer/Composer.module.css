@@ -207,6 +207,11 @@
     text-overflow: inherit;
     white-space: nowrap;
   }
+  /* A reason is read in full, so a disabled box wraps it and grows to fit. */
+  .root[data-variant='inline'] .input:disabled::placeholder {
+    text-overflow: clip;
+    white-space: pre-wrap;
+  }
   .root[data-variant='inline'] :is(.start, .end, .hint) {
     min-height: var(--os-composer-row);
   }

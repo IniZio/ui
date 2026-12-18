@@ -190,12 +190,9 @@ test('the look is the default look: shadow, background and colour', async () => 
   assert.deepEqual(await style(off, '#c', props), await style(off, '#plain', props));
 });
 
-test('a long placeholder stays on one line with an ellipsis', async () => {
+test('a long placeholder stays on one line with an ellipsis while the box takes text', async () => {
   const long = 'Sam has the keyboard. '.repeat(12);
-  const page = await open(
-    browser,
-    `<div style="width:360px">${html({ placeholder: long, disabled: true })}</div>`,
-  );
+  const page = await open(browser, `<div style="width:360px">${html({ placeholder: long })}</div>`);
   near((await rect(page, '#c')).height, (await length(page, 'h-control')) + 4, 'one row');
   const mark = await page
     .locator('#c textarea')

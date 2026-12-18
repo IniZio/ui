@@ -155,6 +155,38 @@ export const Inline: Story = {
   ),
 };
 
+const closed = (
+  <Button type="submit" size="sm" disabled>
+    Send
+  </Button>
+);
+
+/** A disabled inline box shows its reason in full. A short one stays on one row, and a long one wraps and grows, with the controls on its last line. */
+export const DisabledReason: Story = {
+  render: (args) => (
+    <div className="specimen-composers">
+      <Composer
+        {...args}
+        label="Message, short reason"
+        placeholder="Sam has the keyboard."
+        hint={false}
+        variant="inline"
+        disabled
+        end={closed}
+      />
+      <Composer
+        {...args}
+        label="Message, long reason"
+        placeholder="Replies are closed while the administrator of the group keeps this thread locked. Ask them to unlock it before you reply here."
+        hint={false}
+        variant="inline"
+        disabled
+        end={closed}
+      />
+    </div>
+  ),
+};
+
 /** An empty box with the hint, one with the pointer on it, one with focus, one that has grown with its text, a hero box with a note, a hero box with focus inside, four inline boxes, a docked one and a disabled one. The inline boxes come before the docked one, which covers the bottom of a phone window. */
 export const AllVariants: Story = {
   render: (args) => (

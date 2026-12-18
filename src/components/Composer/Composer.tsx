@@ -16,7 +16,7 @@ export type ComposerProps = Omit<ComponentProps<'form'>, 'children' | 'onChange'
   onChange?: ComponentProps<'textarea'>['onChange'];
   /** The name the text takes in the form data. */
   name?: string;
-  /** Dims the box and stops typing. */
+  /** Dims the box and stops typing. In the inline variant the placeholder then wraps, so a reason shows in full. */
   disabled?: boolean;
   /** Controls at the start of the foot row, such as a Select, Badges or quiet buttons. */
   start?: ReactNode;
