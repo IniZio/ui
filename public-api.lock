@@ -406,6 +406,7 @@ os-workspace-switcher-name
 --os-h-head
 --os-h-head-fine
 --os-h-key
+--os-h-list-row
 --os-h-menu-item
 --os-h-meter
 --os-h-nav

@@ -747,8 +747,9 @@
       align-items: center;
       gap: var(--os-space-1) 0;
       box-sizing: border-box;
-      min-height: 60px;
-      padding: 10px var(--os-space-2) 10px var(--os-pad-pane);
+      min-height: max(var(--os-hit), var(--os-h-list-row));
+      padding-block: max(0px, calc((var(--os-h-list-row) - 40px) / 2));
+      padding-inline: var(--os-pad-pane) var(--os-space-2);
       overflow-x: clip;
       border-radius: 0;
       clip-path: none;

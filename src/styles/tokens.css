@@ -233,6 +233,7 @@
     --os-h-row: calc(36px - 8px * var(--k-density));
     --os-h-head: calc(28px - 4px * var(--k-density));
     --os-h-head-fine: calc(28px - 4px * var(--k-density));
+    --os-h-list-row: calc(60px - 24px * var(--k-density));
     --os-h-pane-head: 48px;
     --os-h-title-bar: 48px;
     --os-h-toolbar: calc(40px - 4px * var(--k-density));
