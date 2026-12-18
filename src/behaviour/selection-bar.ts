@@ -9,8 +9,9 @@ const NO_MODIFIER = (event: KeyboardEvent) =>
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey;
 
 /**
- * Arrow keys move focus between the clear button and the enabled actions of a selection bar, and stop
- * at the ends. Home and End go to the first and last. An action whose menu is open keeps its keys.
+ * Arrow keys move focus between the enabled buttons and links of a selection bar, in order: its start
+ * slot, the clear button, then the actions. They stop at the ends. Home and End go to the first and
+ * last. An action whose menu is open keeps its keys.
  */
 export function moveInSelection(event: KeyboardEvent): void {
   const target = event.target;
@@ -28,5 +29,5 @@ export function moveInSelection(event: KeyboardEvent): void {
   stops[Math.min(Math.max(to, 0), last)]?.focus();
 }
 
-/** Plain-HTML selection bars: arrow keys, Home and End move between the clear button and the actions. */
+/** Plain-HTML selection bars: arrow keys, Home and End move between the start slot, the clear button and the actions. */
 export const selectionBar: Behaviour = { keydown: moveInSelection };

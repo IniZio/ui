@@ -72,9 +72,9 @@
     box-shadow: inset 0 -1px 0 transparent;
   }
   .root[data-variant='pane'] .inner {
-    gap: 12px;
+    gap: var(--os-space-3);
     padding-block: 0;
-    padding-inline: 10px 16px;
+    padding-inline: var(--os-pad-pane-start) var(--os-pad-pane);
   }
   .start {
     display: flex;
