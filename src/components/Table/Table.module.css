@@ -935,6 +935,23 @@
       justify-self: end;
       min-width: max-content;
     }
+    /* Text in the trailing cell stays on the first line, so the meta line runs on under it to the
+       row's end: the end meta cell, or with none the last meta cell that shows. */
+    .root[data-phone='list']
+      > tbody
+      > tr:not(
+        :has(> td[data-part='trailing'] :is(button, a, input, select, textarea, [role='button']))
+      )
+      > td[data-part='meta'][data-align='end'],
+    .root[data-phone='list']
+      > tbody
+      > tr:not(
+        :has(> td[data-part='trailing'] :is(button, a, input, select, textarea, [role='button'])),
+        :has(> td[data-part='meta'][data-align='end']:not(:empty))
+      )
+      > td:nth-last-child(1 of [data-part='meta']:not(:empty)) {
+      grid-column-end: 10;
+    }
     /* Meta cells share what the line has, so the line never runs past the row. In a row with a
        truncate meta cell, that cell gives way and the others stay whole. */
     .root[data-phone='list']

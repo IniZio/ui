@@ -122,7 +122,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
-   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line. A cell of kind actions is the row menu.
+   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu.
    * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing';

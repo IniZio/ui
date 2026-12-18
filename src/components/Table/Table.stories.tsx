@@ -868,6 +868,51 @@ function SavedList() {
   );
 }
 
+const AGED_RUNS = [
+  { name: LONG_TITLE, branch: 'exp/velocity-rules-for-every-merchant-region', age: '9m' },
+  { name: 'Backfill missing invoice ids', branch: 'backfill-invoice-ids', age: '2h' },
+] as const;
+
+/** List rows on a phone whose trailing cell holds only an age: the age stays on the first line and the branch under it runs to the row's end. */
+function AgedRuns() {
+  return (
+    <Table aria-label="Runs by age" density="compact" phone="list">
+      <thead>
+        <tr>
+          <TableCell header kind="mark">
+            <VisuallyHidden>Status</VisuallyHidden>
+          </TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header align="end">
+            Age
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {AGED_RUNS.map((run) => (
+          <TableRow key={run.name}>
+            <TableCell kind="mark" part="lead">
+              <Status tone="ok">
+                <VisuallyHidden>Passed</VisuallyHidden>
+              </Status>
+            </TableCell>
+            <TableCell part="title">
+              <TableTitle>{run.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta" truncate>
+              {run.branch}
+            </TableCell>
+            <TableCell kind="muted" align="end" part="trailing">
+              {run.age}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const INLINE_LABELS = [
   { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
   { name: 'Release notes', tag: 'docs', hue: 'blue', updated: '2h ago', placement: 'inline' },
@@ -1143,7 +1188,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a table with exact widths and a share, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a table with lined rows, then a table with columns of an exact width, then list rows with a button, an end meta cell and an empty one, then list rows whose trailing cell holds only an age, then a record list grouped by repository under heads with a note and no toggle, whose Branch column gives way below 1200px wide and Reviewer below 900, then a table with exact widths and a share, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -1224,6 +1269,7 @@ export const AllVariants: Story = {
       <LinedRuns />
       <ExactColumns />
       <SavedList />
+      <AgedRuns />
       <RecordsByRepository />
       <SharedColumns />
       <FilesWithPreviews />
