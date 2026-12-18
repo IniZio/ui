@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import '../../storybook/specimen.css';
+import { Banner } from '../Banner';
 import { Button } from '../Button';
 import { Input } from '../Input';
 import { SettingRow } from '../SettingRow';
@@ -29,12 +30,39 @@ const meta = {
     actions: { control: false },
     level: { control: 'inline-radio', options: [2, 3, 4] },
     tone: { control: 'inline-radio', options: ['default', 'danger'] },
+    status: { control: false },
     children: { control: false },
   },
 } satisfies Meta<typeof Section>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
+
+const failedLoad = (
+  <Section
+    title="Webhooks"
+    actions={<Button size="sm">Add</Button>}
+    status={
+      <Banner tone="bad" action={<a href="#retry">Retry</a>}>
+        Webhooks did not load.
+      </Banner>
+    }
+  />
+);
+
+const statusAboveRows = (
+  <Section
+    title="Integrations"
+    status={<Banner tone="warn">The GitHub token expires in 3 days.</Banner>}
+  >
+    <SettingRow label="GitHub" description="Opens a check on every pull request.">
+      <Switch defaultChecked />
+    </SettingRow>
+    <SettingRow label="Slack" description="Posts failed runs to a channel.">
+      <Switch />
+    </SettingRow>
+  </Section>
+);
 
 /** Play with every prop via controls. */
 export const Default: Story = {
@@ -80,7 +108,21 @@ export const AllVariants: Story = {
           <Button variant="danger">Delete workspace…</Button>
         </SettingRow>
       </Section>
+      {failedLoad}
+      {statusAboveRows}
     </div>
   ),
+  parameters: { controls: { disable: true } },
+};
+
+/** A load that failed: the status Banner is the only content, so the section draws no card. */
+export const FailedLoad: Story = {
+  render: () => <div className="specimen-section">{failedLoad}</div>,
+  parameters: { controls: { disable: true } },
+};
+
+/** A status Banner above the rows, at the card's width and corner. */
+export const StatusAboveRows: Story = {
+  render: () => <div className="specimen-section">{statusAboveRows}</div>,
   parameters: { controls: { disable: true } },
 };

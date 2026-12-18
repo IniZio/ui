@@ -13,8 +13,13 @@ export type SectionProps = Omit<ComponentProps<'section'>, 'title'> & {
   level?: 2 | 3 | 4;
   /** danger marks a section whose actions destroy data. It tints the frame and the title red. */
   tone?: 'default' | 'danger';
-  /** The rows of the section, such as SettingRow elements. They sit on a raised card. */
-  children: ReactNode;
+  /**
+   * A Banner that reports the state of the section, such as a failed load. It sits between the head and
+   * the card, at the card's inset and with the card's corner.
+   */
+  status?: ReactNode;
+  /** The rows of the section, such as SettingRow elements. They sit on a raised card. With none, there is no card. */
+  children?: ReactNode;
 };
 
 /**
@@ -27,6 +32,7 @@ export function Section({
   actions,
   level = 3,
   tone = 'default',
+  status,
   children,
   className,
   ...rest
@@ -51,7 +57,8 @@ export function Section({
         </div>
         {actions ? <div className={s.actions}>{actions}</div> : null}
       </header>
-      <div className={s.body}>{children}</div>
+      {status ? <div className={s.status}>{status}</div> : null}
+      {children != null && children !== false ? <div className={s.body}>{children}</div> : null}
     </section>
   );
 }
