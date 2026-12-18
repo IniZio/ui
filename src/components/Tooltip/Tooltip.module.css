@@ -25,6 +25,7 @@
       transform var(--os-dur-tip-exit) var(--os-ease-out),
       overlay var(--os-dur-tip-exit) allow-discrete,
       display var(--os-dur-tip-exit) allow-discrete;
+    user-select: none;
   }
   /* It grows from its control's side over 125ms and leaves over 90ms. The next tooltip while one shows,
      and one opened by focus, appear at once. */

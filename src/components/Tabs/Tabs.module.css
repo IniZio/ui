@@ -31,6 +31,7 @@
       color var(--os-dur-state) var(--os-ease),
       background-color var(--os-dur-state) var(--os-ease),
       transform var(--os-dur-state) var(--os-ease-out);
+    user-select: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .tab:where(:not(:disabled, [aria-disabled='true'], [data-disabled])):active {

@@ -13,6 +13,7 @@
   .root {
     padding-inline: var(--os-pad-side);
     color: var(--os-text);
+    user-select: none;
   }
   .group[hidden] {
     display: none;

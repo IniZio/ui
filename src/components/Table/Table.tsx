@@ -214,6 +214,7 @@ export function Table({
   );
   const table = (
     <table
+      data-selectable={model ? '' : undefined}
       {...rest}
       ref={frame ? ref : rest.ref}
       className={cx(s.root, className)}

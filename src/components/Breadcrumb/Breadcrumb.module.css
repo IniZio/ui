@@ -11,6 +11,7 @@
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
+    user-select: none;
   }
   .list {
     display: flex;

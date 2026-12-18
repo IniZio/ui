@@ -18,6 +18,7 @@
     line-height: var(--os-lh-section);
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
+    user-select: none;
   }
   .nav {
     display: flex;
@@ -38,6 +39,7 @@
     transition:
       background-color var(--os-dur-state) var(--os-ease),
       color var(--os-dur-state) var(--os-ease);
+    user-select: none;
   }
   .link:hover,
   .end > button:where([class^='os-'], [class*=' os-']):hover {

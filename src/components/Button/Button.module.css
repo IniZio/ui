@@ -28,6 +28,7 @@
       box-shadow var(--os-dur-state) var(--os-ease),
       color var(--os-dur-state) var(--os-ease),
       transform var(--os-dur-state) var(--os-ease-out);
+    user-select: none;
   }
   @media (prefers-reduced-motion: no-preference) {
     .root[data-variant='quiet']:where(

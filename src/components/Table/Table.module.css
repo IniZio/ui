@@ -38,6 +38,7 @@
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
+    user-select: none;
   }
   /* The heads take the offsets of the phone list's group head, and the pane's paper, so rows pass
      under them. */
@@ -1011,6 +1012,11 @@
   }
   .root[data-frame-select] {
     position: relative;
+  }
+  /* The rows of a table with selection are objects: a press selects one and a drag draws the frame, so
+     their text does not select. An input in a row stays editable. */
+  .root[data-selectable] {
+    user-select: none;
   }
   .root[data-framing] {
     user-select: none;

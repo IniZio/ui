@@ -21,6 +21,7 @@
     transition:
       transform var(--os-dur-state) var(--os-ease),
       box-shadow var(--os-dur-state) var(--os-ease);
+    user-select: none;
   }
   .root:hover {
     box-shadow: var(--os-shadow-control-hover);

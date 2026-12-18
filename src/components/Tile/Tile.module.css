@@ -43,6 +43,9 @@
     align-content: start;
     gap: var(--os-space-3);
   }
+  .groups[data-selectable] {
+    user-select: none;
+  }
   .root {
     display: grid;
     align-content: start;

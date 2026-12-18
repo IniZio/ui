@@ -51,6 +51,7 @@
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
     font-variant-numeric: tabular-nums;
+    user-select: none;
   }
   .title {
     color: var(--os-text);

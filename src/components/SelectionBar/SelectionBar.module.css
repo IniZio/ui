@@ -12,6 +12,7 @@
     padding: 8px var(--os-pad-pane);
     box-shadow: inset 0 -1px 0 var(--os-line);
     color: var(--os-text);
+    user-select: none;
   }
   .count {
     font-variant-numeric: tabular-nums;
