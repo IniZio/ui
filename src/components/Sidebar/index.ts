@@ -4,6 +4,7 @@ export {
   type SidebarDot,
   type SidebarGroup,
   type SidebarLink,
+  type SidebarPending,
   type SidebarPersonProps,
   type SidebarProps,
   type SidebarRailSearch,

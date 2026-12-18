@@ -1,12 +1,19 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import '../../storybook/specimen.css';
 import { IconButton } from '../IconButton';
 import { InputGroup } from '../InputGroup';
 import { Icon } from '../Icon';
 import { Kbd } from '../Kbd';
+import { MenuItem, MenuSeparator } from '../Menu';
 import { WorkspaceSwitcher } from '../WorkspaceSwitcher';
-import { Sidebar, SidebarPerson, type SidebarGroup } from './Sidebar';
+import {
+  Sidebar,
+  SidebarPerson,
+  type SidebarGroup,
+  type SidebarLink,
+  type SidebarPending,
+} from './Sidebar';
 
 const meta = {
   title: 'Base Components/Navigation/Sidebar',
@@ -103,6 +110,81 @@ const LARGE_RAIL: SidebarGroup[] = [
   { pinned: 'bottom', links: [{ label: 'Settings', href: '#', icon: 'settings' }] },
 ];
 
+const ROW_MENU = (
+  <>
+    <MenuItem icon="external-link">Open</MenuItem>
+    <MenuItem icon="link">Copy link</MenuItem>
+    <MenuSeparator />
+    <MenuItem icon="trash" tone="danger">
+      Move to Trash
+    </MenuItem>
+  </>
+);
+
+/** Projects whose folders come on demand, one in each state, then links with a menu, one with a count. */
+const branchStates = (identity: SidebarLink): SidebarGroup[] => [
+  {
+    label: 'Projects',
+    links: [
+      {
+        label: 'payments-api',
+        href: '#',
+        icon: 'folder',
+        count: 4,
+        menu: ROW_MENU,
+        defaultExpanded: true,
+        links: [
+          { label: 'staging', href: '#', icon: 'folder' },
+          { label: 'production', href: '#', icon: 'folder' },
+        ],
+      },
+      {
+        label: 'web-checkout',
+        href: '#',
+        icon: 'folder',
+        defaultExpanded: true,
+        links: [],
+        pending: { state: 'loading' },
+      },
+      identity,
+      {
+        label: 'archive',
+        href: '#',
+        icon: 'folder',
+        defaultExpanded: true,
+        links: [],
+        empty: 'No folders',
+      },
+    ],
+  },
+  {
+    links: [
+      { label: 'Billing runs', href: '#', icon: 'play', count: 12, menu: ROW_MENU },
+      { label: 'Exports', href: '#', icon: 'upload', menu: ROW_MENU },
+    ],
+  },
+];
+
+const identity = (pending?: SidebarPending): SidebarLink =>
+  pending
+    ? { label: 'identity', href: '#', icon: 'folder', defaultExpanded: true, links: [], pending }
+    : {
+        label: 'identity',
+        href: '#',
+        icon: 'folder',
+        defaultExpanded: true,
+        links: [
+          { label: 'sso', href: '#', icon: 'folder' },
+          { label: 'sessions', href: '#', icon: 'folder' },
+        ],
+      };
+
+const failed = (onRetry: () => void): SidebarPending => ({
+  state: 'failed',
+  message: "Couldn't load",
+  onRetry,
+});
+
 const HEAD = (
   <>
     <WorkspaceSwitcher name="Northwind" />
@@ -138,7 +220,7 @@ function Frame({ rail, label }: { rail: boolean; label: string }) {
   );
 }
 
-/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+, and whose head keeps a search button where the field gives way. Then the large rail of a product whose rail is its main navigation: 60px wide, with 36px tiles and 18px glyphs, a numbered badge, a search button, a Settings link pinned over the foot and the person as an avatar alone. */
+/** A group with no heading and a headed group, with a link in each state: current, rest, hover, pressed and focus. A tree of links two levels deep, one branch open and one folded, then a group whose heading and link names are too long for the row and are cut with an ellipsis. Then the full sidebar with counts, an open branch, a row that is a button rather than a link, an unread badge, pinned status dots, two folding groups and the person in the foot, and the same list as the 56px rail. Then a project tree whose folders come on demand: one project loaded, one loading, one that failed with a retry button, one with no folders, and links with a menu behind a more button, one with a count. Last, a rail whose unread counts are numbered badges at the glyph's top corner, one reading 99+, and whose head keeps a search button where the field gives way. Then the large rail of a product whose rail is its main navigation: 60px wide, with 36px tiles and 18px glyphs, a numbered badge, a search button, a Settings link pinned over the foot and the person as an avatar alone. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-sidebars">
@@ -215,6 +297,12 @@ export const AllVariants: Story = {
         label="Numbered rail"
         groups={NUMBERED}
         head={HEAD}
+      />
+      <Sidebar
+        {...args}
+        rail={false}
+        label="Project tree"
+        groups={branchStates(identity(failed(() => {})))}
       />
       <Sidebar
         {...args}
@@ -310,5 +398,38 @@ export const PinnedAndScrolled: Story = {
       </div>
     );
   },
+  parameters: { controls: { disable: true } },
+};
+
+function ProjectTreeDemo({ rail }: { rail: boolean }) {
+  const [state, setState] = useState<'failed' | 'loading' | 'loaded'>('failed');
+  useEffect(() => {
+    if (state !== 'loading') return;
+    const timer = setTimeout(() => setState('loaded'), 900);
+    return () => clearTimeout(timer);
+  }, [state]);
+  const pending: SidebarPending | undefined =
+    state === 'failed'
+      ? failed(() => setState('loading'))
+      : state === 'loading'
+        ? { state: 'loading' }
+        : undefined;
+  return (
+    <Sidebar
+      rail={rail}
+      label={rail ? 'Project tree rail' : 'Project tree'}
+      groups={branchStates(identity(pending))}
+    />
+  );
+}
+
+/** A project tree whose folders come on demand. payments-api has loaded its folders. web-checkout is loading, one placeholder row as tall as a link. identity failed: press Retry and it loads, then shows its folders. archive is open with no folders and says so. Hover or focus a row with a menu and a more button takes the place of its count; a right-click, a long press, Shift+F10 or the ContextMenu key opens the same items. The rail keeps the context menu and has no more button. */
+export const BranchStates: Story = {
+  render: () => (
+    <div className="specimen-sidebars">
+      <ProjectTreeDemo rail={false} />
+      <ProjectTreeDemo rail />
+    </div>
+  ),
   parameters: { controls: { disable: true } },
 };
