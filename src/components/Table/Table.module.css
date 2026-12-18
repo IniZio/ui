@@ -275,6 +275,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .title[data-strong] > .titleText {
+    font-weight: var(--os-weight-strong);
+  }
   /* A title link keeps the title's look: text colour, no underline until hover. The title clips, so the
      focus ring is drawn on the cell. Under a finger the link stands 44px tall and at least 44 wide. */
   a.titleText {

@@ -949,7 +949,7 @@ const REPOSITORIES = [
   },
 ] as const;
 
-/** A record list grouped by repository. Each head has no toggle, a note after its count and no fill, and a hairline under it. The Branch column gives way below 1200px wide and Reviewer below 900. */
+/** A record list grouped by repository. Each head has no toggle, a note after its count and no fill, and a hairline under it. The titles are strong, so they lead the muted outcome. The Branch column gives way below 1200px wide and Reviewer below 900. */
 function RecordsByRepository() {
   return (
     <Table
@@ -985,7 +985,7 @@ function RecordsByRepository() {
           {repository.rows.map((row) => (
             <TableRow key={row.title} interactive>
               <TableCell part="title">
-                <TableTitle>{row.title}</TableTitle>
+                <TableTitle strong>{row.title}</TableTitle>
               </TableCell>
               <TableCell part="meta" kind="muted">
                 {row.outcome}

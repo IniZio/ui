@@ -187,6 +187,8 @@ export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick
     children: ReactNode;
     /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
     labels?: ReactNode;
+    /** The title text at the strong weight, for a list whose title must lead a muted second column. */
+    strong?: boolean;
     /** Where the labels go in a list row below 640px wide. below is the third line. inline keeps them on the title's line: the title ends in an ellipsis, the labels follow it 8px on and never shrink, and the row keeps two lines. Above 640px wide it changes nothing. */
     labelsPlacement?: 'below' | 'inline';
     /** With an href, a press on the link; without one, a press on the title. */
@@ -207,6 +209,7 @@ export function TableTitle({
   children,
   labels,
   labelsPlacement,
+  strong = false,
   covers = 'title',
   className,
   href,
@@ -225,6 +228,7 @@ export function TableTitle({
       {...(link ? span : rest)}
       className={cx(s.title, className)}
       data-labels={labelsPlacement}
+      data-strong={strong ? '' : undefined}
       data-covers={link && covers === 'row' ? covers : undefined}
       onClick={link ? undefined : onClick}
     >

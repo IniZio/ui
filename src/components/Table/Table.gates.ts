@@ -297,6 +297,14 @@ export default {
       at: ['phone'],
     },
     {
+      name: 'Table strong title: the title text at the strong weight, 480',
+      selector: '.os-table .os-table-title[data-strong] .os-table-title-text',
+      fontSize: 13,
+      lineHeight: 18,
+      fontWeight: 480,
+      coarse: { fontSize: 15, lineHeight: 20 },
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,
