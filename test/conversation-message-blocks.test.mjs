@@ -238,10 +238,7 @@ for (const [name, form] of FORMS) {
     );
 
     test(
-      name +
-        ' ' +
-        host +
-        ': headings are body size in the strong weight, quotes are quiet',
+      name + ' ' + host + ': headings are body size in the strong weight, quotes are quiet',
       async () => {
         const inner =
           '<h1>One</h1><h2>Two</h2><h3>Three</h3><h4>Four</h4><p>Text <strong>bold</strong></p>' +
