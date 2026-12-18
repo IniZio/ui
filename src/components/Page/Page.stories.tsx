@@ -36,7 +36,7 @@ type Story = StoryObj<typeof meta>;
 /** Play with the width via controls. */
 export const Default: Story = {};
 
-/** Each width, then a page with the bar that sticks to the bottom. A page has no hover or focus state. */
+/** Each width, then a flush page with no padding above its content, then a page with the bar that sticks to the bottom. A page has no hover or focus state. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-pages">
@@ -46,6 +46,10 @@ export const AllVariants: Story = {
           {body}
         </Page>,
       ])}
+      <span>flush</span>
+      <Page width="default" flush className="specimen-page">
+        {body}
+      </Page>
       <span>with a foot</span>
       <Page
         width="default"

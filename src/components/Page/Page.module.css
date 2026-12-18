@@ -25,6 +25,9 @@
     min-width: 0;
     padding: var(--os-pad-pane);
   }
+  .root[data-flush] > .body {
+    padding-top: 0;
+  }
   .foot {
     position: sticky;
     bottom: 0;

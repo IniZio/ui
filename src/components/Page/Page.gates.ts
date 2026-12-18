@@ -11,6 +11,11 @@ export default {
       padding: 16,
     },
     {
+      name: 'Page flush body: no padding above, the page padding on the other sides',
+      selector: '.os-page[data-flush] .os-page-body',
+      padding: { top: 0, right: 16, bottom: 16, left: 16 },
+    },
+    {
       name: 'Page foot bar',
       selector: '.os-page-foot',
       height: 48,
