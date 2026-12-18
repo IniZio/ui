@@ -111,7 +111,7 @@ describe('nextMatch', () => {
     assert.equal(nextMatch(FILES, 1, 'rr'), 2);
     assert.equal(nextMatch(FILES, 2, 'rrr'), 3);
     assert.equal(nextMatch(FILES, 5, 'rrrr'), 1);
-    assert.equal(nextMatch(['ab', 'b'], 0, 'aa'), 0);
+    assert.equal(nextMatch(['cd', 'd'], 0, 'cc'), 0);
   });
 
   test('no match is undefined, and so are no items', () => {
