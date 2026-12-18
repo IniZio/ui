@@ -31,6 +31,21 @@
   .message[data-from='agent'] {
     max-inline-size: 64ch;
   }
+  /* The name sits 2px above its message by cutting the column's 10px gap, and an unknown :has leaves it at the start edge. */
+  .author {
+    align-self: flex-start;
+    max-inline-size: 100%;
+    margin: 0 0 -8px;
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: 18px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .author:has(+ .message[data-from='person']) {
+    align-self: flex-end;
+  }
   .message code {
     font-family: var(--os-font-mono);
     font-size: var(--os-text-small);

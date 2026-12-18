@@ -24,6 +24,7 @@
     color: var(--os-muted);
     font: inherit;
     font-weight: var(--os-weight-ui);
+    text-decoration: none;
     white-space: nowrap;
     cursor: default;
     transition:
@@ -43,7 +44,10 @@
     background: var(--os-hover);
     color: var(--os-text);
   }
-  .tab[aria-selected='true'] {
+  /* A link tab in a nav is current by aria-current, as a button tab is selected by aria-selected. */
+  .tab[aria-selected='true'],
+  .tab[aria-current='page'],
+  .tab[aria-current='true'] {
     background: var(--os-selected);
     color: var(--os-text);
   }
@@ -96,7 +100,9 @@
   .root[data-variant='segmented'] .tab:active {
     background: transparent;
   }
-  .root[data-variant='segmented'] .tab[aria-selected='true'] {
+  .root[data-variant='segmented'] .tab[aria-selected='true'],
+  .root[data-variant='segmented'] .tab[aria-current='page'],
+  .root[data-variant='segmented'] .tab[aria-current='true'] {
     background: var(--os-thumb);
     box-shadow: var(--os-shadow-thumb);
     color: var(--os-ink);

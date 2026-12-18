@@ -1,9 +1,10 @@
 @layer os.components {
   /* Ancestors are muted links with no underline that darken on hover; the current page is ink in the
-     strong weight. A slash drawn by CSS
-     sits between items, so it is neither markup nor read aloud. An item never wraps: a long label
-     is cut with an ellipsis, and its full text stays in the DOM as the accessible name. The current page
-     gives up width first, so the ancestors stay readable. */
+     strong weight. A slash drawn by CSS sits between items, so it is neither markup nor read aloud. An
+     item never wraps: a long label is cut with an ellipsis, and its full text stays in the DOM as the
+     accessible name. The current page gives up width first, down to 8ch: its shrink factor is 1000 times
+     an ancestor's, so it takes the overflow until it is frozen at its floor, and the flex algorithm
+     then shares what is left among the ancestors. */
   .root {
     display: block;
     min-width: 0;
@@ -28,12 +29,8 @@
     padding: 0;
   }
   .item:last-child {
-    flex: 1 1 0;
-    min-width: 12ch;
-  }
-  :where([class~='os-top-bar'][data-variant='pane']) .item:last-child {
-    flex: 0 1 auto;
-    min-width: 0;
+    flex: 0 1000 auto;
+    min-width: 8ch;
   }
   .item + .item::before {
     content: '/' / '';
