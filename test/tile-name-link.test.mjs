@@ -22,19 +22,28 @@ const NAMES = Array.from({ length: 6 }, (_, i) => 'tile ' + i);
 
 const SOURCE = `import { createElement as h, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Tile, TileGrid } from ${JSON.stringify(entry)};
+import { IconButton, Tile, TileGrid } from ${JSON.stringify(entry)};
 const NAMES = ${JSON.stringify(NAMES)};
 function Files() {
   const [selected, setSelected] = useState(new Set(['tile 2']));
   const [opened, setOpened] = useState('');
+  const [menu, setMenu] = useState('');
   return h('div', null,
     h('button', { id: 'before' }, 'Before'),
     h(TileGrid, { 'aria-label': 'Files', selection: {
       tiles: NAMES, selected, onSelectedChange: setSelected, onActivate: setOpened,
     } }, NAMES.map((name, i) =>
-      h(Tile, { key: name, value: name, name, meta: 'v1', href: i === 5 ? undefined : '#open-' + i }),
+      h(Tile, {
+        key: name,
+        value: name,
+        name,
+        meta: 'v1',
+        href: i === 5 ? undefined : '#open-' + i,
+        actions: h(IconButton, { icon: 'dots', size: 'sm', label: 'Actions for ' + name, onClick: () => setMenu(name) }),
+      }),
     )),
     h('output', { id: 'opened' }, opened),
+    h('output', { id: 'menu' }, menu),
   );
 }
 createRoot(globalThis.document.getElementById('root')).render(h(Files));`;
@@ -104,13 +113,13 @@ after(() => browser?.close());
 
 const SIZE = '<style>#root, #plain { width: 900px }</style>';
 
-async function openReact() {
-  await page.goto('about:blank');
-  await page.setContent(
-    withStyles(`<html><head>${SIZE}</head><body><div id="root"></div></body></html>`, css),
+async function openReact(on = page, size = SIZE) {
+  await on.goto('about:blank');
+  await on.setContent(
+    withStyles(`<html><head>${size}</head><body><div id="root"></div></body></html>`, css),
   );
-  await page.addScriptTag({ content: script });
-  await page.getByRole('grid').waitFor();
+  await on.addScriptTag({ content: script });
+  await on.getByRole('grid').waitFor();
 }
 
 async function openPlain() {
@@ -358,5 +367,88 @@ describe('layout', () => {
       };
     });
     assert.deepEqual(ring, { on: true, style: 'solid', width: '2px', colour: true });
+  });
+});
+
+describe('press area on a touch screen', () => {
+  let phone;
+  before(async () => {
+    const context = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      reducedMotion: 'reduce',
+    });
+    phone = await context.newPage();
+  });
+  const openPhone = () => openReact(phone, '<style>#root { width: 390px }</style>');
+  const tapMiddle = async (locator) => {
+    await locator.scrollIntoViewIfNeeded();
+    const box = await locator.boundingBox();
+    await phone.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+  };
+  const phoneHash = () => phone.evaluate(() => globalThis.location.hash);
+  const phoneSelected = () =>
+    phone.$$eval('[role="gridcell"][aria-selected="true"]', (tiles) =>
+      tiles.map((el) => el.querySelector('.os-tile-name').textContent),
+    );
+  const phoneTile = (name) => phone.getByRole('gridcell', { name: new RegExp('^' + name + ' ') });
+
+  test('a tap on the meta line follows the link and leaves the selection alone', async () => {
+    await openPhone();
+    assert.equal(
+      await phone.evaluate(() => globalThis.matchMedia('(pointer: coarse)').matches),
+      true,
+    );
+    await tapMiddle(phoneTile('tile 1').locator('.os-tile-meta'));
+    assert.equal(await phoneHash(), '#open-1');
+    assert.deepEqual(await phoneSelected(), ['tile 2']);
+  });
+
+  test('a tap on the frame selects the tile and follows nothing', async () => {
+    await openPhone();
+    await tapMiddle(phoneTile('tile 3').locator('.os-tile-frame'));
+    assert.deepEqual(await phoneSelected(), ['tile 3']);
+    assert.equal(await phoneHash(), '');
+  });
+
+  test('a tap on the actions button opens the actions and not the link', async () => {
+    await openPhone();
+    await tapMiddle(phoneTile('tile 1').getByRole('button', { name: 'Actions for tile 1' }));
+    assert.equal(await phone.locator('#menu').textContent(), 'tile 1');
+    assert.equal(await phoneHash(), '');
+    assert.deepEqual(await phoneSelected(), ['tile 2']);
+  });
+
+  test('the middle of the meta line is the link, and the middle of the frame is not', async () => {
+    await openPhone();
+    const tile = phoneTile('tile 1');
+    await tile.scrollIntoViewIfNeeded();
+    const hit = (part) =>
+      tile.locator(part).evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const at = globalThis.document.elementFromPoint(
+          box.left + box.width / 2,
+          box.top + box.height / 2,
+        );
+        return at?.className;
+      });
+    assert.equal(await hit('.os-tile-meta'), 'os-tile-name-link');
+    assert.notEqual(await hit('.os-tile-frame'), 'os-tile-name-link');
+  });
+});
+
+describe('press area with a fine pointer', () => {
+  test('a click on the meta line selects the tile, follows nothing, and the meta is under the pointer', async () => {
+    await openReact();
+    const meta = tile('tile 1').locator('.os-tile-meta');
+    const under = await meta.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return globalThis.document.elementFromPoint(box.left + 4, box.top + box.height / 2)
+        ?.className;
+    });
+    assert.equal(under, 'os-tile-meta');
+    await meta.click();
+    assert.deepEqual(await selected(), ['tile 1']);
+    assert.equal(await hash(), '');
   });
 });

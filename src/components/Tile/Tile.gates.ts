@@ -196,13 +196,6 @@ export default {
       expect: { shown: { ...CHECKOUT, selected: true } },
     },
   ],
-  hitAreaExceptions: [
-    {
-      selector: '.os-tile-name-link',
-      reason:
-        'The name line of a tile that selects. The link is the name alone, so a press anywhere else on the tile keeps selecting it.',
-    },
-  ],
   states: ['hover', 'pressed', 'focus'],
   slots: ['.os-tile-frame', '.os-tile-glyph', '.os-tile-name', '.os-tile-meta', '.os-tile-actions'],
 } satisfies ComponentGates;

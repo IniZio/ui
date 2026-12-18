@@ -80,7 +80,7 @@ export type TileProps = Omit<ComponentProps<'div'>, 'children'> &
     thumbnail?: ReactNode;
     /** The item's kind, such as a code or folder glyph. It sits before the name on the name's line, or in the frame when there is no thumbnail. */
     glyph?: ReactNode;
-    /** The item's name, on one line, cut short where it does not fit. With an href it is a link that keeps the name's look and ellipsis, underlined on hover, and covers the whole name line. In a grid with selection a press on it follows the link and leaves the selection alone, and it stays in the tab order, as a TableTitle's link does. The rest of the tile selects. */
+    /** The item's name, on one line, cut short where it does not fit. With an href it is a link that keeps the name's look and ellipsis, underlined on hover, and covers the whole name line, and on a touch screen the meta line too. In a grid with selection a press on it follows the link and leaves the selection alone, and it stays in the tab order, as a TableTitle's link does. The rest of the tile selects. */
     name: ReactNode;
     /** Muted text under the name, such as a version and a time, on one line. */
     meta?: ReactNode;
