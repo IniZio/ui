@@ -35,6 +35,8 @@ export type TableSelection = {
 export type TableProps = ComponentProps<'table'> & {
   /** default gives each cell 12px sides. compact gives 4px sides, 12 after a figure set at the end, for a dense list of runs or issues whose first column is a select column. */
   density?: 'default' | 'compact';
+  /** The column heads stay under the title bar while the rows scroll, on the pane surface, with their hairline, below menus. */
+  stickyHead?: boolean;
   /** One entry per column, rendered as a colgroup. A column that gives way at tablet width says so here, once. */
   columns?: readonly TableColumn[];
   /** list: below 640px wide each row becomes a list row laid out by its cells' parts, and the column heads go. Leave it out for a table that stays a table. */
@@ -139,6 +141,7 @@ export function Table({
   phone,
   selecting = false,
   selection,
+  stickyHead = false,
   className,
   children,
   ...rest
@@ -151,6 +154,7 @@ export function Table({
       data-density={density === 'compact' ? density : undefined}
       data-phone={phone}
       data-selecting={selecting ? '' : undefined}
+      data-sticky-head={stickyHead ? '' : undefined}
     >
       {columns && (
         <colgroup>

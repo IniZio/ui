@@ -680,6 +680,36 @@ function RowLinkedFiles() {
   );
 }
 
+const STICKY_RUNS = [
+  { id: 'run_8f3a2c', name: 'Fix flaky login test', started: '2 min ago' },
+  { id: 'run_7b91de', name: 'Bump Tailwind to 4.3.5', started: '9 min ago' },
+  { id: 'run_6c44aa', name: 'Add contrast test', started: '12 min ago' },
+] as const;
+
+/** Column heads that stay under the pane's title bar while the rows scroll, on the pane's paper with their hairline. */
+function StickyRuns() {
+  return (
+    <Table aria-label="Runs with sticky heads" stickyHead>
+      <thead>
+        <tr>
+          <TableCell header>Run</TableCell>
+          <TableCell header>Name</TableCell>
+          <TableCell header>Started</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {STICKY_RUNS.map((run) => (
+          <TableRow key={run.id}>
+            <TableCell kind="id">{run.id}</TableCell>
+            <TableCell>{run.name}</TableCell>
+            <TableCell kind="muted">{run.started}</TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const LONG_NAME =
   'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
@@ -801,7 +831,7 @@ function FilesWithPreviews() {
   );
 }
 
-/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
+/** A table with every column width and a truncating cell in each, then a list grouped by status under header rows, which stick under the title bar on a phone while their group scrolls, then heads, id, numeric and muted columns, then one row per state: rest, hover, pressed, focus, selected, disabled, then a selectable table with the select, mark and actions columns, one row selected, a select-all that shows a dash, and the selection bar, then a table whose Priority, Coverage and Duration give way at tablet width and whose rows are list rows on a phone, then titles that are links at rest, hovered, pressed and focused, and one cut by its ellipsis, then titles whose link covers the row, with a button in the last cell, then a table whose column heads stick, then a thumb column with two pictures and a fallback. Only a row marked interactive fills on hover and press, so the static rows stay flat while forced to hover. */
 export const AllVariants: Story = {
   render: (args) => (
     <div className="specimen-well">
@@ -878,6 +908,7 @@ export const AllVariants: Story = {
       <RunsByWidth />
       <LinkedFiles />
       <RowLinkedFiles />
+      <StickyRuns />
       <FilesWithPreviews />
     </div>
   ),

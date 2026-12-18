@@ -39,6 +39,21 @@
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
   }
+  /* The heads take the offsets of the phone list's group head, and the pane's paper, so rows pass
+     under them. */
+  .root[data-sticky-head] > thead > tr > th {
+    position: sticky;
+    top: calc(var(--os-h-title-bar) + var(--os-safe-top));
+    z-index: var(--os-z-sticky);
+    background: var(--os-raised);
+  }
+  :where([class~='os-app-shell']:has(> [class~='os-app-shell-top'] > *))
+    .root[data-sticky-head]
+    > thead
+    > tr
+    > th {
+    top: var(--os-h-title-bar);
+  }
   .sort {
     display: inline-flex;
     align-items: center;

@@ -220,6 +220,13 @@ export default {
       onTop: true,
     },
     {
+      name: 'Table sticky head keeps the head cell: 28px, the pane paper',
+      selector: '.os-table[data-sticky-head] th',
+      height: 28,
+      background: 'raised',
+      coarse: { height: 44 },
+    },
+    {
       name: 'Table title link keeps the title text: 18px line, text colour; a 44px tap under a finger',
       selector: '.os-table a.os-table-title-text',
       height: 18,
