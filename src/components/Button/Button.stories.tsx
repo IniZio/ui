@@ -70,7 +70,7 @@ export const AllVariants: Story = {
       <span>inline</span>
       {INLINE_STATES.map((state) => (
         <span key={state}>
-          Drop a file, or{' '}
+          {'Drop a file, or '}
           <Button variant="inline" disabled={state === 'disabled'} data-state={state}>
             choose…
           </Button>
