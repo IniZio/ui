@@ -307,6 +307,7 @@ os-tile-groups
 os-tile-label
 os-tile-meta
 os-tile-name
+os-tile-name-link
 os-tile-row
 os-tile-text
 os-timeline

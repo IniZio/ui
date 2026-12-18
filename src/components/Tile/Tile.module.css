@@ -126,6 +126,24 @@
   .name {
     font-weight: var(--os-weight-strong);
   }
+  /* A name link keeps the name's look: text colour, no underline until hover. It is a block, so its box is
+     the whole name line, from the name's start to the end of the text column. The name clips, so the
+     focus ring is drawn inside the link's box. */
+  .nameLink {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    color: inherit;
+    text-decoration: none;
+    text-overflow: ellipsis;
+  }
+  .nameLink:hover {
+    text-decoration-line: underline;
+  }
+  .nameLink:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
   .meta {
     color: var(--os-muted);
     font-size: var(--os-text-small);
