@@ -6,6 +6,8 @@ export type ByRole = {
   name?: string;
   /** Only an element whose aria-expanded is this, such as a toggle that states it is open. */
   expanded?: boolean;
+  /** Only an element whose aria-selected is this, such as a grid cell. */
+  selected?: boolean;
 };
 
 /** How the gates open an overlay before parity, axe and density measure it. */
@@ -25,8 +27,8 @@ export type Action =
   | { hover: ByRole | 'outside' | 'corner' }
   /** Waits, in ms, for a timer in the page. */
   | { wait: number }
-  /** A click on the page corner, outside any centred popup. */
-  | { click: 'outside' }
+  /** A click on the page corner, outside any centred popup, or in the middle of an element. */
+  | { click: 'outside' | ByRole }
   /** A finger tap at the top of the page, on the scrim above a bottom sheet. Needs a viewport with touch. */
   | { tap: 'scrim' }
   /** Scrolls the page until the element sits at the top of the window. */
@@ -64,6 +66,7 @@ export const find = (page: Page, q: ByRole): Locator => {
   const options: Parameters<Page['getByRole']>[1] = {};
   if (q.name !== undefined) Object.assign(options, { name: q.name, exact: true });
   if (q.expanded !== undefined) options.expanded = q.expanded;
+  if (q.selected !== undefined) options.selected = q.selected;
   return page.getByRole(q.role, options);
 };
 
@@ -100,6 +103,7 @@ async function act(page: Page, action: Action) {
   else if ('hover' in action) await hover(page, action.hover);
   else if ('wait' in action) await page.waitForTimeout(action.wait);
   else if ('tap' in action) await page.touchscreen.tap(corner(page, 4).x, 4);
+  else if ('click' in action && action.click !== 'outside') await find(page, action.click).click();
   else if ('scrollTo' in action)
     await find(page, action.scrollTo).evaluate((el) =>
       el.scrollIntoView({ block: 'start', behavior: 'instant' }),

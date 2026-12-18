@@ -101,7 +101,44 @@ function SelectableTiles() {
   );
 }
 
-/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, a bare folder with no card, then a compact grid of 160px columns, a grid of size sm and one of size lg with a picture and a folder mosaic, then two groups of tiles with one selection, one tile selected and one with keyboard focus. Each grid fits as many columns as its width holds. */
+const LINKED = [
+  { id: 'spec', name: 'Spec', meta: 'v1 · 1h ago' },
+  { id: 'plan', name: 'Plan', meta: 'v4 · 2h ago' },
+  {
+    id: 'checkout',
+    name: 'Checkout flow regression across every supported browser',
+    meta: 'v12 · 3 days ago',
+  },
+] as const;
+
+/** A grid with selection whose tiles have an href: the name is the link, and Plan is selected. */
+function LinkedTiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Plan']));
+  return (
+    <TileGrid
+      aria-label="Linked files"
+      selection={{
+        tiles: LINKED.map((item) => item.name),
+        selected,
+        onSelectedChange: setSelected,
+      }}
+    >
+      {LINKED.map((item) => (
+        <Tile
+          key={item.id}
+          value={item.name}
+          href={`#${item.id}`}
+          thumbnail={thumbnail}
+          name={item.name}
+          meta={item.meta}
+          actions={<IconButton icon="dots" size="sm" label={`Actions for ${item.name}`} />}
+        />
+      ))}
+    </TileGrid>
+  );
+}
+
+/** A grid of tiles at rest, hovered, pressed and selected, one with a name too long for its line, a tile each for an image, video and audio file, a folder with no thumbnail, a bare folder with no card, then a compact grid of 160px columns, a grid of size sm and one of size lg with a picture and a folder mosaic, then two groups of tiles with one selection, one tile selected and one with keyboard focus, then a grid with selection whose tiles link from their names, one name cut short. Each grid fits as many columns as its width holds. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -175,6 +212,7 @@ export const AllVariants: Story = {
         <Tile thumbnail={thumbnail} name="Large three" meta="v3 · 3h ago" />
       </TileGrid>
       <SelectableTiles />
+      <LinkedTiles />
     </div>
   ),
   parameters: {
@@ -185,6 +223,16 @@ export const AllVariants: Story = {
       focusVisible: '[data-state="focus"]',
     },
   },
+};
+
+/** A grid with selection whose tiles have an href. The name is a link over the whole name line: a press on it follows the link and leaves the selection alone, and a press anywhere else on the tile selects it. Tab reaches each link after the tile. The first name shows the underline on hover. */
+export const NameLinks: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <LinkedTiles />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };
 
 const SIZES = [
