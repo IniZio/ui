@@ -7,7 +7,7 @@ export default {
     { name: 'Page wide column fills', selector: '.os-page[data-width="wide"]', width: 1120 },
     {
       name: 'Page body padding',
-      selector: '.os-page-body',
+      selector: '.os-page:not([data-flush]) .os-page-body',
       padding: 16,
     },
     {

@@ -97,9 +97,9 @@ test('the cells that are left read in order with one dot between them', async ()
   const texts = await page
     .locator('#gap td[data-part="meta"]')
     .evaluateAll((cells) =>
-      cells
-        .filter((c) => globalThis.getComputedStyle(c).display !== 'none')
-        .map((c) => c.textContent),
+      cells.flatMap((c) =>
+        globalThis.getComputedStyle(c).display === 'none' ? [] : [c.textContent],
+      ),
     );
   assert.deepEqual(texts, ['A', 'C']);
   const [a, c] = await Promise.all([box('#gap [data-probe="a"]'), box('#gap [data-probe="c"]')]);

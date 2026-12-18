@@ -376,6 +376,8 @@ function RunsByWidth() {
   );
 }
 
+const LONG_TITLE = WIDTH_RUNS[0]!.name;
+
 const rowId = (run: WidthRun) => `table-run-${run.id}`;
 
 const BY_STATUS = [
@@ -634,6 +636,9 @@ function LinkedFiles() {
   );
 }
 
+const LONG_NAME =
+  'Quarterly reconciliation across every merchant region and settlement window, replayed';
+
 const ROW_LINKED = [
   { slug: 'ledger', name: 'Ledger migration plan.pdf', kind: 'PDF' },
   { slug: 'refunds', name: 'Refund webhooks notes.md', kind: 'Markdown' },
@@ -647,11 +652,10 @@ const ROW_LINKED = [
 /** Titles whose link covers the row: a press anywhere on the row follows it, the title does not underline, the row fills on hover and the focus ring goes round the row. The button in the last cell keeps its own press. */
 function RowLinkedFiles() {
   return (
-    <Table aria-label="Files that open as a row" phone="list">
+    <Table aria-label="Files that open as a row">
       <thead>
         <tr>
           <TableCell header>Name</TableCell>
-          <TableCell header>Kind</TableCell>
           <TableCell header align="end">
             <VisuallyHidden>Download</VisuallyHidden>
           </TableCell>
@@ -664,9 +668,6 @@ function RowLinkedFiles() {
               <TableTitle href={`#${file.slug}`} covers="row">
                 {file.name}
               </TableTitle>
-            </TableCell>
-            <TableCell kind="muted" part="meta">
-              {file.kind}
             </TableCell>
             <TableCell align="end" part="trailing">
               <Button size="sm" aria-label={`Download ${file.name}`}>
@@ -710,10 +711,16 @@ function StickyRuns() {
   );
 }
 
+const LINED_RUNS = [
+  { ...STICKY_RUNS[0], name: LONG_TITLE },
+  STICKY_RUNS[1],
+  STICKY_RUNS[2],
+] as const;
+
 /** Rows with a hairline under each one, the last included, square ends and a hover fill that runs edge to edge. The list row on a phone gets the same line. */
 function LinedRuns() {
   return (
-    <Table aria-label="Runs with lined rows" rows="lined" phone="list">
+    <Table aria-label="Runs with lined rows" rows="lined" density="compact" phone="list">
       <thead>
         <tr>
           <TableCell header>Name</TableCell>
@@ -721,7 +728,7 @@ function LinedRuns() {
         </tr>
       </thead>
       <tbody>
-        {STICKY_RUNS.map((run) => (
+        {LINED_RUNS.map((run) => (
           <TableRow key={run.id} interactive>
             <TableCell part="title">
               <TableTitle>{run.name}</TableTitle>
@@ -739,14 +746,14 @@ function LinedRuns() {
 const EXACT_COLUMNS: readonly TableColumn[] = [
   { width: 232 },
   { width: 156 },
-  {},
+  { hide: 'tablet' },
   { width: 48 },
   {},
 ];
 
 const EXACT_ROWS = [
   {
-    name: 'Nightly regression',
+    name: LONG_TITLE,
     starts: 'Every weekday at 02:00 UTC',
     runs: 'every repository',
     age: '3d',
@@ -764,7 +771,12 @@ const EXACT_ROWS = [
 /** Columns with an exact width: 232, 156 and 48px, while the two without one share the rest. A truncate cell cuts with an ellipsis in its column, a meta cell of the list table too. */
 function ExactColumns() {
   return (
-    <Table aria-label="Columns with an exact width" phone="list" columns={EXACT_COLUMNS}>
+    <Table
+      aria-label="Columns with an exact width"
+      density="compact"
+      phone="list"
+      columns={EXACT_COLUMNS}
+    >
       <thead>
         <tr>
           <TableCell header>Name</TableCell>
@@ -799,15 +811,17 @@ function ExactColumns() {
   );
 }
 
+const SAVED_COLUMNS: readonly TableColumn[] = [{}, {}, { hide: 'tablet' }, {}, {}];
+
 const SAVED = [
-  { name: 'Nightly regression', starts: 'Every weekday', last: 'Passed', age: '3d' },
+  { name: LONG_TITLE, starts: 'Every weekday', last: 'Passed', age: '3d' },
   { name: 'Fraud rules backtest', starts: 'On a pull request', last: '', age: '12h' },
 ] as const;
 
 /** List rows on a phone with a button in the last cell, which centres on the row and makes it grow to fit; a meta cell aligned to the end, which sits at the end of the second line; and an empty meta cell, which leaves no dot behind. */
 function SavedList() {
   return (
-    <Table aria-label="Saved tasks" phone="list">
+    <Table aria-label="Saved tasks" density="compact" phone="list" columns={SAVED_COLUMNS}>
       <thead>
         <tr>
           <TableCell header>Name</TableCell>
@@ -847,9 +861,6 @@ function SavedList() {
     </Table>
   );
 }
-
-const LONG_NAME =
-  'Quarterly reconciliation across every merchant region and settlement window, replayed';
 
 const INLINE_LABELS = [
   { name: LONG_NAME, tag: 'finance', hue: 'teal', updated: 'Yesterday', placement: 'below' },
