@@ -13,7 +13,7 @@
   .message {
     margin: 0;
     color: var(--os-text);
-    font-size: var(--os-text-body);
+    font-size: var(--os-text-reading);
     line-height: var(--os-lh-body);
   }
   .message[data-from='person'] {
