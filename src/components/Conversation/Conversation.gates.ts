@@ -145,7 +145,8 @@ export default {
   ],
   slots: [
     '.os-conversation',
-    '.os-conversation-message',
+    // A prose message styles its blocks, so they are package-owned. A plain message stays a slot.
+    '.os-conversation-message:not([data-prose])',
     '.os-conversation-status > span',
     '.os-conversation-status-lead',
   ],

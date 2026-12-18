@@ -38,41 +38,44 @@
   .message[data-from] {
     overflow-wrap: anywhere;
   }
-  /* Rendered markdown arrives as bare elements. Each block carries 8px above and below, which meet
+  /* Markdown styling is opt-in so a plain message stays a slot that leaves host content alone.
+     Rendered markdown arrives as bare elements. Each block carries 8px above and below, which meet
      into one 8px gap, and the first and last give theirs up so a one-block message is as tall as text. */
-  .message > :is(p, ul, ol, pre, blockquote, h1, h2, h3, h4, hr) {
+  .message[data-prose] > :is(p, ul, ol, pre, blockquote, h1, h2, h3, h4) {
     margin-block: 8px;
   }
-  .message > :first-child {
+  .message[data-prose] > :first-child {
     margin-block-start: 0;
   }
-  .message > :last-child {
+  .message[data-prose] > :last-child {
     margin-block-end: 0;
   }
-  .message :is(h1, h2, h3, h4) {
+  .message[data-prose] :is(h1, h2, h3, h4) {
     font: inherit;
     font-weight: var(--os-weight-strong);
   }
-  .message strong {
+  .message[data-prose] strong {
     font-weight: var(--os-weight-strong);
   }
-  .message :is(ul, ol) {
+  .message[data-prose] :is(ul, ol) {
+    box-sizing: border-box;
     padding: 0 0 0 18px;
     list-style: disc;
   }
-  .message ol {
+  .message[data-prose] ol {
     list-style-type: decimal;
   }
-  .message li + li {
+  .message[data-prose] li + li {
     margin-block-start: 2px;
   }
-  .message li > :is(p, ul, ol) {
+  .message[data-prose] li > :is(p, ul, ol) {
     margin: 0;
   }
-  .message li > :is(ul, ol) {
+  .message[data-prose] li > :is(ul, ol) {
     margin-block-start: 2px;
   }
-  .message pre {
+  .message[data-prose] pre {
+    box-sizing: border-box;
     max-inline-size: 100%;
     overflow-x: auto;
     padding: 8px 10px;
@@ -82,28 +85,23 @@
     font-size: var(--os-text-small);
     line-height: 18px;
   }
-  .message a {
+  .message[data-prose] a {
     color: var(--os-accent);
     text-underline-offset: 2px;
     text-decoration-thickness: 1px;
   }
-  .message a:is(:hover, :active) {
+  .message[data-prose] a:is(:hover, :active) {
     text-decoration-thickness: 2px;
   }
-  .message a:active {
+  .message[data-prose] a:active {
     text-underline-offset: 1px;
   }
-  .message blockquote {
+  .message[data-prose] blockquote {
+    box-sizing: border-box;
     margin-inline: 0;
     padding-inline-start: 10px;
     border-inline-start: 2px solid var(--os-line);
     color: var(--os-muted);
-  }
-  .message hr {
-    block-size: 1px;
-    margin-inline: 0;
-    border: 0;
-    background: var(--os-line);
   }
   .step {
     display: flex;

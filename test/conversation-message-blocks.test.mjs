@@ -6,8 +6,8 @@ import { Conversation, ConversationMessage } from '@iniz/ui';
 import { geometry, h, paint, read, render } from './support/conversation.mjs';
 import { launch, open, token } from './support/styled-page.mjs';
 
-// ConversationMessage holding rendered markdown: paragraphs, lists, code blocks, links, headings,
-// quotes and rules read as prose at the message's own text size, with no consumer CSS. The reset
+// ConversationMessage with prose holding rendered markdown: paragraphs, lists, code blocks, links,
+// headings and quotes read as prose at the message's own text size, with no consumer CSS. The reset
 // from base.css strips list markers and paragraph space, so every check also runs with it loaded.
 
 const BASE = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/base.css')), 'utf8');
@@ -21,18 +21,18 @@ const MARKDOWN =
   '</code></pre>';
 const LONG_WORD = 'a1b2c3d4e5'.repeat(12);
 
-const reactBody = (from, inner) =>
+const reactBody = (from, inner, prose = true) =>
   render(
     h(
       Conversation,
       { 'aria-label': 'Task' },
-      h(ConversationMessage, { from, dangerouslySetInnerHTML: { __html: inner } }),
+      h(ConversationMessage, { from, prose, dangerouslySetInnerHTML: { __html: inner } }),
     ),
   );
-const htmlBody = (from, inner) =>
+const htmlBody = (from, inner, prose = true) =>
   '<div class="os-conversation" role="log" aria-label="Task"><div class="os-conversation-message" data-from="' +
   from +
-  '">' +
+  (prose ? '" data-prose>' : '">') +
   inner +
   '</div></div>';
 const FORMS = [
@@ -241,11 +241,11 @@ for (const [name, form] of FORMS) {
       name +
         ' ' +
         host +
-        ': headings are body size in the strong weight, quotes and rules are quiet',
+        ': headings are body size in the strong weight, quotes are quiet',
       async () => {
         const inner =
           '<h1>One</h1><h2>Two</h2><h3>Three</h3><h4>Four</h4><p>Text <strong>bold</strong></p>' +
-          '<blockquote>Quoted</blockquote><hr><p>After</p>';
+          '<blockquote>Quoted</blockquote><p>After</p>';
         const page = await prepare('agent', inner);
         const strong = await token(page, 'weight-strong', 'fontWeight');
         for (const tag of ['h1', 'h2', 'h3', 'h4']) {
@@ -270,12 +270,6 @@ for (const [name, form] of FORMS) {
         assert.equal(quote.borderInlineStartColor, await token(page, 'line', 'color'));
         assert.equal(quote.color, await token(page, 'muted', 'color'));
         assert.equal(quote.marginInlineStart, '0px');
-        const rule = await rect(page, MESSAGE + ' hr');
-        close(rule.height, 1, 'rule height');
-        const line = await read(page, MESSAGE + ' hr', ['backgroundColor', 'borderTopWidth']);
-        const painted =
-          line.backgroundColor === (await token(page, 'line')) || line.borderTopWidth === '1px';
-        assert.ok(painted, 'the rule is drawn in the line colour');
       },
     );
 
@@ -322,6 +316,38 @@ for (const [name, form] of FORMS) {
           got.backgroundColor,
           await paint(page, 'color-mix(in oklch, var(--os-accent) 13%, transparent)'),
         );
+      },
+    );
+
+    test(
+      name + ' ' + host + ': without prose, a paragraph, list and link look as they do outside',
+      async () => {
+        const inner = '<p>See <a href="#x">the notes</a>.</p><ul><li>One</li><li>Two</li></ul>';
+        const page = await open(
+          browser,
+          wrap(PAGE(form('agent', inner, false) + '<div id="outside">' + inner + '</div>')),
+        );
+        const props = ['marginTop', 'marginBottom', 'paddingLeft', 'listStyleType', 'color'];
+        const got = await page.evaluate((names) => {
+          const doc = globalThis.document;
+          const message = doc.querySelector('.os-conversation-message');
+          const outside = doc.querySelector('#outside');
+          const context = globalThis.getComputedStyle(message);
+          for (const p of ['color', 'fontFamily', 'fontSize', 'fontWeight', 'lineHeight']) {
+            outside.style[p] = context[p];
+          }
+          const values = (root) =>
+            ['p', 'ul', 'a'].map((tag) => {
+              const cs = globalThis.getComputedStyle(root.querySelector(tag));
+              return [tag, Object.fromEntries(names.map((n) => [n, cs[n]]))];
+            });
+          return { inside: values(message), outside: values(outside) };
+        }, props);
+        assert.equal(
+          await page.locator('.os-conversation-message').getAttribute('data-prose'),
+          null,
+        );
+        assert.deepEqual(got.inside, got.outside);
       },
     );
 

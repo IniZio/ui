@@ -18,11 +18,25 @@ export function Conversation({ className, ...rest }: ConversationProps) {
 export type ConversationMessageProps = ComponentProps<'div'> & {
   /** person is a box at the end side with the accent tint. agent is unboxed text. */
   from: 'person' | 'agent';
+  /** Style rendered markdown inside: paragraphs 8px apart, lists with markers, a code block that scrolls sideways, links, headings at the body size and quotes. Without it, elements inside keep the host's own styles. */
+  prose?: boolean;
 };
 
-/** One message in a Conversation. It may hold rendered markdown: paragraphs 8px apart, lists with markers, a code block that scrolls sideways, links, headings at the body size, quotes and rules. Inline code is set in mono. Long unbroken strings wrap. */
-export function ConversationMessage({ from, className, ...rest }: ConversationMessageProps) {
-  return <div {...rest} className={cx(s.message, className)} data-from={from} />;
+/** One message in a Conversation. Inline code is set in mono. Long unbroken strings wrap. */
+export function ConversationMessage({
+  from,
+  prose = false,
+  className,
+  ...rest
+}: ConversationMessageProps) {
+  return (
+    <div
+      {...rest}
+      className={cx(s.message, className)}
+      data-from={from}
+      data-prose={prose ? '' : undefined}
+    />
+  );
 }
 
 export type ConversationActivityStatus = 'running' | 'failed';

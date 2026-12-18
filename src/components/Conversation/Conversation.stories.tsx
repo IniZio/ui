@@ -71,7 +71,7 @@ export const AllVariants: Story = {
           The runner reads <code>.nvmrc</code>, so I will bump the base image and that file
           together.
         </ConversationMessage>
-        <ConversationMessage from="agent">
+        <ConversationMessage from="agent" prose>
           <p>
             Three files pin the version, and the <a href="#runner-notes">runner notes</a> say why.
           </p>
