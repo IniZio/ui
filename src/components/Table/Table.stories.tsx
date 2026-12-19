@@ -1314,6 +1314,53 @@ function LineBuilds() {
   );
 }
 
+/** A line cell that starts at the row's left edge, next to the same note starting at the title, in rows led by a micro Thumb. */
+function LineFromRowStart() {
+  return (
+    <>
+      {(['title', 'row'] as const).map((start) => (
+        <Table
+          key={start}
+          aria-label={`Files with a note from the ${start}`}
+          density="compact"
+          phone="list"
+          rows="lined"
+        >
+          <thead>
+            <tr>
+              <TableCell header kind="thumb">
+                <VisuallyHidden>Lead</VisuallyHidden>
+              </TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header>Updated</TableCell>
+              <TableCell header>Note</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {LEAD_FILES.map((file) => (
+              <TableRow key={file.name}>
+                <TableCell kind="thumb" part="lead">
+                  <Thumb alt="" fallback={<Icon name="file-text" />} />
+                </TableCell>
+                <TableCell part="title">
+                  <TableTitle>{file.name}</TableTitle>
+                </TableCell>
+                <TableCell kind="muted" part="meta">
+                  {file.updated}
+                </TableCell>
+                <TableCell kind="muted" lineStart={start} part="line">
+                  Shared with the whole organisation, so anyone with the link can open it and leave
+                  comments until the link is turned off.
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const DETAIL_BUILDS = [
   {
     id: 'build-4812',
@@ -1792,6 +1839,16 @@ function MovableFiles() {
 /** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title or lead of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** A line cell that starts at the row's left edge on a phone, under the lead cell, below the same note starting at the title. Below 640px wide only. */
+export const PhoneLineFromRowStart: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <LineFromRowStart />
+    </div>
+  ),
   parameters: { controls: { disable: true } },
 };
 

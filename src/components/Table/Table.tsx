@@ -211,13 +211,15 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
    * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu: it stays on the first line and keeps a 44px tap box that does not grow the row.
-   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. line is a full line under the meta line, from the title's left edge to the row's end, with text that wraps and is never cut, no dot before it, and the meta text when its kind is muted. Several stack in order, and with no meta cell the first sits right under the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
+   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. line is a full line under the meta line, from the title's left edge (see lineStart) to the row's end, with text that wraps and is never cut, no dot before it, and the meta text when its kind is muted. Several stack in order, and with no meta cell the first sits right under the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing' | 'line';
   /** Renders a column head (th) instead of a data cell (td). With scope="row" in a tbody it is the header of its row, drawn as a body cell. */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
+  /** Where a line cell starts in a list row. title is the title's left edge, beside the lead. row is the row's left edge, so a long line wraps under a wide lead instead of in the narrow column beside it. Only part line reads it, and from 640px wide it changes nothing. */
+  lineStart?: 'title' | 'row';
   /** Cuts a line that does not fit with an ellipsis. Pair it with a fill column, or with a width. With hug it caps the column at 288px, the xl width. A meta cell of a list table is cut only in the list row. A title cell is one line in a list row too, where it would otherwise take two; its labels stay where labelsPlacement puts them. */
   truncate?: boolean;
   /** On a column head: the column can be sorted, and this is its order now. The head becomes a button with an arrow. */
@@ -513,6 +515,7 @@ export function TableCell({
   sort,
   onSort,
   part,
+  lineStart = 'title',
   children,
   ...rest
 }: TableCellProps) {
@@ -520,6 +523,7 @@ export function TableCell({
     'data-align': align,
     'data-kind': kind,
     'data-part': part,
+    'data-line-start': lineStart === 'row' ? lineStart : undefined,
     'data-width': width,
     'data-truncate': truncate ? '' : undefined,
   };

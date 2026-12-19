@@ -1150,6 +1150,13 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    /* With the line starting at the row, it spans from the first column, under a wide lead cell. */
+    .root[data-phone='list']
+      > tbody
+      > tr
+      > :is(td, th:where([scope='row']))[data-part='line'][data-line-start='row'] {
+      grid-column: 1 / -1;
+    }
     /* A line cell that truncates as a column still wraps here. This repeats the truncate rules' selectors
        to outrank them. */
     .root[data-phone='list']
