@@ -9,16 +9,31 @@ export type ThumbProps = Omit<ComponentProps<'span'>, 'children'> & {
   alt: string;
   /** micro is the box at the start of a table or list row, sized from the row height. fill takes its container's width at 16 by 10, such as a tile's picture. */
   size?: 'micro' | 'fill';
+  /** cover fills the box from the top and crops the rest, for a page or document. contain shows the whole picture, centred, never larger than its own size, for an image file. */
+  fit?: 'cover' | 'contain';
   /** Shown centred when there is no picture, such as an Icon. */
   fallback?: ReactNode;
 };
 
-/** A small picture of a document or page, covering its box from the top, with a ring and a well behind it. */
-export function Thumb({ src, alt, size = 'micro', fallback, className, ...rest }: ThumbProps) {
+/** A small picture with a ring and a well behind it. A page or document covers its box from the top, and an image file shows whole, centred, at no more than its own size. */
+export function Thumb({
+  src,
+  alt,
+  size = 'micro',
+  fit = 'cover',
+  fallback,
+  className,
+  ...rest
+}: ThumbProps) {
   const [failed, setFailed] = useState<string>();
   const shown = src !== undefined && src !== '' && failed !== src;
   return (
-    <span {...rest} className={cx(s.root, className)} data-size={size}>
+    <span
+      {...rest}
+      className={cx(s.root, className)}
+      data-size={size}
+      data-fit={fit === 'contain' ? fit : undefined}
+    >
       {shown ? (
         <img
           className={s.image}

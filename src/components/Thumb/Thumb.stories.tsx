@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { PAGES } from '../../storybook/pages';
+import { IMAGES, PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Icon } from '../Icon';
 import { Thumb, ThumbMosaic } from './Thumb';
@@ -16,6 +16,7 @@ const meta = {
     src: { control: 'text', description: 'The picture. Without it the fallback shows.' },
     alt: { control: 'text', description: 'What the picture shows.' },
     size: { control: 'inline-radio', options: ['micro', 'fill'] },
+    fit: { control: 'inline-radio', options: ['cover', 'contain'] },
     fallback: { control: false },
   },
 } satisfies Meta<typeof Thumb>;
@@ -46,6 +47,21 @@ export const AllVariants: Story = {
       <ThumbMosaic items={items(2)} />
       <span>mosaic of one</span>
       <ThumbMosaic items={items(1)} />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** fit contain in a fill box: a wide picture, a tall one and a small one, each whole and centred, the small one at its own size. */
+export const FitContain: Story = {
+  render: () => (
+    <div className="specimen-grid" data-columns="2">
+      <span>wide</span>
+      <Thumb src={IMAGES.wide} alt="" size="fill" fit="contain" fallback={fallback} />
+      <span>tall</span>
+      <Thumb src={PAGES[0]} alt="" size="fill" fit="contain" fallback={fallback} />
+      <span>small</span>
+      <Thumb src={IMAGES.small} alt="" size="fill" fit="contain" fallback={fallback} />
     </div>
   ),
   parameters: { controls: { disable: true } },
