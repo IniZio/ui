@@ -140,6 +140,30 @@
     height: var(--os-h-control-sm);
     transform: translate(-50%, -50%);
   }
+  /* A form's segmented well: each tab is a label over a radio, so the browser moves the checked one. */
+  .root[data-variant='segmented'] .tab:has(> input[type='radio']) {
+    position: relative;
+    cursor: pointer;
+  }
+  .root[data-variant='segmented'] .tab:has(> input[type='radio']:checked) {
+    background: var(--os-thumb);
+    box-shadow: var(--os-shadow-thumb);
+    color: var(--os-ink);
+    transform: none;
+  }
+  .root[data-variant='segmented'] .tab:has(> input[type='radio']:focus-visible) {
+    outline: 2px solid var(--os-focus);
+    outline-offset: 0;
+  }
+  .root[data-variant='segmented'] .tab > input[type='radio'] {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    opacity: 0;
+    cursor: pointer;
+  }
   @media (pointer: coarse) {
     .tab {
       position: relative;

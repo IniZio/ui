@@ -311,6 +311,28 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Enter and Space select the focused tab, because a tab is a button.
 - Tabs and panels are separate elements, so the list can sit in a panel head and the panels below it.
 
+### Segmented radios
+
+```html
+<div class="os-tabs" data-variant="segmented" role="radiogroup" aria-label="Start from">
+  <div class="os-tabs-list">
+    <label class="os-tabs-tab"
+      ><input type="radio" name="starts" value="hand" checked />By hand</label
+    >
+    <label class="os-tabs-tab"
+      ><input type="radio" name="starts" value="saved" />From a saved task</label
+    >
+    <label class="os-tabs-tab"
+      ><input type="radio" name="starts" value="schedule" />On a schedule</label
+    >
+  </div>
+</div>
+```
+
+- A form can use the segmented well as a set of radios. Each tab is a label with its radio as the first child, and the checked one draws the thumb.
+- There is no script. The browser moves the checked radio on a click and on the arrow keys, and the form submits it by `name`.
+- The radio covers its label and is invisible, and the label draws the focus ring. Use the segmented variant only, and leave out `role="tablist"` and `aria-selected`.
+
 ## List and detail
 
 ```html
