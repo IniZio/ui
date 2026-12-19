@@ -1046,6 +1046,17 @@
     .root[data-phone='list'] td[data-part='meta'] > [class~='os-tag'] > svg {
       display: none;
     }
+    /* A line cell takes the first row of the grid it fits in, so with no meta cell it sits right under the
+       title and several stack in source order. A long word breaks rather than widen the row. */
+    .root[data-phone='list'] > tbody > tr > td[data-part='line'] {
+      grid-column: 2 / -1;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .root[data-phone='list'] > tbody > tr > td[data-part='line'][data-kind='muted'] {
+      font-size: var(--os-text-small);
+      line-height: var(--os-lh-small);
+    }
     .root[data-phone='list']:is([data-selecting], :has(> tbody > tr[aria-selected='true']))
       > tbody
       > tr

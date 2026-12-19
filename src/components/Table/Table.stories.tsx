@@ -9,6 +9,7 @@ import { GroupHeader } from '../GroupHeader';
 import { Icon } from '../Icon';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
+import { Input } from '../Input';
 import { Meter } from '../Meter';
 import { Priority, type PriorityLevel } from '../Priority';
 import { SaveBar } from '../SaveBar';
@@ -1239,6 +1240,79 @@ function LeadFiles() {
   );
 }
 
+/** Line cells in a list row on a phone: a muted note under the meta line, two that stack, a row with no meta text, and one that holds a control. A line cell is an ordinary cell from 640px wide. */
+function LineBuilds() {
+  return (
+    <Table aria-label="Builds with notes" density="compact" phone="list" rows="lined">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Age</TableCell>
+          <TableCell header>Note</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4812</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            main
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            3m ago
+          </TableCell>
+          <TableCell kind="muted" part="line">
+            Failed at step 4 of 6: migrate exited with code 1 on db-eu-02.internal after three
+            retries. The log has the failing statement.
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4811</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            main
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            1h ago
+          </TableCell>
+          <TableCell part="line">
+            Deployed to staging-eu-01.internal at version 2.14.0-rc.3.
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4810</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta" />
+          <TableCell kind="muted" part="meta" />
+          <TableCell part="line">Cancelled by a newer push before step 2 started.</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4809</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            release
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            2h ago
+          </TableCell>
+          <TableCell part="line">
+            <Input
+              size="sm"
+              aria-label="Note for build 4809"
+              defaultValue="Hold until the nightly"
+            />
+          </TableCell>
+        </TableRow>
+      </tbody>
+    </Table>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -1576,12 +1650,13 @@ export const DragToFolder: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */
+/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb, then rows with line cells under the meta line. Below 640px wide only. */
 export const PhoneRows: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <InlineLabelFiles />
       <LeadFiles />
+      <LineBuilds />
     </div>
   ),
   parameters: { controls: { disable: true } },

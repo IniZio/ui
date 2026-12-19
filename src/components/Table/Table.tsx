@@ -209,9 +209,9 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
    * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu: it stays on the first line and keeps a 44px tap box that does not grow the row.
-   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
+   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. line is a full line under the meta line, from the title's left edge to the row's end, with text that wraps and is never cut, no dot before it, and the meta text when its kind is muted. Several stack in order, and with no meta cell the first sits right under the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
-  part?: 'lead' | 'title' | 'meta' | 'trailing';
+  part?: 'lead' | 'title' | 'meta' | 'trailing' | 'line';
   /** Renders a column head (th) instead of a data cell (td). */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
