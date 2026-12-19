@@ -161,7 +161,7 @@ function Groups() {
 const LONG_NOTE =
   '2 need review · the last run failed at step 4 of 6 on db-eu-02.internal with exit code 1 after three retries';
 
-/** Heads with wrap and a long note, a list head and a row head of a phone list, each with one action. Below 640px wide the note wraps, the head grows with it, and the action takes a line under it at the start edge. Wider, the note ends in an ellipsis. */
+/** Heads with wrap and a long note, a list head and a row head of a phone list, each with one action, then a row head with no toggle and no actions. Below 640px wide the note wraps, the head grows with it, and the action takes a line under it at the start edge. Wider, the note ends in an ellipsis. */
 export const WrappedNote: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
@@ -192,6 +192,26 @@ export const WrappedNote: Story = {
             <TableCell part="title">Ledger contract tests</TableCell>
             <TableCell part="meta" kind="muted">
               #1495
+            </TableCell>
+          </TableRow>
+        </tbody>
+      </Table>
+      <Table aria-label="Failed runs, no actions" density="compact" phone="list">
+        <tbody>
+          <GroupHeader
+            as="row"
+            colSpan={2}
+            name="Failed"
+            count={3}
+            glyph="circle-x"
+            note={LONG_NOTE}
+            wrap
+            collapsible={false}
+          />
+          <TableRow>
+            <TableCell part="title">Ledger contract tests</TableCell>
+            <TableCell part="meta" kind="muted">
+              #1496
             </TableCell>
           </TableRow>
         </tbody>

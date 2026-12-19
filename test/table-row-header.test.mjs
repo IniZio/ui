@@ -73,3 +73,87 @@ test('a disabled row dims its row header as it does its cells', async () => {
   );
   assert.deepEqual(await read(page, '#rowhead'), await read(page, '#cell'));
 });
+
+// In a phone list a row header with a part is laid out as a td with that part, and one without a
+// part is hidden as such a td is. From 640px it stays a cell of its row.
+
+const PARTS = ['lead', 'title', 'meta', 'trailing', 'line'];
+const CELLS = [
+  ['lead', '●'],
+  ['title', 'Primary database'],
+  ['meta', 'eu-west'],
+  ['meta', 'Updated 3 days ago'],
+  ['trailing', '12 ms'],
+  ['line', 'Replicates every five minutes to the standby in the second region'],
+];
+const listRow = (headPart) =>
+  CELLS.map(([part, text], i) => {
+    const head = part === headPart && (part !== 'meta' || i === 2);
+    const tag = head ? 'th scope="row"' : 'td';
+    return `<${tag} data-part="${part}" id="c${i}">${text}</${tag.split(' ')[0]}>`;
+  }).join('');
+const listTable = (headPart, extra = '') =>
+  `<table class="os-table" data-phone="list" aria-label="Services"><tbody><tr id="row">${listRow(headPart)}${extra}</tr><tr><td data-part="title">Cache</td><td data-part="meta">eu-west</td></tr></tbody></table>`;
+
+const LAYOUT = [
+  'display',
+  'gridRowStart',
+  'gridRowEnd',
+  'gridColumnStart',
+  'gridColumnEnd',
+  'fontSize',
+  'lineHeight',
+  'color',
+  'fontWeight',
+  'whiteSpace',
+  'paddingLeft',
+  'paddingRight',
+  'boxShadow',
+];
+const layout = (page) =>
+  page.evaluate((props) => {
+    const row = globalThis.document.querySelector('#row');
+    const origin = row.getBoundingClientRect();
+    return [...row.children].map((el) => {
+      const box = el.getBoundingClientRect();
+      const cs = globalThis.getComputedStyle(el);
+      return {
+        x: box.x - origin.x,
+        y: box.y - origin.y,
+        width: box.width,
+        height: box.height,
+        cut: el.scrollWidth - el.clientWidth,
+        ...Object.fromEntries(props.map((p) => [p, cs[p]])),
+      };
+    });
+  }, LAYOUT);
+
+for (const part of PARTS) {
+  test(`390px phone list: a row header with part ${part} is placed as a td with that part`, async () => {
+    const [cells, headed] = await Promise.all([
+      open(browser, listTable(null), { width: 390, touch: true }).then(layout),
+      open(browser, listTable(part), { width: 390, touch: true }).then(layout),
+    ]);
+    assert.deepEqual(headed, cells);
+  });
+}
+
+test('390px phone list: a row header without a part is hidden as a td without one', async () => {
+  const page = await open(browser, listTable(null, '<th scope="row" id="bare">Primary</th>'), {
+    width: 390,
+    touch: true,
+  });
+  assert.equal(
+    await page.locator('#bare').evaluate((el) => globalThis.getComputedStyle(el).display),
+    'none',
+  );
+});
+
+test('1024px phone list: a row header with a part is still a cell of its row', async () => {
+  const [cells, headed] = await Promise.all([
+    open(browser, listTable(null), { width: 1024 }).then(layout),
+    open(browser, listTable('title'), { width: 1024 }).then(layout),
+  ]);
+  assert.deepEqual(headed, cells);
+  assert.equal(headed[1].display, 'table-cell');
+});

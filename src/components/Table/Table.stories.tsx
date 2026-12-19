@@ -1422,6 +1422,42 @@ function SettingsWithRowHeaders() {
   );
 }
 
+/** The same settings as a phone list, the key heading each row as its title, with the value and scope under it. */
+function SettingsListWithRowHeaders() {
+  return (
+    <Table aria-label="Settings as a list" phone="list" rows="lined" density="compact">
+      <thead>
+        <tr>
+          <TableCell header>Key</TableCell>
+          <TableCell header>Value</TableCell>
+          <TableCell header>Scope</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        <GroupHeader
+          as="row"
+          colSpan={3}
+          name="Environment"
+          note="Read at start, so a change takes effect on the next deploy"
+          wrap
+          collapsible={false}
+        />
+        {SETTINGS.map((setting) => (
+          <TableRow key={setting.key}>
+            <TableCell header scope="row" part="title">
+              {setting.key}
+            </TableCell>
+            <TableCell part="meta">{setting.value}</TableCell>
+            <TableCell part="meta" kind="muted">
+              {setting.scope}
+            </TableCell>
+          </TableRow>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -1759,11 +1795,12 @@ export const DragToFolder: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** Row headers: a key column whose cells head their rows, in a lined compact table and a default one. */
+/** Row headers: a key column whose cells head their rows, in a lined compact table and a default one, then the same keys as the titles of a phone list under a group head. */
 export const RowHeaders: Story = {
   render: () => (
     <div className="specimen-well">
       <SettingsWithRowHeaders />
+      <SettingsListWithRowHeaders />
     </div>
   ),
   parameters: { controls: { disable: true } },
