@@ -214,7 +214,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
    * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. line is a full line under the meta line, from the title's left edge to the row's end, with text that wraps and is never cut, no dot before it, and the meta text when its kind is muted. Several stack in order, and with no meta cell the first sits right under the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing' | 'line';
-  /** Renders a column head (th) instead of a data cell (td). */
+  /** Renders a column head (th) instead of a data cell (td). With scope="row" in a tbody it is the header of its row, drawn as a body cell. */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
@@ -503,7 +503,7 @@ export function TableRow({
   );
 }
 
-/** A cell of a row. Pass header for a column head, which gets scope col unless you set one. */
+/** A cell of a row. Pass header for a column head, which gets scope col unless you set one, such as row for the header of a row in a tbody. */
 export function TableCell({
   align,
   kind,

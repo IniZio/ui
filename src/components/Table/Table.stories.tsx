@@ -1380,6 +1380,47 @@ function DetailBuilds() {
   );
 }
 
+const SETTINGS = [
+  { key: 'API_BASE_URL', value: 'https://api.example.internal', scope: 'Production' },
+  { key: 'CACHE_TTL_SECONDS', value: '300', scope: 'All environments' },
+  { key: 'DATABASE_HOST', value: 'db-eu-02.internal', scope: 'Staging' },
+] as const;
+
+/** Row headers: the first cell of each row is a th with scope row, drawn as a body cell of its row, in a lined compact table and a default one. The column heads stay heads. */
+function SettingsWithRowHeaders() {
+  return (
+    <>
+      {(['lined', 'default'] as const).map((kind) => (
+        <Table
+          key={kind}
+          aria-label={`Settings, ${kind}`}
+          rows={kind === 'lined' ? 'lined' : 'rounded'}
+          density={kind === 'lined' ? 'compact' : 'default'}
+        >
+          <thead>
+            <tr>
+              <TableCell header>Key</TableCell>
+              <TableCell header>Value</TableCell>
+              <TableCell header>Scope</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {SETTINGS.map((setting) => (
+              <TableRow key={setting.key}>
+                <TableCell header scope="row">
+                  {setting.key}
+                </TableCell>
+                <TableCell>{setting.value}</TableCell>
+                <TableCell kind="muted">{setting.scope}</TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -1714,6 +1755,16 @@ function MovableFiles() {
 /** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title or lead of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** Row headers: a key column whose cells head their rows, in a lined compact table and a default one. */
+export const RowHeaders: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <SettingsWithRowHeaders />
+    </div>
+  ),
   parameters: { controls: { disable: true } },
 };
 
