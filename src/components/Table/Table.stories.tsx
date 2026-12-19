@@ -1361,6 +1361,48 @@ function LineFromRowStart() {
   );
 }
 
+/** Meta cells with an end cell: it sits at the end of the meta line wherever it is in the row, so the first cell of the others has no dot, in either order. */
+function MetaEndBuilds() {
+  return (
+    <Table aria-label="Builds with a duration" density="compact" phone="list" rows="lined">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header align="end">
+            Duration
+          </TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Age</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {(['first', 'last'] as const).map((place) => {
+          const duration = (
+            <TableCell align="end" kind="muted" part="meta">
+              2m 10s
+            </TableCell>
+          );
+          return (
+            <TableRow key={place}>
+              <TableCell part="title">
+                <TableTitle>Build {place === 'first' ? 4812 : 4811}</TableTitle>
+              </TableCell>
+              {place === 'first' && duration}
+              <TableCell kind="muted" part="meta">
+                main
+              </TableCell>
+              <TableCell kind="muted" part="meta">
+                3m ago
+              </TableCell>
+              {place === 'last' && duration}
+            </TableRow>
+          );
+        })}
+      </tbody>
+    </Table>
+  );
+}
+
 const DETAIL_BUILDS = [
   {
     id: 'build-4812',
@@ -1847,6 +1889,16 @@ export const PhoneLineFromRowStart: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <LineFromRowStart />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** An end meta cell on a phone, placed before the other meta cells in one row and after them in the next: the dot sits only between meta cells that show on the line. Below 640px wide only. */
+export const PhoneMetaWithEndCell: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <MetaEndBuilds />
     </div>
   ),
   parameters: { controls: { disable: true } },
