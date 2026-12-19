@@ -171,4 +171,43 @@
       gap: 8px;
     }
   }
+  /* Below 640px a head with wrap is a grid of the label and the toggle, with the actions on a line under
+     them, at the start edge. The label wraps its note onto a line of its own where it does not fit. */
+  @media (width < 640px) {
+    .root[data-wrap],
+    .row .root[data-wrap][data-collapsible='false']:not(:has(> .end > .actions)) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: start;
+      gap: var(--os-space-1) 0;
+      height: auto;
+      min-height: var(--os-h-head);
+      padding-block: var(--os-space-1);
+    }
+    .root[data-wrap] > .label {
+      flex-wrap: wrap;
+      row-gap: var(--os-space-1);
+    }
+    .root[data-wrap] .name {
+      line-height: var(--os-h-control-sm);
+    }
+    .root[data-wrap] .note {
+      flex: 0 1 auto;
+      overflow: visible;
+      line-height: var(--os-lh-small);
+      white-space: normal;
+    }
+    .root[data-wrap] > .end {
+      display: contents;
+    }
+    .root[data-wrap] .actions {
+      grid-row: 2;
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+    .root[data-wrap] .toggle {
+      grid-row: 1;
+      grid-column: 2;
+    }
+  }
 }

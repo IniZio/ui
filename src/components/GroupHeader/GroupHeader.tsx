@@ -22,6 +22,8 @@ type GroupHeaderBase = Omit<ComponentProps<'div'>, 'children' | 'onToggle'> & {
   as?: 'div' | 'row';
   /** How many columns the band spans when as is row. */
   colSpan?: number;
+  /** Below 640px wide the note wraps instead of ending in an ellipsis, so the head grows with it, and the actions take a line of their own under it, at the start edge. Wider than that, and without it, the head is as it was. */
+  wrap?: boolean;
   /** When as is row: the head stays at the top of the scrolling pane while its group's rows scroll, on the pane surface, below menus, and right under the column heads of a Table with stickyHead. The next sticky head covers it. Below 640px a phone list's heads stick with or without it. */
   sticky?: boolean;
 };
@@ -65,6 +67,7 @@ export function GroupHeader({
   as = 'div',
   colSpan = 1,
   sticky = false,
+  wrap = false,
   toggleProps,
   className,
   ...rest
@@ -75,6 +78,7 @@ export function GroupHeader({
       className={cx(s.root, className)}
       data-collapsible={collapsible ? undefined : 'false'}
       data-surface={surface === 'plain' ? surface : undefined}
+      data-wrap={wrap ? '' : undefined}
     >
       <span className={s.label}>
         {glyph !== undefined && renderGlyph(glyph)}
