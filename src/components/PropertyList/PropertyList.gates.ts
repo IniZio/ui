@@ -48,14 +48,22 @@ export default {
   density: [
     {
       name: 'PropertyList row',
-      selector: '.os-property-list-row',
+      selector: '.os-property-list-row:not([data-lines="2"])',
       height: 32,
       coarse: { height: 44 },
     },
     {
       name: 'PropertyList label',
-      selector: '.os-property-list-term',
+      selector: '.os-property-list:not([data-labels]) .os-property-list-term',
       width: 72,
+      fontSize: 12,
+      lineHeight: 16,
+      coarse: { fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'PropertyList label, wide',
+      selector: '.os-property-list[data-labels="wide"] .os-property-list-term',
+      width: 84,
       fontSize: 12,
       lineHeight: 16,
       coarse: { fontSize: 13, lineHeight: 18 },
@@ -73,7 +81,8 @@ export default {
     },
     {
       name: 'PropertyList plain value',
-      selector: '.os-property-list-row[data-kind="plain"] .os-property-list-value',
+      selector:
+        '.os-property-list-row[data-kind="plain"]:not([data-lines="2"]) .os-property-list-value',
       height: 28,
       padding: { left: 6, right: 6 },
       coarse: { height: 36 },

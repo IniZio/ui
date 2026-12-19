@@ -393,6 +393,11 @@
   width: 260px;
 }
 
+/* A details sidebar's 248px of list. */
+.specimen-props-sidebar {
+  width: 248px;
+}
+
 .specimen-timeline {
   display: grid;
   gap: 24px;
