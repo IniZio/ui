@@ -108,3 +108,83 @@ for (const as of ['div', 'row']) {
     assert.deepEqual(wrapped, plain);
   });
 }
+
+// A wrapped head is as tall as what it holds in every form below 640px, so it never overlaps the row
+// under it, and the fine head height of a row without a toggle or actions holds from 640px.
+
+const SHORT_NOTE = 'Two need review after the last run of the nightly job, three ran clean';
+const formHead = ({ as, actions, collapsible, wrap = true }) => {
+  const props = { name: 'Failed', note: SHORT_NOTE, wrap, as, colSpan: 1, collapsible: false };
+  if (collapsible) Object.assign(props, { collapsible: true, expanded: true, controls: 'rows' });
+  if (actions) props.actions = h(IconButton, { icon: 'plus', label: 'Add run', size: 'sm' });
+  return h(GroupHeader, props);
+};
+const formMarkup = (form) =>
+  renderToStaticMarkup(
+    form.as === 'row'
+      ? h(
+          Table,
+          { phone: 'list', 'aria-label': 'Runs' },
+          h(
+            'tbody',
+            { id: 'rows' },
+            formHead(form),
+            h(TableRow, null, h(TableCell, { part: 'title' }, 'Nightly')),
+          ),
+        )
+      : h('div', null, formHead(form), h('p', { id: 'next', style: { margin: 0 } }, 'Next')),
+  );
+const measureForm = async (width, form) => {
+  const page = await open(browser, formMarkup(form), { width, touch: width < 640 });
+  return page.locator('.os-group-header').evaluate((band) => {
+    const outer = band.closest('th') ?? band;
+    // A row head sticks below the title bar, so its box is read against the start of its tbody.
+    const start = (band.closest('tbody') ?? band).getBoundingClientRect().top;
+    const outerTop = outer.getBoundingClientRect().top;
+    const next =
+      outer.closest('tr')?.nextElementSibling ?? band.parentElement.querySelector('#next');
+    const parts = [...band.querySelectorAll('.os-group-header-label, .os-icon-button, button')];
+    const name = band.querySelector('.os-group-header-name');
+    const note = band.querySelector('.os-group-header-note');
+    const nameCs = globalThis.getComputedStyle(name);
+    const noteCs = globalThis.getComputedStyle(note);
+    return {
+      head: outer.getBoundingClientRect().height,
+      band: band.getBoundingClientRect().height,
+      headBottom: start + outer.getBoundingClientRect().height,
+      contentBottom:
+        start + Math.max(...parts.map((p) => p.getBoundingClientRect().bottom)) - outerTop,
+      nextTop: next.getBoundingClientRect().top,
+      nameLine: nameCs.lineHeight,
+      nameBottom: name.getBoundingClientRect().bottom,
+      noteTop: note.getBoundingClientRect().top,
+      noteHeight: note.getBoundingClientRect().height,
+      noteSize: noteCs.fontSize,
+      noteLine: noteCs.lineHeight,
+    };
+  });
+};
+const FORMS = ['div', 'row'].flatMap((as) =>
+  [false, true].flatMap((actions) =>
+    [false, true].map((collapsible) => ({ as, actions, collapsible })),
+  ),
+);
+const formName = ({ as, actions, collapsible }) =>
+  `${as}${actions ? ' with actions' : ''}${collapsible ? ' with a toggle' : ''}`;
+
+for (const form of FORMS) {
+  test(`390px, ${formName(form)}: a wrapped head holds its content and ends above the next row`, async () => {
+    const m = await measureForm(390, form);
+    assert.ok(m.contentBottom <= m.headBottom + 0.5, `${m.contentBottom} inside ${m.headBottom}`);
+    assert.ok(m.headBottom <= m.nextTop + 0.5, `${m.headBottom} above ${m.nextTop}`);
+  });
+}
+
+test('1024px: a wrapped row head without a toggle or actions keeps the fine head height', async () => {
+  const form = { as: 'row', actions: false, collapsible: false };
+  const [wrapped, plain] = await Promise.all([
+    measureForm(1024, form),
+    measureForm(1024, { ...form, wrap: false }),
+  ]);
+  assert.deepEqual(wrapped, plain);
+});

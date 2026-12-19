@@ -184,6 +184,13 @@
       min-height: var(--os-h-head);
       padding-block: var(--os-space-1);
     }
+    /* With no tap target the row head keeps the fine floor, and its cell drops the fine height for it. */
+    .row .root[data-wrap][data-collapsible='false']:not(:has(> .end > .actions)) {
+      min-height: var(--os-h-head-fine);
+    }
+    .row > .cell:has(> .root[data-wrap]) {
+      height: auto;
+    }
     .root[data-wrap] > .label {
       flex-wrap: wrap;
       row-gap: var(--os-space-1);
