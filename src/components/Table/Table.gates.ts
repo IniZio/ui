@@ -30,6 +30,28 @@ export default {
     },
     { name: 'Table head rule', selector: '.os-table th', border: { bottom: 0 } },
     {
+      name: 'Table tree name at level 1 has no indent',
+      selector: '.os-table[data-tree] tbody tr[aria-level="1"] .os-table-tree-start',
+      padding: { left: 0 },
+    },
+    {
+      name: 'Table tree name at level 2 steps in 20px',
+      selector: '.os-table[data-tree] tbody tr[aria-level="2"] .os-table-tree-start',
+      padding: { left: 20 },
+    },
+    {
+      name: 'Table tree name at level 3 steps in 40px',
+      selector: '.os-table[data-tree] tbody tr[aria-level="3"] .os-table-tree-start',
+      padding: { left: 40 },
+    },
+    {
+      name: 'Table tree disclosure slot is 16px, on a leaf too',
+      selector: '.os-table[data-tree] .os-table-slot',
+      width: 16,
+      height: 16,
+      coarse: { width: 44, height: 44 },
+    },
+    {
       name: 'Table cell',
       selector:
         '.os-table:not([data-density]) tbody tr:nth-child(2) td:nth-child(3):not([data-kind])',
@@ -344,7 +366,7 @@ export default {
     {
       name: 'Table head and body share column edges',
       check: 'column',
-      table: '.os-table',
+      table: '.os-table:not([data-tree])',
       head: 'thead th',
       body: 'tbody tr:not(.os-group-header-row) > td',
       at: ['desktop', 'tablet'],

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { PAGES } from '../../storybook/pages';
 import '../../storybook/specimen.css';
 import { Avatar } from '../Avatar';
@@ -1703,6 +1703,7 @@ export const AllVariants: Story = {
       <RecordsByRepository />
       <SharedColumns />
       <FilesWithPreviews />
+      <TreeFiles rich={false} />
     </div>
   ),
   parameters: {
@@ -1956,6 +1957,110 @@ export const RowHeaders: Story = {
     <div className="specimen-well">
       <SettingsWithRowHeaders />
       <SettingsListWithRowHeaders />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+type TreeNode = {
+  name: string;
+  level: number;
+  kind: 'folder' | 'file';
+  size: string;
+  updated: string;
+};
+
+/** The rows of a tree table in the order they show: a folder's children follow it while it is open. */
+const TREE_ROWS: TreeNode[] = [
+  { name: 'Reports', level: 1, kind: 'folder', size: '—', updated: '2h ago' },
+  { name: '2026', level: 2, kind: 'folder', size: '—', updated: '2h ago' },
+  { name: 'budget.xlsx', level: 3, kind: 'file', size: '212 KB', updated: '2h ago' },
+  { name: 'forecast.pdf', level: 3, kind: 'file', size: '1.4 MB', updated: '1d ago' },
+  { name: 'Archive', level: 2, kind: 'folder', size: '—', updated: '3w ago' },
+  { name: 'roadmap.md', level: 1, kind: 'file', size: '8 KB', updated: '4d ago' },
+];
+
+/** rich is the Tree rows story: a phone list, a selected row and a Loading… line. Without it the table is the plain one that sits in AllVariants beside its HTML fixture. */
+function TreeFiles({ rich = true }: { rich?: boolean }) {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['Reports', '2026']));
+  const [selected, setSelected] = useState<ReadonlySet<string>>(
+    new Set(rich ? ['forecast.pdf'] : []),
+  );
+  let closedAt: number | undefined;
+  const shown = TREE_ROWS.filter((row) => {
+    if (closedAt !== undefined && row.level > closedAt) return false;
+    closedAt = row.kind === 'folder' && !open.has(row.name) ? row.level : undefined;
+    return true;
+  });
+  const change = (name: string, next: boolean) =>
+    setOpen((now) => {
+      const draft = new Set(now);
+      if (next) draft.add(name);
+      else draft.delete(name);
+      return draft;
+    });
+  return (
+    <Table
+      tree
+      aria-label="Project files"
+      density="compact"
+      phone={rich ? 'list' : undefined}
+      selection={{ rows: shown.map((row) => row.name), selected, onSelectedChange: setSelected }}
+    >
+      <thead>
+        <tr>
+          <TableSelectAll label="Select all files" />
+          <TableCell header width="fill">
+            Name
+          </TableCell>
+          <TableCell header align="end" width="sm">
+            Size
+          </TableCell>
+          <TableCell header align="end" width="sm">
+            Updated
+          </TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {shown.map((row) => (
+          <Fragment key={row.name}>
+            <TableRow
+              value={row.name}
+              level={row.level}
+              open={row.kind === 'folder' ? open.has(row.name) : undefined}
+              onOpenChange={(next) => change(row.name, next)}
+            >
+              <TableSelectCell label={`Select ${row.name}`} />
+              <TableCell>
+                <TableTitle lead={<Icon name={row.kind === 'folder' ? 'folder' : 'file-text'} />}>
+                  {row.name}
+                </TableTitle>
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {row.size}
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {row.updated}
+              </TableCell>
+            </TableRow>
+            {rich && row.name === 'Archive' && (
+              <TableRow detail level={2}>
+                <TableCell kind="select" />
+                <TableCell colSpan={3}>Loading…</TableCell>
+              </TableRow>
+            )}
+          </Fragment>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+
+/** A tree table, the treegrid of a folder list: a row's Name area is the indent of its level, a 16px disclosure slot, the lead glyph and the title, so the select column and the others stay put. Three levels, an open folder with children, a closed one and a leaf. A Loading… detail row at level 2 sits under Archive. Right and Left open, close and climb. */
+export const TreeRows: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <TreeFiles />
     </div>
   ),
   parameters: { controls: { disable: true } },
