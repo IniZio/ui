@@ -311,6 +311,40 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Enter and Space select the focused tab, because a tab is a button.
 - Tabs and panels are separate elements, so the list can sit in a panel head and the panels below it.
 
+## List and detail
+
+```html
+<div class="os-list-detail" data-open>
+  <section class="os-list-detail-list" aria-label="Runs">
+    <div class="os-list" role="list" aria-label="Runs">
+      <!-- the product's own rows -->
+    </div>
+  </section>
+  <section class="os-list-detail-detail" aria-label="Run">
+    <div class="os-list-detail-head">
+      <div class="os-list-detail-back">
+        <a class="os-button" data-variant="quiet" data-size="sm" href="/runs">Back</a>
+      </div>
+      <span class="os-text" data-weight="head">Partial refund on checkout orders</span>
+    </div>
+    <div class="os-list-detail-body" tabindex="0"><!-- the product's own detail --></div>
+    <div class="os-list-detail-foot">
+      <button type="button" class="os-button" data-size="sm">Mark as handled</button>
+    </div>
+  </section>
+</div>
+```
+
+- The root takes the height of its parent. Put it in a box with a height, as the page's main region. The list column and the body each scroll on their own, and the page does not.
+- `data-open` says an item is chosen. Without it the detail holds the placeholder, in an `os-list-detail-placeholder` element, in place of the head, body and foot.
+- `data-empty` is for a view with nothing to list. Leave out the list column and keep the detail, with the placeholder, at full width.
+- The body scrolls, so it takes `tabindex="0"` and a keyboard can scroll it.
+- Leave out `os-list-detail-foot` for no foot bar. Leave out `os-list-detail-back` for no back control. The part shows the back control below 900px wide and hides it from 900px. The control inside it is the product's own, a link or a button.
+- Below 900px wide the view is one column. With `data-open` the detail shows and the list is hidden. Without it the list shows at full width and the detail is hidden. A product that picks an item sets or removes `data-open` itself.
+- The list column is 380px wide. A stylesheet of the product sets another width with `--os-list-detail-list` on the root, such as `--os-list-detail-list: 320px`. Write no inline `style`.
+- The detail is a size container, so its content can use `@container` queries.
+- The part draws no rows and no detail content, and adds no padding to either column. Put the product's own content in the list, the body, the head and the foot.
+
 ## Tile grid selection
 
 ```html

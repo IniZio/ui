@@ -28,6 +28,7 @@ export * from './components/InputGroup';
 export * from './components/Kbd';
 export * from './components/LinkChip';
 export * from './components/List';
+export * from './components/ListDetail';
 export * from './components/Menu';
 export * from './components/Meter';
 export * from './components/Page';
