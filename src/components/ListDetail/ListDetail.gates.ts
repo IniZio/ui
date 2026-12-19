@@ -32,11 +32,12 @@ export default {
       at: ['phone'],
     },
     {
-      name: 'ListDetail foot: 57px, or 61px around the taller button of a coarse pointer, padded 12px and 16px, a hairline above it',
+      name: 'ListDetail foot: 57px, or 61px around the taller button of a coarse pointer, padded 12px and 16px, 12px at the sides on a phone, a hairline above it',
       selector: '.os-list-detail-foot',
       height: 57,
       coarse: { height: 61 },
       padding: { top: 12, right: 16, bottom: 12, left: 16 },
+      phone: { padding: { top: 12, right: 12, bottom: 12, left: 12 } },
       border: { top: 1 },
     },
   ],
