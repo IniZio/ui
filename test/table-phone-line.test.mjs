@@ -156,3 +156,40 @@ test('1024px: the line cell is an ordinary cell in its column', async () => {
   });
   assert.deepEqual(m, { display: 'table-cell', sameTop: true, inColumn: true });
 });
+
+const TRUNCATING = (cols) =>
+  `<table class="os-table" data-phone="list" aria-label="Builds">${cols}<thead><tr><th scope="col">Build</th><th scope="col">Note</th></tr></thead><tbody>${row('cut', title('Build 4812') + line(LONG, 'id="cut-line" data-truncate=""'))}</tbody></table>`;
+
+for (const [name, cols] of [
+  ['with column widths', '<colgroup><col width="120"><col width="300"></colgroup>'],
+  ['without column widths', ''],
+]) {
+  test(`phone, ${name}: a line cell with truncate still wraps over the full width`, async () => {
+    const page = await open(browser, TRUNCATING(cols), { width: 390, touch: true });
+    const m = await page.locator('#cut-line').evaluate((cell) => {
+      const rect = cell.getBoundingClientRect();
+      const lineHeight = Number.parseFloat(globalThis.getComputedStyle(cell).lineHeight);
+      return {
+        width: rect.width,
+        left: rect.left,
+        overflow: cell.scrollWidth - cell.clientWidth,
+        lines: rect.height / lineHeight,
+        title: cell.parentElement.querySelector('.os-table-title-text').getBoundingClientRect()
+          .left,
+      };
+    });
+    assert.ok(m.width > 300, `width ${m.width} runs from the title to the row's end`);
+    assert.ok(Math.abs(m.left - m.title) <= 1);
+    assert.ok(m.overflow <= 0, `overflow ${m.overflow}`);
+    assert.ok(m.lines >= 2, `${m.lines} lines`);
+  });
+
+  test(`1024px, ${name}: a line cell with truncate is cut with an ellipsis as before`, async () => {
+    const page = await open(browser, TRUNCATING(cols), { width: 1024 });
+    const cs = await page.locator('#cut-line').evaluate((cell) => {
+      const s = globalThis.getComputedStyle(cell);
+      return [s.display, s.overflow, s.textOverflow, s.whiteSpace];
+    });
+    assert.deepEqual(cs, ['table-cell', 'hidden', 'ellipsis', 'nowrap']);
+  });
+}

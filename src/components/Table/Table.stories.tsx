@@ -1240,7 +1240,7 @@ function LeadFiles() {
   );
 }
 
-/** Line cells in a list row on a phone: a muted note under the meta line, two that stack, a row with no meta text, and one that holds a control. A line cell is an ordinary cell from 640px wide. */
+/** Line cells in a list row on a phone: a muted note under the meta line, two that stack, a row with no meta text, and one that holds a control. A line cell wraps here even with truncate, and from 640px wide it is an ordinary cell that cuts with an ellipsis. */
 function LineBuilds() {
   return (
     <Table aria-label="Builds with notes" density="compact" phone="list" rows="lined">
@@ -1278,8 +1278,9 @@ function LineBuilds() {
           <TableCell kind="muted" part="meta">
             1h ago
           </TableCell>
-          <TableCell part="line">
-            Deployed to staging-eu-01.internal at version 2.14.0-rc.3.
+          <TableCell part="line" truncate>
+            Deployed to staging-eu-01.internal at version 2.14.0-rc.3, then smoke-tested against the
+            eu-west health endpoints before the release was marked ready.
           </TableCell>
         </TableRow>
         <TableRow>

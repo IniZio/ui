@@ -1088,6 +1088,17 @@
       white-space: normal;
       overflow-wrap: anywhere;
     }
+    /* A line cell that truncates as a column still wraps here. This repeats the truncate rules' selectors
+       to outrank them. */
+    .root[data-phone='list']
+      > tbody
+      > tr
+      > td[data-part='line'][data-truncate]:not([data-part='meta']) {
+      max-width: none;
+      overflow: visible;
+      text-overflow: clip;
+      white-space: normal;
+    }
     .root[data-phone='list'] > tbody > tr > td[data-part='line'][data-kind='muted'] {
       font-size: var(--os-text-small);
       line-height: var(--os-lh-small);
