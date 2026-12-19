@@ -1,0 +1,73 @@
+@layer os.components {
+  .root {
+    display: block;
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    cursor: pointer;
+    list-style: none;
+    transition: color var(--os-dur-state) var(--os-ease);
+  }
+  .head::-webkit-details-marker {
+    display: none;
+  }
+  .head:hover {
+    color: var(--os-text);
+    transition-duration: 0s;
+  }
+  .root[data-size='md'] > .head {
+    block-size: 24px;
+    font-weight: var(--os-weight-strong);
+  }
+  .root[data-size='sm'] > .head {
+    padding-block: 3px;
+    font-weight: 400;
+  }
+  .head > .marker {
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    color: var(--os-faint);
+    transition: rotate var(--os-dur-state) var(--os-ease-out);
+  }
+  .head > .marker:dir(rtl) {
+    scale: -1 1;
+  }
+  .root[open] > .head > .marker {
+    rotate: 90deg;
+  }
+  .root[open] > .head > .marker:dir(rtl) {
+    rotate: -90deg;
+  }
+  .label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .head > .marker {
+      transition: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .head {
+      position: relative;
+    }
+    .head::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: max(100%, var(--os-hit));
+      height: max(100%, var(--os-hit));
+      transform: translate(-50%, -50%);
+    }
+  }
+}

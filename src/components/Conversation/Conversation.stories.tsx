@@ -3,6 +3,7 @@ import '../../storybook/specimen.css';
 import { Button } from '../Button';
 import { Composer } from '../Composer';
 import { Icon } from '../Icon';
+import { Input } from '../Input';
 import { List, ListItem } from '../List';
 import {
   Conversation,
@@ -11,6 +12,8 @@ import {
   ConversationStatus,
   ConversationStep,
 } from './Conversation';
+import { ConversationCard } from './ConversationCard';
+import { ConversationNotice } from './ConversationNotice';
 
 const meta = {
   title: 'Base Components/Data Display/Conversation',
@@ -49,7 +52,7 @@ export const Default: Story = {
   ),
 };
 
-/** A full conversation: a person's message, a message from someone else under their name, a folded turn that opens to messages and activities, a plan with a step done, in hand and next, a running and a failed activity, two result links in a List, the status line, and the Composer under the column. */
+/** A full conversation: a person's message, a message from someone else under their name, a folded turn that opens to messages and activities, a plan with a step done, in hand and next, a running and a failed activity, two result links in a List, the status line, a card that asks a question, a plain and a bad notice, and the Composer under the column. */
 export const AllVariants: Story = {
   render: () => (
     <div className="specimen-conversation">
@@ -130,6 +133,33 @@ export const AllVariants: Story = {
         <ConversationStatus lead={<Icon name="status-run" />}>
           Waiting for the builds
         </ConversationStatus>
+        <ConversationCard
+          tone="attention"
+          mark={<Icon name="status-attention" />}
+          label="Question from the agent"
+          time="10:42"
+          title="Which branch should I open the pull request against?"
+          text="The repository has two release branches, and the change applies to both."
+          meta="Asked while checking the CI images"
+          actions={
+            <>
+              <Input aria-label="Branch name" placeholder="release/24" />
+              <Button variant="primary">Send</Button>
+            </>
+          }
+        />
+        <ConversationNotice
+          mark={<Icon name="status-wait" />}
+          title="Waiting for a runner"
+          text="The queue has 3 jobs ahead. This usually takes under a minute."
+          detail={'queue: ci-linux\nposition: 3'}
+        />
+        <ConversationNotice
+          tone="bad"
+          mark={<Icon name="status-bad" />}
+          title="The build failed"
+          action={<button type="button">Retry</button>}
+        />
       </Conversation>
       <Composer
         label="Message"

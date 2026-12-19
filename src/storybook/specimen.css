@@ -258,6 +258,27 @@
   height: 600px;
 }
 
+.specimen-conversation-390,
+.specimen-conversation-720 {
+  display: flex;
+  flex-direction: column;
+  height: 640px;
+}
+
+.specimen-conversation-390 {
+  width: 390px;
+}
+
+.specimen-conversation-720 {
+  width: 720px;
+}
+
+.specimen-cards {
+  display: grid;
+  gap: 12px;
+  width: 420px;
+}
+
 .specimen-composers {
   display: grid;
   gap: 16px;
@@ -351,6 +372,15 @@
 
 .specimen-row-narrow {
   width: 320px;
+}
+
+.specimen-disclosure {
+  width: 240px;
+}
+
+/* A 24px head takes a 44px tap under a finger, 10px into the gap each side, so heads sit 20px or more apart. */
+.specimen-disclosures {
+  row-gap: 24px;
 }
 
 .specimen-section {
