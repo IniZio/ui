@@ -58,6 +58,7 @@
     line-height: var(--os-lh-body);
     cursor: default;
     user-select: none;
+    container-type: inline-size;
     transition: background-color var(--os-dur-state) var(--os-ease);
   }
   .root:hover {
@@ -108,11 +109,17 @@
   .frame {
     position: relative;
     display: grid;
-    aspect-ratio: 16 / 10;
+    block-size: round(nearest, round(nearest, 100cqi, 1px) * 0.625, 1px);
     overflow: hidden;
     border-radius: var(--os-radius-mark);
     background: var(--os-bg);
     box-shadow: var(--os-shadow-framed);
+  }
+  /* The height is 10 of the width's 16, both rounded to a whole pixel, so a column that is 1/64px wider rounds the same and every label in a row sits on one line. */
+  @supports not (block-size: round(nearest, 1cqi, 1px)) {
+    .frame {
+      aspect-ratio: 16 / 10;
+    }
   }
   .frame > svg {
     --os-glyph: var(--os-space-7);
