@@ -7,10 +7,10 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
   }
-  /* A 72px label column and the value, in a 32px row. The 28px value button and its 2px spare make up the row. */
+  /* A 72px label column, or the list's labelWidth, and the value, in a 32px row. The 28px value button and its 2px spare make up the row. */
   .row {
     display: grid;
-    grid-template-columns: 72px minmax(0, 1fr);
+    grid-template-columns: var(--os-property-list-label, 72px) minmax(0, 1fr);
     align-items: center;
     gap: var(--os-space-2);
     min-height: calc(var(--os-h-control) + 4px);
@@ -32,6 +32,39 @@
   .row[data-kind='plain'] .value {
     box-sizing: border-box;
     padding: 0 6px;
+  }
+  /*
+   * A plain value cut at lines. It is a block, so the ellipsis can draw, and its text sits in the
+   * same 28px as a short value. The vertical padding is a border, so the clip ends under the last line.
+   */
+  .row[data-kind='plain'][data-lines] .value {
+    display: block;
+    overflow: hidden;
+    padding-block: 0;
+    border-block: calc((var(--os-h-control) - var(--os-lh-row)) / 2) solid transparent;
+    min-height: 0;
+  }
+  .row[data-kind='plain'][data-lines='1'] .value {
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  /* Two lines: the label stays level with the first, so the row starts its cells at the top. */
+  .row[data-kind='plain'][data-lines='2'] {
+    align-items: start;
+    min-height: 0;
+    padding-block: 2px;
+  }
+  .row[data-kind='plain'][data-lines='2'] .term {
+    display: flex;
+    align-items: center;
+    min-height: var(--os-h-control);
+  }
+  .row[data-kind='plain'][data-lines='2'] .value {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow-wrap: anywhere;
   }
   /* A quiet button: no fill at rest, the hover step on hover, the pressed step while pressed. */
   .trigger {
@@ -110,6 +143,10 @@
     }
     .row {
       min-height: var(--os-hit);
+    }
+    .row[data-kind='plain'][data-lines='2'] {
+      min-height: 0;
+      padding-block: calc((var(--os-hit) - var(--os-h-control)) / 2);
     }
   }
 }
