@@ -23,10 +23,10 @@ const status = (
   </>
 );
 
-/** A 248px list in a 280px details sidebar. The label column is 84px for Published by. Published by is one line, and the address takes at most two, breaking inside its path. The whole text of a cut value is its title. */
+/** A 248px list in a 280px details sidebar. Its labels are wide, 84px, for Published by. Published by is one line, and the address takes at most two, breaking inside its path. The whole text of a cut value is its title. */
 const sidebar = (
   <div className="specimen-props-sidebar">
-    <PropertyList aria-label="Details" labelWidth={84}>
+    <PropertyList aria-label="Details" labels="wide">
       <Property label="Kind">Report</Property>
       <Property label="Size">2.4 MB</Property>
       <Property label="Visibility">Organisation</Property>

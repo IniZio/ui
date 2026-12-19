@@ -54,15 +54,15 @@ export default {
     },
     {
       name: 'PropertyList label',
-      selector: '.os-property-list-term:not(.specimen-props-sidebar *)',
+      selector: '.os-property-list:not([data-labels]) .os-property-list-term',
       width: 72,
       fontSize: 12,
       lineHeight: 16,
       coarse: { fontSize: 13, lineHeight: 18 },
     },
     {
-      name: 'PropertyList label with labelWidth',
-      selector: '.specimen-props-sidebar .os-property-list-term',
+      name: 'PropertyList label, wide',
+      selector: '.os-property-list[data-labels="wide"] .os-property-list-term',
       width: 84,
       fontSize: 12,
       lineHeight: 16,

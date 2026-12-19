@@ -7,13 +7,16 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
   }
-  /* A 72px label column, or the list's labelWidth, and the value, in a 32px row. The 28px value button and its 2px spare make up the row. */
+  /* A 72px label column, or 84px in a list with wide labels, and the value, in a 32px row. The 28px value button and its 2px spare make up the row. */
   .row {
     display: grid;
-    grid-template-columns: var(--os-property-list-label, 72px) minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     align-items: center;
     gap: var(--os-space-2);
     min-height: calc(var(--os-h-control) + 4px);
+  }
+  .root[data-labels='wide'] .row {
+    grid-template-columns: 84px minmax(0, 1fr);
   }
   .term {
     margin: 0;

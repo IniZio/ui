@@ -6,23 +6,13 @@ import { Menu } from '../Menu';
 import s from './PropertyList.module.css';
 
 export type PropertyListProps = ComponentProps<'dl'> & {
-  /** The label column's width in px, for a list whose longest label needs more than 72px, such as Published by. Every row shares it. Plain HTML: --os-property-list-label on the list. */
-  labelWidth?: number;
+  /** wide gives every label 84px in place of 72px, for a list with a label such as Published by. Plain HTML: data-labels="wide" on the list. */
+  labels?: 'wide';
 };
 
 /** A description list of Property rows: a muted label on the left and its value on the right. */
-export function PropertyList({ labelWidth, style, className, ...rest }: PropertyListProps) {
-  return (
-    <dl
-      {...rest}
-      style={
-        labelWidth === undefined
-          ? style
-          : { ...style, ['--os-property-list-label' as string]: `${labelWidth}px` }
-      }
-      className={cx(s.root, className)}
-    />
-  );
+export function PropertyList({ labels, className, ...rest }: PropertyListProps) {
+  return <dl {...rest} className={cx(s.root, className)} data-labels={labels} />;
 }
 
 export type PropertyProps = Omit<ComponentProps<'div'>, 'children' | 'title'> & {

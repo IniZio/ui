@@ -393,9 +393,8 @@
   width: 260px;
 }
 
-/* A details sidebar's 248px of list, with the label column of its labelWidth, which a fixture sets here because its CSP bars an inline style. */
+/* A details sidebar's 248px of list. */
 .specimen-props-sidebar {
-  --os-property-list-label: 84px;
   width: 248px;
 }
 
