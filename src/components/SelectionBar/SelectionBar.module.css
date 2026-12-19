@@ -22,6 +22,7 @@
     position: sticky;
     top: 0;
     z-index: calc(var(--os-z-sticky) + 1);
+    flex: none;
     flex-wrap: nowrap;
     box-sizing: content-box;
     height: var(--os-h-title-bar);
