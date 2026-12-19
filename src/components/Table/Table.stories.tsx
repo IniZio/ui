@@ -1314,6 +1314,131 @@ function LineBuilds() {
   );
 }
 
+/** A line cell that starts at the row's left edge, next to the same note starting at the title, in rows led by a micro Thumb. */
+function LineFromRowStart() {
+  return (
+    <>
+      {(['title', 'row'] as const).map((start) => (
+        <Table
+          key={start}
+          aria-label={`Files with a note from the ${start}`}
+          density="compact"
+          phone="list"
+          rows="lined"
+        >
+          <thead>
+            <tr>
+              <TableCell header kind="thumb">
+                <VisuallyHidden>Lead</VisuallyHidden>
+              </TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header>Updated</TableCell>
+              <TableCell header>Note</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {LEAD_FILES.map((file) => (
+              <TableRow key={file.name}>
+                <TableCell kind="thumb" part="lead">
+                  <Thumb alt="" fallback={<Icon name="file-text" />} />
+                </TableCell>
+                <TableCell part="title">
+                  <TableTitle>{file.name}</TableTitle>
+                </TableCell>
+                <TableCell kind="muted" part="meta">
+                  {file.updated}
+                </TableCell>
+                <TableCell kind="muted" lineStart={start} part="line">
+                  Shared with the whole organisation, so anyone with the link can open it and leave
+                  comments until the link is turned off.
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
+/** Meta cells with an end cell: it sits at the end of the meta line wherever it is in the row, so the first cell of the others has no dot, in either order. */
+function MetaEndBuilds() {
+  return (
+    <Table aria-label="Builds with a duration" density="compact" phone="list" rows="lined">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header align="end">
+            Duration
+          </TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Age</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {(['first', 'last'] as const).map((place) => {
+          const duration = (
+            <TableCell align="end" kind="muted" part="meta">
+              2m 10s
+            </TableCell>
+          );
+          return (
+            <TableRow key={place}>
+              <TableCell part="title">
+                <TableTitle>Build {place === 'first' ? 4812 : 4811}</TableTitle>
+              </TableCell>
+              {place === 'first' && duration}
+              <TableCell kind="muted" part="meta">
+                main
+              </TableCell>
+              <TableCell kind="muted" part="meta">
+                3m ago
+              </TableCell>
+              {place === 'last' && duration}
+            </TableRow>
+          );
+        })}
+      </tbody>
+    </Table>
+  );
+}
+
+/** Two tables with a row menu: one shows it on hover and focus, the other at rest. */
+function RowMenus() {
+  return (
+    <>
+      {(['hover', 'always'] as const).map((when) => (
+        <Table key={when} aria-label={`Runs with the row menu on ${when}`} rowActions={when}>
+          <thead>
+            <tr>
+              <TableCell header>Run</TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header kind="actions">
+                <VisuallyHidden>Actions</VisuallyHidden>
+              </TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {PICKS.slice(0, 3).map((run) => (
+              <TableRow key={run.id}>
+                <TableCell kind="id">{run.id}</TableCell>
+                <TableCell>{run.name}</TableCell>
+                <TableCell kind="actions">
+                  <IconButton
+                    icon="dots"
+                    label={`More actions for run ${run.id} in the ${when} table`}
+                    size="sm"
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const DETAIL_BUILDS = [
   {
     id: 'build-4812',
@@ -1792,6 +1917,36 @@ function MovableFiles() {
 /** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title or lead of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** A line cell that starts at the row's left edge on a phone, under the lead cell, below the same note starting at the title. Below 640px wide only. */
+export const PhoneLineFromRowStart: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <LineFromRowStart />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** An end meta cell on a phone, placed before the other meta cells in one row and after them in the next: the dot sits only between meta cells that show on the line. Below 640px wide only. */
+export const PhoneMetaWithEndCell: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <MetaEndBuilds />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** The row menu with rowActions hover, the default, which shows it on hover and focus, and with always, which shows it at rest. */
+export const RowMenuAtRest: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <RowMenus />
+    </div>
+  ),
   parameters: { controls: { disable: true } },
 };
 
