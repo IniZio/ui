@@ -1403,6 +1403,42 @@ function MetaEndBuilds() {
   );
 }
 
+/** Two tables with a row menu: one shows it on hover and focus, the other at rest. */
+function RowMenus() {
+  return (
+    <>
+      {(['hover', 'always'] as const).map((when) => (
+        <Table key={when} aria-label={`Runs with the row menu on ${when}`} rowActions={when}>
+          <thead>
+            <tr>
+              <TableCell header>Run</TableCell>
+              <TableCell header>Name</TableCell>
+              <TableCell header kind="actions">
+                <VisuallyHidden>Actions</VisuallyHidden>
+              </TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {PICKS.slice(0, 3).map((run) => (
+              <TableRow key={run.id}>
+                <TableCell kind="id">{run.id}</TableCell>
+                <TableCell>{run.name}</TableCell>
+                <TableCell kind="actions">
+                  <IconButton
+                    icon="dots"
+                    label={`More actions for run ${run.id} in the ${when} table`}
+                    size="sm"
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const DETAIL_BUILDS = [
   {
     id: 'build-4812',
@@ -1899,6 +1935,16 @@ export const PhoneMetaWithEndCell: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <MetaEndBuilds />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** The row menu with rowActions hover, the default, which shows it on hover and focus, and with always, which shows it at rest. */
+export const RowMenuAtRest: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <RowMenus />
     </div>
   ),
   parameters: { controls: { disable: true } },

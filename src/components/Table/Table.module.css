@@ -209,7 +209,10 @@
   }
   .root tbody tr:hover td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
   .root tbody tr:focus-within td[data-kind='actions'] > :where([class^='os-'], [class*=' os-']),
-  .root td[data-kind='actions'] > :where([aria-expanded='true'], [data-popup-open]) {
+  .root td[data-kind='actions'] > :where([aria-expanded='true'], [data-popup-open]),
+  .root[data-row-actions='always']
+    td[data-kind='actions']
+    > :where([class^='os-'], [class*=' os-']) {
     opacity: 1;
   }
   @media (pointer: coarse) {

@@ -61,6 +61,8 @@ export type TableProps = ComponentProps<'table'> & {
   columns?: readonly TableColumn[];
   /** list: below 640px wide each row becomes a list row laid out by its cells' parts, and the column heads go. Leave it out for a table that stays a table. */
   phone?: 'list';
+  /** hover is the default: the row menu, a cell of kind actions, shows when its row is hovered or has focus. always shows it at rest too, for a table where the menu is the way into a row. A coarse pointer shows it at rest either way. */
+  rowActions?: 'hover' | 'always';
   /** In a list row, the select cell takes the lead's place on every row. A selected row turns this on by itself. */
   selecting?: boolean;
   /**
@@ -204,7 +206,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   /**
    * An id is muted, in the text face with tabular figures. Muted marks times and subtitles. Numeric sets figures tabular in a column that stays at the start.
    * select is the 42px column of row checkboxes, inset to the pane's padding. mark is a 28px column that centres one glyph, such as a Status or Priority mark. thumb is a column just wide enough for a micro Thumb, centred on the row.
-   * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer.
+   * actions is the 48px column at the end that holds a row's menu button. The button keeps its space and shows on row hover and focus, and always under a coarse pointer or with the table's rowActions always.
    */
   kind?: 'text' | 'id' | 'muted' | 'numeric' | 'select' | 'mark' | 'thumb' | 'actions';
   /**
@@ -228,11 +230,14 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   onSort?: () => void;
 };
 
+const only = (value: string, wanted: string) => (value === wanted ? value : undefined);
+
 /** A data table with a hairline under the column heads and rows at the row height token, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
   density = 'default',
   columns,
   phone,
+  rowActions = 'hover',
   selecting = false,
   selection,
   stickyHead = false,
@@ -264,6 +269,7 @@ export function Table({
       data-frame-select={frame ? '' : undefined}
       data-density={density === 'compact' ? density : undefined}
       data-phone={phone}
+      data-row-actions={only(rowActions, 'always')}
       data-selecting={selecting ? '' : undefined}
       data-sticky-head={stickyHead ? '' : undefined}
       data-rows={rows === 'lined' ? rows : undefined}
