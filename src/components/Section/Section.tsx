@@ -1,4 +1,4 @@
-import { createElement, useId, type ComponentProps, type ReactNode } from 'react';
+import { Children, createElement, useId, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import s from './Section.module.css';
 
@@ -18,7 +18,10 @@ export type SectionProps = Omit<ComponentProps<'section'>, 'title'> & {
    * the card, at the card's inset and with the card's corner.
    */
   status?: ReactNode;
-  /** The rows of the section, such as SettingRow elements. They sit on a raised card. With none, there is no card. */
+  /**
+   * The rows of the section, such as SettingRow elements. They sit on a raised card. When they render
+   * nothing, such as conditional rows that are all false, there is no card.
+   */
   children?: ReactNode;
 };
 
@@ -38,6 +41,7 @@ export function Section({
   ...rest
 }: SectionProps) {
   const id = useId();
+  const hasBody = Children.toArray(children).some((child) => child !== '');
   return (
     <section
       aria-labelledby={`${id}-title`}
@@ -58,7 +62,7 @@ export function Section({
         {actions ? <div className={s.actions}>{actions}</div> : null}
       </header>
       {status ? <div className={s.status}>{status}</div> : null}
-      {children != null && children !== false ? <div className={s.body}>{children}</div> : null}
+      {hasBody ? <div className={s.body}>{children}</div> : null}
     </section>
   );
 }
