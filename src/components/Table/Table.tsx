@@ -192,6 +192,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   interactive?: boolean;
   /** The row's value in a table with selection. The table then sets selected, interactive and the row's tab stop. A disabled row, or one whose value is not in the selection's rows, is not selectable. */
   value?: string;
+  /** The row holds the detail of the row before it, such as a build log: one cell that spans the columns, as tall as its text, with block padding. It never fills on hover or press and is never interactive. In a table with lined rows, while it is shown, the row before it draws no hairline and this row draws it. hidden takes it out, in a phone list too. A cell in a phone list shows without a part. */
+  detail?: boolean;
   /** What the row is called when a name is typed, for a row whose title is not plain text. Leave it out to use the text of its TableTitle. Plain HTML: data-text-value. */
   textValue?: string;
 };
@@ -459,17 +461,20 @@ function SelectableRow({
   );
 }
 
+const flag = (on: boolean) => (on ? '' : undefined);
+
 /** A table row. The selected row takes a soft accent tint; its cells keep their colours. */
 export function TableRow({
   selected = false,
   disabled = false,
   interactive = false,
+  detail = false,
   value,
   textValue,
   ...rest
 }: TableRowProps) {
   const model = use(SelectionContext);
-  if (model && value !== undefined) {
+  if (model && value !== undefined && !detail) {
     if (!disabled && model.rows.includes(value))
       return <SelectableRow {...rest} model={model} value={value} textValue={textValue} />;
     return (
@@ -489,9 +494,10 @@ export function TableRow({
       {...rest}
       aria-selected={selected ? true : undefined}
       aria-disabled={disabled ? true : undefined}
-      data-selected={selected ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
-      data-interactive={interactive ? '' : undefined}
+      data-selected={flag(selected)}
+      data-disabled={flag(disabled)}
+      data-interactive={flag(interactive && !detail)}
+      data-detail={flag(detail)}
       data-text-value={textValue}
     />
   );

@@ -1313,6 +1313,73 @@ function LineBuilds() {
   );
 }
 
+const DETAIL_BUILDS = [
+  {
+    id: 'build-4812',
+    name: 'Build 4812',
+    branch: 'main',
+    log: 'step 4/6 migrate: connection to db-eu-02.internal:5432 refused. Retrying in 30s (attempt 3 of 3). step 4/6 migrate: giving up after 90s, exit code 1.',
+  },
+  {
+    id: 'build-4811',
+    name: 'Build 4811',
+    branch: 'release',
+    log: 'step 6/6 deploy: staging-eu-01.internal is running version 2.14.0-rc.3. Health check passed in 4s.',
+  },
+] as const;
+
+/** Rows that each own a detail row, such as a build log, in a table with lined rows, as a list on a phone. The row before an open detail row draws no hairline, and the detail row draws it. The button opens and hides the log, and a hidden one takes no space. */
+function DetailBuilds() {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['build-4812']));
+  const toggle = (id: string) =>
+    setOpen((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  return (
+    <Table aria-label="Builds with logs" rows="lined" density="compact" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Log</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {DETAIL_BUILDS.flatMap((build) => [
+          <TableRow key={build.id}>
+            <TableCell part="title">
+              <TableTitle>{build.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {build.branch}
+            </TableCell>
+            <TableCell part="trailing">
+              <Button
+                size="sm"
+                aria-expanded={open.has(build.id)}
+                aria-controls={`${build.id}-log`}
+                onClick={() => toggle(build.id)}
+              >
+                {open.has(build.id) ? 'Hide log' : 'Show log'}
+              </Button>
+            </TableCell>
+          </TableRow>,
+          <TableRow
+            key={`${build.id}-log`}
+            id={`${build.id}-log`}
+            detail
+            hidden={!open.has(build.id)}
+          >
+            <TableCell colSpan={3}>{build.log}</TableCell>
+          </TableRow>,
+        ])}
+      </tbody>
+    </Table>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -1647,6 +1714,16 @@ function MovableFiles() {
 /** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title or lead of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** Detail rows: a build with its log shown and one with its log hidden, in a table with lined rows. */
+export const DetailRows: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <DetailBuilds />
+    </div>
+  ),
   parameters: { controls: { disable: true } },
 };
 
