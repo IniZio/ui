@@ -5,11 +5,11 @@ import { join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { bundle } from './support/react-page.mjs';
-import { RECORD, centre, drag, over, recorded } from './support/row-drag.mjs';
+import { RECORD, centre, drag, holdHover, over, recorded } from './support/row-drag.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
-// A Table whose selection has drag and drop: a press and move on a selected row, or on the title of an
-// unselected one, drags the selection, and a row takes a drop. The tests press with the real mouse and
+// A Table whose selection has drag and drop: a press and move on a selected row, or on the title or lead of
+// an unselected one, drags the selection, and a row takes a drop. The tests press with the real mouse and
 // read back what the page's own handlers were given. Plain HTML marked data-row-drag and data-row-drop
 // does the same from os.js, through three events.
 
@@ -19,7 +19,7 @@ const NAMES = ['Folder A', 'Folder B', 'File 1', 'File 2', 'File 3'];
 
 const SOURCE = `import { createElement as h, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Table, TableCell, TableRow, TableSelectAll, TableSelectCell, TableTitle } from ${JSON.stringify(entry)};
+import { Icon, Table, TableCell, TableRow, TableSelectAll, TableSelectCell, TableTitle } from ${JSON.stringify(entry)};
 const NAMES = ${JSON.stringify(NAMES)};
 const config = globalThis.config;
 const drag = {
@@ -60,6 +60,7 @@ function Files() {
       h('tbody', null, NAMES.map((name) =>
         h(TableRow, { key: name, value: name },
           h(TableSelectCell, { label: 'Select ' + name }),
+          config.lead ? h(TableCell, { part: 'lead' }, h(Icon, { name: 'file-text' })) : null,
           h(TableCell, { part: 'title' }, h(TableTitle, config.link ? { href: '#opened' } : null, name)),
           h(TableCell, { part: 'meta' }, 'Some text 12 KB'),
           h(TableCell, null, h('a', { href: '#details' }, 'Details')),
@@ -131,6 +132,8 @@ async function openReact(config = {}, { width = 1000, touch = false } = {}) {
 const row = (page, name) => page.locator('tbody tr').filter({ hasText: name });
 const title = (page, name) => row(page, name).locator('.os-table-title-text');
 const size = (page, name) => row(page, name).locator('td').nth(2);
+const lead = (page, name) => row(page, name).locator('td[data-part="lead"]');
+const meta = (page, name) => row(page, name).locator('td[data-part="meta"]');
 const attr = (page, name, key) => row(page, name).getAttribute(key);
 const marked = (page, key) =>
   page.$$eval(`tbody tr[${key}]`, (rows) =>
@@ -174,6 +177,54 @@ describe('React Table with drag and drop', () => {
     assert.deepEqual(got.changes, [['File 3']]);
     assert.deepEqual(got.drops, [{ value: 'Folder A', files: '["File 3"]', text: 'File 3' }]);
     assert.equal(await page.locator('.os-table-selection-frame').count(), 0);
+  });
+
+  test('(b) a press and move on the lead picture of an unselected row selects it alone and drags it', async () => {
+    page = await openReact({ selected: ['File 1', 'File 2'], lead: true });
+    await drag(page, await centre(lead(page, 'File 3')), await centre(title(page, 'Folder A')), {
+      release: true,
+    });
+    const got = await recorded(page);
+    assert.deepEqual(got.data, [['File 3']]);
+    assert.deepEqual(got.changes, [['File 3']]);
+    assert.deepEqual(got.images, [{ text: 'File 3', connected: false }]);
+    assert.deepEqual(got.drops, [{ value: 'Folder A', files: '["File 3"]', text: 'File 3' }]);
+    assert.equal(await page.locator('.os-table-selection-frame').count(), 0);
+    await page.context().close();
+
+    page = await openReact({ selected: ['File 1'], lead: true });
+    await drag(page, await centre(meta(page, 'File 2')), await centre(meta(page, 'File 3')));
+    assert.equal(
+      await page.locator('.os-table-selection-frame').count(),
+      1,
+      'another cell drew no frame',
+    );
+    await page.mouse.up();
+    assert.deepEqual((await recorded(page)).starts, []);
+  });
+
+  test('a click on the lead picture of an unselected row selects it, and starts and opens nothing', async () => {
+    page = await openReact({ selected: ['File 1'], lead: true, link: true });
+    await lead(page, 'File 3').click();
+    const got = await recorded(page);
+    assert.deepEqual(got.changes, [['File 3']]);
+    assert.deepEqual(got.starts, []);
+    assert.equal(await attr(page, 'File 3', 'draggable'), null);
+    assert.equal(await page.evaluate(() => globalThis.location.hash), '');
+  });
+
+  test('a dragged title link shows no underline', async () => {
+    page = await openReact({ selected: [], link: true });
+    await drag(page, await centre(title(page, 'File 3')), await centre(title(page, 'Folder A')));
+    assert.deepEqual(await marked(page, 'data-dragging'), ['File 3']);
+    await holdHover(title(page, 'File 3'));
+    assert.equal(
+      await title(page, 'File 3').evaluate(
+        (one) => globalThis.getComputedStyle(one).textDecorationLine,
+      ),
+      'none',
+    );
+    await page.mouse.up();
   });
 
   test('(c) a press and move elsewhere on an unselected row, or on blank space, draws the frame', async () => {
@@ -373,6 +424,36 @@ describe('React Table with drag and drop', () => {
 });
 
 describe('plain HTML table with drag and drop', () => {
+  test('os.js drags an unselected row from its lead picture', async () => {
+    const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const markup = plain([]).replaceAll(
+      '</label></td><td>',
+      '</label></td><td data-part="lead"><span class="os-status">x</span></td><td>',
+    );
+    await page.setContent(
+      withStyles(`<html><head>${HEAD}</head><body>${markup}</body></html>`, css),
+    );
+    await page.addScriptTag({ content: RECORD });
+    await page.addScriptTag({ content: behaviour });
+    await page.evaluate(() =>
+      globalThis.document.querySelector('table').addEventListener('os-drag-data', (event) => {
+        globalThis.rec.data.push([...event.detail.values]);
+        event.detail.data['text/plain'] = [...event.detail.values].join(',');
+      }),
+    );
+    await drag(page, await centre(lead(page, 'File 3')), await centre(title(page, 'Folder A')));
+    assert.equal(await page.locator('.os-table-selection-frame').count(), 0, 'a frame was drawn');
+    assert.deepEqual(await marked(page, 'data-dragging'), ['File 3']);
+    await page.mouse.up();
+    const got = await recorded(page);
+    assert.deepEqual(got.data, [['File 3']]);
+    assert.deepEqual(got.images, [{ text: 'File 3', connected: false }]);
+    assert.deepEqual(await marked(page, 'aria-selected="true"'), ['File 3']);
+    await context.close();
+  });
+
   test('(i) os.js drags the selection and a row takes the drop, through three events', async () => {
     const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
     const page = await context.newPage();

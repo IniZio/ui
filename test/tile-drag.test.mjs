@@ -5,7 +5,7 @@ import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { bundle } from './support/react-page.mjs';
-import { RECORD, centre, drag, over, recorded } from './support/row-drag.mjs';
+import { RECORD, centre, drag, holdHover, over, recorded } from './support/row-drag.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
@@ -40,9 +40,9 @@ function Files() {
     setSelected(next);
   };
   return h('div', { id: 'area' },
-    h(TileGrid, { 'aria-label': 'Files', selection: { tiles: NAMES, selected, onSelectedChange, frame: true, drag, drop } },
+    h(TileGrid, { 'aria-label': 'Files', selection: { tiles: NAMES, selected, onSelectedChange, frame: true, drag, drop, onActivate(value) { globalThis.rec.opened = value; } } },
       NAMES.map((name) =>
-        h(Tile, { key: name, value: name, bare: name.startsWith('Folder'), glyph: h(Icon, { name: name.startsWith('Folder') ? 'folder' : 'file-text' }), name, meta: 'v1' }),
+        h(Tile, { key: name, value: name, bare: name.startsWith('Folder'), glyph: h(Icon, { name: name.startsWith('Folder') ? 'folder' : 'file-text' }), name, meta: 'v1', href: config.link ? '#opened' : undefined }),
       ),
     ),
   );
@@ -81,6 +81,7 @@ async function open(config = {}) {
 const tile = (page, name) => page.locator('[role="gridcell"]').filter({ hasText: name });
 const nameOf = (page, name) => tile(page, name).locator('.os-tile-name');
 const picture = (page, name) => tile(page, name).locator('.os-tile-frame');
+const metaOf = (page, name) => tile(page, name).locator('.os-tile-meta');
 const marked = (page, key) =>
   page.$$eval(`[role="gridcell"][${key}]`, (tiles) =>
     tiles.map((one) => one.querySelector('.os-tile-name').textContent),
@@ -126,9 +127,50 @@ describe('React TileGrid with drag and drop', () => {
     assert.equal(await page.locator('.os-tile-selection-frame').count(), 0);
   });
 
+  test('(b) a press and move on the picture of an unselected tile selects it alone and drags it', async () => {
+    page = await open({ selected: ['File 1', 'File 2'] });
+    await drag(
+      page,
+      await centre(picture(page, 'File 3')),
+      await centre(picture(page, 'Folder A')),
+      {
+        release: true,
+      },
+    );
+    const got = await recorded(page);
+    assert.deepEqual(got.data, [['File 3']]);
+    assert.deepEqual(got.changes, [['File 3']]);
+    assert.deepEqual(got.images, [{ text: 'File 3', connected: false }]);
+    assert.deepEqual(got.drops, [{ value: 'Folder A', files: '["File 3"]', text: 'File 3' }]);
+    assert.equal(await page.locator('.os-tile-selection-frame').count(), 0);
+  });
+
+  test('a click on the picture of an unselected tile selects it, and starts and opens nothing', async () => {
+    page = await open({ selected: ['File 1'] });
+    await picture(page, 'File 3').click();
+    const got = await recorded(page);
+    assert.deepEqual(got.changes, [['File 3']]);
+    assert.deepEqual(got.starts, []);
+    assert.equal(got.opened, undefined);
+    assert.equal(await tile(page, 'File 3').getAttribute('draggable'), null);
+  });
+
+  test('a dragged name link shows no underline', async () => {
+    page = await open({ selected: [], link: true });
+    const link = tile(page, 'File 3').locator('a');
+    await drag(page, await centre(link), await centre(picture(page, 'Folder A')));
+    assert.deepEqual(await marked(page, 'data-dragging'), ['File 3']);
+    await holdHover(link);
+    assert.equal(
+      await link.evaluate((one) => globalThis.getComputedStyle(one).textDecorationLine),
+      'none',
+    );
+    await page.mouse.up();
+  });
+
   test('(c) a press and move elsewhere on an unselected tile, or on blank space, draws the frame', async () => {
     page = await open({ selected: ['File 1'] });
-    await drag(page, await centre(picture(page, 'File 2')), await centre(picture(page, 'File 3')));
+    await drag(page, await centre(metaOf(page, 'File 2')), await centre(picture(page, 'File 3')));
     assert.equal(await page.locator('.os-tile-selection-frame').count(), 1);
     assert.deepEqual((await recorded(page)).starts, []);
     await page.mouse.up();
@@ -220,6 +262,60 @@ describe('React TileGrid with drag and drop', () => {
 });
 
 describe('plain HTML tile grid with drag and drop', () => {
+  test('os.js drags an unselected tile from its picture, and draws the frame from its meta line', async () => {
+    const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
+    const page = await context.newPage();
+    page.setDefaultTimeout(5000);
+    const tiles = NAMES.map(
+      (name, i) =>
+        `<div class="os-tile" role="gridcell" tabindex="${i ? -1 : 0}" data-value="${name}"><div class="os-tile-frame">${name[0]}</div><div class="os-tile-label"><span class="os-tile-text"><span class="os-tile-name">${name}</span><span class="os-tile-meta">v1</span></span></div></div>`,
+    ).join('');
+    await page.setContent(
+      withStyles(
+        `<html><head>${HEAD}</head><body><div id="area"><div class="os-tile-grid" role="grid" data-selectable="" data-frame-select="" data-row-drag=""><div role="row" class="os-tile-row">${tiles}</div></div></div></body></html>`,
+        css,
+      ),
+    );
+    await page.addScriptTag({ content: RECORD });
+    await page.addScriptTag({ content: behaviour });
+    await page.evaluate(() =>
+      globalThis.document
+        .querySelector('.os-tile-grid')
+        .addEventListener('os-drag-data', (event) => {
+          globalThis.rec.data.push([...event.detail.values]);
+          event.detail.data['text/plain'] = [...event.detail.values].join(',');
+        }),
+    );
+    await drag(
+      page,
+      await centre(picture(page, 'File 3')),
+      await centre(picture(page, 'Folder A')),
+    );
+    assert.equal(await page.locator('.os-tile-selection-frame').count(), 0, 'a frame was drawn');
+    assert.deepEqual(await marked(page, 'data-dragging'), ['File 3']);
+    await page.mouse.up();
+    let got = await recorded(page);
+    assert.deepEqual(got.data, [['File 3']]);
+    assert.deepEqual(got.images, [{ text: 'File 3', connected: false }]);
+    assert.deepEqual(await marked(page, 'data-selected'), ['File 3']);
+
+    await drag(page, await centre(metaOf(page, 'File 2')), await centre(picture(page, 'File 3')));
+    assert.equal(
+      await page.locator('.os-tile-selection-frame').count(),
+      1,
+      'the meta line drew no frame',
+    );
+    await page.mouse.up();
+    got = await recorded(page);
+    assert.equal(got.starts.length, 1);
+    assert.deepEqual(await marked(page, 'data-selected'), ['File 2', 'File 3']);
+
+    await picture(page, 'Folder B').click();
+    assert.deepEqual(await marked(page, 'data-selected'), ['Folder B']);
+    assert.equal((await recorded(page)).starts.length, 1, 'a click started a drag');
+    await context.close();
+  });
+
   test('(i) os.js drags the selection and a tile takes the drop, through three events', async () => {
     const context = await browser.newContext({ viewport: { width: 1000, height: 700 } });
     const page = await context.newPage();

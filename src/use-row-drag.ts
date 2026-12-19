@@ -2,7 +2,7 @@ import { useCallback, useLayoutEffect, useRef, type Ref } from 'react';
 import { attachRef } from './attach-ref';
 import { dragEvents, pressDrag, type DragTarget } from './behaviour/row-drag';
 
-/** Lets a press on a selected row, or on the name of one, drag the selection, and lets rows take a drop. Returns the root's ref. */
+/** Lets a press on a selected row, or on the name or picture of one, drag the selection, and lets rows take a drop. Returns the root's ref. */
 export function useRowDrag<T extends HTMLElement>(
   on: boolean,
   target: (surface: HTMLElement) => DragTarget,

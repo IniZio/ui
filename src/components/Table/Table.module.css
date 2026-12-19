@@ -305,6 +305,10 @@
   a.titleText:focus-visible {
     outline: none;
   }
+  /* Chrome keeps :hover on a pressed link for the whole drag it starts, so a dragged title drops the underline. */
+  .root tbody tr[data-dragging] a.titleText {
+    text-decoration-line: none;
+  }
   .root td:has(> .title:not([data-covers='row']) > a.titleText:focus-visible) {
     outline: 2px solid var(--os-focus);
     outline-offset: -2px;
