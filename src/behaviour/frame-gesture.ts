@@ -28,7 +28,7 @@ export type FrameTarget = {
   settle?: (item: HTMLElement) => void;
 };
 
-const CONTROL =
+export const CONTROL =
   'a, button, input, textarea, select, label, [role="button"], [contenteditable]:not([contenteditable="false"])';
 
 /** The data shape of one press, from pointerdown until it is a click, a frame, or cancelled. */

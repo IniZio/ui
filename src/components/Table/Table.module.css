@@ -238,6 +238,18 @@
   .root tbody tr[data-interactive]:is([aria-selected='true'], [data-selected]):active {
     background-color: var(--os-selected-pressed);
   }
+  .root tbody tr[data-dragging] {
+    opacity: 0.5;
+  }
+  /* A row that takes the drop shows the focus ring and the selected fill. The fill is on the cells, so a hover
+     or pressed fill on the row cannot cover it. */
+  .root tbody tr[data-drop-target] {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  .root tbody tr[data-drop-target] > td {
+    background-color: var(--os-selected);
+  }
   /* A row group head spans the row and pads its own band, so the density leaves its cell alone. */
   .root[data-density='compact']
     :is(th, td):not([data-kind='select'], [data-kind='actions'], [scope='rowgroup']) {
@@ -1062,6 +1074,26 @@
   .root[data-framing] {
     user-select: none;
   }
+  /* The drag image: one chip of the item's name, or the count, drawn off screen for the browser to snapshot. */
+  .dragChip {
+    position: fixed;
+    inset-block-start: -100px;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    max-width: 240px;
+    padding: var(--os-space-1) var(--os-space-3);
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-framed);
+    color: var(--os-text);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .root[data-framing],
   .root[data-framing] :where(*) {
     cursor: default;

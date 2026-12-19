@@ -285,6 +285,7 @@ os-switch-text
 os-switch-thumb
 os-switch-track
 os-table
+os-table-drag-chip
 os-table-labels
 os-table-selection-frame
 os-table-sort
@@ -308,6 +309,7 @@ os-thumb-image
 os-thumb-mosaic
 os-tile
 os-tile-actions
+os-tile-drag-chip
 os-tile-frame
 os-tile-glyph
 os-tile-grid

@@ -1,9 +1,11 @@
 import type { Behaviour } from './behaviour';
 import { pressFrame, surfaceFor } from './frame-gesture';
+import { domTarget, dragEvents, pressDrag, type DragTarget } from './row-drag';
 import { claim, typeOnto, type Typed } from './type-ahead';
 
 const TABLE = '.os-table[data-selectable]';
 const FRAMED = `${TABLE}[data-frame-select]`;
+const DRAGGED = `${TABLE}[data-row-drag], ${TABLE}[data-row-drop]`;
 
 function syncRows(rows: HTMLInputElement[]) {
   for (const row of rows) {
@@ -60,6 +62,29 @@ const typed: Typed = {};
 
 const boxOf = (row: Element) => row.querySelector<HTMLInputElement>('input[data-select-row]');
 
+const TITLE = '.os-table-title-text';
+
+function dragTarget(table: HTMLTableElement): DragTarget {
+  return domTarget(table, {
+    items: () => framedRows(table),
+    name: TITLE,
+    notStart: '[data-kind="select"], [data-kind="actions"]',
+    chipClass: 'os-table-drag-chip',
+    select(values) {
+      for (const row of framedRows(table)) {
+        const box = boxOf(row);
+        if (box) box.checked = values.has(row.dataset.value ?? '');
+      }
+      refresh(table);
+    },
+  });
+}
+
+const dragTable = (element: EventTarget | null) => {
+  const table = element instanceof Element ? element.closest<HTMLTableElement>(DRAGGED) : null;
+  return table && dragTarget(table);
+};
+
 /** Checks the row alone, makes it the tab stop and focuses it. */
 function checkOnly(table: HTMLTableElement, rows: HTMLTableRowElement[], to: HTMLTableRowElement) {
   for (const row of rows) {
@@ -80,6 +105,9 @@ function checkOnly(table: HTMLTableElement, rows: HTMLTableRowElement[], to: HTM
  * rows it spans, as Table's selection frame does.
  * Typing a name on a focused row moves to the next row whose os-table-title-text, or data-text-value, starts with it
  * and checks that row alone, as Table's does.
+ * Marked data-row-drag, a drag from a checked row, or from the title of an unchecked one, carries the checked
+ * rows. Marked data-row-drop, a row takes a drop. Each row names itself with data-value, and the page
+ * answers os-drag-data, os-drop-accepts and os-drop events from the table, as row-drag.ts describes.
  */
 export const tableSelect: Behaviour = {
   click(event) {
@@ -92,13 +120,17 @@ export const tableSelect: Behaviour = {
   },
   pointerdown(event) {
     typed.word = undefined;
+    const dragged = dragTable(event.target);
+    if (dragged) pressDrag(event, dragged);
     const table = surfaceFor(event.target, FRAMED) as HTMLTableElement | null;
     if (!table) return;
     pressFrame(event, {
       surface: table,
       frameClass: 'os-table-selection-frame',
       hit: 'rows',
-      notStart: '[data-kind="select"]',
+      notStart: table.hasAttribute('data-row-drag')
+        ? `[data-kind="select"], ${TITLE}`
+        : '[data-kind="select"]',
       items: () => framedRows(table),
       isSelected: (row) => boxOf(row)?.checked === true,
       select(next) {
@@ -122,8 +154,9 @@ export const tableSelect: Behaviour = {
       event,
       row,
       () => rows.map((one): [HTMLTableRowElement, HTMLElement] => [one, one]),
-      '.os-table-title-text',
+      TITLE,
       (to) => checkOnly(table, rows, to),
     );
   },
+  ...dragEvents(dragTable),
 };

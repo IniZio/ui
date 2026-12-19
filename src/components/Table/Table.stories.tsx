@@ -14,6 +14,7 @@ import { Priority, type PriorityLevel } from '../Priority';
 import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
+import { Text } from '../Text';
 import { Thumb } from '../Thumb';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { holdFrame } from '../../storybook/drag-frame';
@@ -1510,6 +1511,69 @@ export const FrameSelectionDragging: Story = {
     const sizes = canvasElement.querySelectorAll('tbody tr td:nth-child(3)');
     if (sizes[2] && sizes[5]) holdFrame(sizes[2], sizes[5]);
   },
+};
+
+const MOVABLE = [
+  { name: 'Research', folder: true },
+  { name: 'Interviews', folder: true },
+  { name: 'Roadmap.pdf', folder: false },
+  { name: 'Pricing.xlsx', folder: false },
+  { name: 'Launch notes.md', folder: false },
+];
+const CARRIED = 'application/x-names';
+
+function MovableFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Roadmap.pdf']));
+  const [moved, setMoved] = useState('Nothing moved yet.');
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <Table
+        aria-label="Files"
+        density="compact"
+        selection={{
+          rows: MOVABLE.map((file) => file.name),
+          selected,
+          onSelectedChange: setSelected,
+          frame: true,
+          drag: { data: (values) => ({ [CARRIED]: JSON.stringify([...values]) }) },
+          drop: {
+            accepts: (value, types) =>
+              MOVABLE.some((file) => file.name === value && file.folder) && types.includes(CARRIED),
+            onDrop: (value, data) =>
+              setMoved(`Moved ${JSON.parse(data.getData(CARRIED)).join(', ')} to ${value}.`),
+          },
+        }}
+      >
+        <thead>
+          <tr>
+            <TableSelectAll label="Select all files" />
+            <TableCell header width="fill">
+              Name
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {MOVABLE.map((file) => (
+            <TableRow key={file.name} value={file.name}>
+              <TableSelectCell label={`Select ${file.name}`} />
+              <TableCell>
+                <TableTitle>{file.name}</TableTitle>
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+      <Text tone="muted" size="small" role="status">
+        {moved}
+      </Text>
+    </div>
+  );
+}
+
+/** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
+export const DragToFolder: Story = {
+  render: () => <MovableFiles />,
+  parameters: { controls: { disable: true } },
 };
 
 /** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */

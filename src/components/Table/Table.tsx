@@ -11,10 +11,12 @@ import {
 } from 'react';
 import { attachRef } from '../../attach-ref';
 import type { FrameTarget } from '../../behaviour/frame-gesture';
+import type { DragTarget, RowDrag, RowDrop } from '../../behaviour/row-drag';
 import { typeOnto, type Typed } from '../../behaviour/type-ahead';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
 import { useFrame } from '../../use-frame';
+import { useRowDrag } from '../../use-row-drag';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
@@ -38,10 +40,14 @@ export type TableSelection = {
   /**
    * Dragging the mouse from blank space or a row draws a frame that selects what it crosses: every row
    * whose height it spans. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it
-   * back. A plain drag from a selected row draws no frame, so the product can drag the selection itself.
-   * A click on blank space clears the selection. Mouse only.
+   * back. A plain drag from a selected row draws no frame, and neither does one from a row's title when
+   * drag is set: either drags the selection instead. A click on blank space clears the selection. Mouse only.
    */
   frame?: boolean;
+  /** Lets the mouse drag the selection. A press and move on a selected row, or on the title of an unselected one, which then becomes the selection, carries what the drag returns. A control in the row, the select cell and the row menu never start one. Not on a phone list or a coarse pointer. */
+  drag?: RowDrag;
+  /** Lets a row take what is dragged over it, from this table or from outside it. A row being dragged never takes it. */
+  drop?: RowDrop;
 };
 
 export type TableProps = ComponentProps<'table'> & {
@@ -84,6 +90,7 @@ type SelectionModel = {
   /** The word being typed. */
   typed: Typed;
   frameTarget: (surface: HTMLElement) => FrameTarget;
+  dragTarget: (surface: HTMLElement) => DragTarget;
 };
 
 const SelectionContext = createContext<SelectionModel | null>(null);
@@ -131,7 +138,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
         surface,
         frameClass: s.selectionFrame,
         hit: 'rows',
-        notStart: '[data-kind="select"]',
+        notStart: selection.drag ? `[data-kind="select"], .${s.titleText}` : '[data-kind="select"]',
         items: () =>
           rows.flatMap((row) => {
             const element = elements.current.get(row);
@@ -146,6 +153,27 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
           setFocused(valueOf(element));
           element.focus({ preventScroll: true });
         },
+      };
+    },
+    dragTarget(surface) {
+      const shown = () =>
+        rows.flatMap((row) => {
+          const element = elements.current.get(row);
+          return element ? [[row, element] as const] : [];
+        });
+      const valueOf = (element: HTMLElement) =>
+        shown().find(([, one]) => one === element)?.[0] ?? '';
+      return {
+        surface,
+        drag: selection.drag,
+        drop: selection.drop,
+        name: `.${s.titleText}`,
+        notStart: '[data-kind="select"], [data-kind="actions"]',
+        chipClass: s.dragChip,
+        items: () => shown().map(([, element]) => element),
+        valueOf,
+        isSelected: (element) => selected.has(valueOf(element)),
+        select: onSelectedChange,
       };
     },
   };
@@ -207,16 +235,23 @@ export function Table({
 }: TableProps) {
   const model = useSelectionModel(selection);
   const frame = model !== null && selection?.frame === true;
-  const ref = useFrame(
+  const dragging =
+    model !== null && (selection?.drag !== undefined || selection?.drop !== undefined);
+  const framed = useFrame(
     frame,
     (surface) => (model as SelectionModel).frameTarget(surface),
     rest.ref,
+  );
+  const ref = useRowDrag(
+    dragging,
+    (surface) => (model as SelectionModel).dragTarget(surface),
+    framed,
   );
   const table = (
     <table
       data-selectable={model ? '' : undefined}
       {...rest}
-      ref={frame ? ref : rest.ref}
+      ref={frame || dragging ? ref : rest.ref}
       className={cx(s.root, className)}
       data-frame-select={frame ? '' : undefined}
       data-density={density === 'compact' ? density : undefined}

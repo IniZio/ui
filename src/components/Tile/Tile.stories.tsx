@@ -408,6 +408,55 @@ export const FrameSelectionDragging: Story = {
   },
 };
 
+const MOVABLE = ['Research', 'Interviews', 'Roadmap', 'Pricing', 'Launch notes', 'Personas'];
+const CARRIED = 'application/x-names';
+
+function MovableTiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Roadmap']));
+  const [moved, setMoved] = useState('Nothing moved yet.');
+  const folder = (name: string) => name === 'Research' || name === 'Interviews';
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <TileGrid
+        aria-label="Files"
+        selection={{
+          tiles: MOVABLE,
+          selected,
+          onSelectedChange: setSelected,
+          frame: true,
+          drag: { data: (values) => ({ [CARRIED]: JSON.stringify([...values]) }) },
+          drop: {
+            accepts: (value, types) => folder(value) && types.includes(CARRIED),
+            onDrop: (value, data) =>
+              setMoved(`Moved ${JSON.parse(data.getData(CARRIED)).join(', ')} to ${value}.`),
+          },
+        }}
+      >
+        {MOVABLE.map((name) => (
+          <Tile
+            key={name}
+            value={name}
+            bare={folder(name)}
+            thumbnail={folder(name) ? undefined : thumbnail}
+            glyph={<Icon name={folder(name) ? 'folder' : 'file-text'} />}
+            name={name}
+            meta={folder(name) ? 'Folder' : 'v1 · 2h ago'}
+          />
+        ))}
+      </TileGrid>
+      <Text tone="muted" size="small" role="status">
+        {moved}
+      </Text>
+    </div>
+  );
+}
+
+/** A grid with selection, frame, drag and drop. Press on a selected tile and move to drag the whole selection, or press on the name of an unselected tile to select it and drag it. The folder tiles take what is dragged and show the focus ring and the selected fill while it is over them. Dragged tiles dim, and the drag image is one chip with the name, or the count. A press elsewhere on an unselected tile still draws the frame. */
+export const DragToFolder: Story = {
+  render: () => <MovableTiles />,
+  parameters: { controls: { disable: true } },
+};
+
 /** A browse screen groups its tiles under headers, as a file browser groups by date. TileGroups holds one selection for every grid inside it, and the tiles are one tab stop. Down from the last row of Today goes to the nearest column of Earlier's first row, Up comes back, and Left and Right step on in reading order. */
 export const Groups: Story = {
   render: () => <GroupedFiles />,

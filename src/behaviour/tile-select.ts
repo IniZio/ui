@@ -1,6 +1,7 @@
 import { nextSelection, type SelectionGesture } from '../selection';
 import type { Behaviour } from './behaviour';
 import { pressFrame, surfaceFor } from './frame-gesture';
+import { domTarget, dragEvents, pressDrag, type DragTarget } from './row-drag';
 import { claim, typeOnto, type Typed } from './type-ahead';
 
 /** Where a tile sits on screen, as getBoundingClientRect gives it. */
@@ -93,6 +94,7 @@ const GROUPS = '.os-tile-groups[data-selectable]';
 const TILE = '.os-tile[role="gridcell"]';
 const NAME = '.os-tile-name';
 const FRAMED = `${GROUPS}[data-frame-select], ${GRID}[data-frame-select]`;
+const ACTIONS = '.os-tile-actions';
 
 /** The element that holds a tile's selection: its groups when it has them, else its grid. */
 const scopeOf = (tile: Element) => tile.closest(GROUPS) ?? tile.closest(GRID);
@@ -146,6 +148,25 @@ function target(event: Event) {
   return tiles.includes(tile) ? { tile, grid, tiles } : null;
 }
 
+function dragTarget(scope: HTMLElement): DragTarget {
+  return domTarget(scope, {
+    items: () => tilesOf(scope),
+    name: NAME,
+    notStart: ACTIONS,
+    chipClass: 'os-tile-drag-chip',
+    select(values) {
+      for (const tile of tilesOf(scope)) mark(tile, values.has(tile.dataset.value ?? ''));
+    },
+  });
+}
+
+function dragTile(element: EventTarget | null) {
+  const tile = element instanceof Element ? element.closest<HTMLElement>(TILE) : null;
+  const scope = tile && scopeOf(tile);
+  const marked = scope?.hasAttribute('data-row-drag') || scope?.hasAttribute('data-row-drop');
+  return scope instanceof HTMLElement && marked ? dragTarget(scope) : null;
+}
+
 /** Types a key on the focused tile and goes to the tile it names, as an arrow does. True when the key was type-ahead's. */
 function typeTile(event: KeyboardEvent, at: NonNullable<ReturnType<typeof target>>) {
   claim(typed, at.grid);
@@ -172,6 +193,9 @@ const activate = (tile: HTMLElement) =>
  * an os-tile-groups marked data-selectable are one selection, and the arrows cross between them.
  * A grid or groups marked data-frame-select too draws a selection frame on a mouse drag, as TileGrid's does.
  * Typing a name moves to the next tile whose os-tile-name text, or data-text-value, starts with it, as TileGrid's does.
+ * A grid or groups marked data-row-drag lets a drag from a selected tile, or from the name of an unselected one,
+ * carry the selected tiles, and marked data-row-drop lets a tile take a drop. Each tile names itself with data-value,
+ * and the page answers os-drag-data, os-drop-accepts and os-drop events from the grid, as row-drag.ts describes.
  */
 export const tileSelect: Behaviour = {
   click(event) {
@@ -185,13 +209,15 @@ export const tileSelect: Behaviour = {
   },
   pointerdown(event) {
     typed.word = undefined;
+    const dragged = dragTile(event.target);
+    if (dragged) pressDrag(event, dragged);
     const scope = surfaceFor(event.target, FRAMED);
     if (!scope) return;
     pressFrame(event, {
       surface: scope,
       frameClass: 'os-tile-selection-frame',
       hit: 'boxes',
-      notStart: '.os-tile-actions',
+      notStart: scope.hasAttribute('data-row-drag') ? `${ACTIONS}, ${NAME}` : ACTIONS,
       items: () => tilesOf(scope),
       isSelected: (tile) => tile.hasAttribute('data-selected'),
       select(next) {
@@ -219,4 +245,5 @@ export const tileSelect: Behaviour = {
     focusTile(at.tiles, to);
     if (key.gesture) apply(at.grid, at.tiles, key.gesture);
   },
+  ...dragEvents(dragTile),
 };

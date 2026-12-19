@@ -76,6 +76,35 @@
   .root[data-selected]:active {
     background-color: var(--os-selected-pressed);
   }
+  .root[data-dragging] {
+    opacity: 0.5;
+  }
+  /* A tile that takes the drop shows the focus ring and the selected fill, over its hover and pressed fills. */
+  .root:is([data-drop-target], [data-drop-target]:hover, [data-drop-target]:active) {
+    background-color: var(--os-selected);
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  /* The drag image: one chip of the item's name, or the count, drawn off screen for the browser to snapshot. */
+  .dragChip {
+    position: fixed;
+    inset-block-start: -100px;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    max-width: 240px;
+    padding: var(--os-space-1) var(--os-space-3);
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-framed);
+    color: var(--os-text);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .frame {
     position: relative;
     display: grid;
