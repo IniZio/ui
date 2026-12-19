@@ -49,6 +49,41 @@ test('phone: an empty meta cell before the others still does not count', async (
   assert.deepEqual(await dots('empty-first'), [false, false, true]);
 });
 
+const textStarts = async (id) => {
+  const page = await open(browser, BODY, { width: 390, touch: true });
+  return page.locator(`#${id}`).evaluate((row) => {
+    const start = (node) => {
+      const range = node.ownerDocument.createRange();
+      range.selectNodeContents(node);
+      return Math.round(range.getBoundingClientRect().left);
+    };
+    const metas = [...row.querySelectorAll('td[data-part="meta"]')];
+    return {
+      title: start(row.querySelector('.os-table-title-text')),
+      metas: metas.map((cell) => (cell.textContent ? start(cell.firstChild) : null)),
+      pads: metas.map((cell) => globalThis.getComputedStyle(cell).paddingInlineStart),
+    };
+  });
+};
+
+test('phone: the first meta cell that shows after an end one starts under the title', async () => {
+  const { title, metas } = await textStarts('end-only-before');
+  assert.equal(metas[1], title);
+});
+
+test('phone: the first meta cell that shows after an empty one starts under the title', async () => {
+  const { title, metas } = await textStarts('empty-first');
+  assert.equal(metas[1], title);
+});
+
+test('phone: two meta cells that show keep the gap and the dot between them', async () => {
+  const { title, metas, pads } = await textStarts('plain');
+  assert.equal(metas[0], title);
+  assert.equal(pads[0], '0px');
+  assert.notEqual(pads[1], '0px');
+  assert.deepEqual(await dots('plain'), [false, true, true]);
+});
+
 test('1024px: a meta cell has no dot', async () => {
   const page = await open(browser, BODY, { width: 1024 });
   const marks = await page

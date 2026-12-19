@@ -1029,7 +1029,7 @@
     .root[data-phone='list']
       > tbody
       > tr
-      > :is(td, th:where([scope='row']))[data-part='meta']
+      > :is(td, th:where([scope='row']))[data-part='meta']:where(:not(:empty, [data-align='end']))
       ~ :is(td, th:where([scope='row']))[data-part='meta'],
     .root[data-phone='list'] > tbody > tr > :is(td, th:where([scope='row']))[data-part='trailing'] {
       padding-inline-start: var(--os-space-2);
