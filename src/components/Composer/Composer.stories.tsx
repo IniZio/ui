@@ -92,16 +92,12 @@ export const Hero: Story = {
 };
 
 const longRepository = (
-  <Button
-    variant="quiet"
-    style={{
-      minWidth: 0,
-      overflow: 'hidden',
-      textOverflow: 'ellipsis',
-      whiteSpace: 'nowrap',
-    }}
-  >
-    example-org/a-repository-with-a-very-long-name-that-keeps-going
+  <Button variant="quiet" style={{ minWidth: 0, maxWidth: '100%' }}>
+    <span
+      style={{ minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+    >
+      example-org/a-repository-with-a-very-long-name-that-keeps-going
+    </span>
   </Button>
 );
 
