@@ -191,11 +191,15 @@
     .row > .cell:has(> .root[data-wrap]) {
       height: auto;
     }
+    /* The name is one text line, or the toggle's box where the head has a toggle on that line. */
     .root[data-wrap] > .label {
       flex-wrap: wrap;
-      row-gap: var(--os-space-1);
+      row-gap: 2px;
     }
     .root[data-wrap] .name {
+      line-height: var(--os-lh-row);
+    }
+    .root[data-wrap]:not([data-collapsible='false']) .name {
       line-height: var(--os-h-control-sm);
     }
     .root[data-wrap] .note {

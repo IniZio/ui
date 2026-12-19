@@ -188,3 +188,44 @@ test('1024px: a wrapped row head without a toggle or actions keeps the fine head
   ]);
   assert.deepEqual(wrapped, plain);
 });
+
+test('390px: a name over a two-line note with no toggle or actions is the text and its padding', async () => {
+  const m = await measureForm(390, { as: 'row', actions: false, collapsible: false });
+  const line = Number.parseFloat(m.noteLine);
+  assert.equal(m.noteHeight, line * 2, `${m.noteHeight} is two lines of ${line}`);
+  assert.equal(m.nameLine, '20px');
+  assert.equal(m.noteSize, '13px');
+  assert.equal(m.noteLine, '18px');
+  assert.ok(m.noteTop - m.nameBottom <= 2, `${m.noteTop - m.nameBottom}px between the lines`);
+  assert.ok(m.head <= 66, `${m.head}px tall`);
+});
+
+test('390px: with a toggle the name line still holds the toggle box', async () => {
+  const m = await measureForm(390, { as: 'row', actions: false, collapsible: true });
+  assert.equal(m.nameLine, '36px');
+});
+
+test('390px: the actions keep a line of their own under a tight note', async () => {
+  const page = await open(browser, formMarkup({ as: 'row', actions: true, collapsible: false }), {
+    width: 390,
+    touch: true,
+  });
+  const [note, action] = await Promise.all([
+    page.locator('.os-group-header-note').boundingBox(),
+    page.locator('.os-group-header .os-icon-button').boundingBox(),
+  ]);
+  assert.ok(action.y >= note.y + note.height - 0.5, `${action.y} under ${note.y + note.height}`);
+});
+
+test('1024px: a wrapped head with a note keeps its one-line form', async () => {
+  for (const form of [
+    { as: 'row', actions: false, collapsible: false },
+    { as: 'div', actions: true, collapsible: true },
+  ]) {
+    const [wrapped, plain] = await Promise.all([
+      measureForm(1024, form),
+      measureForm(1024, { ...form, wrap: false }),
+    ]);
+    assert.deepEqual(wrapped, plain);
+  }
+});
