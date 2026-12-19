@@ -524,8 +524,9 @@ A toast with an action carries its own request. The action closes its toast, and
 - `aria-label` names the button. The tooltip shows the same text, so the glyph always has a visible label.
 - Never set `title`. The browser would show its own slow tooltip beside ours.
 - Give every tooltip its own id and put it next to its button, or inside the dialog that holds the button.
-- A disabled button takes no hover or focus, so it needs no tooltip.
-- The React `IconButton` renders the same tooltip and has no prop to turn it off.
+- A button with `disabled` takes no hover or focus, so it needs no tooltip.
+- To say why a button is unavailable, keep `aria-label` as the name, write `aria-disabled="true"` and no `disabled`, and put the reason in the tooltip. The button still takes focus, the tooltip shows on hover and focus, and `aria-describedby` gives the reason as its description. The name is not repeated.
+- The React `IconButton` renders the same tooltip and has no prop to turn it off. Its `description` prop is that reason, and it keeps the label as the name.
 
 ## Tooltip
 
@@ -564,4 +565,4 @@ Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker command
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
 - There is no select-like popup. Use the native `<select>`.
 - A submenu flips to the other side near the window edge through CSS alone. It has no hover grace area, so a pointer crossing from the item to the submenu can close it on the way.
-- An icon button's tooltip repeats its `aria-label` through `aria-describedby`. A screen reader may say the name twice.
+- An icon button's tooltip repeats its `aria-label` through `aria-describedby`. A screen reader may say the name twice. A tooltip with a reason does not repeat it.
