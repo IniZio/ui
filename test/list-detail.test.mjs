@@ -223,6 +223,15 @@ test('below 640px the head pads 12px and 6px', async () => {
   assert.deepEqual(pad, ['12px', '6px']);
 });
 
+test('below 640px the foot pads 12px at its sides', async () => {
+  const p = await page({}, 639);
+  const pad = await p.locator('.os-list-detail-foot').evaluate((el) => {
+    const cs = globalThis.getComputedStyle(el);
+    return [cs.paddingLeft, cs.paddingRight, cs.paddingTop];
+  });
+  assert.deepEqual(pad, ['12px', '12px', '12px']);
+});
+
 test('nothing chosen at 1280px shows the placeholder in the detail column in place of the head', async () => {
   const p = await page({ open: false });
   assert.equal(await p.locator('.os-list-detail-head').count(), 0);

@@ -93,5 +93,8 @@
     .head {
       padding-inline: 12px 6px;
     }
+    .foot {
+      padding-inline: 12px;
+    }
   }
 }
