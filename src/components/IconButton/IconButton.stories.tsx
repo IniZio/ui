@@ -22,6 +22,7 @@ const meta = {
     size: 'md',
     variant: 'default',
     round: false,
+    busy: false,
     disabled: false,
   },
   argTypes: {
@@ -41,6 +42,11 @@ const meta = {
       control: 'boolean',
       description: 'A full circle, 8px larger than the control square.',
     },
+    busy: {
+      control: 'boolean',
+      description:
+        'An action is running. Shows a turning glyph and ignores presses, and the button keeps focus.',
+    },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the glyph.' },
   },
 } satisfies Meta<typeof IconButton>;
@@ -59,6 +65,18 @@ export const Unavailable: Story = {
     icon: 'message-square-plus',
     'aria-disabled': true,
   },
+};
+
+/** A request is in flight: the turning glyph replaces the button's own, and the fill, size and form stay. Default, accent and the round accent send. */
+export const Busy: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+      <IconButton {...args} busy />
+      <IconButton {...args} variant="accent" busy />
+      <IconButton {...args} variant="accent" round icon="arrow-up" label="Send" busy />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
 };
 
 /** Every size in rest, hover, pressed, focus, disabled and toggled-on states, then the accent fill and the round accent send. */

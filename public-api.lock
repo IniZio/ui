@@ -129,6 +129,7 @@ os-group-header-toggle
 os-hit
 os-icon
 os-icon-button
+os-icon-button-glyph
 os-input
 os-input-group
 os-input-group-control
