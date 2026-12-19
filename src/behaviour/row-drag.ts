@@ -116,7 +116,7 @@ function start(event: DragEvent, target: DragTarget) {
   live = { target, dragged, drag };
 }
 
-const unmark = () => {
+export const unmark = () => {
   marked?.removeAttribute('data-drop-target');
   marked = null;
 };
@@ -126,18 +126,20 @@ function effectOf(allowed: string): 'move' | 'copy' | 'link' {
   return (['move', 'copy', 'link'] as const).find((effect) => lower.includes(effect)) ?? 'move';
 }
 
-function takes(target: DragTarget, item: HTMLElement, data: DataTransfer) {
+type Takes = (item: HTMLElement, types: readonly string[]) => boolean;
+
+function takes(target: DragTarget, item: HTMLElement, types: readonly string[]) {
   return (
     !item.hasAttribute('data-dragging') &&
-    target.drop?.accepts(target.valueOf(item), [...data.types]) === true
+    target.drop?.accepts(target.valueOf(item), types) === true
   );
 }
 
-function over(event: DragEvent, target: DragTarget) {
+/** A dragover on item. When takes accepts it the event is accepted and item gets the page's one data-drop-target mark, else the mark clears and the event is left alone. */
+export function overItem(event: DragEvent, item: HTMLElement | undefined, takes: Takes) {
   const { dataTransfer } = event;
-  if (!target.drop || !dataTransfer) return;
-  const item = itemOf(target, event.target);
-  if (!item || !takes(target, item, dataTransfer)) {
+  if (!dataTransfer) return;
+  if (!item || !takes(item, [...dataTransfer.types])) {
     unmark();
     return;
   }
@@ -149,19 +151,44 @@ function over(event: DragEvent, target: DragTarget) {
   item.setAttribute('data-drop-target', '');
 }
 
-function leave(event: DragEvent) {
+/** Clears the mark when a drag leaves the marked item, and returns whether it did. part tells which nodes are the item's. */
+export function leave(
+  event: DragEvent,
+  part: (item: HTMLElement, node: Node) => boolean = (item, node) => item.contains(node),
+) {
   const { target, relatedTarget } = event;
-  if (!marked || !(target instanceof Node) || !marked.contains(target)) return;
-  if (!(relatedTarget instanceof Node) || !marked.contains(relatedTarget)) unmark();
+  if (!marked || !(target instanceof Node) || !part(marked, target)) return false;
+  if (relatedTarget instanceof Node && part(marked, relatedTarget)) return false;
+  unmark();
+  return true;
+}
+
+/** A drop on item: clears the mark, and when takes says the item accepts it, takes the event and calls onDrop with the data. */
+export function dropItem(
+  event: DragEvent,
+  item: HTMLElement | undefined,
+  takes: Takes,
+  onDrop: (item: HTMLElement, data: DataTransfer) => void,
+) {
+  const { dataTransfer } = event;
+  unmark();
+  if (!item || !dataTransfer || !takes(item, [...dataTransfer.types])) return;
+  event.preventDefault();
+  onDrop(item, dataTransfer);
+}
+
+function over(event: DragEvent, target: DragTarget) {
+  if (target.drop)
+    overItem(event, itemOf(target, event.target), (item, types) => takes(target, item, types));
 }
 
 function drop(event: DragEvent, target: DragTarget) {
-  const { dataTransfer } = event;
-  const item = itemOf(target, event.target);
-  unmark();
-  if (!target.drop || !item || !dataTransfer || !takes(target, item, dataTransfer)) return;
-  event.preventDefault();
-  target.drop.onDrop(target.valueOf(item), dataTransfer);
+  dropItem(
+    event,
+    itemOf(target, event.target),
+    (item, types) => takes(target, item, types),
+    (item, data) => target.drop?.onDrop(target.valueOf(item), data),
+  );
 }
 
 function finish() {
@@ -193,7 +220,7 @@ export function dragEvents(find: (target: EventTarget | null) => DragTarget | nu
   };
 }
 
-function ask<T>(surface: HTMLElement, type: string, detail: T, cancelable = true) {
+export function ask<T>(surface: HTMLElement, type: string, detail: T, cancelable = true) {
   const event = new CustomEvent(type, { bubbles: true, cancelable, detail });
   surface.dispatchEvent(event);
   return event.defaultPrevented;

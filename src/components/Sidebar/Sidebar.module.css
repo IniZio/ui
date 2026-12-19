@@ -359,6 +359,12 @@
   .link[aria-current='page'] > svg {
     color: var(--os-text);
   }
+  /* A row that takes the drop shows the focus ring and the selected fill, over its hover, pressed and current fills. */
+  .link[data-drop-target] {
+    background: var(--os-selected);
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
   /* A row steps its content in by level and keeps the full width. The step is the glyph and the gap; a list
      with a branch keeps the chevron's column on every row, and a nested list always does. Six levels. */
   .nest > li > :is(.link, .note) {

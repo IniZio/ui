@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { sidebarDrop } from './sidebar-drop';
 import { sidebarKeys } from './sidebar-keys';
 
 const TOGGLE = '.os-sidebar-toggle, .os-sidebar-disclosure';
@@ -27,9 +28,9 @@ function titleWhenCut(row: HTMLElement, text: HTMLElement) {
 /**
  * A press on a sidebar group's heading, or on a branch's chevron, flips aria-expanded and hides or
  * shows the list it controls. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
- * The keys of a focused row are those of sidebarKeys.
- */
+ * The keys of a focused row are those of sidebarKeys. */
 export const sidebar: Behaviour = {
+  ...sidebarDrop,
   click(event) {
     const toggle =
       event.target instanceof Element ? event.target.closest<HTMLElement>(TOGGLE) : null;

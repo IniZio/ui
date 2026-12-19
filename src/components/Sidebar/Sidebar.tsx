@@ -1,11 +1,14 @@
 import {
+  useEffect,
   useId,
   useState,
   type ComponentProps,
+  type DragEvent,
   type MouseEvent,
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { rowDrop, type SidebarDrop } from '../../behaviour/sidebar-drop';
 import { sidebarKeys } from '../../behaviour/sidebar-keys';
 import { cx } from '../../cx';
 import { TABLET, useMedia } from '../../narrow';
@@ -49,6 +52,8 @@ type LinkBase = Omit<ComponentProps<'a'>, 'children' | 'aria-current' | 'onClick
   menu?: ReactNode;
   /** The accessible name of the more button. Defaults to "Actions for" and the label. */
   menuLabel?: string;
+  /** Lets the link take what is dragged over it, such as rows dragged onto a folder. While a drag it accepts is over the row, the row shows the drop ring. Held over a closed branch for 600ms, the drag opens it. */
+  drop?: SidebarDrop;
 } & DataAttributes;
 
 /** How the links of a branch stand while they are not all here, such as folders fetched when it is first opened. A branch is loading or has failed, never both, and a failure comes with the way to retry it. */
@@ -163,12 +168,24 @@ const nameInFull = (event: MouseEvent<HTMLElement>) => {
   }
 };
 
+/** The drag handlers of a row's li, for a link that has a drop. */
+function dropOn(drop: SidebarDrop | undefined) {
+  if (!drop) return undefined;
+  return {
+    onDragOver: (event: DragEvent<HTMLLIElement>) =>
+      rowDrop.over(event.nativeEvent, event.currentTarget, drop),
+    onDragLeave: (event: DragEvent<HTMLLIElement>) => rowDrop.leave(event.nativeEvent),
+    onDrop: (event: DragEvent<HTMLLIElement>) =>
+      rowDrop.drop(event.nativeEvent, event.currentTarget, drop),
+  };
+}
+
 /** `rail`: the rail shows now, so the link carries its label as a tooltip. */
 function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
   if (link.links) return <BranchRow link={link} rail={rail} />;
-  const { menu, menuLabel, ...anchor } = link;
+  const { menu, menuLabel, drop, ...anchor } = link;
   return (
-    <li data-menu={menu && !rail ? '' : undefined}>
+    <li data-menu={menu && !rail ? '' : undefined} {...dropOn(drop)}>
       {linkAnchor(anchor, rail, menu)}
       {menu && <MoreButton label={link.label} menuLabel={menuLabel} rail={rail} menu={menu} />}
     </li>
@@ -199,7 +216,7 @@ function RowControl({ button, text, rail, ...rest }: RowProps) {
 }
 
 function linkAnchor(
-  link: Omit<LinkBase, 'menu' | 'menuLabel'>,
+  link: Omit<LinkBase, 'menu' | 'menuLabel' | 'drop'>,
   rail: boolean,
   menu?: ReactNode,
 ): ReactElement {
@@ -302,6 +319,7 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
     onExpandedChange,
     menu,
     menuLabel,
+    drop,
     ...anchor
   } = link;
   const id = useId();
@@ -312,7 +330,7 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
     onExpandedChange?.(!expanded);
   };
   return (
-    <li className={s.branch} data-menu={menu && !rail ? '' : undefined}>
+    <li className={s.branch} data-menu={menu && !rail ? '' : undefined} {...dropOn(drop)}>
       {linkAnchor(anchor, rail, menu)}
       <button
         type="button"
@@ -459,6 +477,10 @@ export function Sidebar({
   const nav = useShellNav();
   // In an AppShell at 1024px and wider, a closed navigation folds the sidebar to the rail.
   const folded = rail ?? Boolean(nav && !nav.drawer && !nav.navOpen);
+  useEffect(() => {
+    document.addEventListener('dragend', rowDrop.end);
+    return () => document.removeEventListener('dragend', rowDrop.end);
+  }, []);
   const shown = rail ?? (folded || (tablet && !(nav?.drawer && nav.navOpen)));
   const top = groups.filter((group) => group.pinned === 'top');
   const bottom = groups.filter((group) => group.pinned === 'bottom');

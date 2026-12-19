@@ -83,7 +83,15 @@ for (const { size, width } of GRIDS) {
       [bare.frame.width, bare.frame.height],
       [plain.frame.width, plain.frame.height],
     );
-    assert.equal(bare.frame.width / bare.frame.height, 1.6);
+    assert.equal(
+      bare.frame.height,
+      Math.round(bare.frame.height),
+      'the height is not a whole pixel',
+    );
+    assert.ok(
+      Math.abs(bare.frame.height - bare.frame.width / 1.6) <= 0.5,
+      'not 16 by 10 to the pixel',
+    );
     assert.equal(bare.ground, 'rgba(0, 0, 0, 0)');
     assert.equal(bare.shadow, 'none');
     assert.notEqual(plain.shadow, 'none');

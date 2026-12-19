@@ -46,6 +46,11 @@
     position: absolute;
     inset: 0;
   }
+  /* The box stays the picture's, so the well shows round a small one. */
+  .root[data-fit='contain'] .image {
+    object-fit: scale-down;
+    object-position: center;
+  }
   .fallback {
     position: absolute;
     inset: 0;
