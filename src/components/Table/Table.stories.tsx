@@ -9,6 +9,7 @@ import { GroupHeader } from '../GroupHeader';
 import { Icon } from '../Icon';
 import { Button } from '../Button';
 import { IconButton } from '../IconButton';
+import { Input } from '../Input';
 import { Meter } from '../Meter';
 import { Priority, type PriorityLevel } from '../Priority';
 import { SaveBar } from '../SaveBar';
@@ -1239,6 +1240,188 @@ function LeadFiles() {
   );
 }
 
+/** Line cells in a list row on a phone: a muted note under the meta line, two that stack, a row with no meta text, and one that holds a control. A line cell wraps here even with truncate, and from 640px wide it is an ordinary cell that cuts with an ellipsis. */
+function LineBuilds() {
+  return (
+    <Table aria-label="Builds with notes" density="compact" phone="list" rows="lined">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Age</TableCell>
+          <TableCell header>Note</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4812</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            main
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            3m ago
+          </TableCell>
+          <TableCell kind="muted" part="line">
+            Failed at step 4 of 6: migrate exited with code 1 on db-eu-02.internal after three
+            retries. The log has the failing statement.
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4811</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            main
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            1h ago
+          </TableCell>
+          <TableCell part="line" truncate>
+            Deployed to staging-eu-01.internal at version 2.14.0-rc.3, then smoke-tested against the
+            eu-west health endpoints before the release was marked ready.
+          </TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4810</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta" />
+          <TableCell kind="muted" part="meta" />
+          <TableCell part="line">Cancelled by a newer push before step 2 started.</TableCell>
+        </TableRow>
+        <TableRow>
+          <TableCell part="title">
+            <TableTitle>Build 4809</TableTitle>
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            release
+          </TableCell>
+          <TableCell kind="muted" part="meta">
+            2h ago
+          </TableCell>
+          <TableCell part="line">
+            <Input
+              size="sm"
+              aria-label="Note for build 4809"
+              defaultValue="Hold until the nightly"
+            />
+          </TableCell>
+        </TableRow>
+      </tbody>
+    </Table>
+  );
+}
+
+const DETAIL_BUILDS = [
+  {
+    id: 'build-4812',
+    name: 'Build 4812',
+    branch: 'main',
+    log: 'step 4/6 migrate: connection to db-eu-02.internal:5432 refused. Retrying in 30s (attempt 3 of 3). step 4/6 migrate: giving up after 90s, exit code 1.',
+  },
+  {
+    id: 'build-4811',
+    name: 'Build 4811',
+    branch: 'release',
+    log: 'step 6/6 deploy: staging-eu-01.internal is running version 2.14.0-rc.3. Health check passed in 4s.',
+  },
+] as const;
+
+/** Rows that each own a detail row, such as a build log, in a table with lined rows, as a list on a phone. The row before an open detail row draws no hairline, and the detail row draws it. The button opens and hides the log, and a hidden one takes no space. */
+function DetailBuilds() {
+  const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['build-4812']));
+  const toggle = (id: string) =>
+    setOpen((now) => {
+      const next = new Set(now);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  return (
+    <Table aria-label="Builds with logs" rows="lined" density="compact" phone="list">
+      <thead>
+        <tr>
+          <TableCell header>Build</TableCell>
+          <TableCell header>Branch</TableCell>
+          <TableCell header>Log</TableCell>
+        </tr>
+      </thead>
+      <tbody>
+        {DETAIL_BUILDS.flatMap((build) => [
+          <TableRow key={build.id}>
+            <TableCell part="title">
+              <TableTitle>{build.name}</TableTitle>
+            </TableCell>
+            <TableCell kind="muted" part="meta">
+              {build.branch}
+            </TableCell>
+            <TableCell part="trailing">
+              <Button
+                size="sm"
+                aria-expanded={open.has(build.id)}
+                aria-controls={`${build.id}-log`}
+                onClick={() => toggle(build.id)}
+              >
+                {open.has(build.id) ? 'Hide log' : 'Show log'}
+              </Button>
+            </TableCell>
+          </TableRow>,
+          <TableRow
+            key={`${build.id}-log`}
+            id={`${build.id}-log`}
+            detail
+            hidden={!open.has(build.id)}
+          >
+            <TableCell colSpan={3}>{build.log}</TableCell>
+          </TableRow>,
+        ])}
+      </tbody>
+    </Table>
+  );
+}
+
+const SETTINGS = [
+  { key: 'API_BASE_URL', value: 'https://api.example.internal', scope: 'Production' },
+  { key: 'CACHE_TTL_SECONDS', value: '300', scope: 'All environments' },
+  { key: 'DATABASE_HOST', value: 'db-eu-02.internal', scope: 'Staging' },
+] as const;
+
+/** Row headers: the first cell of each row is a th with scope row, drawn as a body cell of its row, in a lined compact table and a default one. The column heads stay heads. */
+function SettingsWithRowHeaders() {
+  return (
+    <>
+      {(['lined', 'default'] as const).map((kind) => (
+        <Table
+          key={kind}
+          aria-label={`Settings, ${kind}`}
+          rows={kind === 'lined' ? 'lined' : 'rounded'}
+          density={kind === 'lined' ? 'compact' : 'default'}
+        >
+          <thead>
+            <tr>
+              <TableCell header>Key</TableCell>
+              <TableCell header>Value</TableCell>
+              <TableCell header>Scope</TableCell>
+            </tr>
+          </thead>
+          <tbody>
+            {SETTINGS.map((setting) => (
+              <TableRow key={setting.key}>
+                <TableCell header scope="row">
+                  {setting.key}
+                </TableCell>
+                <TableCell>{setting.value}</TableCell>
+                <TableCell kind="muted">{setting.scope}</TableCell>
+              </TableRow>
+            ))}
+          </tbody>
+        </Table>
+      ))}
+    </>
+  );
+}
+
 const PREVIEWS: { name: string; kind: string; src?: string }[] = [
   { name: 'Checkout flow, Android', kind: 'Board', src: PAGES[0] },
   { name: 'Ledger migration plan', kind: 'Document', src: PAGES[1] },
@@ -1576,12 +1759,33 @@ export const DragToFolder: Story = {
   parameters: { controls: { disable: true } },
 };
 
-/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb. Below 640px wide only. */
+/** Row headers: a key column whose cells head their rows, in a lined compact table and a default one. */
+export const RowHeaders: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <SettingsWithRowHeaders />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** Detail rows: a build with its log shown and one with its log hidden, in a table with lined rows. */
+export const DetailRows: Story = {
+  render: () => (
+    <div className="specimen-well">
+      <DetailBuilds />
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
+
+/** List rows on a phone, in a well as wide as the screen: labels below the title as before, then on the title's line with a short title and with a long one that ends in an ellipsis while its label stays whole, then rows led by a status glyph and by a micro Thumb, then rows with line cells under the meta line. Below 640px wide only. */
 export const PhoneRows: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <InlineLabelFiles />
       <LeadFiles />
+      <LineBuilds />
     </div>
   ),
   parameters: { controls: { disable: true } },

@@ -192,6 +192,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   interactive?: boolean;
   /** The row's value in a table with selection. The table then sets selected, interactive and the row's tab stop. A disabled row, or one whose value is not in the selection's rows, is not selectable. */
   value?: string;
+  /** The row holds the detail of the row before it, such as a build log: one cell that spans the columns, as tall as its text, with block padding. It never fills on hover or press and is never interactive. In a table with lined rows, while it is shown, the row before it draws no hairline and this row draws it. hidden takes it out, in a phone list too. A cell in a phone list shows without a part. */
+  detail?: boolean;
   /** What the row is called when a name is typed, for a row whose title is not plain text. Leave it out to use the text of its TableTitle. Plain HTML: data-text-value. */
   textValue?: string;
 };
@@ -209,10 +211,10 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
    * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu: it stays on the first line and keeps a 44px tap box that does not grow the row.
-   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
+   * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. line is a full line under the meta line, from the title's left edge to the row's end, with text that wraps and is never cut, no dot before it, and the meta text when its kind is muted. Several stack in order, and with no meta cell the first sits right under the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
-  part?: 'lead' | 'title' | 'meta' | 'trailing';
-  /** Renders a column head (th) instead of a data cell (td). */
+  part?: 'lead' | 'title' | 'meta' | 'trailing' | 'line';
+  /** Renders a column head (th) instead of a data cell (td). With scope="row" in a tbody it is the header of its row, drawn as a body cell. */
   header?: boolean;
   /** The width of the column, set on its head cell. hug fits the content, up to 288px when the column also truncates, xs, sm, md, lg and xl are 64, 96, 144, 224 and 288px, and fill takes what is left. Leave it out for a column that shares the rest. */
   width?: 'hug' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'fill';
@@ -459,17 +461,20 @@ function SelectableRow({
   );
 }
 
+const flag = (on: boolean) => (on ? '' : undefined);
+
 /** A table row. The selected row takes a soft accent tint; its cells keep their colours. */
 export function TableRow({
   selected = false,
   disabled = false,
   interactive = false,
+  detail = false,
   value,
   textValue,
   ...rest
 }: TableRowProps) {
   const model = use(SelectionContext);
-  if (model && value !== undefined) {
+  if (model && value !== undefined && !detail) {
     if (!disabled && model.rows.includes(value))
       return <SelectableRow {...rest} model={model} value={value} textValue={textValue} />;
     return (
@@ -489,15 +494,16 @@ export function TableRow({
       {...rest}
       aria-selected={selected ? true : undefined}
       aria-disabled={disabled ? true : undefined}
-      data-selected={selected ? '' : undefined}
-      data-disabled={disabled ? '' : undefined}
-      data-interactive={interactive ? '' : undefined}
+      data-selected={flag(selected)}
+      data-disabled={flag(disabled)}
+      data-interactive={flag(interactive && !detail)}
+      data-detail={flag(detail)}
       data-text-value={textValue}
     />
   );
 }
 
-/** A cell of a row. Pass header for a column head, which gets scope col unless you set one. */
+/** A cell of a row. Pass header for a column head, which gets scope col unless you set one, such as row for the header of a row in a tbody. */
 export function TableCell({
   align,
   kind,

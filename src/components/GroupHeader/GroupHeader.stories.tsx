@@ -23,6 +23,7 @@ const meta = {
     onExpandedChange: { control: false },
     as: { control: 'inline-radio', options: ['div', 'row'] },
     sticky: { control: 'boolean' },
+    wrap: { control: 'boolean' },
     toggleProps: { control: false },
   },
 } satisfies Meta<typeof GroupHeader>;
@@ -156,6 +157,49 @@ function Groups() {
     </div>
   );
 }
+
+const LONG_NOTE =
+  '2 need review · the last run failed at step 4 of 6 on db-eu-02.internal with exit code 1 after three retries';
+
+/** Heads with wrap and a long note, a list head and a row head of a phone list, each with one action. Below 640px wide the note wraps, the head grows with it, and the action takes a line under it at the start edge. Wider, the note ends in an ellipsis. */
+export const WrappedNote: Story = {
+  render: () => (
+    <div className="specimen-well specimen-well-fluid">
+      <GroupHeader
+        name="Failed"
+        count={3}
+        glyph="circle-x"
+        note={LONG_NOTE}
+        wrap
+        collapsible={false}
+        actions={<IconButton icon="plus" label="Add run to Failed" size="sm" />}
+      />
+      <Table aria-label="Failed runs" density="compact" phone="list">
+        <tbody>
+          <GroupHeader
+            as="row"
+            colSpan={2}
+            name="Failed"
+            count={3}
+            glyph="circle-x"
+            note={LONG_NOTE}
+            wrap
+            expanded
+            controls="gh-wrap-1495"
+            actions={<IconButton icon="plus" label="Add run to Failed in the table" size="sm" />}
+          />
+          <TableRow id="gh-wrap-1495">
+            <TableCell part="title">Ledger contract tests</TableCell>
+            <TableCell part="meta" kind="muted">
+              #1495
+            </TableCell>
+          </TableRow>
+        </tbody>
+      </Table>
+    </div>
+  ),
+  parameters: { controls: { disable: true } },
+};
 
 /** A table row group header in a tbody and a list group header, each expanded and collapsed, with the toggle at rest, hover, pressed and focus. The toggle hides the group's rows. Then a head with no toggle and a note. */
 export const AllVariants: Story = {
