@@ -198,7 +198,8 @@ describe('React TileGrid with drag and drop', () => {
     await over(page, await centre(picture(page, 'File 3')));
     assert.deepEqual(await marked(page, 'data-drop-target'), []);
     got = await recorded(page);
-    assert.deepEqual(got.overs.at(-1), { over: 'File 3', effect: 'none', prevented: false });
+    assert.equal(got.overs.at(-1).over, 'File 3');
+    assert.equal(got.overs.at(-1).prevented, false);
 
     await over(page, await centre(picture(page, 'Folder A')));
     await page.mouse.move(900, 650, { steps: 4 });

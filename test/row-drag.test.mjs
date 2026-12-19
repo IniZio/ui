@@ -60,7 +60,7 @@ function Files() {
       h('tbody', null, NAMES.map((name) =>
         h(TableRow, { key: name, value: name },
           h(TableSelectCell, { label: 'Select ' + name }),
-          h(TableCell, { part: 'title' }, h(TableTitle, null, name)),
+          h(TableCell, { part: 'title' }, h(TableTitle, config.link ? { href: '#opened' } : null, name)),
           h(TableCell, { part: 'meta' }, 'Some text 12 KB'),
           h(TableCell, null, h('a', { href: '#details' }, 'Details')),
           h(TableCell, { kind: 'actions' }, h('button', { type: 'button' }, 'More')),
@@ -264,7 +264,8 @@ describe('React Table with drag and drop', () => {
     await over(page, await centre(title(page, 'File 3')));
     assert.deepEqual(await marked(page, 'data-drop-target'), [], 'the mark stayed after leaving');
     got = await recorded(page);
-    assert.deepEqual(got.overs.at(-1), { over: 'File 3', effect: 'none', prevented: false });
+    assert.equal(got.overs.at(-1).over, 'File 3');
+    assert.equal(got.overs.at(-1).prevented, false);
 
     await over(page, await centre(title(page, 'Folder A')));
     await page.mouse.move(900, 650, { steps: 4 });
@@ -272,7 +273,7 @@ describe('React Table with drag and drop', () => {
     await over(page, await centre(title(page, 'Folder B')));
     assert.deepEqual(await marked(page, 'data-drop-target'), [], 'a dragged row took the mark');
     got = await recorded(page);
-    assert.equal(got.overs.at(-1).effect, 'none');
+    assert.equal(got.overs.at(-1).prevented, false);
     assert.equal(got.accepts.includes('Folder B'), false, 'a dragged row was asked');
 
     await over(page, await centre(title(page, 'Folder A')));
@@ -283,6 +284,43 @@ describe('React Table with drag and drop', () => {
     ]);
     assert.deepEqual(await marked(page, 'data-drop-target'), []);
     assert.equal(got.ends, 1);
+  });
+
+  test('a dragover the rows refuse is left to the page, which may take it', async () => {
+    page = await openReact({ selected: ['File 1'] });
+    await page.evaluate(() =>
+      globalThis.document.getElementById('area').addEventListener('dragover', (event) => {
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+      }),
+    );
+    await drag(page, await centre(size(page, 'File 1')), await centre(title(page, 'File 3')));
+    await over(page, await centre(title(page, 'File 3')));
+    const got = await recorded(page);
+    assert.deepEqual(got.overs.at(-1), { over: 'File 3', effect: 'move', prevented: true });
+    assert.deepEqual(await marked(page, 'data-drop-target'), []);
+    await page.mouse.up();
+  });
+
+  test('a title that is a link drags its row and does not open', async () => {
+    page = await openReact({ selected: [], link: true });
+    await drag(page, await centre(title(page, 'File 3')), await centre(title(page, 'Folder A')), {
+      release: true,
+    });
+    const got = await recorded(page);
+    assert.deepEqual(got.data, [['File 3']]);
+    assert.deepEqual(got.changes, [['File 3']]);
+    assert.deepEqual(got.images, [{ text: 'File 3', connected: false }]);
+    assert.equal(got.drops.length, 1);
+    assert.equal(got.drops[0].value, 'Folder A');
+    assert.equal(got.drops[0].files, '["File 3"]');
+    assert.equal(await page.evaluate(() => globalThis.location.hash), '');
+    await page.context().close();
+
+    page = await openReact({ selected: [], link: true });
+    await title(page, 'File 3').click();
+    assert.equal(await page.evaluate(() => globalThis.location.hash), '#opened');
+    assert.deepEqual((await recorded(page)).starts, []);
   });
 
   test('(g) a coarse pointer and the phone list arm no drag, and the keyboard still selects', async () => {

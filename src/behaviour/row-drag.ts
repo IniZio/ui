@@ -138,7 +138,6 @@ function over(event: DragEvent, target: DragTarget) {
   if (!target.drop || !dataTransfer) return;
   const item = itemOf(target, event.target);
   if (!item || !takes(target, item, dataTransfer)) {
-    dataTransfer.dropEffect = 'none';
     unmark();
     return;
   }
