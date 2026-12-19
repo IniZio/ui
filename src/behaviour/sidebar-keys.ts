@@ -16,7 +16,7 @@ const typed = new WeakMap<Element, { text: string; at: number }>();
 /** A row or chevron the page shows now: not under a hidden list, and not drawn away in the rail. */
 const shows = (element: Element) => element.getClientRects().length > 0;
 
-function chevronOf(row: HTMLElement): HTMLElement | null {
+export function chevronOf(row: HTMLElement): HTMLElement | null {
   const chevron = row.closest('li')?.querySelector<HTMLElement>(DISCLOSURE);
   return chevron && shows(chevron) ? chevron : null;
 }

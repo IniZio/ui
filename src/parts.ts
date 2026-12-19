@@ -7,6 +7,7 @@ export type { FrameTarget } from './behaviour/frame-gesture';
 export type { DragTarget, RowDrag, RowDrop } from './behaviour/row-drag';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { moveInSelection } from './behaviour/selection-bar';
+export { rowDrop, type SidebarDrop } from './behaviour/sidebar-drop';
 export { sidebarKeys } from './behaviour/sidebar-keys';
 export { attachSheet, isNarrow } from './behaviour/sheet';
 export { tileKey, tileStep, type TileKey } from './behaviour/tile-select';

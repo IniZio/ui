@@ -433,3 +433,57 @@ export const BranchStates: Story = {
   ),
   parameters: { controls: { disable: true } },
 };
+
+const CHIP = 'application/x-chip';
+
+function DropDemo() {
+  const [dropped, setDropped] = useState(0);
+  return (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 12 }}>
+      <span
+        draggable
+        onDragStart={(event) => {
+          event.dataTransfer.setData(CHIP, 'report.pdf');
+          event.dataTransfer.effectAllowed = 'move';
+        }}
+        style={{
+          padding: '4px 12px',
+          borderRadius: 'var(--os-radius-mark)',
+          background: 'var(--os-raised)',
+          boxShadow: 'var(--os-shadow-framed)',
+          font: 'var(--os-text-body) var(--os-font-text)',
+        }}
+      >
+        report.pdf
+      </span>
+      <Sidebar
+        label="Drop target"
+        rail={false}
+        groups={[
+          {
+            links: [
+              { label: 'Inbox', href: '#', icon: 'inbox' },
+              {
+                label: 'Exports',
+                href: '#',
+                icon: 'folder',
+                count: dropped || undefined,
+                drop: {
+                  accepts: (types) => types.includes(CHIP),
+                  onDrop: () => setDropped((count) => count + 1),
+                },
+              },
+              { label: 'Archive', href: '#', icon: 'folder' },
+            ],
+          },
+        ]}
+      />
+    </div>
+  );
+}
+
+/** A chip to drag above a tree where one link, Exports, takes it. While the chip is over Exports the row shows the ring and fill a table row shows when it takes a drop, and a drop adds one to its count. Inbox and Archive take nothing, so the drag passes over them untouched. */
+export const DropTarget: Story = {
+  render: () => <DropDemo />,
+  parameters: { controls: { disable: true } },
+};
