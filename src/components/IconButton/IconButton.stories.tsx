@@ -29,6 +29,11 @@ const meta = {
       control: 'text',
       description: 'Accessible name, shown as a tooltip on hover and keyboard focus.',
     },
+    description: {
+      control: 'text',
+      description:
+        'What the tooltip says in place of the name, such as why the button is unavailable. The name stays the label; this text describes the button for assistive technology.',
+    },
     icon: { control: 'select', options: GLYPH_NAMES },
     size: { control: 'inline-radio', options: SIZES },
     variant: { control: 'inline-radio', options: VARIANTS },
@@ -45,6 +50,16 @@ type Story = StoryObj<typeof meta>;
 
 /** Play with every prop via controls. */
 export const Default: Story = {};
+
+/** An unavailable button keeps its name and gives the reason as the tooltip and the description. It stays focusable, so the reason shows on hover and on keyboard focus. */
+export const Unavailable: Story = {
+  args: {
+    label: 'Add comment',
+    description: 'New comments can’t be added to this kind of file.',
+    icon: 'message-square-plus',
+    'aria-disabled': true,
+  },
+};
 
 /** Every size in rest, hover, pressed, focus, disabled and toggled-on states, then the accent fill and the round accent send. */
 export const AllVariants: Story = {
