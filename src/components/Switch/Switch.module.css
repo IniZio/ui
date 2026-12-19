@@ -8,7 +8,7 @@
     color: var(--os-text);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
     cursor: default;
     user-select: none;
   }
@@ -50,7 +50,7 @@
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
   }
   .root:has(.input:disabled, .input[aria-disabled='true'], .input[data-disabled]) .description {
     color: var(--os-disabled);
