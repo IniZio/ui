@@ -145,6 +145,14 @@ os-link-chip-row
 os-list
 os-list-actions
 os-list-code
+os-list-detail
+os-list-detail-back
+os-list-detail-body
+os-list-detail-detail
+os-list-detail-foot
+os-list-detail-head
+os-list-detail-list
+os-list-detail-placeholder
 os-list-item
 os-list-leading
 os-list-meta
@@ -484,6 +492,7 @@ os-workspace-switcher-name
 --os-line-field-hover
 --os-line-row
 --os-line-strong
+--os-list-detail-list
 --os-meter
 --os-meter-light
 --os-meter-track

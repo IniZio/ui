@@ -1,0 +1,97 @@
+@layer os.components {
+  /* The list column is a fixed track and the detail takes the rest. The detail has three rows: the head,
+     the body and, when there is one, the foot. Each column scrolls on its own, so the page never does. */
+  .root {
+    --os-list-detail-list: 380px;
+
+    display: grid;
+    grid-template-columns: var(--os-list-detail-list) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    block-size: 100%;
+    min-block-size: 0;
+    color: var(--os-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+  }
+  .root[data-empty] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .list {
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    border-inline-end: var(--os-hair) solid var(--os-line);
+  }
+  .detail {
+    display: grid;
+    grid-template-rows: 40px minmax(0, 1fr) auto;
+    min-block-size: 0;
+    min-inline-size: 0;
+    container-type: inline-size;
+  }
+  .placeholder {
+    grid-row: 1 / -1;
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  /* The head is stacked over the scrolling region under it, so a control in it keeps a whole 44px tap area past the 40px bar. */
+  .head {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-inline-size: 0;
+    padding-inline: 16px 10px;
+    border-block-end: var(--os-hair) solid var(--os-line);
+  }
+  /* The product's control sits 8px out, so a quiet button's text lines up with the head's content edge. */
+  .back {
+    display: flex;
+    flex: none;
+    align-items: center;
+    margin-inline-start: -8px;
+  }
+  .body {
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .foot {
+    display: flex;
+    align-items: center;
+    min-block-size: 57px;
+    min-inline-size: 0;
+    padding: 12px 16px;
+    border-block-start: var(--os-hair) solid var(--os-line);
+  }
+
+  /* Below 900px wide the two are one column: the detail with its back control when an item is open, else
+     the list. An empty view has no list, so its detail stays. */
+  @media (width < 900px) {
+    .root {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .list {
+      border-inline-end: 0;
+    }
+    .root[data-open] > .list,
+    .root:not([data-open], [data-empty]) > .detail {
+      display: none;
+    }
+  }
+  @media (width >= 900px) {
+    .back {
+      display: none;
+    }
+  }
+  @media (width < 640px) {
+    .head {
+      padding-inline: 12px 6px;
+    }
+  }
+}
