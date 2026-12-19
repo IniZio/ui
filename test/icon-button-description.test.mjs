@@ -55,7 +55,8 @@ const computed = async (p, selector) => {
   const [node] = nodes;
   return { name: node.name?.value, description: node.description?.value };
 };
-const tooltip = (p) => p.locator('[role="tooltip"]:visible');
+// A closing tooltip stays visible through its exit, beside the one that opens on the next button.
+const tooltip = (p) => p.locator('[role="tooltip"]:visible:not([data-closed])');
 
 before(async () => {
   const script = await bundle(SOURCE);
