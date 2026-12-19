@@ -74,6 +74,7 @@ async function measure(
           background: s.backgroundColor,
           boxShadow: s.boxShadow,
           onTop: onTop ? topAt(el) : 0,
+          visibility: s.visibility,
         };
       });
       scrollTo(...scroll);
@@ -125,8 +126,12 @@ function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
     radius: radiusOf(row, theme),
     bottom: row.bottom,
     onTop: row.onTop ? 1 : undefined,
+    visibility: row.visibility,
   };
-  const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [Measure, number][];
+  const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [
+    Measure,
+    number | string,
+  ][];
   return {
     ...(Object.fromEntries(defined) as Sizes),
     ...sidesOf('border', row.border),

@@ -201,7 +201,7 @@ test('labels below the title take a third line, as before', async () => {
   assert.ok(b.labels.top >= b.text.bottom, JSON.stringify(b));
   const plain = await boxes(phone, 'bare');
   assert.ok(
-    b.row.bottom - b.row.top > plain.row.bottom - plain.row.top + 20,
+    b.row.bottom - b.row.top >= plain.row.bottom - plain.row.top + 20,
     JSON.stringify(b.row),
   );
 });

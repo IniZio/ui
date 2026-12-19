@@ -14,8 +14,10 @@ import { Priority, type PriorityLevel } from '../Priority';
 import { SaveBar } from '../SaveBar';
 import { Status, type StatusTone } from '../Status';
 import { Tag, type TagHue } from '../Tag';
+import { Text } from '../Text';
 import { Thumb } from '../Thumb';
 import { VisuallyHidden } from '../VisuallyHidden';
+import { holdFrame } from '../../storybook/drag-frame';
 import {
   Table,
   TableCell,
@@ -95,6 +97,7 @@ function SelectableRuns() {
         density="compact"
         aria-label="Selectable runs"
         data-selectable=""
+        data-frame-select=""
         data-selection-bar="table-selection-bar"
       >
         <thead>
@@ -179,6 +182,7 @@ function SelectableRuns() {
           ))}
         </tbody>
       </Table>
+      <div className="os-table-selection-frame" aria-hidden="true" hidden />
       {some ? (
         <SaveBar
           id="table-selection-bar"
@@ -1428,13 +1432,147 @@ function SelectableFiles() {
   );
 }
 
-/** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. The head checkbox shows a dash while only some rows are selected. */
+/** A table with selection: a click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range. The rows are one tab stop; the arrow keys, Home and End move along them with the selection, Shift extends it, Cmd or Ctrl moves focus alone, Space toggles a row and Cmd or Ctrl A selects them all. Typing a name jumps to the next row whose title starts with it. The head checkbox shows a dash while only some rows are selected. */
 export const Selection: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">
       <SelectableFiles />
     </div>
   ),
+  parameters: { controls: { disable: true } },
+};
+
+const FRAMED = Array.from({ length: 20 }, (_, i) => ({
+  name: `report-${String(i + 1).padStart(2, '0')}.pdf`,
+  size: `${(i * 37) % 900} KB`,
+  updated: `${i + 1}h ago`,
+}));
+
+function FramedFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['report-02.pdf']));
+  return (
+    <div className="specimen-scroll">
+      <Table
+        aria-label="Reports"
+        density="compact"
+        selection={{
+          rows: FRAMED.map((file) => file.name),
+          selected,
+          onSelectedChange: setSelected,
+          frame: true,
+        }}
+      >
+        <thead>
+          <tr>
+            <TableSelectAll label="Select all reports" />
+            <TableCell header width="fill">
+              Name
+            </TableCell>
+            <TableCell header align="end" width="sm">
+              Size
+            </TableCell>
+            <TableCell header align="end" width="sm">
+              Updated
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {FRAMED.map((file) => (
+            <TableRow key={file.name} value={file.name}>
+              <TableSelectCell label={`Select ${file.name}`} />
+              <TableCell>
+                <TableTitle>{file.name}</TableTitle>
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {file.size}
+              </TableCell>
+              <TableCell kind="muted" align="end">
+                {file.updated}
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+    </div>
+  );
+}
+
+/** A table with selection and frame, in a scroll area 320px tall. Drag the mouse from a row or from blank space and a frame selects every row it spans, as it moves. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it back. Near the top or bottom edge the area scrolls and the frame grows. A plain drag from a selected row draws no frame, and a click on blank space clears the selection. */
+export const FrameSelection: Story = {
+  render: () => <FramedFiles />,
+  parameters: { controls: { disable: true } },
+};
+
+/** The frame held mid-drag, from the third row to the sixth, for its look over the rows it selects. */
+export const FrameSelectionDragging: Story = {
+  render: () => <FramedFiles />,
+  parameters: { controls: { disable: true } },
+  play: ({ canvasElement }) => {
+    const sizes = canvasElement.querySelectorAll('tbody tr td:nth-child(3)');
+    if (sizes[2] && sizes[5]) holdFrame(sizes[2], sizes[5]);
+  },
+};
+
+const MOVABLE = [
+  { name: 'Research', folder: true },
+  { name: 'Interviews', folder: true },
+  { name: 'Roadmap.pdf', folder: false },
+  { name: 'Pricing.xlsx', folder: false },
+  { name: 'Launch notes.md', folder: false },
+];
+const CARRIED = 'application/x-names';
+
+function MovableFiles() {
+  const [selected, setSelected] = useState<ReadonlySet<string>>(new Set(['Roadmap.pdf']));
+  const [moved, setMoved] = useState('Nothing moved yet.');
+  return (
+    <div className="specimen-well specimen-well-fluid">
+      <Table
+        aria-label="Files"
+        density="compact"
+        selection={{
+          rows: MOVABLE.map((file) => file.name),
+          selected,
+          onSelectedChange: setSelected,
+          frame: true,
+          drag: { data: (values) => ({ [CARRIED]: JSON.stringify([...values]) }) },
+          drop: {
+            accepts: (value, types) =>
+              MOVABLE.some((file) => file.name === value && file.folder) && types.includes(CARRIED),
+            onDrop: (value, data) =>
+              setMoved(`Moved ${JSON.parse(data.getData(CARRIED)).join(', ')} to ${value}.`),
+          },
+        }}
+      >
+        <thead>
+          <tr>
+            <TableSelectAll label="Select all files" />
+            <TableCell header width="fill">
+              Name
+            </TableCell>
+          </tr>
+        </thead>
+        <tbody>
+          {MOVABLE.map((file) => (
+            <TableRow key={file.name} value={file.name}>
+              <TableSelectCell label={`Select ${file.name}`} />
+              <TableCell>
+                <TableTitle>{file.name}</TableTitle>
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+      <Text tone="muted" size="small" role="status">
+        {moved}
+      </Text>
+    </div>
+  );
+}
+
+/** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
+export const DragToFolder: Story = {
+  render: () => <MovableFiles />,
   parameters: { controls: { disable: true } },
 };
 

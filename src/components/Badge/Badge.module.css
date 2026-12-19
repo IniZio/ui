@@ -19,6 +19,7 @@
     font-weight: var(--os-weight-strong);
     white-space: nowrap;
     vertical-align: middle;
+    user-select: none;
   }
   .root:has(> svg:first-child) {
     padding-inline-start: 5px;

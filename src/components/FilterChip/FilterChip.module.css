@@ -19,6 +19,7 @@
     font-weight: var(--os-weight-ui);
     white-space: nowrap;
     overflow: hidden;
+    user-select: none;
   }
   .root:focus-within {
     overflow: visible;

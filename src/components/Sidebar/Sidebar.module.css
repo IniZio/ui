@@ -15,6 +15,7 @@
     /* A level steps in by 12px, not the glyph and the gap, so a deep tree keeps room for its labels in
        220px. A Tree inside reads the same step. */
     --os-nest-step: var(--os-space-3);
+    user-select: none;
   }
   .root[data-rail] {
     width: 56px;

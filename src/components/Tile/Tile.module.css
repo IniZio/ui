@@ -43,6 +43,9 @@
     align-content: start;
     gap: var(--os-space-3);
   }
+  .groups[data-selectable] {
+    user-select: none;
+  }
   .root {
     display: grid;
     align-content: start;
@@ -73,6 +76,35 @@
   .root[data-selected]:active {
     background-color: var(--os-selected-pressed);
   }
+  .root[data-dragging] {
+    opacity: 0.5;
+  }
+  /* A tile that takes the drop shows the focus ring and the selected fill, over its hover and pressed fills. */
+  .root:is([data-drop-target], [data-drop-target]:hover, [data-drop-target]:active) {
+    background-color: var(--os-selected);
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  /* The drag image: one chip of the item's name, or the count, drawn off screen for the browser to snapshot. */
+  .dragChip {
+    position: fixed;
+    inset-block-start: -100px;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    max-width: 240px;
+    padding: var(--os-space-1) var(--os-space-3);
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-raised);
+    box-shadow: var(--os-shadow-framed);
+    color: var(--os-text);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-body);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .frame {
     position: relative;
     display: grid;
@@ -172,5 +204,32 @@
   }
   .glyph {
     color: var(--os-muted);
+  }
+  :is(.grid, .groups)[data-frame-select] {
+    position: relative;
+  }
+  :is(.grid, .groups)[data-framing],
+  :is(.grid, .groups)[data-framing] :where(*) {
+    cursor: default;
+  }
+  :is(.grid, .groups)[data-framing] .nameLink:hover {
+    text-decoration-line: none;
+  }
+  /* The selection frame a drag draws: a hairline of the accent over a low fill of it, on the content,
+     above the rows and under the sticky heads and popups. While one is live nothing in the grid
+     selects text, shows a hand, or underlines. */
+  .selectionFrame {
+    position: absolute;
+    z-index: 1;
+    border-radius: calc(var(--os-radius-mark) / 2);
+    background-color: var(--os-halo);
+    box-shadow: inset 0 0 0 1px var(--os-focus);
+    pointer-events: none;
+  }
+  @media (forced-colors: active) {
+    .selectionFrame {
+      border: 1px solid Highlight;
+      background-color: transparent;
+    }
   }
 }

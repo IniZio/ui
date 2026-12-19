@@ -157,6 +157,14 @@
 }
 
 /* Fits a phone, in any host: the viewport less a 16px margin each side, as .specimen-tabs does. */
+/* A scroll area for a list taller than it, as a pane holds one. */
+.specimen-scroll {
+  width: 720px;
+  height: 320px;
+  overflow: auto;
+  padding-bottom: 48px;
+}
+
 .specimen-well-fluid {
   max-width: calc(100vw - 32px);
 }

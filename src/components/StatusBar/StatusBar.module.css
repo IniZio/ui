@@ -15,6 +15,7 @@
     line-height: var(--os-lh-small);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
+    user-select: none;
   }
   .start {
     flex: 0 1 auto;

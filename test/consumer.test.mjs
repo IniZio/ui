@@ -71,9 +71,11 @@ test('the ./os.js export is a classic script that listens on document and watche
   assert.deepEqual([...listened.keys()].sort(), [
     'click',
     'contextmenu',
+    'dragend',
     'dragenter',
     'dragleave',
     'dragover',
+    'dragstart',
     'drop',
     'focusin',
     'focusout',

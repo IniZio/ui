@@ -18,12 +18,25 @@ export type SelectionBarProps = Omit<ComponentProps<'div'>, 'children' | 'aria-l
   countLabel?: string;
   /** The name of the clear button, also shown as its tooltip, such as "Clear selection (Esc)". */
   clearLabel?: string;
+  /**
+   * Where the bar sits. `row` takes the filter row's place, a 40px toolbar row inside the pane. `bar` takes
+   * the page header's place: the box of `<TopBar variant="pane" edge="always">` (its height, inline padding,
+   * paper and bottom hairline), so nothing below it moves. In the bar form the actions stay on one line.
+   */
+  variant?: 'row' | 'bar';
+  /**
+   * What must stay where it was in the page header, such as the sidebar toggle. It sits before the clear
+   * button, where the same element sits in the pane TopBar's `start` slot. It is part of the toolbar: arrow
+   * keys reach its buttons and links first, and Home goes to the first of them.
+   */
+  start?: ReactNode;
 };
 
 /**
- * A toolbar row that takes the filter row's place while items are selected: a clear button and the
- * count at the start, the bulk actions at the far end, at the filter row's height under its hairline.
- * Arrow keys move between the clear button and the actions; Home and End go to the first and last.
+ * A toolbar that takes the filter row's place (`row`) or the page header's place (`bar`) while items are
+ * selected: a clear button and the count at the start, the bulk actions at the far end, in the box of
+ * the bar it replaces. Arrow keys move between the `start` slot, the clear button and the actions; Home
+ * and End go to the first and last.
  */
 export function SelectionBar({
   count,
@@ -32,6 +45,8 @@ export function SelectionBar({
   label = 'Selection',
   countLabel = 'selected',
   clearLabel = 'Clear selection',
+  variant = 'row',
+  start,
   className,
   onKeyDown,
   ...rest
@@ -43,11 +58,13 @@ export function SelectionBar({
       aria-label={label}
       aria-orientation="horizontal"
       className={cx(s.root, className)}
+      data-variant={variant}
       onKeyDown={(event) => {
         onKeyDown?.(event);
         moveInSelection(event.nativeEvent);
       }}
     >
+      {start && <div className={s.start}>{start}</div>}
       <IconButton icon="close" size="sm" label={clearLabel} onClick={onClear} />
       <Text weight="strong" role="status" className={s.count}>
         {count} {countLabel}

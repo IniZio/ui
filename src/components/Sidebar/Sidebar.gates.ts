@@ -53,6 +53,21 @@ const keyboard: readonly KeyStep[] = [
     do: [{ focus: button('Links under identity') }, { press: 'Tab' }],
     expect: { focused: button('Retry') },
   },
+  {
+    name: 'Home moves to the first row of the tree and End to the last',
+    do: [{ focus: link('Exports') }, { press: 'Home' }],
+    expect: { focused: link('payments-api 4') },
+  },
+  {
+    name: 'End moves to the last row',
+    do: [{ press: 'End' }],
+    expect: { focused: link('Exports') },
+  },
+  {
+    name: 'Down from a branch row with a failed branch below reaches Retry',
+    do: [{ focus: link('identity') }, { press: 'ArrowDown' }],
+    expect: { focused: button('Retry') },
+  },
 ];
 
 export default {

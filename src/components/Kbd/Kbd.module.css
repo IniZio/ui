@@ -20,6 +20,7 @@
     line-height: 1;
     font-weight: var(--os-weight-ui);
     white-space: nowrap;
+    user-select: none;
   }
   .root[data-variant='plain'] {
     min-width: 0;

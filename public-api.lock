@@ -64,6 +64,7 @@ os-drop-overlay-card
 os-drop-overlay-description
 os-drop-overlay-frame
 os-drop-overlay-label
+os-drop-overlay-status
 os-empty-state
 os-empty-state-action
 os-empty-state-text
@@ -206,6 +207,7 @@ os-select-glyph
 os-selection-bar
 os-selection-bar-actions
 os-selection-bar-count
+os-selection-bar-start
 os-separator
 os-separator-handle
 os-setting-row
@@ -283,7 +285,9 @@ os-switch-text
 os-switch-thumb
 os-switch-track
 os-table
+os-table-drag-chip
 os-table-labels
+os-table-selection-frame
 os-table-sort
 os-table-title
 os-table-title-text
@@ -305,6 +309,7 @@ os-thumb-image
 os-thumb-mosaic
 os-tile
 os-tile-actions
+os-tile-drag-chip
 os-tile-frame
 os-tile-glyph
 os-tile-grid
@@ -314,6 +319,7 @@ os-tile-meta
 os-tile-name
 os-tile-name-link
 os-tile-row
+os-tile-selection-frame
 os-tile-text
 os-timeline
 os-timeline-end
@@ -480,7 +486,9 @@ os-workspace-switcher-name
 --os-on-tip
 --os-pad-control
 --os-pad-dialog
+--os-pad-list-row
 --os-pad-pane
+--os-pad-pane-start
 --os-pad-side
 --os-press
 --os-press-drop

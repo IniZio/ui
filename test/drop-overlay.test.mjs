@@ -68,7 +68,7 @@ const GLYPH =
 const PLAIN = (fixed, described = false) => `<div id="zone"><p id="inside">Reports</p>
   <div class="os-drop-overlay"${fixed ? ' data-fixed=""' : ''}>
     <div class="os-drop-overlay-frame" aria-hidden="true"><div class="os-drop-overlay-card">${GLYPH}<span class="os-drop-overlay-label">${LABEL}</span>${described ? `<span class="os-drop-overlay-description">${DESCRIPTION}</span>` : ''}</div></div>
-    <span class="os-visually-hidden" role="status" aria-live="polite"></span>
+    <span class="os-visually-hidden os-drop-overlay-status" role="status" aria-live="polite"></span>
   </div></div>`;
 
 let browser;

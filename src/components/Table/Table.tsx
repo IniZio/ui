@@ -10,8 +10,13 @@ import {
   type ReactNode,
 } from 'react';
 import { attachRef } from '../../attach-ref';
+import type { FrameTarget } from '../../behaviour/frame-gesture';
+import type { DragTarget, RowDrag, RowDrop } from '../../behaviour/row-drag';
+import { typeOnto, type Typed } from '../../behaviour/type-ahead';
 import { cx } from '../../cx';
 import { nextSelection, type SelectionGesture } from '../../selection';
+import { useFrame } from '../../use-frame';
+import { useRowDrag } from '../../use-row-drag';
 import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import s from './Table.module.css';
@@ -30,8 +35,19 @@ export type TableSelection = {
   rows: readonly string[];
   /** The values selected now. */
   selected: ReadonlySet<string>;
-  /** Called with the values to select after a click, a key or a checkbox. */
+  /** Called with the values to select after a click, a key or a checkbox, and as a selection frame changes what it crosses. */
   onSelectedChange: (selected: ReadonlySet<string>) => void;
+  /**
+   * Dragging the mouse from blank space or a row draws a frame that selects what it crosses: every row
+   * whose height it spans. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it
+   * back. A plain drag from a selected row draws no frame, and neither does one from a row's title when
+   * drag is set: either drags the selection instead. A click on blank space clears the selection. Mouse only.
+   */
+  frame?: boolean;
+  /** Lets the mouse drag the selection. A press and move on a selected row, or on the title of an unselected one, which then becomes the selection, carries what the drag returns. A control in the row, the select cell and the row menu never start one. Not on a phone list or a coarse pointer. */
+  drag?: RowDrag;
+  /** Lets a row take what is dragged over it, from this table or from outside it. A row being dragged never takes it. */
+  drop?: RowDrop;
 };
 
 export type TableProps = ComponentProps<'table'> & {
@@ -51,6 +67,10 @@ export type TableProps = ComponentProps<'table'> & {
    * Makes the rows selectable. A click selects one row, Cmd or Ctrl adds or drops one, Shift selects a range.
    * The rows are one tab stop: the arrow keys, Home and End move along them and the selection follows, Shift
    * extends it, Cmd or Ctrl moves focus alone, Space toggles the focused row and Cmd or Ctrl A selects every row.
+   * Typing a name jumps to the next row whose title starts with it and selects that row alone, as an arrow does. Keys typed within 700 ms
+   * extend the word and search from the current row, and one letter typed again cycles through the rows that start with it. A row's title is
+   * its TableTitle text, or its textValue. Space joins a word once it has started, and Escape, an arrow, Home, End or a press ends it. Nothing
+   * moves while Cmd, Ctrl or Alt is held or a control in the row has focus.
    * Put a TableSelectAll in the head and a TableSelectCell in each row for the checkboxes.
    */
   selection?: TableSelection;
@@ -65,6 +85,12 @@ type SelectionModel = {
   /** Makes the row the tab stop and focuses it. */
   focus: (row: string) => void;
   place: (row: string, element: HTMLTableRowElement | null) => void;
+  /** The selectable rows on the page now, in order, with their elements. */
+  shown: () => [string, HTMLTableRowElement][];
+  /** The word being typed. */
+  typed: Typed;
+  frameTarget: (surface: HTMLElement) => FrameTarget;
+  dragTarget: (surface: HTMLElement) => DragTarget;
 };
 
 const SelectionContext = createContext<SelectionModel | null>(null);
@@ -74,15 +100,17 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
   const anchor = useRef<string | undefined>(undefined);
   const elements = useRef(new Map<string, HTMLTableRowElement>());
   const [focused, setFocused] = useState<string | undefined>(undefined);
+  const typed = useRef<Typed>({});
   if (!selection) return null;
   const { rows, selected, onSelectedChange } = selection;
+  const stop =
+    focused !== undefined && rows.includes(focused)
+      ? focused
+      : (rows.find((row) => selected.has(row)) ?? rows[0]);
   return {
     selected,
     rows,
-    stop:
-      focused !== undefined && rows.includes(focused)
-        ? focused
-        : (rows.find((row) => selected.has(row)) ?? rows[0]),
+    stop,
     apply(gesture) {
       const next = nextSelection(rows, { selected, anchor: anchor.current }, gesture);
       anchor.current = next.anchor;
@@ -96,6 +124,58 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
       if (element) elements.current.set(row, element);
       else elements.current.delete(row);
     },
+    shown: () =>
+      rows.flatMap((row) => {
+        const element = elements.current.get(row);
+        return element ? [[row, element] as [string, HTMLTableRowElement]] : [];
+      }),
+    typed: typed.current,
+    frameTarget(surface) {
+      typed.current.word = undefined;
+      const values = new Map<HTMLElement, string>();
+      const valueOf = (element: HTMLElement) => values.get(element) ?? '';
+      return {
+        surface,
+        frameClass: s.selectionFrame,
+        hit: 'rows',
+        notStart: selection.drag ? `[data-kind="select"], .${s.titleText}` : '[data-kind="select"]',
+        items: () =>
+          rows.flatMap((row) => {
+            const element = elements.current.get(row);
+            if (element) values.set(element, row);
+            return element ? [element] : [];
+          }),
+        isSelected: (element) => selected.has(valueOf(element)),
+        begin: () => setFocused(stop),
+        select: (next) => onSelectedChange(new Set([...next].map(valueOf))),
+        settle(element) {
+          anchor.current = valueOf(element);
+          setFocused(valueOf(element));
+          element.focus({ preventScroll: true });
+        },
+      };
+    },
+    dragTarget(surface) {
+      const shown = () =>
+        rows.flatMap((row) => {
+          const element = elements.current.get(row);
+          return element ? [[row, element] as const] : [];
+        });
+      const valueOf = (element: HTMLElement) =>
+        shown().find(([, one]) => one === element)?.[0] ?? '';
+      return {
+        surface,
+        drag: selection.drag,
+        drop: selection.drop,
+        name: `.${s.titleText}`,
+        notStart: '[data-kind="select"], [data-kind="actions"]',
+        chipClass: s.dragChip,
+        items: () => shown().map(([, element]) => element),
+        valueOf,
+        isSelected: (element) => selected.has(valueOf(element)),
+        select: onSelectedChange,
+      };
+    },
   };
 }
 
@@ -108,6 +188,8 @@ export type TableRowProps = ComponentProps<'tr'> & {
   interactive?: boolean;
   /** The row's value in a table with selection. The table then sets selected, interactive and the row's tab stop. A disabled row, or one whose value is not in the selection's rows, is not selectable. */
   value?: string;
+  /** What the row is called when a name is typed, for a row whose title is not plain text. Leave it out to use the text of its TableTitle. Plain HTML: data-text-value. */
+  textValue?: string;
 };
 
 export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
@@ -122,7 +204,7 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
   /**
    * The cell's place in a list row, in a table whose phone is list. lead is the glyph at the start of the first line. title is the
    * first line, two lines at most, or one that ends in an ellipsis with truncate, with a TableTitle's labels on a third line. meta cells share the second line in order, apart by a dot. The line never runs past the row:
-   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu.
+   * a truncate meta cell is the one that gives way when the line is short, and with none every meta cell gives way. trailing sits at the end of the first line: text there leaves the meta line to run on under it to the row's end, and a control centres on the row with the meta line stopping before it. A cell of kind actions is the row menu: it stays on the first line and keeps a 44px tap box that does not grow the row.
    * The lead and row menu columns exist only when a row of the table has that part. The lead column is as wide as its cell, at least 20px, with 8px before the title. A cell with no part does not show in a list row. A product link or button in a cell keeps its tap area.
    */
   part?: 'lead' | 'title' | 'meta' | 'trailing';
@@ -152,10 +234,26 @@ export function Table({
   ...rest
 }: TableProps) {
   const model = useSelectionModel(selection);
+  const frame = model !== null && selection?.frame === true;
+  const dragging =
+    model !== null && (selection?.drag !== undefined || selection?.drop !== undefined);
+  const framed = useFrame(
+    frame,
+    (surface) => (model as SelectionModel).frameTarget(surface),
+    rest.ref,
+  );
+  const ref = useRowDrag(
+    dragging,
+    (surface) => (model as SelectionModel).dragTarget(surface),
+    framed,
+  );
   const table = (
     <table
+      data-selectable={model ? '' : undefined}
       {...rest}
+      ref={frame || dragging ? ref : rest.ref}
       className={cx(s.root, className)}
+      data-frame-select={frame ? '' : undefined}
       data-density={density === 'compact' ? density : undefined}
       data-phone={phone}
       data-selecting={selecting ? '' : undefined}
@@ -292,9 +390,11 @@ function SelectableRow({
     });
     focus(value);
   };
-  const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
-    rest.onKeyDown?.(event);
-    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+  const visit = (to: string) => {
+    focus(to);
+    apply({ type: 'pick', item: to });
+  };
+  const navigate = (event: KeyboardEvent<HTMLTableRowElement>) => {
     const toggle = event.metaKey || event.ctrlKey;
     const index = step(event.key, rows.indexOf(value), rows.length - 1);
     if (index !== undefined) {
@@ -311,6 +411,19 @@ function SelectableRow({
       event.preventDefault();
       apply({ type: 'all' });
     }
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
+    rest.onKeyDown?.(event);
+    if (event.defaultPrevented || event.target !== event.currentTarget) return;
+    const typing = typeOnto(
+      model.typed,
+      event.nativeEvent,
+      event.currentTarget,
+      model.shown,
+      `.${s.titleText}`,
+      visit,
+    );
+    if (!typing) navigate(event);
   };
   return (
     <RowContext value={value}>
@@ -329,6 +442,10 @@ function SelectableRow({
         interactive
         onClick={onClick}
         onKeyDown={onKeyDown}
+        onPointerDown={(event) => {
+          rest.onPointerDown?.(event);
+          model.typed.word = undefined;
+        }}
         onMouseDown={(event) => {
           rest.onMouseDown?.(event);
           if (event.shiftKey) event.preventDefault();
@@ -344,15 +461,22 @@ export function TableRow({
   disabled = false,
   interactive = false,
   value,
+  textValue,
   ...rest
 }: TableRowProps) {
   const model = use(SelectionContext);
   if (model && value !== undefined) {
     if (!disabled && model.rows.includes(value))
-      return <SelectableRow {...rest} model={model} value={value} />;
+      return <SelectableRow {...rest} model={model} value={value} textValue={textValue} />;
     return (
       <RowContext value={value}>
-        <TableRow {...rest} selected={selected} disabled={disabled} interactive={interactive} />
+        <TableRow
+          {...rest}
+          selected={selected}
+          disabled={disabled}
+          interactive={interactive}
+          textValue={textValue}
+        />
       </RowContext>
     );
   }
@@ -364,6 +488,7 @@ export function TableRow({
       data-selected={selected ? '' : undefined}
       data-disabled={disabled ? '' : undefined}
       data-interactive={interactive ? '' : undefined}
+      data-text-value={textValue}
     />
   );
 }

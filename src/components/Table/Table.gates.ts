@@ -11,6 +11,13 @@ export default {
   density: [
     { name: 'Table sheet', selector: '.os-table', border: 0, radius: 'flat' },
     {
+      name: 'Table selection frame: a hairline of the accent over a low fill of it',
+      selector: '.os-table-selection-frame',
+      border: 0,
+      background: 'halo',
+      edge: 'focus',
+    },
+    {
       name: 'Table head cell',
       selector:
         '.os-table:not([data-density]) th:not([data-kind="select"], [data-kind="mark"], [data-kind="thumb"], [data-kind="actions"])',
@@ -170,9 +177,9 @@ export default {
       at: ['desktop'],
     },
     {
-      name: 'Table list row on a phone: 10px over and under, 16 before, 8 after',
+      name: 'Table list row on a phone: 8px over and under, 16 before, 8 after',
       selector: ".os-table[data-phone='list'] tbody tr:has(> td)",
-      padding: { top: 10, right: 8, bottom: 10, left: 16 },
+      padding: { top: 8, right: 8, bottom: 8, left: 16 },
       at: ['phone'],
     },
     {

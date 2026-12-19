@@ -3,6 +3,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ComponentProps,
@@ -52,36 +53,46 @@ export function useAppShell(): AppShellNav {
 }
 
 /**
- * The navigation state, held by the caller or by the shell. Crossing 1024px takes the new width's
- * default: unfolded when wider, the drawer closed when narrower. A held value that is not that default
- * is stale until the caller answers onNavOpenChange, so a narrowed window never flashes the drawer open.
+ * Why the navigation state changed. "width" is the window crossing 1024px. "press" is everything the
+ * person does: the toggle, a control calling useAppShell, Escape, the scrim and a link in the drawer.
+ */
+export type AppShellNavChange = { reason: 'press' | 'width' };
+
+const PRESS: AppShellNavChange = { reason: 'press' };
+const WIDTH: AppShellNavChange = { reason: 'width' };
+
+/**
+ * The navigation state, held by the caller or by the shell. Crossing 1024px shows the new width's
+ * default (unfolded when wider, the drawer closed when narrower) and asks the caller with reason
+ * "width"; for a held state, the value held on the next render is the answer, changed or not. The ask
+ * and the answer happen before paint, so a narrowed window never flashes the drawer open.
  */
 function useNavState(
   drawer: boolean,
   held: boolean | undefined,
   defaultNavOpen: boolean | undefined,
-  onNavOpenChange: ((open: boolean) => void) | undefined,
+  onNavOpenChange: AppShellProps['onNavOpenChange'],
 ) {
   const [own, setOwn] = useState(defaultNavOpen ?? !drawer);
   const [wasDrawer, setWasDrawer] = useState(drawer);
-  const [stale, setStale] = useState<boolean>();
+  const [asking, setAsking] = useState(false);
   if (wasDrawer !== drawer) {
     setWasDrawer(drawer);
     setOwn(!drawer);
-    setStale(held === drawer ? held : undefined);
-  } else if (stale !== undefined && held !== stale) {
-    setStale(undefined);
+    setAsking(held !== undefined);
   }
-  const navOpen = stale === undefined ? (held ?? own) : !drawer;
+  const navOpen = asking ? !drawer : (held ?? own);
   const seen = useRef({ drawer, navOpen });
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = seen.current;
     seen.current = { drawer, navOpen };
-    if (was.drawer !== drawer && was.navOpen !== navOpen) onNavOpenChange?.(navOpen);
+    if (was.drawer === drawer) return;
+    if (asking) setAsking(false);
+    if (asking || was.navOpen !== navOpen) onNavOpenChange?.(navOpen, WIDTH);
   });
   const setNavOpen = (next: boolean) => {
     if (held === undefined) setOwn(next);
-    onNavOpenChange?.(next);
+    onNavOpenChange?.(next, PRESS);
   };
   return [navOpen, setNavOpen] as const;
 }
@@ -109,12 +120,12 @@ export type AppShellProps = Omit<ComponentProps<'div'>, 'children'> & {
   fill?: boolean;
   /** What the sidebar is below 640px wide. "drawer" is the drawer the toggle opens. "bar" is a bottom tab bar made of the Sidebar's first group: up to 5 links, each its glyph alone with the label as its name, the current one marked as in the rail, an unread count as a numbered badge, in 44px targets over the safe-area inset. The other groups, the head and the foot are not shown on a phone, so put the destinations to reach there in the first group. The pane keeps room under its last row. Defaults to "drawer". */
   phoneNav?: 'drawer' | 'bar';
-  /** Whether the navigation is open, when the caller holds the state: at 1024px and wider the sidebar is unfolded from the rail, narrower the drawer is open. Pair it with onNavOpenChange. When the window crosses 1024px the shell asks for that width's default: unfolded when wider, closed when narrower. */
+  /** Whether the navigation is open, when the caller holds the state: at 1024px and wider the sidebar is unfolded from the rail, narrower the drawer is open. Pair it with onNavOpenChange. When the window crosses 1024px the shell shows that width's default (unfolded when wider, closed when narrower) and calls onNavOpenChange with reason "width"; the navOpen held on the next render is the answer, whether or not it changed. Answer within the call, so the answer lands before paint. */
   navOpen?: boolean;
   /** Whether the navigation is open at first, when the AppShell holds the state. Defaults to unfolded at 1024px and wider and closed narrower. */
   defaultNavOpen?: boolean;
-  /** Called with the next state when the toggle, a control calling useAppShell, Escape, the scrim, a link in the drawer or the window's width changes it. */
-  onNavOpenChange?: (open: boolean) => void;
+  /** Called with the next state and why. Reason "press": the toggle, a control calling useAppShell, Escape, the scrim or a link in the drawer. Reason "width": the window crossed 1024px, and the state is that width's default. To keep a remembered fold, store navOpen from a "press" at 1024px and wider, and answer a "width" call at 1024px and wider with the stored fold. */
+  onNavOpenChange?: (open: boolean, change: AppShellNavChange) => void;
 };
 
 /**
