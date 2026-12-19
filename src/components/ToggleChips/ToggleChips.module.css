@@ -24,7 +24,7 @@
     font: inherit;
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: default;

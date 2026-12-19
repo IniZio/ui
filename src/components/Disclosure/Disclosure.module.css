@@ -27,7 +27,7 @@
   }
   .root[data-size='sm'] > .head {
     padding-block: 3px;
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
   }
   .head > .marker {
     flex: none;

@@ -5,7 +5,7 @@
     margin: 0;
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
   }
   /* A heading keeps the colour it inherits, so a host rule on h2 to h4 cannot recolour it. */
   .root:is(h2, h3, h4) {

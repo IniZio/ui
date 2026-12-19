@@ -37,7 +37,7 @@
     margin-inline-start: auto;
     color: var(--os-muted);
     font-family: var(--os-font-mono);
-    font-weight: 400;
+    font-weight: var(--os-weight-ui);
   }
   .title {
     margin: 0;
