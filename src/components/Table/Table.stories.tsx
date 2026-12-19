@@ -1570,7 +1570,7 @@ function MovableFiles() {
   );
 }
 
-/** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
+/** A table with selection, frame, drag and drop. Press on a selected row and move to drag the whole selection, or press on the title or lead of an unselected row to select it and drag it. The folder rows take what is dragged and show the focus ring and the selected fill while it is over them. Dragged rows dim, and the drag image is one chip with the name, or the count. A press on the checkbox or the row menu starts no drag, and a press elsewhere on an unselected row still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableFiles />,
   parameters: { controls: { disable: true } },

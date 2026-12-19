@@ -36,6 +36,21 @@ export async function drag(page, from, to, { release = false } = {}) {
   if (release) await page.mouse.up();
 }
 
+/** Holds :hover on the element, as Chrome does on a pressed link for the whole of a drag it starts. */
+export async function holdHover(locator) {
+  const page = locator.page();
+  await locator.evaluate((element) => element.setAttribute('data-held-hover', ''));
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('DOM.enable');
+  await cdp.send('CSS.enable');
+  const { root } = await cdp.send('DOM.getDocument');
+  const { nodeId } = await cdp.send('DOM.querySelector', {
+    nodeId: root.nodeId,
+    selector: '[data-held-hover]',
+  });
+  await cdp.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: ['hover'] });
+}
+
 export const centre = async (locator) => {
   const box = await locator.boundingBox();
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };

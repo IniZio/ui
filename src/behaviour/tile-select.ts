@@ -93,6 +93,8 @@ const GRID = '.os-tile-grid[data-selectable]';
 const GROUPS = '.os-tile-groups[data-selectable]';
 const TILE = '.os-tile[role="gridcell"]';
 const NAME = '.os-tile-name';
+/** Where a press on an unselected tile starts a drag: its name and its picture. */
+const STARTS = `${NAME}, .os-tile-frame`;
 const FRAMED = `${GROUPS}[data-frame-select], ${GRID}[data-frame-select]`;
 const ACTIONS = '.os-tile-actions';
 
@@ -152,6 +154,7 @@ function dragTarget(scope: HTMLElement): DragTarget {
   return domTarget(scope, {
     items: () => tilesOf(scope),
     name: NAME,
+    starts: STARTS,
     notStart: ACTIONS,
     chipClass: 'os-tile-drag-chip',
     select(values) {
@@ -193,7 +196,7 @@ const activate = (tile: HTMLElement) =>
  * an os-tile-groups marked data-selectable are one selection, and the arrows cross between them.
  * A grid or groups marked data-frame-select too draws a selection frame on a mouse drag, as TileGrid's does.
  * Typing a name moves to the next tile whose os-tile-name text, or data-text-value, starts with it, as TileGrid's does.
- * A grid or groups marked data-row-drag lets a drag from a selected tile, or from the name of an unselected one,
+ * A grid or groups marked data-row-drag lets a drag from a selected tile, or from the name or picture of an unselected one,
  * carry the selected tiles, and marked data-row-drop lets a tile take a drop. Each tile names itself with data-value,
  * and the page answers os-drag-data, os-drop-accepts and os-drop events from the grid, as row-drag.ts describes.
  */
@@ -217,7 +220,7 @@ export const tileSelect: Behaviour = {
       surface: scope,
       frameClass: 'os-tile-selection-frame',
       hit: 'boxes',
-      notStart: scope.hasAttribute('data-row-drag') ? `${ACTIONS}, ${NAME}` : ACTIONS,
+      notStart: scope.hasAttribute('data-row-drag') ? `${ACTIONS}, ${STARTS}` : ACTIONS,
       items: () => tilesOf(scope),
       isSelected: (tile) => tile.hasAttribute('data-selected'),
       select(next) {

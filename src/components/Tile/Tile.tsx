@@ -33,11 +33,11 @@ export type TileSelection = {
   /**
    * Dragging the mouse from blank space or a tile draws a frame that selects every tile whose box it
    * touches. Shift adds to the selection, Cmd or Ctrl toggles against it, and Escape puts it back. A plain
-   * drag from a selected tile draws no frame, and neither does one from a tile's name when drag is set:
+   * drag from a selected tile draws no frame, and neither does one from a tile's name or picture when drag is set:
    * either drags the selection instead. A click on blank space clears the selection. Mouse only.
    */
   frame?: boolean;
-  /** Lets the mouse drag the selection. A press and move on a selected tile, or on the name of an unselected one, which then becomes the selection, carries what the drag returns. A control in the tile never starts one. Not on a coarse pointer. */
+  /** Lets the mouse drag the selection. A press and move on a selected tile, or on the name or picture of an unselected one, which then becomes the selection, carries what the drag returns. A control in the tile never starts one. Not on a coarse pointer. */
   drag?: RowDrag;
   /** Lets a tile take what is dragged over it, from this grid or from outside it. A tile being dragged never takes it. */
   drop?: RowDrop;
@@ -60,6 +60,9 @@ type TileModel = {
 };
 
 const TileContext = createContext<TileModel | null>(null);
+
+/** Where a press on an unselected tile starts a drag: its name and its picture. */
+const STARTS = `.${s.name}, .${s.frame}`;
 
 function useTileModel(selection: TileSelection | undefined): TileModel | null {
   const anchor = useRef<string | undefined>(undefined);
@@ -102,7 +105,7 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
         surface,
         frameClass: s.selectionFrame,
         hit: 'boxes',
-        notStart: selection.drag ? `.${s.actions}, .${s.name}` : `.${s.actions}`,
+        notStart: selection.drag ? `.${s.actions}, ${STARTS}` : `.${s.actions}`,
         items: () =>
           tiles.flatMap((tile) => {
             const element = elements.current.get(tile);
@@ -132,6 +135,7 @@ function useTileModel(selection: TileSelection | undefined): TileModel | null {
         drag: selection.drag,
         drop: selection.drop,
         name: `.${s.name}`,
+        starts: STARTS,
         notStart: `.${s.actions}`,
         chipClass: s.dragChip,
         items: () => shown().map(([, element]) => element),

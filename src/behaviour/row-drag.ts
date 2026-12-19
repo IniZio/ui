@@ -27,8 +27,10 @@ export type DragTarget = {
   valueOf: (item: HTMLElement) => string;
   isSelected: (item: HTMLElement) => boolean;
   select: (values: ReadonlySet<string>) => void;
-  /** Holds an item's name: a press there on an unselected item starts a drag, and its text is the drag image. */
+  /** Holds an item's name, whose text is the drag image. */
   name: string;
+  /** The parts of an unselected item where a press starts a drag. Defaults to the name. */
+  starts?: string;
   /** Parts of an item, beside the controls every part shares, where a press starts no drag. */
   notStart?: string;
   chipClass: string | undefined;
@@ -59,7 +61,7 @@ function release() {
 
 /**
  * Arms the item a press landed on to be dragged: a plain primary mouse press on a selected item, or on
- * the name of an unselected one, away from its controls. Returns whether it did. A touch, a coarse
+ * the parts of an unselected one that start a drag, away from its controls. Returns whether it did. A touch, a coarse
  * pointer and a phone list arm nothing.
  */
 export function pressDrag(event: PointerEvent, target: DragTarget): boolean {
@@ -73,7 +75,7 @@ export function pressDrag(event: PointerEvent, target: DragTarget): boolean {
   const control = element.closest(target.notStart ? `${CONTROL}, ${target.notStart}` : CONTROL);
   const inName = control?.closest(name);
   if (control && item.contains(control) && !(inName && item.contains(inName))) return false;
-  if (!target.isSelected(item) && !element.closest(name)) return false;
+  if (!target.isSelected(item) && !element.closest(target.starts ?? name)) return false;
   armed = item;
   item.setAttribute('draggable', 'true');
   addEventListener('pointerup', release, true);
@@ -235,7 +237,7 @@ export function ask<T>(surface: HTMLElement, type: string, detail: T, cancelable
  */
 export function domTarget(
   surface: HTMLElement,
-  part: Pick<DragTarget, 'items' | 'select' | 'name' | 'notStart' | 'chipClass'>,
+  part: Pick<DragTarget, 'items' | 'select' | 'name' | 'starts' | 'notStart' | 'chipClass'>,
 ): DragTarget {
   const drag: RowDrag = {
     data(values) {

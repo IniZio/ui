@@ -63,11 +63,14 @@ const typed: Typed = {};
 const boxOf = (row: Element) => row.querySelector<HTMLInputElement>('input[data-select-row]');
 
 const TITLE = '.os-table-title-text';
+/** Where a press on an unchecked row starts a drag: its title and its lead picture. */
+const STARTS = `${TITLE}, td[data-part="lead"]`;
 
 function dragTarget(table: HTMLTableElement): DragTarget {
   return domTarget(table, {
     items: () => framedRows(table),
     name: TITLE,
+    starts: STARTS,
     notStart: '[data-kind="select"], [data-kind="actions"]',
     chipClass: 'os-table-drag-chip',
     select(values) {
@@ -105,7 +108,7 @@ function checkOnly(table: HTMLTableElement, rows: HTMLTableRowElement[], to: HTM
  * rows it spans, as Table's selection frame does.
  * Typing a name on a focused row moves to the next row whose os-table-title-text, or data-text-value, starts with it
  * and checks that row alone, as Table's does.
- * Marked data-row-drag, a drag from a checked row, or from the title of an unchecked one, carries the checked
+ * Marked data-row-drag, a drag from a checked row, or from the title or lead of an unchecked one, carries the checked
  * rows. Marked data-row-drop, a row takes a drop. Each row names itself with data-value, and the page
  * answers os-drag-data, os-drop-accepts and os-drop events from the table, as row-drag.ts describes.
  */
@@ -129,7 +132,7 @@ export const tableSelect: Behaviour = {
       frameClass: 'os-table-selection-frame',
       hit: 'rows',
       notStart: table.hasAttribute('data-row-drag')
-        ? `[data-kind="select"], ${TITLE}`
+        ? `[data-kind="select"], ${STARTS}`
         : '[data-kind="select"]',
       items: () => framedRows(table),
       isSelected: (row) => boxOf(row)?.checked === true,

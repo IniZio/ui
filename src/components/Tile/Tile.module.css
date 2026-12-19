@@ -184,6 +184,10 @@
     outline: 2px solid var(--os-focus);
     outline-offset: -2px;
   }
+  /* Chrome keeps :hover on a pressed link for the whole drag it starts, so a dragged name drops the underline. */
+  .root[data-dragging] .nameLink {
+    text-decoration-line: none;
+  }
   /* A finger gets the whole text column: the name line and the meta line, at least 44px tall. The link
      clips, so its press area is a pseudo-element placed against the text column, an ancestor that does not
      clip it. A shorter column grows evenly above and below, but never up into the frame: a column with no

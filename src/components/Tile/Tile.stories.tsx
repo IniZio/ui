@@ -451,7 +451,7 @@ function MovableTiles() {
   );
 }
 
-/** A grid with selection, frame, drag and drop. Press on a selected tile and move to drag the whole selection, or press on the name of an unselected tile to select it and drag it. The folder tiles take what is dragged and show the focus ring and the selected fill while it is over them. Dragged tiles dim, and the drag image is one chip with the name, or the count. A press elsewhere on an unselected tile still draws the frame. */
+/** A grid with selection, frame, drag and drop. Press on a selected tile and move to drag the whole selection, or press on the name or picture of an unselected tile to select it and drag it. The folder tiles take what is dragged and show the focus ring and the selected fill while it is over them. Dragged tiles dim, and the drag image is one chip with the name, or the count. A press elsewhere on an unselected tile still draws the frame. */
 export const DragToFolder: Story = {
   render: () => <MovableTiles />,
   parameters: { controls: { disable: true } },
