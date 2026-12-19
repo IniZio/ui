@@ -153,10 +153,17 @@
   .popup:has(.item > :is(svg, .lead):first-child) .item > .label:first-child {
     margin-inline-start: calc(var(--os-glyph) + 8px);
   }
+  /* A description wraps as long as it needs. Wider than a phone it stops at 40ch so it does not stretch the popup. */
   .description {
     color: var(--os-muted);
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
+    white-space: normal;
+  }
+  @media (width >= 640px) {
+    .description {
+      max-width: 40ch;
+    }
   }
   .value {
     color: var(--os-muted);

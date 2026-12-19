@@ -156,6 +156,27 @@ export const MixedGlyphs: Story = {
   parameters: { controls: { disable: true } },
 };
 
+/** A description longer than the menu is wide wraps onto more lines under its label. Wider than a phone it stops at 40ch. */
+export const LongDescription: Story = {
+  args: {
+    open: true,
+    children: (
+      <>
+        <MenuItem
+          icon="clock"
+          description="Keeps every earlier version of the file until someone clears it by hand"
+        >
+          Keep history
+        </MenuItem>
+        <MenuItem description="Sends a short note to everyone who follows this list when it changes">
+          Notify followers
+        </MenuItem>
+      </>
+    ),
+  },
+  parameters: { controls: { disable: true } },
+};
+
 /** No item has a glyph, so no column is reserved and labels sit at the item padding. */
 export const NoGlyphs: Story = {
   args: {
