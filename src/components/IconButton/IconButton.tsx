@@ -19,12 +19,17 @@ type IconButtonOwn = {
   variant?: 'default' | 'accent';
   /** A full circle, 8px larger than the control square, such as a send button. */
   round?: boolean;
+  /** An action is running. The button keeps its look and size, shows a turning glyph, ignores presses, and keeps focus. */
+  busy?: boolean;
 };
 
 /** A native button, or with `href` a link with the same look, name and tooltip. */
 export type IconButtonProps = Omit<ControlProps, 'children' | 'aria-label'> & IconButtonOwn;
 
-/** A flat glyph button, or with `href` a link, that takes the colour of where it sits, names itself for assistive technology and shows that name as a tooltip. */
+/**
+ * A flat glyph button, or with `href` a link, that takes the colour of where it sits, names itself for assistive technology and shows that name as a tooltip.
+ * Busy sets aria-busy and aria-disabled, not disabled, and the turning glyph takes the place of the button's own.
+ */
 export function IconButton({
   label,
   description,
@@ -32,10 +37,11 @@ export function IconButton({
   size = 'md',
   variant = 'default',
   round = false,
+  busy = false,
   className,
   ...rest
 }: IconButtonProps) {
-  const { Tag, attrs } = controlElement(rest);
+  const { Tag, attrs } = controlElement(rest, busy);
   const holder = useId();
   return (
     <Tooltip label={description ?? label}>
@@ -51,11 +57,13 @@ export function IconButton({
         data-size={size}
         data-variant={variant === 'default' ? undefined : variant}
         data-round={round ? '' : undefined}
+        aria-busy={busy ? true : undefined}
       >
         <Icon name={icon} />
         {description === undefined ? null : (
           <VisuallyHidden id={holder}>{description}</VisuallyHidden>
         )}
+        {busy ? <Icon className={s.glyph} name="status-run" /> : null}
       </Tag>
     </Tooltip>
   );
