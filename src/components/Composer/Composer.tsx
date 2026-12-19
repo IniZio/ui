@@ -20,7 +20,7 @@ export type ComposerProps = Omit<ComponentProps<'form'>, 'children' | 'onChange'
   disabled?: boolean;
   /** Controls at the start of the foot row, such as a Select, Badges or quiet buttons. */
   start?: ReactNode;
-  /** Controls at the end of the foot row, usually the primary button. Give it type submit. */
+  /** Controls at the end of the foot row, usually the primary button. Give it type submit. The slot shrinks when the row is full, but a control inside it truncates only if it can shrink itself: give it min-width 0 and an ellipsis label. */
   end?: ReactNode;
   /** Hero is the large box a home screen opens with: rounder than a sheet, raised on a soft shadow that lifts while focus is inside. Inline is one row for a reply: the text area and the foot controls share a row of control height, or of hit height under a finger, and the controls move under the text area below 320px. */
   variant?: 'default' | 'hero' | 'inline';

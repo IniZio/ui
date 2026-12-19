@@ -91,6 +91,41 @@ export const Hero: Story = {
   ),
 };
 
+const longRepository = (
+  <Button
+    variant="quiet"
+    style={{
+      minWidth: 0,
+      overflow: 'hidden',
+      textOverflow: 'ellipsis',
+      whiteSpace: 'nowrap',
+    }}
+  >
+    example-org/a-repository-with-a-very-long-name-that-keeps-going
+  </Button>
+);
+
+/** A long control in the end slot: the slot shrinks and the button truncates with an ellipsis, so the foot stays on one row and the note sits under it. Narrow the window to 320px to see it. */
+export const LongEndControl: Story = {
+  render: (args) => (
+    <div className="specimen-composers">
+      <Composer
+        {...args}
+        variant="hero"
+        hint={false}
+        note="Opens pull requests. Never merges."
+        start={<IconButton icon="upload" label="Attach" />}
+        end={
+          <>
+            {longRepository}
+            {send}
+          </>
+        }
+      />
+    </div>
+  ),
+};
+
 const reply = (
   <Button type="submit" size="sm">
     Send
