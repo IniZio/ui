@@ -42,11 +42,16 @@
   .title {
     font-weight: var(--os-weight-strong);
   }
+  /* The action is one box, so a narrow notice moves it to the next line whole, and the gap belongs to
+     the title, so the action starts that line at the title's edge. */
+  .title:not(:last-child) {
+    margin-inline-end: 8px;
+  }
   .root[data-tone='bad'] .title {
     color: var(--os-bad);
   }
   .action {
-    margin-inline-start: 8px;
+    display: inline-block;
     color: var(--os-muted);
     font-size: var(--os-text-small);
     font-weight: var(--os-weight-ui);
