@@ -108,11 +108,14 @@ export type SidebarGroup =
   | (GroupBase & {
       /** Heading above the group. Leave it out for a group with no heading. */
       label?: string;
+      /** The name of a group that shows no heading. A heading, when there is one, names the group instead. */
+      'aria-label'?: string;
       collapsible?: false;
     })
   | (GroupBase & {
       /** The heading. It names the toggle that folds the group. */
       label: string;
+      'aria-label'?: never;
       /** The heading is a toggle with a chevron, and the group's links fold away under it. */
       collapsible: true;
       /** Whether the links are shown, when the caller holds the state. Pair it with onExpandedChange. */
@@ -412,7 +415,7 @@ function Section({
       <ul
         className={s.list}
         id={group.collapsible ? id : undefined}
-        aria-label={group.label}
+        aria-label={group.label ?? group['aria-label']}
         hidden={!expanded}
       >
         {group.links.map((link) => (
