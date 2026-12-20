@@ -746,6 +746,33 @@ describe('React form', () => {
     }
   });
 
+  test('a chosen value is in the text colour and a placeholder is muted', async () => {
+    const colour = async (source) => {
+      const page = await mount(source);
+      try {
+        return await trigger(page).evaluate((el) => {
+          const style = (node) => globalThis.getComputedStyle(node).color;
+          const probe = el.appendChild(globalThis.document.createElement('i'));
+          probe.style.color = 'var(--os-text)';
+          return { value: style(el.querySelector('[class*="value"]')), page: style(probe) };
+        });
+      } finally {
+        await page.close();
+      }
+    };
+    const chosen = await colour(
+      app(3).replace(
+        'value, onValueChange',
+        "value: 'v0', items: [{ value: 'v0', label: 'main' }], onValueChange",
+      ),
+    );
+    const unset = await colour(
+      app(3).replace('value, onValueChange', 'value: null, onValueChange'),
+    );
+    assert.equal(chosen.value, chosen.page);
+    assert.notEqual(unset.value, chosen.value);
+  });
+
   test('an open trigger keeps the fill of a hovered quiet button', async () => {
     const page = await mount(app(3));
     try {

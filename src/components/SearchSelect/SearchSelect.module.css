@@ -31,6 +31,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .trigger[data-variant='quiet'] .value:not([data-placeholder]) {
+    color: var(--os-text);
+  }
   .value[data-placeholder] {
     color: var(--os-muted);
   }
