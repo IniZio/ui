@@ -50,6 +50,8 @@ export type Expectation =
   | { exposed: ByRole; count: number }
   /** The element's height in px is at least min and at most max. */
   | { height: { of: ByRole; min?: number; max?: number } }
+  /** The focus ring of the element, its outline and its outer box-shadow, lies whole inside the box of the nearest ancestor that clips it. */
+  | { ringInside: ByRole }
   /** The page has seen this many submit events since the table began. The runner stops them from navigating. */
   | { submits: number }
   /** The element's top edge, in px from the top of the window, is at least min and at most max. */
@@ -116,6 +118,60 @@ async function act(page: Page, action: Action) {
   }
 }
 
+/** Whether the ring an element draws, as far out as its outline or an outer shadow reaches, stays inside its clipping ancestor. Runs in the page. */
+function ringInsideClip(el: Element): boolean {
+  const px = (value: string) => Number.parseFloat(value) || 0;
+  const style = getComputedStyle(el);
+  let reach = style.outlineStyle === 'none' ? 0 : px(style.outlineWidth) + px(style.outlineOffset);
+  for (const layer of style.boxShadow.split(/,(?![^(]*\))/)) {
+    if (layer.includes('inset')) continue;
+    const [x = 0, y = 0, blur = 0, spread = 0] = (layer.match(/-?[\d.]+px/g) ?? []).map(px);
+    reach = Math.max(reach, Math.max(Math.abs(x), Math.abs(y)) + blur + spread);
+  }
+  let clip = el.parentElement;
+  while (
+    clip &&
+    getComputedStyle(clip).overflowX === 'visible' &&
+    getComputedStyle(clip).overflowY === 'visible'
+  ) {
+    clip = clip.parentElement;
+  }
+  const box = el.getBoundingClientRect();
+  const edge = clip
+    ? {
+        left: clip.getBoundingClientRect().left + clip.clientLeft,
+        top: clip.getBoundingClientRect().top + clip.clientTop,
+        right: clip.getBoundingClientRect().left + clip.clientLeft + clip.clientWidth,
+        bottom: clip.getBoundingClientRect().top + clip.clientTop + clip.clientHeight,
+      }
+    : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const slack = 0.01;
+  return (
+    box.left - reach >= edge.left - slack &&
+    box.top - reach >= edge.top - slack &&
+    box.right + reach <= edge.right + slack &&
+    box.bottom + reach <= edge.bottom + slack
+  );
+}
+
+/** An expectation about how an element sits in the box that clips it. */
+export type Clipped = Extract<Expectation, { scrollsX: ByRole } | { ringInside: ByRole }>;
+export const isClipped = (want: Expectation): want is Clipped =>
+  'scrollsX' in want || 'ringInside' in want;
+
+function checkClipped(page: Page, want: Clipped, label: string) {
+  if ('ringInside' in want) {
+    const inside = find(page, want.ringInside).evaluate(ringInsideClip);
+    return expect.soft(inside, label).resolves.toBe(true);
+  }
+  const scrolls = find(page, want.scrollsX).evaluate(
+    (el) =>
+      el.scrollWidth > el.clientWidth &&
+      ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
+  );
+  return expect.soft(scrolls, label).resolves.toBe(true);
+}
+
 /** An expectation that counts the elements a role query finds: none for hidden. */
 export type Counted = Extract<Expectation, { hidden: ByRole } | { exposed: ByRole }>;
 const isCounted = (want: Expectation): want is Counted => 'hidden' in want || 'exposed' in want;
@@ -152,14 +208,7 @@ async function check(page: Page, want: Expectation, label: string) {
     );
     return expect.soft(fits, label).resolves.toBe(true);
   }
-  if ('scrollsX' in want) {
-    const scrolls = find(page, want.scrollsX).evaluate(
-      (el) =>
-        el.scrollWidth > el.clientWidth &&
-        ['auto', 'scroll'].includes(getComputedStyle(el).overflowX),
-    );
-    return expect.soft(scrolls, label).resolves.toBe(true);
-  }
+  if (isClipped(want)) return checkClipped(page, want, label);
   if ('pointerClicks' in want) {
     const count = () => page.evaluate(() => (window as ClickCount).__osPointerClicks ?? 0);
     return expect.soft.poll(count, { message: label }).toBe(want.pointerClicks);

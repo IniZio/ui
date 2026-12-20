@@ -1,4 +1,10 @@
-import type { Action, Counted, Expectation } from '../overlay.ts';
+import {
+  isClipped,
+  type Action,
+  type Clipped,
+  type Counted,
+  type Expectation,
+} from '../overlay.ts';
 import type { HitTarget, RowBoxes } from '../gate-data.ts';
 import type { Cell, ComponentPage, Model, ViewportId } from './model.ts';
 import { VIEWPORTS } from './model.ts';
@@ -164,6 +170,11 @@ const countSentence = (e: Counted, who: (t: { role: string; name?: string }) => 
     ? `${who(e.hidden)} is gone`
     : `the accessibility tree holds ${e.count} of ${who(e.exposed)}`;
 
+const clippedSentence = (e: Clipped, who: (t: { role: string; name?: string }) => string) =>
+  'scrollsX' in e
+    ? `${who(e.scrollsX)} scrolls sideways`
+    : `the focus ring of ${who(e.ringInside)} lies inside the box that clips it`;
+
 function expectOf(e: Expectation): string {
   const who = (t: { role: string; name?: string }) =>
     `the ${t.role}${t.name ? ` "${t.name}"` : ''}`;
@@ -177,7 +188,7 @@ function expectOf(e: Expectation): string {
   if ('hash' in e) return `the address ends in ${e.hash}`;
   if ('top' in e)
     return `${who(e.top.of)} sits ${e.top.min ?? 'any'} to ${e.top.max ?? 'any'} px from the top of the window`;
-  if ('scrollsX' in e) return `${who(e.scrollsX)} scrolls sideways`;
+  if (isClipped(e)) return clippedSentence(e, who);
   if ('pointerClicks' in e)
     return `${e.pointerClicks} click(s) from a finger or mouse reached the page`;
   return `"${e.timedOut.name}" hides on its own after at least ${e.after} ms`;

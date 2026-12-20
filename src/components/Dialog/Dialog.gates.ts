@@ -5,6 +5,7 @@ const trigger: ByRole = { role: 'button', name: 'Delete project' };
 const dialog: ByRole = { role: 'dialog', name: 'Delete project?' };
 const cancel: ByRole = { role: 'button', name: 'Cancel' };
 const remove: ByRole = { role: 'button', name: 'Delete' };
+const field: ByRole = { role: 'textbox', name: 'Project name' };
 
 export default {
   density: [
@@ -44,6 +45,18 @@ export default {
       selector: '.os-dialog-actions > .os-button',
       at: ['phone'],
       width: 173,
+    },
+    {
+      name: 'Dialog body field fills the body',
+      selector: '.os-dialog-body > .os-input',
+      width: 400,
+      phone: { width: 350 },
+    },
+    {
+      name: 'Dialog sheet body holds a gutter for the focus ring',
+      selector: '.os-dialog-body',
+      padding: 0,
+      phone: { padding: 4 },
     },
     {
       name: 'Dialog hint',
@@ -107,6 +120,11 @@ export default {
       expect: { shown: dialog },
     },
     { name: 'focus moves in', expect: { focusIn: dialog } },
+    {
+      name: 'the focus ring of the full-width field shows whole in the scrolling body',
+      do: [{ focus: field }],
+      expect: { ringInside: field },
+    },
     { name: 'Tab wraps', do: [{ focus: remove }, { press: 'Tab' }], expect: { focused: cancel } },
     {
       name: 'Shift+Tab wraps',

@@ -183,8 +183,12 @@
     .actions {
       flex: none;
     }
+    /* Scrolling clips the body on all four sides, so it holds a 4px gutter, the focus ring's 2px outline
+       plus its 2px offset, and takes it back with a negative margin: controls keep their place and width. */
     .body {
       min-height: 0;
+      margin: 12px -4px -4px;
+      padding: 4px;
       overflow-y: auto;
       overscroll-behavior: contain;
     }

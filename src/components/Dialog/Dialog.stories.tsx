@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useArgs } from 'storybook/preview-api';
 import { Button } from '../Button/Button';
+import { Input } from '../Input/Input';
 import { Dialog, DialogClose, DialogTrigger, type DialogProps } from './Dialog';
 
 const meta = {
@@ -45,7 +46,10 @@ export const Default: Story = { render: DialogFromArgs };
 
 /** The trigger with the dialog closed, as a page shows it. The gates open it from the trigger. */
 export const AllVariants: Story = {
-  args: { open: false },
+  args: {
+    open: false,
+    children: <Input aria-label="Project name" placeholder="Project name" tabIndex={-1} />,
+  },
   render: DialogFromArgs,
   parameters: { controls: { disable: true } },
 };
