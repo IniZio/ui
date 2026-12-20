@@ -2032,7 +2032,19 @@ function TreeFiles({ rich = true }: { rich?: boolean }) {
             >
               <TableSelectCell label={`Select ${row.name}`} />
               <TableCell>
-                <TableTitle lead={<Icon name={row.kind === 'folder' ? 'folder' : 'file-text'} />}>
+                <TableTitle
+                  lead={
+                    <Icon
+                      name={
+                        row.kind === 'folder'
+                          ? open.has(row.name)
+                            ? 'folder-open'
+                            : 'folder'
+                          : 'file-text'
+                      }
+                    />
+                  }
+                >
                   {row.name}
                 </TableTitle>
               </TableCell>
