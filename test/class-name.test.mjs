@@ -78,6 +78,7 @@ const CASES = {
     props: { label: 'Status', children: 'Running' },
     wrap: (el) => h(design.PropertyList, null, el),
   },
+  SearchSelect: { props: { items: [], value: null, onValueChange() {}, label: 'Repository' } },
   Section: { props: { title: 'Workspace', children: 'Body' } },
   SettingRow: { props: { label: 'Name', children: h(design.Input) } },
   Select: { props: { children: h('option', null, 'One') }, control: 'select' },

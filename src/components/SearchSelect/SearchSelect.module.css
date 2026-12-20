@@ -1,0 +1,306 @@
+@layer os.components {
+  .root {
+    position: relative;
+    display: inline-flex;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .positioner {
+    z-index: var(--os-z-pop);
+  }
+  /* The scrim under the sheet. Wider than a phone there is none. */
+  .backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: var(--os-z-pop);
+  }
+  /* The trigger is a quiet Button. Open, it keeps the fill of a hovered one. The value gives way to the
+     chevron, which never shrinks, so a long choice ends in an ellipsis. */
+  .trigger {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .trigger[data-variant='quiet'][aria-expanded='true'] {
+    background: var(--os-hover);
+    color: var(--os-text);
+  }
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .value[data-placeholder] {
+    color: var(--os-muted);
+  }
+  .trigger > svg.chevron {
+    flex: none;
+    color: var(--os-icon);
+  }
+  /* The surface is the menu's: paper, the float shadow and the sheet corner. It is as wide as its trigger
+     and at least 280px, and stops at 400px. The search field, the list and the lines under it stack. */
+  .popup {
+    --os-search-select-anchor: 0px;
+    box-sizing: border-box;
+    flex-direction: column;
+    min-width: min(max(var(--os-search-select-anchor), 280px), 400px);
+    max-width: 400px;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--os-radius-sheet);
+    background: var(--os-float);
+    color: var(--os-text);
+    box-shadow: var(--os-shadow-float);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+    outline: none;
+    will-change: transform;
+    transform-origin: top left;
+    transition:
+      opacity var(--os-dur-pop-exit) var(--os-ease-out),
+      transform var(--os-dur-pop-exit) var(--os-ease-out),
+      overlay var(--os-dur-pop-exit) allow-discrete,
+      display var(--os-dur-pop-exit) allow-discrete;
+  }
+  /* A closed popover keeps the browser's display: none. */
+  .popup:not([popover]),
+  .popup:popover-open {
+    display: flex;
+  }
+  .popup[data-side='top'] {
+    transform-origin: bottom left;
+  }
+  .popup:is([data-open], :popover-open) {
+    transition-duration: var(--os-dur-pop);
+  }
+  .popup[data-instant] {
+    transition-duration: 0s;
+  }
+  .popup[data-starting-style],
+  .popup[data-ending-style],
+  .popup[popover]:not(:popover-open) {
+    opacity: 0;
+  }
+  @starting-style {
+    .popup:popover-open {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .popup[data-starting-style],
+    .popup[data-ending-style],
+    .popup[popover]:not(:popover-open) {
+      transform: scale(0.96);
+    }
+    @starting-style {
+      .popup:popover-open {
+        transform: scale(0.96);
+      }
+    }
+  }
+  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, as a menu does. */
+  .popup:popover-open {
+    position: fixed;
+    inset: auto;
+    margin: 4px 0 0;
+    min-width: min(max(anchor-size(width), 280px), 400px);
+    position-area: bottom span-right;
+    position-try-fallbacks: flip-block, flip-inline;
+  }
+  /* With no search field the popup still needs the input that Base UI's keys and focus are built on. It is
+     read-only and has no box. */
+  .keys {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    border: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Base UI's form input sits in the page with an inline style. It is stripped on mount and hidden here. */
+  .form {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .search {
+    flex: none;
+    padding-bottom: 4px;
+  }
+  .list {
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 320px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    outline: none;
+  }
+  .list[aria-busy='true'] {
+    opacity: 0.5;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--os-h-menu-item);
+    padding: 0 8px;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-text);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  .item[data-highlighted] {
+    background: var(--os-hover);
+  }
+  .item:disabled,
+  .item[aria-disabled='true'],
+  .item[data-disabled] {
+    color: var(--os-disabled);
+  }
+  .item[aria-disabled='true'][data-highlighted],
+  .item[data-disabled][data-highlighted] {
+    background: transparent;
+  }
+  /* The tick column is there on every row, so the labels share a left edge. */
+  .tick {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    color: var(--os-muted);
+  }
+  .tick > * {
+    display: grid;
+  }
+  .tick svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+  }
+  .item:not([aria-selected='true']) .tick svg {
+    visibility: hidden;
+  }
+  .label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .note {
+    flex: none;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .status,
+  .empty {
+    padding: 8px;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .status:empty,
+  .empty:empty {
+    display: none;
+  }
+  .foot {
+    flex: none;
+    margin: 4px -4px -4px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--os-line);
+  }
+
+  /* Below 640px wide the popup is the menu's bottom sheet: full width on the bottom edge, the dialog
+     corner on top, a grabber, clear of the safe area, rising 16px as it fades in. At rest it is at most
+     62dvh. While the search field has focus its top is var(--os-sheet-gap) from the top, so the list
+     stays above an on-screen keyboard. Rows and the search field are finger height. */
+  @media (width < 640px) {
+    .positioner {
+      position: fixed !important;
+      inset: auto 0 0 !important;
+      transform: none !important;
+    }
+    .popup,
+    .popup:popover-open {
+      position: fixed;
+      position-area: none;
+      position-try-fallbacks: none;
+      inset: auto 0 0;
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      max-height: 62dvh;
+      margin: 0;
+      padding: 24px 8px calc(8px + var(--os-safe-bottom));
+      border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
+      transform-origin: bottom center;
+    }
+    .popup:has(.search input:focus) {
+      height: calc(100dvh - var(--os-sheet-gap));
+      max-height: calc(100dvh - var(--os-sheet-gap));
+    }
+    .search > input[data-size] {
+      height: 44px;
+      font-size: 16px;
+    }
+    .list {
+      flex: 1 1 auto;
+      max-height: none;
+    }
+    .item {
+      height: 44px;
+    }
+    .foot {
+      margin: 4px -8px calc(-8px - var(--os-safe-bottom));
+      padding: 8px 16px calc(8px + var(--os-safe-bottom));
+    }
+    .backdrop {
+      display: block;
+    }
+    .backdrop,
+    .popup:popover-open::backdrop {
+      background: var(--os-scrim);
+    }
+    .popup::after {
+      content: '';
+      position: absolute;
+      top: var(--os-space-2);
+      left: 50%;
+      width: var(--os-grabber-w);
+      height: var(--os-grabber-h);
+      margin-left: calc(var(--os-grabber-w) / -2);
+      border-radius: calc(var(--os-grabber-h) / 2);
+      background: var(--os-grabber);
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .popup[data-starting-style],
+      .popup[data-ending-style],
+      .popup[popover]:not(:popover-open) {
+        transform: translateY(var(--os-sheet-rise));
+      }
+      @starting-style {
+        .popup:popover-open {
+          transform: translateY(var(--os-sheet-rise));
+        }
+      }
+    }
+  }
+}

@@ -44,6 +44,7 @@ export * from './components/PropertyList';
 export * from './components/Provenance';
 export * from './components/SaveBar';
 export * from './components/Section';
+export * from './components/SearchSelect';
 export * from './components/Select';
 export * from './components/SelectionBar';
 export * from './components/Separator';

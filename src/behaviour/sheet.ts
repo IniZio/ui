@@ -4,7 +4,7 @@ import { wrapTab } from './dialog';
 /** The width below which menus and popover panels are bottom sheets over a scrim, as in the React components. */
 export const NARROW = '(width < 640px)';
 const SHEET =
-  '[role="menu"][popover]:popover-open, .os-popover-popup[popover]:popover-open, .os-filter-bar-sheet:popover-open';
+  '[role="menu"][popover]:popover-open, .os-popover-popup[popover]:popover-open, .os-filter-bar-sheet:popover-open, .os-search-select-popup[popover]:popover-open';
 const SUBMENU = '[role="menu"][data-submenu]';
 const PANEL = '.os-popover-popup[popover]:popover-open';
 
