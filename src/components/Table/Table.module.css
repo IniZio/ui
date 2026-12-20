@@ -370,6 +370,10 @@
     flex: none;
     place-items: center;
   }
+  /* In a tree every lead is one box as wide as a micro Thumb, so a bare glyph and a Thumb start the name at one x. */
+  .root[data-tree] .lead {
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5);
+  }
   .root tbody tr[aria-level='2'] {
     --os-table-indent: 20px;
   }

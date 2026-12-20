@@ -1965,7 +1965,7 @@ export const RowHeaders: Story = {
 type TreeNode = {
   name: string;
   level: number;
-  kind: 'folder' | 'file';
+  kind: 'folder' | 'file' | 'artifact';
   size: string;
   updated: string;
 };
@@ -1978,6 +1978,7 @@ const TREE_ROWS: TreeNode[] = [
   { name: 'forecast.pdf', level: 3, kind: 'file', size: '1.4 MB', updated: '1d ago' },
   { name: 'Archive', level: 2, kind: 'folder', size: '—', updated: '3w ago' },
   { name: 'roadmap.md', level: 1, kind: 'file', size: '8 KB', updated: '4d ago' },
+  { name: 'Site', level: 1, kind: 'artifact', size: '3 files', updated: '5d ago' },
 ];
 
 /** rich is the Tree rows story: a phone list, a selected row and a Loading… line. Without it the table is the plain one that sits in AllVariants beside its HTML fixture. */
@@ -1988,6 +1989,7 @@ function TreeFiles({ rich = true }: { rich?: boolean }) {
   );
   let closedAt: number | undefined;
   const shown = TREE_ROWS.filter((row) => {
+    if (!rich && row.kind === 'artifact') return false;
     if (closedAt !== undefined && row.level > closedAt) return false;
     closedAt = row.kind === 'folder' && !open.has(row.name) ? row.level : undefined;
     return true;
@@ -2034,15 +2036,19 @@ function TreeFiles({ rich = true }: { rich?: boolean }) {
               <TableCell>
                 <TableTitle
                   lead={
-                    <Icon
-                      name={
-                        row.kind === 'folder'
-                          ? open.has(row.name)
-                            ? 'folder-open'
-                            : 'folder'
-                          : 'file-text'
-                      }
-                    />
+                    row.kind === 'artifact' ? (
+                      <Thumb alt="" fallback={<Icon name="file-text" />} />
+                    ) : (
+                      <Icon
+                        name={
+                          row.kind === 'folder'
+                            ? open.has(row.name)
+                              ? 'folder-open'
+                              : 'folder'
+                            : 'file-text'
+                        }
+                      />
+                    )
                   }
                 >
                   {row.name}
@@ -2068,7 +2074,7 @@ function TreeFiles({ rich = true }: { rich?: boolean }) {
   );
 }
 
-/** A tree table, the treegrid of a folder list: a row's Name area is the indent of its level, a 16px disclosure slot, the lead glyph and the title, so the select column and the others stay put. Three levels, an open folder with children, a closed one and a leaf. A Loading… detail row at level 2 sits under Archive. Right and Left open, close and climb. */
+/** A tree table, the treegrid of a folder list: a row's Name area is the indent of its level, a 16px disclosure slot, the lead and the title, so the select column and the others stay put. The lead is one box as wide as a micro Thumb, so a glyph and a Thumb start names at one x (Site, an artifact, beside the folders and files). Three levels, an open folder with children, a closed one and a leaf. A Loading… detail row at level 2 sits under Archive. Right and Left open, close and climb. */
 export const TreeRows: Story = {
   render: () => (
     <div className="specimen-well specimen-well-fluid">

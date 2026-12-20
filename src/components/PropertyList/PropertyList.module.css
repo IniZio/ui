@@ -69,6 +69,32 @@
     line-clamp: 2;
     overflow-wrap: anywhere;
   }
+  /* A link in a value follows the package's inline link: the accent, underlined at rest, the line thicker on hover. The ring is the package's. */
+  .value a:not([class]) {
+    color: var(--os-accent);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 2px;
+  }
+  .value a:not([class]):is(:hover, :active) {
+    text-decoration-thickness: 2px;
+  }
+  .value a:not([class]):active {
+    text-underline-offset: 1px;
+  }
+  .value a:not([class]):focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: 2px;
+  }
+  @media (pointer: coarse) {
+    .value a:not([class]) {
+      display: inline-block;
+      box-sizing: border-box;
+      min-width: var(--os-hit);
+      margin-block: calc((var(--os-lh-row) - var(--os-hit)) / 2);
+      padding-block: calc((var(--os-hit) - var(--os-lh-row)) / 2);
+    }
+  }
   /* A quiet button: no fill at rest, the hover step on hover, the pressed step while pressed. */
   .trigger {
     display: inline-flex;
