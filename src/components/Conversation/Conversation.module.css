@@ -48,6 +48,7 @@
   }
   .message code {
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-size: var(--os-text-small);
   }
   .message[data-from] {
@@ -97,6 +98,7 @@
     border-radius: var(--os-radius-mark);
     background: var(--os-well);
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-size: var(--os-text-small);
     line-height: 18px;
   }
@@ -170,6 +172,7 @@
     list-style: none;
     color: var(--os-muted);
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-size: var(--os-text-small);
     line-height: 18px;
   }
