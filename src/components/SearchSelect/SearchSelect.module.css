@@ -31,6 +31,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .trigger[data-variant='quiet'] .value:not([data-placeholder]) {
+    color: var(--os-text);
+  }
   .value[data-placeholder] {
     color: var(--os-muted);
   }
@@ -263,6 +266,10 @@
     .list {
       flex: 1 1 auto;
       max-height: none;
+    }
+    /* A list with no row takes no room, so the empty line sits under the search field, above the keyboard. */
+    .list:not(:has(.item)) {
+      flex: none;
     }
     .item {
       height: 44px;
