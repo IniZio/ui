@@ -298,6 +298,20 @@ describe('behaviour on a wide window', () => {
     }
   });
 
+  test('Tab from the search field closes the popup and leaves focus where Tab put it', async () => {
+    const page = await load(select(rows(4)));
+    try {
+      await opened(page);
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(
+        () => !globalThis.document.getElementById('popup').matches(':popover-open'),
+      );
+      assert.equal(await active(page), 'after');
+    } finally {
+      await page.close();
+    }
+  });
+
   test('a popup with no search field takes focus on its list, which holds aria-activedescendant', async () => {
     const page = await load(select(rows(3), { search: false }));
     try {
@@ -418,6 +432,14 @@ describe('rows the product swaps while the popup is open', () => {
   });
 });
 
+const gap = (page, field, line) =>
+  page.evaluate(
+    ([f, l]) =>
+      globalThis.document.querySelector(l).getBoundingClientRect().top -
+      globalThis.document.querySelector(f).getBoundingClientRect().bottom,
+    [field, line],
+  );
+
 describe('on a phone', () => {
   const PHONE = { width: 390, touch: true };
 
@@ -465,6 +487,25 @@ describe('on a phone', () => {
         .locator('#list')
         .evaluate((el) => el.scrollHeight > el.clientHeight);
       assert.ok(scrolls, 'the list scrolls inside the sheet');
+    } finally {
+      await page.close();
+    }
+  });
+
+  test('with no rows the empty line sits under the focused search field', async () => {
+    const markup = select(' \n ').replace(
+      '</div></div></span>',
+      '</div><div class="os-search-select-empty">No matches.</div></div></span>',
+    );
+    const page = await load(markup, PHONE);
+    try {
+      await opened(page, { settle: false });
+      await page.locator('#q').focus();
+      await page.waitForFunction(
+        () => globalThis.document.getElementById('popup').getBoundingClientRect().top <= 48.5,
+      );
+      const between = await gap(page, '#q', '.os-search-select-empty');
+      assert.ok(between >= 0 && between <= 16, 'gap ' + between);
     } finally {
       await page.close();
     }
@@ -523,7 +564,7 @@ function App() {
   const [value, setValue] = useState(null);
   const pick = (next) => { globalThis.picks.push(next); setValue(next); };
   const box = h(SearchSelect, { label: 'Repository', items: ${names(n)}, value, onValueChange: pick, ${props} });
-  return h('div', { id: 'box', style: { width: '160px' } }, box);
+  return h('div', null, h('div', { id: 'box', style: { width: '160px' } }, box), h('button', { id: 'after', type: 'button' }, 'After'));
 }
 createRoot(globalThis.document.getElementById('root')).render(h(App));`;
 
@@ -744,6 +785,37 @@ describe('React form', () => {
       assert.equal(await narrow.locator('.os-search-select-search input:focus').count(), 0);
     } finally {
       await narrow.close();
+    }
+  });
+  test('Tab from the search field closes the popup and leaves focus where Tab put it', async () => {
+    const page = await mount(app(12));
+    try {
+      await trigger(page).click();
+      await popup(page).waitFor();
+      await page.locator('.os-search-select-search input:focus').waitFor();
+      await page.keyboard.press('Tab');
+      await popup(page).waitFor({ state: 'detached' });
+      await settle(page);
+      assert.equal(await page.evaluate(() => globalThis.document.activeElement?.id), 'after');
+    } finally {
+      await page.close();
+    }
+  });
+
+  test('below 640px with no rows the empty line sits under the focused search field', async () => {
+    const page = await mount(app(12), { width: 390 });
+    try {
+      await trigger(page).click();
+      await popup(page).waitFor();
+      await settle(page);
+      await page.locator('.os-search-select-search input').click();
+      await page.keyboard.type('zzz');
+      await page.getByText('No matches.').waitFor();
+      await settle(page);
+      const between = await gap(page, '.os-search-select-search input', '.os-search-select-empty');
+      assert.ok(between >= 0 && between <= 16, 'gap ' + between);
+    } finally {
+      await page.close();
     }
   });
 });
