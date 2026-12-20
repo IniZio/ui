@@ -318,10 +318,13 @@ os-switch-track
 os-table
 os-table-drag-chip
 os-table-labels
+os-table-lead
 os-table-selection-frame
+os-table-slot
 os-table-sort
 os-table-title
 os-table-title-text
+os-table-tree-start
 os-tabs
 os-tabs-count
 os-tabs-list
@@ -613,6 +616,7 @@ os-workspace-switcher-name
 --os-switch-knob
 --os-switch-travel
 --os-switch-w
+--os-table-indent
 --os-teal
 --os-text
 --os-text-body

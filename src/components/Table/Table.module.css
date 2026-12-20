@@ -314,6 +314,88 @@
     min-width: 100%;
     overflow: hidden;
   }
+  /* In a tree table the Name area starts with the indent, a slot for the disclosure, then the lead, all
+     inside the title. The slot stays on a leaf so names line up. Each level steps in 20px, to eight levels. */
+  .treeStart {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+    padding-inline-start: var(--os-table-indent, 0px);
+  }
+  .slot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-icon);
+    font: inherit;
+    cursor: default;
+  }
+  .slot > svg {
+    width: var(--os-glyph);
+    height: var(--os-glyph);
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  button.slot:not([data-open]) > svg {
+    transform: rotate(-90deg);
+  }
+  button.slot:hover {
+    background: var(--os-hover);
+  }
+  button.slot:focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  /* The Name column takes the rest of the width, which would squeeze the select column below its 42px. */
+  .root[data-tree] :is(th, td)[data-kind='select'] {
+    min-width: 42px;
+  }
+  @media (pointer: coarse) {
+    /* The margin keeps the slot's tap area clear of the checkbox's, which reaches 1px into the title cell. */
+    .slot {
+      width: var(--os-hit);
+      height: var(--os-hit);
+      margin-inline-start: 1px;
+    }
+  }
+  .lead {
+    display: grid;
+    flex: none;
+    place-items: center;
+  }
+  .root tbody tr[aria-level='2'] {
+    --os-table-indent: 20px;
+  }
+  .root tbody tr[aria-level='3'] {
+    --os-table-indent: 40px;
+  }
+  .root tbody tr[aria-level='4'] {
+    --os-table-indent: 60px;
+  }
+  .root tbody tr[aria-level='5'] {
+    --os-table-indent: 80px;
+  }
+  .root tbody tr[aria-level='6'] {
+    --os-table-indent: 100px;
+  }
+  .root tbody tr[aria-level='7'] {
+    --os-table-indent: 120px;
+  }
+  .root tbody tr[aria-level='8'] {
+    --os-table-indent: 140px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .slot > svg {
+      transition: none;
+    }
+  }
   .titleText {
     min-width: 0;
     overflow: hidden;
@@ -819,7 +901,7 @@
         minmax(calc(20px + var(--os-space-2)), max-content) repeat(6, auto)
         minmax(auto, 1fr) auto 0;
     }
-    .root[data-phone='list']:not(
+    .root[data-phone='list']:where(:not([data-tree])):not(
         :has(> tbody > tr > :is(td, th:where([scope='row']))[data-part='lead'])
       ):not(
         :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
@@ -830,7 +912,7 @@
       > tr:has(> td):not([hidden]) {
       grid-template-columns: 0 repeat(6, auto) minmax(auto, 1fr) auto 36px;
     }
-    .root[data-phone='list']:not(
+    .root[data-phone='list']:where(:not([data-tree])):not(
         :has(> tbody > tr > :is(td, th:where([scope='row']))[data-part='lead'])
       ):not(
         :is([data-selecting], :has(> tbody > tr[aria-selected='true'])):has(
@@ -881,6 +963,15 @@
     }
     .root[data-phone='list'] > tbody > tr > :is(td, th:where([scope='row']))[data-part='title'] {
       grid-area: 1 / 2 / 2 / 9;
+    }
+    /* A tree row's indent, slot and lead are the lead column, as wide as they are. */
+    .root[data-phone='list'] .treeStart {
+      grid-area: 1 / 1;
+      align-self: start;
+      justify-self: start;
+      z-index: 1;
+      height: var(--os-lh-row);
+      margin-inline-end: var(--os-space-2);
     }
     .root[data-phone='list']
       > tbody
@@ -1252,6 +1343,15 @@
     .selectionFrame {
       border: 1px solid Highlight;
       background-color: transparent;
+    }
+  }
+  /* A detail row in a tree table starts under the lead of the rows of its level. */
+  .root tbody tr[data-detail][aria-level]:not([hidden]) > :last-child {
+    padding-inline-start: calc(12px + 16px + 4px + var(--os-table-indent, 0px));
+  }
+  @media (width < 640px) {
+    .root[data-phone='list'] > tbody > tr[data-detail][aria-level]:not([hidden]) > :last-child {
+      padding-inline-start: calc(16px + 4px + var(--os-table-indent, 0px));
     }
   }
 }

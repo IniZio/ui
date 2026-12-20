@@ -2,6 +2,7 @@ import {
   Children,
   createContext,
   use,
+  useId,
   useRef,
   useState,
   type ComponentProps,
@@ -76,6 +77,12 @@ export type TableProps = ComponentProps<'table'> & {
    * Put a TableSelectAll in the head and a TableSelectCell in each row for the checkboxes.
    */
   selection?: TableSelection;
+  /**
+   * Draws the rows as a tree, the WAI-ARIA treegrid: the table gets role treegrid and each TableRow its level and open state. The Name area of a row is, in order, an indent of 20px for each level above 1, a 16px
+   * disclosure slot, the lead and the title, all inside the row's TableTitle (its lead prop), so the select column and every other column stay put. The slot is empty on a leaf so names line up. In a phone
+   * list the lead column holds the same. With a selection, Right on a closed branch opens it and on an open one moves to its first child, and Left on an open branch closes it and on a child or a closed branch moves to its parent.
+   */
+  tree?: boolean;
 };
 
 type SelectionModel = {
@@ -96,9 +103,16 @@ type SelectionModel = {
 };
 
 /** Where a press on an unselected row starts a drag: its title and its lead picture. */
-const STARTS = `.${s.titleText}, td[data-part="lead"]`;
+const STARTS = `.${s.titleText}, td[data-part="lead"], .${s.lead}`;
+/** A press on a tree row's disclosure is its own: it starts no frame and no drag. */
+const DISCLOSURE = `button.${s.slot}`;
+const NOT_FRAME = `[data-kind="select"], ${DISCLOSURE}`;
 
 const SelectionContext = createContext<SelectionModel | null>(null);
+const TreeContext = createContext(false);
+/** What a tree row tells its title: the disclosure's state and what it calls. */
+type RowTree = { open: boolean | undefined; onOpenChange: ((open: boolean) => void) | undefined };
+const RowTreeContext = createContext<RowTree | null>(null);
 const RowContext = createContext<string | undefined>(undefined);
 
 function useSelectionModel(selection: TableSelection | undefined): SelectionModel | null {
@@ -143,7 +157,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
         surface,
         frameClass: s.selectionFrame,
         hit: 'rows',
-        notStart: selection.drag ? `[data-kind="select"], ${STARTS}` : '[data-kind="select"]',
+        notStart: selection.drag ? `${NOT_FRAME}, ${STARTS}` : NOT_FRAME,
         items: () =>
           rows.flatMap((row) => {
             const element = elements.current.get(row);
@@ -174,7 +188,7 @@ function useSelectionModel(selection: TableSelection | undefined): SelectionMode
         drop: selection.drop,
         name: `.${s.titleText}`,
         starts: STARTS,
-        notStart: '[data-kind="select"], [data-kind="actions"]',
+        notStart: `[data-kind="select"], [data-kind="actions"], ${DISCLOSURE}`,
         chipClass: s.dragChip,
         items: () => shown().map(([, element]) => element),
         valueOf,
@@ -196,6 +210,12 @@ export type TableRowProps = ComponentProps<'tr'> & {
   value?: string;
   /** The row holds the detail of the row before it, such as a build log: one cell that spans the columns, as tall as its text, with block padding. It never fills on hover or press and is never interactive. In a table with lined rows, while it is shown, the row before it draws no hairline and this row draws it. hidden takes it out, in a phone list too. A cell in a phone list shows without a part. */
   detail?: boolean;
+  /** In a table with tree: the row's depth, 1 for the top level. Deeper rows indent 20px a level, to eight levels. */
+  level?: number;
+  /** In a table with tree: leave it out for a leaf. true or false makes the row a branch, with a disclosure button, and sets aria-expanded. The product shows or hides the rows under it. */
+  open?: boolean;
+  /** Called with the state a press on the disclosure, or Right or Left on the row, asks for. The press does nothing else. */
+  onOpenChange?: (open: boolean) => void;
   /** What the row is called when a name is typed, for a row whose title is not plain text. Leave it out to use the text of its TableTitle. Plain HTML: data-text-value. */
   textValue?: string;
 };
@@ -231,9 +251,12 @@ export type TableCellProps = Omit<ComponentProps<'td'>, 'align'> & {
 };
 
 const only = (value: string, wanted: string) => (value === wanted ? value : undefined);
+const flag = (on: boolean) => (on ? '' : undefined);
+const treegrid = (on: boolean) => (on ? 'treegrid' : undefined);
 
 /** A data table with a hairline under the column heads and rows at the row height token, a hairline between them only in a phone list or with lined rows. Mark it selectable in plain HTML, so the script keeps its checkboxes and rows in step. */
 export function Table({
+  tree = false,
   density = 'default',
   columns,
   phone,
@@ -263,6 +286,7 @@ export function Table({
   const table = (
     <table
       data-selectable={model ? '' : undefined}
+      role={treegrid(tree)}
       {...rest}
       ref={frame || dragging ? ref : rest.ref}
       className={cx(s.root, className)}
@@ -273,6 +297,7 @@ export function Table({
       data-selecting={selecting ? '' : undefined}
       data-sticky-head={stickyHead ? '' : undefined}
       data-rows={rows === 'lined' ? rows : undefined}
+      data-tree={flag(tree)}
     >
       {columns && (
         <colgroup>
@@ -284,7 +309,8 @@ export function Table({
       {children}
     </table>
   );
-  return model ? <SelectionContext value={model}>{table}</SelectionContext> : table;
+  const inner = model ? <SelectionContext value={model}>{table}</SelectionContext> : table;
+  return <TreeContext value={tree}>{inner}</TreeContext>;
 }
 
 /** What makes a TableTitle a link. They go to the title's a, and onClick goes there too, so a router can take the press. */
@@ -299,6 +325,8 @@ export type TableTitleProps = Omit<ComponentProps<'span'>, 'children' | 'onClick
     children: ReactNode;
     /** Tags after the title. In a list row they take the third line, on one line. An empty list leaves the line out. */
     labels?: ReactNode;
+    /** In a tree table: the glyph before the title, after the disclosure slot, such as a folder or a file mark. Anywhere else it is left out. */
+    lead?: ReactNode;
     /** The title text at the strong weight, for a list whose title must lead a muted second column. */
     strong?: boolean;
     /** Where the labels go in a list row below 640px wide. below is the third line. inline keeps them on the title's line: the title ends in an ellipsis, the labels follow it 8px on and never shrink, and the row keeps two lines. Above 640px wide it changes nothing. */
@@ -321,6 +349,7 @@ export function TableTitle({
   children,
   labels,
   labelsPlacement,
+  lead,
   strong = false,
   covers = 'title',
   className,
@@ -334,6 +363,9 @@ export function TableTitle({
   ...rest
 }: TableTitleProps) {
   const link = href !== undefined;
+  const tree = use(RowTreeContext);
+  const titleId = useId();
+  const nameId = tree ? titleId : undefined;
   const { 'data-state': state, ...span } = rest as typeof rest & { 'data-state'?: string };
   return (
     <span
@@ -344,9 +376,11 @@ export function TableTitle({
       data-covers={link && covers === 'row' ? covers : undefined}
       onClick={link ? undefined : onClick}
     >
+      {tree && <TreeStart tree={tree} lead={lead} titleId={titleId} />}
       {link ? (
         <a
           data-state={state}
+          id={nameId}
           className={s.titleText}
           href={href}
           target={target}
@@ -359,9 +393,38 @@ export function TableTitle({
           {children}
         </a>
       ) : (
-        <span className={s.titleText}>{children}</span>
+        <span id={nameId} className={s.titleText}>
+          {children}
+        </span>
       )}
       {Children.count(labels) > 0 && <span className={s.labels}>{labels}</span>}
+    </span>
+  );
+}
+
+/** The start of a tree row's name: the disclosure slot, empty on a leaf, then the lead. */
+function TreeStart({ tree, lead, titleId }: { tree: RowTree; lead: ReactNode; titleId: string }) {
+  const { open, onOpenChange } = tree;
+  const buttonId = `${titleId}-slot`;
+  return (
+    <span className={s.treeStart}>
+      {open === undefined ? (
+        <span className={s.slot} aria-hidden="true" />
+      ) : (
+        <button
+          type="button"
+          id={buttonId}
+          className={s.slot}
+          aria-label={open ? 'Collapse' : 'Expand'}
+          aria-labelledby={`${buttonId} ${titleId}`}
+          tabIndex={-1}
+          data-open={flag(open)}
+          onClick={() => onOpenChange?.(!open)}
+        >
+          <Icon name="chevron-down" />
+        </button>
+      )}
+      {lead !== undefined && lead !== null && <span className={s.lead}>{lead}</span>}
     </span>
   );
 }
@@ -392,6 +455,7 @@ function SelectableRow({
   ...rest
 }: Omit<TableRowProps, 'selected' | 'interactive'> & { model: SelectionModel; value: string }) {
   const { rows, apply, focus } = model;
+  const tree = use(TreeContext);
   const onClick = (event: MouseEvent<HTMLTableRowElement>) => {
     rest.onClick?.(event);
     const control = (event.target as Element).closest(CONTROL);
@@ -408,8 +472,29 @@ function SelectableRow({
     focus(to);
     apply({ type: 'pick', item: to });
   };
+  const across = (event: KeyboardEvent<HTMLTableRowElement>) => {
+    const { open, onOpenChange } = rest;
+    const shown = model.shown();
+    const at = shown.findIndex(([row]) => row === value);
+    const levelAt = (i: number) => Number(shown[i]?.[1].getAttribute('aria-level') ?? 1);
+    event.preventDefault();
+    if (event.key === 'ArrowRight') {
+      if (open === false) onOpenChange?.(true);
+      else if (open && at >= 0 && levelAt(at + 1) > levelAt(at)) visit(shown[at + 1]![0]);
+      return;
+    }
+    if (open) return onOpenChange?.(false);
+    for (let i = at - 1; i >= 0; i--) if (levelAt(i) < levelAt(at)) return visit(shown[i]![0]);
+  };
   const navigate = (event: KeyboardEvent<HTMLTableRowElement>) => {
     const toggle = event.metaKey || event.ctrlKey;
+    if (
+      tree &&
+      !toggle &&
+      !event.altKey &&
+      (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+    )
+      return across(event);
     const index = step(event.key, rows.indexOf(value), rows.length - 1);
     if (index !== undefined) {
       event.preventDefault();
@@ -469,8 +554,6 @@ function SelectableRow({
   );
 }
 
-const flag = (on: boolean) => (on ? '' : undefined);
-
 /** A table row. The selected row takes a soft accent tint; its cells keep their colours. */
 export function TableRow({
   selected = false,
@@ -479,16 +562,24 @@ export function TableRow({
   detail = false,
   value,
   textValue,
+  level = 1,
+  open,
+  onOpenChange,
   ...rest
 }: TableRowProps) {
   const model = use(SelectionContext);
+  const tree = use(TreeContext);
+  const branch = { level, open, onOpenChange };
   if (model && value !== undefined && !detail) {
     if (!disabled && model.rows.includes(value))
-      return <SelectableRow {...rest} model={model} value={value} textValue={textValue} />;
+      return (
+        <SelectableRow {...rest} {...branch} model={model} value={value} textValue={textValue} />
+      );
     return (
       <RowContext value={value}>
         <TableRow
           {...rest}
+          {...branch}
           selected={selected}
           disabled={disabled}
           interactive={interactive}
@@ -497,9 +588,10 @@ export function TableRow({
       </RowContext>
     );
   }
-  return (
+  const row = (
     <tr
       {...rest}
+      {...(tree ? { role: 'row', 'aria-level': level, 'aria-expanded': open } : undefined)}
       aria-selected={selected ? true : undefined}
       aria-disabled={disabled ? true : undefined}
       data-selected={flag(selected)}
@@ -509,6 +601,7 @@ export function TableRow({
       data-text-value={textValue}
     />
   );
+  return <RowTreeContext value={tree ? { open, onOpenChange } : null}>{row}</RowTreeContext>;
 }
 
 /** A cell of a row. Pass header for a column head, which gets scope col unless you set one, such as row for the header of a row in a tbody. */

@@ -4,6 +4,8 @@ import { domTarget, dragEvents, pressDrag, type DragTarget } from './row-drag';
 import { claim, typeOnto, type Typed } from './type-ahead';
 
 const TABLE = '.os-table[data-selectable]';
+/** A tree row's disclosure button: a press on it starts no frame and no drag. */
+const DISCLOSURE = 'button.os-table-slot';
 const FRAMED = `${TABLE}[data-frame-select]`;
 const DRAGGED = `${TABLE}[data-row-drag], ${TABLE}[data-row-drop]`;
 
@@ -64,14 +66,14 @@ const boxOf = (row: Element) => row.querySelector<HTMLInputElement>('input[data-
 
 const TITLE = '.os-table-title-text';
 /** Where a press on an unchecked row starts a drag: its title and its lead picture. */
-const STARTS = `${TITLE}, td[data-part="lead"]`;
+const STARTS = `${TITLE}, td[data-part="lead"], .os-table-lead`;
 
 function dragTarget(table: HTMLTableElement): DragTarget {
   return domTarget(table, {
     items: () => framedRows(table),
     name: TITLE,
     starts: STARTS,
-    notStart: '[data-kind="select"], [data-kind="actions"]',
+    notStart: `[data-kind="select"], [data-kind="actions"], ${DISCLOSURE}`,
     chipClass: 'os-table-drag-chip',
     select(values) {
       for (const row of framedRows(table)) {
@@ -132,8 +134,8 @@ export const tableSelect: Behaviour = {
       frameClass: 'os-table-selection-frame',
       hit: 'rows',
       notStart: table.hasAttribute('data-row-drag')
-        ? `[data-kind="select"], ${STARTS}`
-        : '[data-kind="select"]',
+        ? `[data-kind="select"], ${DISCLOSURE}, ${STARTS}`
+        : `[data-kind="select"], ${DISCLOSURE}`,
       items: () => framedRows(table),
       isSelected: (row) => boxOf(row)?.checked === true,
       select(next) {
