@@ -185,6 +185,24 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - `data-rail` on the sidebar fixes the rail and `data-full` the full sidebar. With neither, the width decides. The sidebar is the rail from 640 to 1023px wide. Give each link a glyph, its label in `os-sidebar-text`, and a tooltip through `aria-describedby`. The tooltip shows only while the rail does.
 - On a phone the header keeps the current page of the breadcrumb alone. A button with a glyph in the end slot shows the glyph alone. A search field there folds to its glyph and opens across the bar with focus.
 
+## Top bar note
+
+```html
+<header class="os-top-bar" data-variant="pane">
+  <div class="os-top-bar-inner">
+    <div class="os-top-bar-start">…</div>
+    <div class="os-top-bar-end">
+      <span class="os-top-bar-note">Waiting on the provider, next attempt in 40 seconds</span>
+      <button type="button" class="os-icon-button" data-size="md" aria-label="More">…</button>
+    </div>
+  </div>
+</header>
+```
+
+- `os-top-bar-note` is a status text at the start of `os-top-bar-end`. It takes only the room the start and the buttons leave, aligned to the end edge.
+- When the room runs short the note is cut with an ellipsis, down to nothing, before the start shrinks. The buttons keep their size and stay inside the bar.
+- In React it is the `note` prop of `TopBar`.
+
 ## Menu
 
 ```html
@@ -254,6 +272,112 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Escape closes the top sheet only, and focus returns to what opened it.
 - Tab wraps inside a popover panel. In a menu, Tab closes the menu and focus returns to its button.
 - Hover neither opens nor closes a submenu. A tap or ArrowRight opens it.
+
+## Search select
+
+```html
+<span class="os-search-select">
+  <button
+    type="button"
+    id="repo-trigger"
+    class="os-button os-search-select-trigger"
+    data-variant="quiet"
+    data-size="md"
+    popovertarget="repo-popup"
+    role="combobox"
+    aria-haspopup="dialog"
+    aria-expanded="false"
+    aria-controls="repo-popup"
+    aria-label="Repository"
+  >
+    <span class="os-search-select-value">example-org/shop-web</span>
+    <svg class="os-icon os-search-select-chevron" aria-hidden="true">
+      <use href="/static/os/icons.svg#chevron-down"></use>
+    </svg>
+  </button>
+  <div
+    id="repo-popup"
+    class="os-search-select-popup"
+    popover
+    role="dialog"
+    aria-label="Repository"
+    tabindex="-1"
+  >
+    <div class="os-search-select-search">
+      <input
+        class="os-input"
+        data-size="sm"
+        type="text"
+        role="combobox"
+        aria-expanded="true"
+        aria-haspopup="listbox"
+        aria-autocomplete="list"
+        aria-controls="repo-list"
+        aria-label="Find a repository"
+        placeholder="Find a repository"
+        autocomplete="off"
+      />
+    </div>
+    <div
+      id="repo-list"
+      class="os-search-select-list"
+      role="listbox"
+      aria-label="Repository"
+      tabindex="-1"
+    >
+      <button
+        type="button"
+        tabindex="-1"
+        role="option"
+        class="os-search-select-item"
+        aria-selected="true"
+      >
+        <span class="os-search-select-tick" aria-hidden="true">
+          <svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#tick"></use></svg>
+        </span>
+        <span class="os-search-select-label">example-org/shop-web</span>
+      </button>
+      <button
+        type="button"
+        tabindex="-1"
+        role="option"
+        class="os-search-select-item"
+        aria-selected="false"
+      >
+        <span class="os-search-select-tick" aria-hidden="true"></span>
+        <span class="os-search-select-label">example-org/docs</span>
+        <span class="os-search-select-note">Read-only</span>
+      </button>
+    </div>
+    <div class="os-search-select-status" role="status" aria-live="polite">
+      Showing 2 of 65. Type to narrow.
+    </div>
+    <div class="os-search-select-foot">
+      <a class="os-button" data-variant="quiet" data-size="sm" href="/repositories"
+        >Manage repositories</a
+      >
+    </div>
+  </div>
+</span>
+```
+
+- `popovertarget` opens the list under its button. CSS anchor positioning places it, as for a menu. It is as wide as the button and at least 280px, and stops at 400px. A click outside closes it.
+- A row is a `button` or an `a` of the product's own, with `role="option"` and `tabindex="-1"`. `aria-selected="true"` marks the current choice and shows its tick. Give each row an `os-search-select-tick`, empty on the rows that are not chosen, so the labels share a left edge. A row with `aria-disabled="true"` shows greyed, takes the highlight and does nothing.
+- The product chooses what a row does, such as a link, a form post or an `hx-post`. After the click os.js closes the list and returns focus to the button. It never changes `aria-selected` or the text of the button. The product does both.
+- The part does not filter and does not fetch. Wire the search field to the product's own request, such as `hx-get` on `input`, and swap the rows. A swap may replace the rows, the list, or all the popup content with the search field. os.js watches the popup while it is open. It moves the highlight to the first enabled new row. If the swap removed the search field, it puts focus back in the new one.
+- The highlight is `data-highlighted` on a row. os.js sets `aria-activedescendant` on the search input, or on the list when there is no search field. It gives a row with no `id` one. Opening highlights the chosen row, or none.
+- Leave out `os-search-select-search` for a short list. Focus then goes to the list, which holds `aria-activedescendant`. A product shows the search field from about 8 rows.
+- On open, focus goes to the search field at 640px wide and wider. Below that nothing takes focus, so the keyboard of a phone does not rise.
+- ArrowDown and ArrowUp move the highlight and wrap at the ends. With nothing highlighted ArrowUp lands on the last row. Home and End jump to the first and the last row. The pointer highlights the row it is over.
+- Enter clicks the highlighted row. With no highlight, or on a disabled row, it does nothing. Escape closes the list and returns focus to the button.
+- ArrowDown and ArrowUp on the button open the list.
+- `os-search-select-status` is a line under the list, such as a count. `os-search-select-empty` says that nothing matches. Put it in the popup, with no rows, when the product finds none. A line with no content is not shown. `aria-busy="true"` on the list dims the rows while the product fetches.
+- `os-search-select-foot` holds one action under a hairline.
+- The list scrolls from 320px high. The trigger is an `os-button` in its quiet look. Its `aria-expanded` keeps the fill of a hovered button. A long choice ends in an ellipsis, so put the root in a box that has a width.
+
+### On a phone
+
+Below 640px wide the popup is the menu's bottom sheet over a scrim, with a grabber, at most 62dvh high. Rows and the search field are 44px high and the field's text is 16px. While the search field has focus the sheet grows to var(--os-sheet-gap) from the top, so the list stays above an on-screen keyboard. A tap on the scrim closes the sheet, puts focus back on the button, and never clicks the page under it.
 
 ## Tabs
 

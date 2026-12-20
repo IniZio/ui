@@ -53,11 +53,27 @@
     background: var(--os-chrome-current);
     color: var(--os-on-chrome);
   }
+  /* The end slot takes the room the start leaves and sets its items against the end edge. A status text in
+     it counts as nothing toward the slot's minimum width, so the controls keep their size and the start
+     keeps its text: the note gives way first, down to nothing, and only then does the start shrink. */
   .end {
     display: flex;
+    flex: 1 1 auto;
     align-items: center;
+    justify-content: flex-end;
     gap: 4px;
-    margin-left: auto;
+  }
+  .note {
+    flex: 1 1 0;
+    inline-size: 0;
+    min-inline-size: 0;
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    text-align: end;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   /* The pane's header. It sticks to the top of the pane that scrolls, on the pane's own paper at 84% with
