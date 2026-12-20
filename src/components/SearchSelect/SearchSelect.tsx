@@ -127,6 +127,15 @@ export function SearchSelect({
 }: SearchSelectProps) {
   const narrow = useNarrow();
   const trigger = useRef<HTMLButtonElement>(null);
+  const field = useRef<HTMLInputElement>(null);
+  const actions = useRef<Combobox.Root.Actions>(null);
+  /** Base UI moves Shift+Tab from the field to the trigger but leaves the popup open. */
+  const popupKeys = (event: KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab' || !event.shiftKey || event.target !== field.current)
+      return listKeys(event);
+    event.preventDefault();
+    actions.current?.close();
+  };
   const id = useId();
   useLayoutEffect(() => hideFormInput(id));
   const known = useRef(new Map<string, SearchSelectItem>());
@@ -136,6 +145,7 @@ export function SearchSelect({
   return (
     <Combobox.Root
       id={id}
+      actionsRef={actions}
       items={items}
       value={current}
       onValueChange={(next) => {
@@ -168,18 +178,24 @@ export function SearchSelect({
             style={() => reach(trigger.current)}
             aria-label={label}
             initialFocus={narrow ? false : undefined}
-            onKeyDownCapture={listKeys}
+            onKeyDownCapture={popupKeys}
           >
             {searchable ? (
               <div className={s.search}>
                 <Combobox.Input
+                  ref={field}
                   render={<Input size="sm" />}
                   placeholder={searchPlaceholder}
                   aria-label={searchPlaceholder}
                 />
               </div>
             ) : (
-              <Combobox.Input className={s.keys} readOnly aria-label={`${label} options`} />
+              <Combobox.Input
+                ref={field}
+                className={s.keys}
+                readOnly
+                aria-label={`${label} options`}
+              />
             )}
             <Combobox.List
               className={s.list}

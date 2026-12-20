@@ -884,6 +884,30 @@ describe('React form', () => {
     }
   });
 
+  for (const [count, where] of [
+    [12, 'the search field'],
+    [4, 'the list with no search field'],
+  ]) {
+    test(`Shift+Tab from ${where} closes the popup and puts focus on the trigger`, async () => {
+      const page = await mount(app(count));
+      try {
+        await trigger(page).click();
+        await popup(page).waitFor();
+        await settle(page);
+        await page.keyboard.press('Shift+Tab');
+        await popup(page).waitFor({ state: 'detached' });
+        await settle(page);
+        assert.equal(
+          await page.evaluate(() => globalThis.document.activeElement?.getAttribute('role')),
+          'combobox',
+        );
+        assert.equal(await trigger(page).getAttribute('aria-expanded'), 'false');
+      } finally {
+        await page.close();
+      }
+    });
+  }
+
   test('below 640px with no rows the empty line sits under the focused search field', async () => {
     const page = await mount(app(12), { width: 390 });
     try {
