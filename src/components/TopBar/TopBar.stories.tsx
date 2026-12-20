@@ -73,13 +73,44 @@ export const Pane: Story = {
   parameters: { controls: { disable: true } },
 };
 
+function NoteBar() {
+  return (
+    <TopBar
+      variant="pane"
+      start={
+        <Breadcrumb
+          aria-label="Run breadcrumb"
+          items={[
+            { label: 'Runs', href: '#' },
+            { label: 'Payments service', href: '#' },
+          ]}
+          current="#1505 Refund webhooks after a provider timeout"
+        />
+      }
+      note="Waiting on the payment provider, 3 of 5 retries used, next attempt in 40 seconds"
+      end={
+        <>
+          <IconButton label="Rerun" icon="refresh" />
+          <IconButton label="More" icon="dots" />
+        </>
+      }
+    />
+  );
+}
+
+/** A pane header with a status `note` beside the end buttons and a long breadcrumb. The note takes only the room the others leave: it is cut with an ellipsis, down to nothing, before the breadcrumb shrinks, and the buttons keep their size. */
+export const PaneWithNote: Story = {
+  render: () => <NoteBar />,
+  parameters: { controls: { disable: true } },
+};
+
 /** The pane header over a Stage, with `edge="always"`: opaque pane paper and a ring hairline at every scroll position, so the header stays on the pane while the content sits on the stage. */
 export const PaneOverStage: Story = {
   render: () => <PaneBar edge="always" />,
   parameters: { controls: { disable: true } },
 };
 
-/** One bar with a link in each state: current, rest, hover, pressed and focus, then the pane header bar, then a pane bar with `edge="always"`. */
+/** One bar with a link in each state: current, rest, hover, pressed and focus, then the pane header bar, then a pane bar with a status note, then a pane bar with `edge="always"`. */
 export const AllVariants: Story = {
   render: (args) => (
     <>
@@ -101,6 +132,7 @@ export const AllVariants: Story = {
       />
       <main>
         <PaneBar />
+        <NoteBar />
         <TopBar
           variant="pane"
           edge="always"

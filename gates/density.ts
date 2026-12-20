@@ -89,6 +89,8 @@ export type DensityRow = {
   onTop?: true;
   /** The computed visibility, for a part that hides while idle and must not paint a layer. */
   visibility?: 'visible' | 'hidden';
+  /** Whether the content is wider than the box: text cut with an ellipsis, or children that spill out of it. */
+  clipped?: boolean;
 };
 
 /** The reads of a row that the colour gate makes on every pair, each by the name of a token. */
@@ -113,6 +115,7 @@ export type Measure =
   | 'radius'
   | 'onTop'
   | 'visibility'
+  | 'clipped'
   | ColourRead
   | SideMeasure;
 

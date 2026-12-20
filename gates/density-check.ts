@@ -75,6 +75,7 @@ async function measure(
           boxShadow: s.boxShadow,
           onTop: onTop ? topAt(el) : 0,
           visibility: s.visibility,
+          clipped: el.scrollWidth > el.clientWidth ? 1 : 0,
         };
       });
       scrollTo(...scroll);
@@ -127,6 +128,7 @@ function expected(base: DensityRow, theme: Theme, viewport: Viewport): Sizes {
     bottom: row.bottom,
     onTop: row.onTop ? 1 : undefined,
     visibility: row.visibility,
+    clipped: row.clipped === undefined ? undefined : Number(row.clipped),
   };
   const defined = Object.entries(sizes).filter(([, v]) => v !== undefined) as [
     Measure,

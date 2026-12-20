@@ -185,6 +185,24 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 - `data-rail` on the sidebar fixes the rail and `data-full` the full sidebar. With neither, the width decides. The sidebar is the rail from 640 to 1023px wide. Give each link a glyph, its label in `os-sidebar-text`, and a tooltip through `aria-describedby`. The tooltip shows only while the rail does.
 - On a phone the header keeps the current page of the breadcrumb alone. A button with a glyph in the end slot shows the glyph alone. A search field there folds to its glyph and opens across the bar with focus.
 
+## Top bar note
+
+```html
+<header class="os-top-bar" data-variant="pane">
+  <div class="os-top-bar-inner">
+    <div class="os-top-bar-start">…</div>
+    <div class="os-top-bar-end">
+      <span class="os-top-bar-note">Waiting on the provider, next attempt in 40 seconds</span>
+      <button type="button" class="os-icon-button" data-size="md" aria-label="More">…</button>
+    </div>
+  </div>
+</header>
+```
+
+- `os-top-bar-note` is a status text at the start of `os-top-bar-end`. It takes only the room the start and the buttons leave, aligned to the end edge.
+- When the room runs short the note is cut with an ellipsis, down to nothing, before the start shrinks. The buttons keep their size and stay inside the bar.
+- In React it is the `note` prop of `TopBar`.
+
 ## Menu
 
 ```html
