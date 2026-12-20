@@ -369,7 +369,7 @@ Below 640px wide a menu, its submenus, a popover panel and a dialog rise as bott
 - Leave out `os-search-select-search` for a short list. Focus then goes to the list, which holds `aria-activedescendant`. A product shows the search field from about 8 rows.
 - On open, focus goes to the search field at 640px wide and wider. Below that nothing takes focus, so the keyboard of a phone does not rise.
 - ArrowDown and ArrowUp move the highlight and wrap at the ends. With nothing highlighted ArrowUp lands on the last row. Home and End jump to the first and the last row. The pointer highlights the row it is over.
-- Enter clicks the highlighted row. With no highlight, or on a disabled row, it does nothing. Escape closes the list and returns focus to the button. Tab out of the list closes it and leaves focus where Tab put it.
+- Enter clicks the highlighted row. With no highlight, or on a disabled row, it does nothing. Escape closes the list and returns focus to the button. Tab out of the list closes it and leaves focus where Tab put it. Shift+Tab from the search field, or the list with no field, closes it and returns focus to the button, also inside `details`.
 - ArrowDown and ArrowUp on the button open the list.
 - `os-search-select-status` is a line under the list, such as a count. `os-search-select-empty` says that nothing matches. Put it in the popup, with no rows, when the product finds none. A line with no content is not shown. `aria-busy="true"` on the list dims the rows while the product fetches.
 - `os-search-select-foot` holds one action under a hairline.

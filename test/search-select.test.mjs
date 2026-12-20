@@ -352,6 +352,61 @@ describe('behaviour on a wide window', () => {
   });
 });
 
+describe('inside details open', () => {
+  const inDetails = (inner, options) =>
+    '<button id="before" type="button">Before</button><details open><summary id="summary">Run</summary><div>' +
+    select(inner, options) +
+    '<button id="start" type="button">Start</button></div></details>';
+
+  test('Shift+Tab from the search field closes the popup and puts focus on the trigger', async () => {
+    const page = await load(inDetails(rows(4)));
+    try {
+      await opened(page);
+      assert.equal(await active(page), 'q');
+      await page.keyboard.press('Shift+Tab');
+      await onTrigger(page);
+      assert.equal(await shown(page), false);
+    } finally {
+      await page.close();
+    }
+  });
+
+  test('Shift+Tab from the list with no search field closes the popup and puts focus on the trigger', async () => {
+    const page = await load(inDetails(rows(3), { search: false }));
+    try {
+      await opened(page);
+      assert.equal(await active(page), 'list');
+      await page.keyboard.press('Shift+Tab');
+      await onTrigger(page);
+      assert.equal(await shown(page), false);
+    } finally {
+      await page.close();
+    }
+  });
+
+  test('Tab from the search field closes the popup and moves focus out of it', async () => {
+    const page = await load(inDetails(rows(4)));
+    try {
+      await opened(page);
+      await page.keyboard.press('Tab');
+      await page.waitForFunction(
+        () => !globalThis.document.getElementById('popup').matches(':popover-open'),
+      );
+      const at = await page.evaluate(() => {
+        const focused = globalThis.document.activeElement;
+        return {
+          id: focused?.id ?? '',
+          inside: globalThis.document.getElementById('popup').contains(focused),
+        };
+      });
+      assert.equal(at.inside, false);
+      assert.equal(at.id, 'after');
+    } finally {
+      await page.close();
+    }
+  });
+});
+
 describe('rows the product swaps while the popup is open', () => {
   const swap = (page, inner) =>
     page.evaluate((html) => {
@@ -828,6 +883,30 @@ describe('React form', () => {
       await page.close();
     }
   });
+
+  for (const [count, where] of [
+    [12, 'the search field'],
+    [4, 'the list with no search field'],
+  ]) {
+    test(`Shift+Tab from ${where} closes the popup and puts focus on the trigger`, async () => {
+      const page = await mount(app(count));
+      try {
+        await trigger(page).click();
+        await popup(page).waitFor();
+        await settle(page);
+        await page.keyboard.press('Shift+Tab');
+        await popup(page).waitFor({ state: 'detached' });
+        await settle(page);
+        assert.equal(
+          await page.evaluate(() => globalThis.document.activeElement?.getAttribute('role')),
+          'combobox',
+        );
+        assert.equal(await trigger(page).getAttribute('aria-expanded'), 'false');
+      } finally {
+        await page.close();
+      }
+    });
+  }
 
   test('below 640px with no rows the empty line sits under the focused search field', async () => {
     const page = await mount(app(12), { width: 390 });
