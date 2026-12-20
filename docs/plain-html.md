@@ -584,6 +584,31 @@ A toast with an action carries its own request. The action closes its toast, and
 - To say why a button is unavailable, keep `aria-label` as the name, write `aria-disabled="true"` and no `disabled`, and put the reason in the tooltip. The button still takes focus, the tooltip shows on hover and focus, and `aria-describedby` gives the reason as its description. The name is not repeated.
 - The React `IconButton` renders the same tooltip and has no prop to turn it off. Its `description` prop is that reason, and it keeps the label as the name.
 
+### Busy
+
+```html
+<button
+  type="button"
+  class="os-icon-button"
+  data-size="md"
+  data-variant="accent"
+  data-round=""
+  aria-label="Send"
+  aria-busy="true"
+  aria-disabled="true"
+>
+  <svg class="os-icon" aria-hidden="true"><use href="/static/os/icons.svg#arrow-up"></use></svg>
+  <svg class="os-icon os-icon-button-glyph" aria-hidden="true" data-glyph="status-run">
+    <use href="/static/os/icons.svg#status-run"></use>
+  </svg>
+</button>
+```
+
+- Write `aria-busy="true" aria-disabled="true"` and no `disabled`, so a person who pressed it keeps focus. The page must ignore presses itself.
+- Write the turning glyph as the last child. The button's own glyph stays in the markup and is hidden while busy, and the name and tooltip stay.
+- The button keeps its variant's fill, colour, size and round form. Hover and press change nothing, and the cursor is `progress`.
+- The glyph turns. Reduced motion shows it still.
+
 ## Tooltip
 
 ```html

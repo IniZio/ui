@@ -32,7 +32,7 @@
     background: var(--os-selected);
     color: var(--os-on-selected);
   }
-  .root:hover {
+  .root:where(:not([aria-busy='true'])):hover {
     background: var(--os-hover);
     color: var(--os-text);
     transition-duration: 0s, 0s, var(--os-dur-state);
@@ -42,7 +42,7 @@
     background: var(--os-hover);
     color: var(--os-text);
   }
-  .root:active {
+  .root:where(:not([aria-busy='true'])):active {
     background: var(--os-pressed);
   }
   .root:where([aria-pressed='true'], [data-pressed]):where(:not([data-popup-open])):hover {
@@ -56,13 +56,13 @@
     box-shadow: var(--os-shadow-mark);
     color: var(--os-on-accent);
   }
-  .root[data-variant='accent']:hover,
+  .root[data-variant='accent']:where(:not([aria-busy='true'])):hover,
   .root[data-variant='accent'][aria-expanded='true'],
   .root[data-variant='accent'][data-popup-open] {
     background: oklch(from var(--os-accent-fill) calc(l + 0.05) c h);
     color: var(--os-on-accent);
   }
-  .root[data-variant='accent']:active {
+  .root[data-variant='accent']:where(:not([aria-busy='true'])):active {
     background: oklch(from var(--os-accent-fill) calc(l - 0.05) c h);
   }
   .root[data-round] {
@@ -75,15 +75,41 @@
     height: calc(var(--os-h-control-sm) + var(--os-space-2));
   }
   .root:disabled,
-  .root[aria-disabled='true'],
+  .root[aria-disabled='true']:where(:not([aria-busy='true'])),
   .root[data-disabled] {
     background: transparent;
     color: var(--os-disabled);
   }
-  .root[data-variant='accent']:is(:disabled, [aria-disabled='true'], [data-disabled]) {
+  .root[data-variant='accent']:is(
+      :disabled,
+      [aria-disabled='true']:where(:not([aria-busy='true'])),
+      [data-disabled]
+    ) {
     background: var(--os-hover);
     box-shadow: var(--os-shadow-disabled);
     color: var(--os-disabled);
+  }
+  .root[aria-busy='true'] {
+    position: relative;
+    cursor: progress;
+  }
+  .root[aria-busy='true'] > svg:first-child:not(.glyph) {
+    visibility: hidden;
+  }
+  .glyph {
+    position: absolute;
+    top: calc(50% - var(--os-glyph) / 2);
+    left: calc(50% - var(--os-glyph) / 2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .glyph {
+      animation: turn 1.2s linear infinite;
+    }
+  }
+  @keyframes turn {
+    to {
+      transform: rotate(1turn);
+    }
   }
   @media (pointer: coarse) {
     .root {
