@@ -69,6 +69,11 @@ function onPopupKey(event: KeyboardEvent, popup: HTMLElement) {
   const drives =
     target === popup || (target instanceof Element && target.matches(`${FIELD}, ${LIST}`));
   if (event.defaultPrevented || !drives) return;
+  if (event.key === 'Tab' && event.shiftKey && target === ownerOf(popup)) {
+    event.preventDefault();
+    close(popup);
+    return;
+  }
   if (event.key === 'Enter') {
     event.preventDefault();
     const row = highlightedOf(popup);
@@ -136,7 +141,8 @@ function onClose(popup: HTMLElement, invoker: HTMLElement | null) {
  * highlight is data-highlighted on a row and aria-activedescendant on the search field, or on the list
  * when there is no field. ArrowDown and ArrowUp move it and wrap, Home and End jump, Enter clicks the
  * highlighted row, and a click on a row closes the popover. Escape closes it. Focus goes back to the
- * button. Focus moved outside, as by Tab, closes it and stays there. The product filters and fetches. It may replace the rows, or the whole content, while the
+ * button. Shift+Tab from the search field, or the list when there is none, closes it onto the button.
+ * Focus moved outside, as by Tab, closes it and stays there. The product filters and fetches. It may replace the rows, or the whole content, while the
  * popover is open: the first enabled row is then highlighted.
  */
 export const searchSelect: Behaviour = {
