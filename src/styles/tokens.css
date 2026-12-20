@@ -255,6 +255,7 @@
     --os-h-field: 32px;
     --os-pad-control: 10px;
     --os-h-row: calc(36px - 8px * var(--k-density));
+    --os-w-thumb-micro: calc((var(--os-h-row) * 0.25 + 7px) * 1.5);
     --os-h-head: calc(28px - 4px * var(--k-density));
     --os-h-head-fine: calc(28px - 4px * var(--k-density));
     --os-h-list-row: calc(60px - 24px * var(--k-density));

@@ -45,6 +45,12 @@ export default {
       padding: { left: 40 },
     },
     {
+      name: 'Table tree lead is as wide as a micro Thumb',
+      selector: '.os-table[data-tree] .os-table-lead',
+      width: 24,
+      coarse: { width: 27 },
+    },
+    {
       name: 'Table tree disclosure slot is 16px, on a leaf too',
       selector: '.os-table[data-tree] .os-table-slot',
       width: 16,
