@@ -182,7 +182,7 @@
   }
   /* A micro Thumb and the cell's start padding, 4px after it, so the column is no wider than its picture. */
   .root :is(th, td)[data-kind='thumb'] {
-    width: calc(var(--os-w-thumb-micro) + 16px);
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5 + 16px);
     padding: 0 4px 0 12px;
   }
   .root td[data-kind='thumb'] {
@@ -372,7 +372,7 @@
   }
   /* In a tree every lead is one box as wide as a micro Thumb, so a bare glyph and a Thumb start the name at one x. */
   .root[data-tree] .lead {
-    width: var(--os-w-thumb-micro);
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5);
   }
   .root tbody tr[aria-level='2'] {
     --os-table-indent: 20px;

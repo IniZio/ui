@@ -23,7 +23,7 @@
     pointer-events: none;
   }
   .root[data-size='micro'] {
-    width: var(--os-w-thumb-micro);
+    width: calc((var(--os-h-row) * 0.25 + 7px) * 1.5);
     height: calc(var(--os-h-row) * 0.25 + 7px);
     border-radius: 2px;
   }
