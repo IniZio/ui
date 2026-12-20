@@ -264,6 +264,10 @@
       flex: 1 1 auto;
       max-height: none;
     }
+    /* A list with no row takes no room, so the empty line sits under the search field, above the keyboard. */
+    .list:not(:has(.item)) {
+      flex: none;
+    }
     .item {
       height: 44px;
     }
