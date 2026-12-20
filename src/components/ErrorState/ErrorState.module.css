@@ -31,6 +31,7 @@
     margin-top: 4px;
     color: var(--os-bad);
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     white-space: pre-wrap;

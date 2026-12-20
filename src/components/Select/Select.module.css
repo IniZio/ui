@@ -105,6 +105,7 @@
   }
   .control[data-mono] {
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
   }
   .glyph {
     position: absolute;

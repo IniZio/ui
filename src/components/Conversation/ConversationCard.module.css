@@ -37,6 +37,7 @@
     margin-inline-start: auto;
     color: var(--os-muted);
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-weight: var(--os-weight-ui);
   }
   .title {

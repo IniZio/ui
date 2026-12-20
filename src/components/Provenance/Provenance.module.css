@@ -18,6 +18,7 @@
   .source {
     color: var(--os-muted);
     font-family: var(--os-font-mono);
+    font-variant-ligatures: none;
     font-size: var(--os-text-small);
     text-decoration: none;
   }

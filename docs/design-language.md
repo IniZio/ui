@@ -80,6 +80,7 @@ Never:
 - Faces are Inter for text, Geist Mono for code and Newsreader for a serif title. The optional fonts stylesheet ships all three, one variable file each, latin subset, under the SIL Open Font License. The main stylesheet ships no font files.
 - A serif title face sets `--k-title-serif: 1`. The page title becomes 22px at 500 and the greeting 34px, because a serif reads smaller. The title tracks -0.012em and sits 1.5px lower to meet the text baseline.
 - Ids and numbers use the text face with tabular numerals. Mono is only for code and log lines.
+- Mono text never joins characters into ligatures, so `!==` and `=>` keep every character even in a face with contextual alternates.
 - Text is softer than the ink, at L 0.32 (dark 0.91). Muted text is L 0.5 (dark 0.72) and faint L 0.53 (dark 0.68). Both hold 4.5:1. Names and values stay in text colour.
 
 ## Shape and size
