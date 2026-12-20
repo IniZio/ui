@@ -639,6 +639,7 @@ os-workspace-switcher-name
 --os-tracking-section
 --os-tracking-title
 --os-w-sidebar
+--os-w-thumb-micro
 --os-warn
 --os-warn-line
 --os-warn-surface

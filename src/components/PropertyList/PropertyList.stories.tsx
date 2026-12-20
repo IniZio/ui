@@ -23,7 +23,7 @@ const status = (
   </>
 );
 
-/** A 248px list in a 280px details sidebar. Its labels are wide, 84px, for Published by. Published by is one line, and the address takes at most two, breaking inside its path. The whole text of a cut value is its title. */
+/** A 248px list in a 280px details sidebar. Its labels are wide, 84px, for Published by. In holds a link, underlined at rest in the accent. Published by is one line, and the address takes at most two, breaking inside its path. The whole text of a cut value is its title. */
 const sidebar = (
   <div className="specimen-props-sidebar">
     <PropertyList aria-label="Details" labels="wide">
@@ -34,6 +34,9 @@ const sidebar = (
         Dev Arora (GitHub Actions)
       </Property>
       <Property label="Updated">2 hours ago</Property>
+      <Property label="In">
+        <a href="#site">site</a>
+      </Property>
       <Property label="Address" lines={2}>
         checkout-web/research/conversion-dashboard-2026-q4
       </Property>
