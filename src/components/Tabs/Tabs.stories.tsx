@@ -49,6 +49,30 @@ function TabsFromArgs(args: TabsProps) {
 /** Play with the selected tab via controls. Clicking a tab updates the control. */
 export const Default: Story = { render: TabsFromArgs };
 
+function SegmentedRadioForm() {
+  return (
+    <div className="os-tabs" data-variant="segmented" role="radiogroup" aria-label="Start from">
+      <div className="os-tabs-list">
+        {STARTS.map(({ value, label }) => (
+          <label key={value} className="os-tabs-tab">
+            <input type="radio" name="starts" value={value} defaultChecked={value === 'hand'} />
+            {label}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** A form's segmented well, written as plain elements: a label with a radio inside for each segment, no script. A click or an arrow key moves the checked radio, and the thumb follows it. */
+export const SegmentedRadios: Story = {
+  render: () => (
+    <div className="specimen-tabs">
+      <SegmentedRadioForm />
+    </div>
+  ),
+};
+
 const STATES = [
   { value: 'selected', label: 'Selected' },
   { value: 'rest', label: 'Rest' },
@@ -89,6 +113,12 @@ const LINK_NAVS = [
   { variant: 'segmented', label: 'Run sections, segmented links' },
 ] as const;
 
+const STARTS = [
+  { value: 'hand', label: 'By hand' },
+  { value: 'saved', label: 'From a saved task' },
+  { value: 'schedule', label: 'On a schedule' },
+] as const;
+
 const INBOX = [
   { value: 'all', label: 'All', count: 12 },
   { value: 'needs', label: 'Needs you', count: 4 },
@@ -103,7 +133,7 @@ const VIEWS = [
   { value: 'mine', label: 'Mine', count: 7 },
 ] as const;
 
-/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The next two groups put a count beside each label. Row size is the segmented control at its small and extra small sizes. The last two groups are tabs written as links, as a server-rendered page writes them: a `nav` of `a` tabs where `aria-current="page"` marks the current one, with no script and no CSS of the page's own. The gates drive the keys of the first. */
+/** One tab in each state: selected, rest, hover, pressed, focus and disabled, as underline tabs and as a segmented control. The Layout group fills the width of its container. Theme fills it below 640px wide only, as a Theme control does on a phone. Inbox views is wider than a phone, so it scrolls sideways there. The next two groups put a count beside each label. Row size is the segmented control at its small and extra small sizes. The last two groups are tabs written as links, as a server-rendered page writes them: a `nav` of `a` tabs where `aria-current="page"` marks the current one, with no script and no CSS of the page's own. The last group is a form's segmented well written as radios in labels, also with no script. The gates drive the keys of the first. */
 export const AllVariants: Story = {
   args: { defaultValue: 'selected', value: undefined },
   render: (args) => (
@@ -238,6 +268,7 @@ export const AllVariants: Story = {
           </div>
         </nav>
       ))}
+      <SegmentedRadioForm />
     </div>
   ),
   parameters: {
