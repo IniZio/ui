@@ -22,6 +22,9 @@
     box-shadow: var(--os-shadow-float);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
+    max-height: var(--available-height);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     outline: none;
     will-change: transform;
     transform-origin: top left;
@@ -73,13 +76,21 @@
     inset: auto;
     margin: 4px 0 0;
     position-area: bottom span-right;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      --os-menu-capped,
+      --os-menu-capped flip-block;
   }
   /* A submenu opens beside the item that owns it, its first item level with that item, and flips to the other side at the window edge. */
   .popup[data-submenu]:popover-open {
     margin: -4px 0 0 -4px;
     position-area: right span-bottom;
-    position-try-fallbacks: flip-inline, flip-block;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      --os-submenu-capped,
+      --os-submenu-capped flip-block;
   }
   .item {
     display: flex;
@@ -274,4 +285,19 @@
       }
     }
   }
+}
+
+/* A menu taller than the room on either side of its trigger takes the side with at least 40% of the
+   window, stops 4px short of the edge and scrolls. A shorter menu never reaches these. */
+@position-try --os-menu-capped {
+  position-area: bottom span-right;
+  margin: 4px 0 0;
+  min-height: 40dvh;
+  max-height: calc(100% - 8px);
+}
+@position-try --os-submenu-capped {
+  position-area: right span-bottom;
+  margin: -4px 0 0 -4px;
+  min-height: 40dvh;
+  max-height: 100%;
 }
