@@ -31,12 +31,12 @@ async function sourceFiles(root) {
 
 const declaredIn = (path, text) => {
   const re = /\.css$/.test(path)
-    ? new RegExp(`(?<![\\w-])${NAME}\\s*:`, 'g')
+    ? new RegExp(`(?<![\\w-])${NAME}\\s*:|@position-try\\s+${NAME}\\s*\\{`, 'g')
     : /\.tsx?$/.test(path)
       ? new RegExp(`['"]${NAME}['"]\\s*:`, 'g')
       : null;
   if (!re || (path.includes('/fixtures/') && !/\.css$/.test(path))) return [];
-  return [...text.matchAll(re)].map((m) => '--os-' + m[1]);
+  return [...text.matchAll(re)].map((m) => '--os-' + (m[1] ?? m[2]));
 };
 
 /** The literal strings of the array a run-time name iterates, or null when the file does not show one. */
