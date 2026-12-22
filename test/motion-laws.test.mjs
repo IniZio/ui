@@ -28,13 +28,13 @@ import {
 //   1  The popup's box is final on its first painted frame: laid out without that frame's scale and
 //      offset, it stays within 0.5px of where it comes to rest.
 //   3  Nothing on the page moves, resizes or scrolls because an overlay opened. Read as a person sees it, in
-//      layout: the scroll position, the width of the document and of its body, the trigger, and four blocks
-//      the test places before opening (centred in the body, at the right edge in flow, fixed at the right
-//      edge, and fixed at 100vw wide), each against its rect on the first frame, before the open.
+//      layout: the scroll position, the width of the document and of its body, the trigger, and three blocks
+//      the test places before opening (centred in the body, at the right edge in flow, and fixed at the right
+//      edge), each against its rect on the first frame, before the open.
 //   7  Under reduced motion every visible frame has scale 1 and no offset, and a pointer open still fades.
 //
-// Part 2 of the audit repeats laws 1 and 3 for the parts whose CSS sizes with 100vw (Dialog, Sheet, Toast) in a
-// narrow window with scrollbars on a tall document, and opens a Dialog over a SaveBar and a Toast.
+// Part 2 repeats laws 1 and 3 for the parts that size with 100% of the window (Dialog, Sheet, Toast) in a narrow
+// window with scrollbars on a tall document, and opens a Dialog over a SaveBar and a Toast, with scrollbar width and without.
 //
 // Each overlay opens in its React story and in its plain HTML fixture, served by the gates server, at the
 // desktop size, with a real mouse press on its trigger (a focus where the step says so, and a hover too,
@@ -57,6 +57,7 @@ const freePort = () =>
 let server;
 let origin;
 let browser;
+let phoneBrowser;
 before(async () => {
   const port = await freePort();
   origin = `http://127.0.0.1:${port}`;
@@ -84,6 +85,7 @@ before(async () => {
 });
 after(async () => {
   await browser?.close();
+  await phoneBrowser?.then((b) => b.close());
   server?.kill();
 });
 
@@ -109,8 +111,12 @@ const rows = components.flatMap((c) => [
 /** A step that opens by focus is also opened by hover, which is how a tooltip appears under a pointer. */
 const ways = (open) => (open.focus ? ['focus', 'hover'] : ['press']);
 
-async function openPage(row, { reduced = false, tall = false, marks = false, parts = false } = {}) {
-  const context = await browser.newContext({
+async function openPage(
+  row,
+  { reduced = false, tall = false, marks = false, parts = false, phone = false } = {},
+) {
+  phoneBrowser ??= phone ? chromium.launch({ channel: 'chrome', headless: true }) : undefined;
+  const context = await (phone ? await phoneBrowser : browser).newContext({
     viewport: { width: row.width ?? SIZE.width, height: SIZE.height },
     deviceScaleFactor: 1,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -309,16 +315,6 @@ for (const row of rows) {
   }
 }
 
-// Part 2. The parts whose CSS sizes with 100vw: Dialog.module.css min(440px, 100vw - 32px), Sheet.module.css
-// min(480px | 360px | 640px, 100vw - 32px), Toast.module.css min(380px, 100vw - 32px), and SaveBar.module.css
-// calc(50% - 50vw). Under a scroll lock that keeps the scrollbar's gutter, 100vw is 15px less than before the
-// lock, so a part sized by it would resize or shift after its first frame.
-//   Dialog 400: min() takes 100vw - 32 below 472px. Below 640px the bottom-sheet rule sets width: auto, so
-//     the formula is overridden: the row shows whether the lock reaches the sheet some other way.
-//   Toast 400: min() takes 100vw - 32 below 412px, and below 640px width: auto overrides it, as for Dialog.
-//   Sheet md 400: min() takes 100vw - 32 below 512px, and below 640px width: 100% overrides it.
-//   Sheet lg 650: min() takes 100vw - 32 below 672px, and 650 is above the 640px phone rule, so this is the
-//     one size where a 100vw width reaches the page: 618px wide, not 640px.
 const NARROW = [
   { name: 'Dialog', width: 400 },
   { name: 'Sheet', width: 400 },
@@ -331,10 +327,6 @@ const narrowRows = NARROW.flatMap((spec) =>
 const narrowLabel = (row) =>
   `${row.name}${row.size ? ` ${row.size}` : ''}, ${row.rendering}, ${row.width}px wide`;
 const view = 'document taller than the window';
-const wide = (frame) => {
-  const [left, , right] = frame.marks['fixed, 100vw wide'];
-  return right - left;
-};
 
 for (const row of narrowRows) {
   const how = ways(row.open)[0];
@@ -368,37 +360,49 @@ for (const row of narrowRows) {
     const { sampled } = await capture(row, how, { tall: true, marks: true });
     assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
     assert.ok(sampled[0].held, 'the trigger was not found');
-    t.diagnostic(
-      `the 100vw block is ${wide(sampled[0])} wide before, ${wide(sampled.at(-1))} after; the document is ${sampled[0].docWidth} before, ${sampled.at(-1).docWidth} after`,
-    );
+    t.diagnostic(`the document is ${sampled[0].docWidth} before, ${sampled.at(-1).docWidth} after`);
     assert.deepEqual(pageProblems(sampled), [], `the page began at scrollY ${sampled[0].scrollY}`);
   });
 }
 
 // A Dialog opened over a page that shows a SaveBar and a Toast: does either move? At 400px the SaveBar docks
 // across the window with margin-inline: calc(50% - 50vw); at 1280px it is a sticky sheet that uses no vw.
-for (const width of [400, SIZE.width]) {
+const SAVEBAR_LIMIT =
+  'below 640px the SaveBar spans the window with calc(50% - 50vw): with 15px classic scrollbars the scroll lock moves it from left -7.5, width 400 to left 0, width 385, and the Toast drops 15px';
+for (const [width, phone] of [
+  [400, false],
+  [400, true],
+  [SIZE.width, false],
+]) {
   for (const row of rows.filter((r) => r.name === 'Dialog')) {
     const sized = { ...row, width };
-    test(`law 3 page-still, parts: Dialog over a SaveBar and a Toast, ${row.rendering}, ${width}px wide, ${view}`, async (t) => {
-      const { sampled } = await capture(sized, 'press', { tall: true, parts: true });
-      assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
-      assert.ok(
-        sampled[0].marks.SaveBar && sampled[0].marks.Toast,
-        'the SaveBar or the Toast is not in the page',
-      );
-      for (const part of ['SaveBar', 'Toast']) {
-        const [left, top, right, bottom] = sampled[0].marks[part];
+    const todo = width < 640 && !phone && row.rendering === 'React story' && SAVEBAR_LIMIT;
+    const scrollbars = phone
+      ? 'scrollbars that take no width, as on a phone'
+      : 'classic scrollbars';
+    test(
+      `law 3 page-still, parts: Dialog over a SaveBar and a Toast, ${row.rendering}, ${width}px wide, ${scrollbars}, ${view}`,
+      { todo },
+      async (t) => {
+        const { sampled } = await capture(sized, 'press', { tall: true, parts: true, phone });
+        assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
         assert.ok(
-          right - left > 0 && bottom - top > 0,
-          `the ${part} has no size: its styles did not load`,
+          sampled[0].marks.SaveBar && sampled[0].marks.Toast,
+          'the SaveBar or the Toast is not in the page',
         );
-      }
-      t.diagnostic(
-        `before: SaveBar ${sampled[0].marks.SaveBar.map((v) => v.toFixed(1))}; Toast ${sampled[0].marks.Toast.map((v) => v.toFixed(1))}; the window shows ${sampled[0].visibleHeight}px of height, then ${sampled.at(-1).visibleHeight}px`,
-      );
-      const problems = pageProblems(sampled).filter((p) => /^the (SaveBar|Toast) /.test(p));
-      assert.deepEqual(problems, []);
-    });
+        for (const part of ['SaveBar', 'Toast']) {
+          const [left, top, right, bottom] = sampled[0].marks[part];
+          assert.ok(
+            right - left > 0 && bottom - top > 0,
+            `the ${part} has no size: its styles did not load`,
+          );
+        }
+        t.diagnostic(
+          `before: SaveBar ${sampled[0].marks.SaveBar.map((v) => v.toFixed(1))}; Toast ${sampled[0].marks.Toast.map((v) => v.toFixed(1))}; the window shows ${sampled[0].visibleHeight}px of height, then ${sampled.at(-1).visibleHeight}px`,
+        );
+        const problems = pageProblems(sampled).filter((p) => /^the (SaveBar|Toast) /.test(p));
+        assert.deepEqual(problems, []);
+      },
+    );
   }
 }

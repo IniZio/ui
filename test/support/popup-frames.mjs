@@ -96,9 +96,9 @@ export const pageFrames = (page) =>
   page.evaluate(() => globalThis.__frames.frames.map((f) => ({ t: f.t, ...f.page })));
 
 /**
- * Puts four blocks in the page, before an overlay opens, that sit on its width in the four ways a page
- * lays things out: centred in the body, at the right edge in flow, fixed at the right edge, and fixed with
- * a width of 100vw. Each is marked for record. They take no pointer events and hold no content.
+ * Puts three blocks in the page, before an overlay opens, that sit on its width in the three ways a page
+ * lays things out: centred in the body, at the right edge in flow, and fixed at the right edge. Each is
+ * marked for record. They take no pointer events and hold no content.
  */
 export const placeMarks = (page) =>
   page.evaluate(() => {
@@ -114,7 +114,6 @@ export const placeMarks = (page) =>
       mark('centred in the body', 'width:200px;margin:0 auto'),
       mark('right edge in flow', 'width:80px;margin-left:auto'),
       mark('fixed at the right edge', 'position:fixed;top:8px;right:0;width:24px'),
-      mark('fixed, 100vw wide', 'position:fixed;top:20px;left:0;width:100vw'),
     );
   });
 

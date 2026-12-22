@@ -17,6 +17,26 @@ import postcss from 'postcss';
 
 const SRC = fileURLToPath(new URL('../src/', import.meta.url));
 
+const SIZED_BY_THE_WINDOW = [
+  {
+    file: 'components/Popover/Popover.module.css',
+    selector: '.popup',
+    reason:
+      'max-width: calc(100vw - 16px) never applies: wider than 640px the 320px popup is narrower than it, and below 640px the sheet rule sets max-width: none. In React the popup sits in a positioner that shrinks to it, so a percentage would shrink the popup',
+  },
+  {
+    file: 'components/SaveBar/SaveBar.module.css',
+    selector: '.root',
+    reason:
+      'below 640px the bar spans the window from inside a padded column with calc(50% - 50vw); no containing-block length reaches the window from there',
+  },
+  {
+    file: 'components/SaveBar/SaveBar.module.css',
+    selector: ".root[data-variant='selection']",
+    reason: 'the selection form spans the window on a phone as the bar does',
+  },
+];
+
 const OVERLAYS_WITHOUT_AN_OPEN_STEP = {
   AppShell:
     'its drawer below 1024px is a Modal class overlay, opened by the nav toggle rather than a button the gates press',
@@ -204,6 +224,32 @@ for (const name of overlays) {
 }
 
 const everyStylesheet = cssFiles(SRC);
+const partStylesheets = everyStylesheet.filter((path) => !where(path).startsWith('storybook/'));
+const VIEWPORT_WIDTH = /(?<![\w-])-?[\d.]+[dsl]?v[wi]\b/;
+
+test('law 3 page-still: no part sizes or places itself with a viewport-width unit', () => {
+  const found = partStylesheets.flatMap((path) => {
+    const uses = [];
+    parse(path).walkDecls((decl) => {
+      if (VIEWPORT_WIDTH.test(decl.value)) uses.push({ decl, selector: selectorOf(decl) });
+    });
+    return uses;
+  });
+  assert.ok(
+    found.length > 0,
+    'the scan found no viewport-width unit at all, not even the allowed ones',
+  );
+  const allowed = ({ decl, selector }) =>
+    SIZED_BY_THE_WINDOW.some(
+      (a) => a.file === where(decl.source.input.file) && a.selector === selector,
+    );
+  assert.deepEqual(
+    found.flatMap((use) =>
+      allowed(use) ? [] : [`${at(use.decl)} ${use.decl.prop}: ${use.decl.value}`],
+    ),
+    [],
+  );
+});
 
 test('law 9 no-transition-all: no rule under src/ transitions all', () => {
   assert.ok(everyStylesheet.length > 20, `found only ${everyStylesheet.length} stylesheets`);
