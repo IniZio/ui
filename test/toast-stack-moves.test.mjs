@@ -3,10 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
-  COUNTS_FRAMES,
+  counts,
   ENGINE,
   layoutFrames,
   launchEngine,
+  playOn,
   slowLayout,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
@@ -146,7 +147,7 @@ const watchTimings = (page) =>
             if (!el) return [];
             const style = globalThis.getComputedStyle(el);
             const runs = el.getAnimations().flatMap((run) => {
-              if (run.playState !== 'running') return [];
+              if (!['running', 'paused'].includes(run.playState)) return [];
               const timing = run.effect.getComputedTiming();
               const frames = run.effect.getKeyframes();
               const keyed = frames[0]?.easing ?? 'linear';
@@ -180,8 +181,26 @@ const watchTimings = (page) =>
   );
 const timingsOf = (page) => page.evaluate(() => globalThis.__timings);
 
+/** Frames read by time, not by paint, so the same in every engine at any load. */
 const frames = (page, act) =>
+  layoutFrames(page, {
+    selector: 'body',
+    read: READ,
+    state: STATE,
+    act,
+    settleMs: 700 / rate,
+    step: true,
+  });
+
+/** Frames as painted, for what only real time shows: the state on each frame after a key. */
+const paintedFrames = (page, act) =>
   layoutFrames(page, { selector: 'body', read: READ, state: STATE, act, settleMs: 700 / rate });
+
+/** The state on the first frame painted after the input. */
+const firstState = (run) => {
+  assert.ok(run.painted.length, 'no frame was painted after the input');
+  return run.painted[0];
+};
 
 const pressClose = async (page, i) => {
   const box = await page.getByRole('button', { name: `Dismiss ${NAMES[i]}` }).boundingBox();
@@ -220,7 +239,7 @@ function glideProblems(run, i) {
   if (!(rest > start + 1)) return [`${name} rests at ${rest}, not below where it was, ${start}`];
   const problems = [];
   const steps = stepsOf(run, TOPOF(i));
-  if (COUNTS_FRAMES && steps < 3)
+  if (counts(run) && steps < 3)
     problems.push(
       `${name} went from ${start.toFixed(2)} to ${rest.toFixed(2)} through ${steps} values between, not 3`,
     );
@@ -249,7 +268,7 @@ function fadeProblems(run, i) {
       .filter((v) => v > 0.001 && v < 0.999)
       .map((v) => v.toFixed(3)),
   );
-  return COUNTS_FRAMES && fades.size < 3
+  return counts(run) && fades.size < 3
     ? [`${NAMES[i]} faded through ${fades.size} values, not 3`]
     : [];
 }
@@ -389,7 +408,7 @@ for (const form of FORMS) {
     test(`${form.name}: after a pointer press on its close button, ${NAMES[gone]} leaves and the toasts above glide down over ${GLIDE}ms`, async () => {
       const { page, run, timings } = await leave(form, (p) => pressClose(p, gone));
       const rest = run.frames.at(-1);
-      assert.equal(later(run)[0].state, rest.state, 'the state was not final on the first frame');
+      assert.equal(firstState(run), rest.state, 'the state was not final on the first frame');
       assert.ok(!rest.state.includes(NAMES[gone]), `${NAMES[gone]} did not leave`);
       assert.deepEqual(
         stay.flatMap((i) => glideProblems(run, i)),
@@ -446,7 +465,8 @@ for (const form of FORMS) {
       await page.waitForTimeout(700);
       rate = await slowLayout(page);
       await watchTimings(page);
-      run = await frames(page, () =>
+      // Read as painted: stepped, Firefox stops restyling the toast that stays once the two exits end.
+      run = await paintedFrames(page, () =>
         page.waitForFunction(
           () => globalThis.document.querySelector('[class~="os-toast"][hidden]'),
           null,
@@ -512,7 +532,7 @@ for (const form of FORMS) {
       }
       // The page reads every toast's place on every frame, as a page that measures layout may.
       rate = 1;
-      const run = await frames(page, () =>
+      const run = await paintedFrames(page, () =>
         page.waitForFunction(
           () =>
             globalThis.document.querySelectorAll(
@@ -533,7 +553,7 @@ for (const form of FORMS) {
       const page = await pageFor(form);
       rate = await slowLayout(page);
       await page.getByRole('button', { name: `Dismiss ${NAMES[MIDDLE]}` }).focus();
-      const run = await frames(page, () => page.keyboard.press(key));
+      const run = await paintedFrames(page, () => page.keyboard.press(key));
       const rest = run.frames.at(-1);
       assert.ok(!rest.state.includes(NAMES[MIDDLE]), `${key} did not close the toast`);
       assert.equal(later(run)[0].state, rest.state, 'the state was not final on the first frame');
@@ -571,6 +591,7 @@ for (const form of FORMS) {
   test(`${form.name}: a second toast leaving mid-glide still ends with every toast in its place`, async () => {
     const { page, run } = await leave(form, async (p) => {
       await pressClose(p, NEWEST);
+      await playOn(p);
       await p.waitForTimeout(GLIDE / 2 / rate);
       await pressClose(p, MIDDLE);
     });
@@ -579,8 +600,12 @@ for (const form of FORMS) {
     const tops = run.frames.map((f) => f.value[TOPOF(TOP)]);
     const back = tops.findIndex((v, n) => n > 0 && v < tops[n - 1] - 0.01);
     assert.equal(back, -1, `the top toast moved up at frame ${back + 1}`);
-    const jump = Math.max(...tops.slice(1).map((v, n) => v - tops[n]));
-    assert.ok(jump < 20, `the top toast jumped ${jump.toFixed(2)}px in one frame`);
+    // Just before the second press it is where the first glide has it; just after, the next glide starts there.
+    const jump = startOf(run).value[TOPOF(TOP)] - later(run)[0].value[TOPOF(TOP)];
+    assert.ok(
+      Math.abs(jump) < 0.5,
+      `the top toast jumped ${jump.toFixed(2)}px as the second toast left`,
+    );
     assert.deepEqual(await restProblems(page), []);
     await page.context().close();
   });
