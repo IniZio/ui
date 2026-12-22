@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import {
   atOnceProblems,
+  COUNTS_FRAMES,
+  ENGINE,
   firstFrameProblems,
   layoutFrames,
   launchEngine,
   movesProblems,
   slowLayout,
+  stillProblems,
+  timingProblems,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -20,9 +23,9 @@ import { open } from './support/styled-page.mjs';
 // every frame. aria-expanded and hidden are final on the first frame. From the keyboard, on first paint,
 // on a change a script makes and under reduced motion the fold lands at once. While a list closes its
 // rows are out of the key order and the accessibility tree. Held in React and in plain HTML.
-// LAYOUT_ENGINE=firefox or webkit runs it in that engine.
+// ENGINE=firefox or webkit runs it in that engine. Times and curves are read from the running
+// animations, places from painted frames.
 
-const ENGINE = env.LAYOUT_ENGINE ?? 'chrome';
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
 
@@ -161,7 +164,7 @@ let browser;
 let code;
 let railCode;
 before(async () => {
-  browser = await launchEngine(ENGINE);
+  browser = await launchEngine();
   code = await bundle(source);
   railCode = await bundle(railSource);
 });
@@ -195,6 +198,7 @@ const frames = (page, form, act) =>
     read: READ[form.kind],
     state: STATE[form.kind],
     act,
+    plan: { fold: REGION[form.kind] },
   });
 
 const press = async (page, selector) => {
@@ -225,37 +229,15 @@ const gapProblems = (run) => {
     .slice(0, 3);
 };
 
-/**
- * On the first frame after a press: each running animation on the fold, as its duration, its easing,
- * what the page's tokens compute to, and the properties its keyframes animate.
- */
-const runningOnFold = (page, form) =>
-  page.locator(REGION[form.kind]).evaluate(
-    (fold) =>
-      new Promise((done) =>
-        globalThis.requestAnimationFrame(() => {
-          const css = globalThis.getComputedStyle(fold);
-          const ms = (v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000);
-          const skip = new Set(['offset', 'computedOffset', 'easing', 'composite']);
-          done({
-            tokens: {
-              open: ms(css.getPropertyValue('--os-dur-fold')),
-              close: ms(css.getPropertyValue('--os-dur-fold-exit')),
-              ease: css.getPropertyValue('--os-ease-out').trim(),
-            },
-            runs: fold.getAnimations().map((run) => {
-              const frames = run.effect.getKeyframes();
-              return {
-                duration: run.effect.getComputedTiming().duration,
-                easing: frames[0].easing,
-                props: [...new Set(frames.flatMap((f) => Object.keys(f)))]
-                  .filter((p) => !skip.has(p))
-                  .sort(),
-              };
-            }),
-          });
-        }),
-      ),
+/** The fold tokens compute to the picked times, so a time read against them is the picked one. */
+const tokenProblems = (run) =>
+  [
+    ['--os-dur-fold', 180],
+    ['--os-dur-fold-exit', 120],
+  ].flatMap(([token, ms]) =>
+    run.plan.tokens[token] === ms
+      ? []
+      : [`${token} computes to ${run.plan.tokens[token]}, not ${ms}ms`],
   );
 
 /** At rest: no style attribute in the part, no animation on its fold, and the fold clips nothing. */
@@ -271,37 +253,41 @@ const restProblems = (page, form) =>
     return problems;
   }, REGION[form.kind]);
 
-const space = (s) => s.replace(/\s+/g, '');
-
 for (const form of FORMS) {
   for (const [start, verb, token] of [
-    ['closed', 'opens', 'open'],
-    ['open', 'closes', 'close'],
+    ['closed', 'opens', '--os-dur-fold'],
+    ['open', 'closes', '--os-dur-fold-exit'],
   ]) {
     test(`${form.name}: a pointer press ${verb} it on the fold tokens and what follows slides with it`, async () => {
       const page = await pageFor(form, start);
-      let timing;
-      const run = await frames(page, form, async () => {
-        await press(page, CONTROL[form.kind]);
-        timing = await runningOnFold(page, form);
-      });
+      const run = await frames(page, form, () => press(page, CONTROL[form.kind]));
       assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the press did not fold it');
-      assert.equal(
-        timing.runs.length,
-        1,
-        `${timing.runs.length} animations ran on the fold, not 1`,
+      const runs = run.plan.at.fold;
+      assert.equal(runs.length, 1, `${runs.length} animations ran on the fold, not 1`);
+      assert.deepEqual(runs[0].props, [
+        '--os-fold',
+        'boxSizing',
+        'height',
+        'minHeight',
+        'overflow',
+      ]);
+      assert.deepEqual(tokenProblems(run), []);
+      const { tokens } = run.plan;
+      assert.deepEqual(
+        timingProblems(run.plan, 'fold', 'height', {
+          end: tokens[token],
+          easing: tokens['--os-ease-out'],
+        }),
+        [],
       );
-      const [motion] = timing.runs;
-      assert.equal(motion.duration, timing.tokens[token], 'the duration is not the fold token');
-      assert.equal(
-        space(motion.easing),
-        space(timing.tokens.ease),
-        'the easing is not --os-ease-out',
-      );
-      assert.deepEqual(motion.props, ['--os-fold', 'boxSizing', 'height', 'minHeight', 'overflow']);
       assert.deepEqual(movesProblems(run), []);
-      assert.ok(stepsOf(run, 0) >= 3, `the height took ${stepsOf(run, 0)} values between, not 3`);
-      assert.ok(stepsOf(run, 1) >= 3, `the next top took ${stepsOf(run, 1)} values between, not 3`);
+      if (COUNTS_FRAMES) {
+        assert.ok(stepsOf(run, 0) >= 3, `the height took ${stepsOf(run, 0)} values between, not 3`);
+        assert.ok(
+          stepsOf(run, 1) >= 3,
+          `the next top took ${stepsOf(run, 1)} values between, not 3`,
+        );
+      }
       assert.deepEqual(gapProblems(run), []);
       assert.deepEqual(await restProblems(page, form), []);
       await page.context().close();
@@ -316,6 +302,7 @@ for (const form of FORMS) {
     });
     assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the key did not fold it');
     assert.deepEqual(atOnceProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan), []);
     await page.context().close();
   });
 
@@ -324,6 +311,7 @@ for (const form of FORMS) {
     const run = await frames(page, form, () => press(page, CONTROL[form.kind]));
     assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the press did not fold it');
     assert.deepEqual(firstFrameProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan, { fades: true }), []);
     await page.context().close();
   });
 
@@ -336,6 +324,7 @@ for (const form of FORMS) {
     const run = await frames(page, form, () => load(page, form, 'open'));
     assert.ok(run.frames.length > 0, 'the fold never painted');
     assert.deepEqual(atOnceProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan), []);
     await page.context().close();
   });
 
@@ -354,6 +343,7 @@ for (const form of FORMS) {
     );
     assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the script did not fold it');
     assert.deepEqual(atOnceProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan), []);
     await page.context().close();
   });
 }
@@ -446,32 +436,12 @@ for (const react of [true, false]) {
 
   test(`${name}: unfolding from the rail fades an open branch's nested list in with the labels`, async () => {
     const page = await railPage(true);
-    let timing;
     const run = await layoutFrames(page, {
       selector: '.os-app-shell',
       read: readRail,
       state: railState,
-      act: async () => {
-        await toggleRail(page);
-        timing = await page.locator('.os-sidebar-nest').evaluate(
-          (nest) =>
-            new Promise((done) =>
-              globalThis.requestAnimationFrame(() => {
-                const css = globalThis.getComputedStyle(nest);
-                const ms = (v) => parseFloat(v) * (v.trim().endsWith('ms') ? 1 : 1000);
-                done({
-                  label: ms(css.getPropertyValue('--os-dur-rail-label')),
-                  rail: ms(css.getPropertyValue('--os-dur-rail')),
-                  runs: nest.getAnimations().map((a) => ({
-                    property: a.transitionProperty,
-                    duration: a.effect.getComputedTiming().duration,
-                    delay: a.effect.getComputedTiming().delay,
-                  })),
-                });
-              }),
-            ),
-        );
-      },
+      act: () => toggleRail(page),
+      plan: { nest: '.os-sidebar-nest' },
     });
     const later = run.frames.filter((f) => f.t > run.inputAt);
     assert.equal(
@@ -480,10 +450,20 @@ for (const react of [true, false]) {
       'the state was not final on the first frame',
     );
     assert.equal(later[0].value[0], 1, 'the nested list did not take its room on the first frame');
-    const round = (n) => Math.round(n * 100) / 100;
+    const { tokens } = run.plan;
+    const [label, rail] = [tokens['--os-dur-rail-label'], tokens['--os-dur-rail']];
     assert.deepEqual(
-      timing.runs.map((r) => ({ ...r, delay: round(r.delay) })),
-      [{ property: 'opacity', duration: timing.label, delay: round(timing.rail - timing.label) }],
+      run.plan.at.nest.map((m) => Object.keys(m.spans)),
+      [['opacity']],
+      'the nested list runs more than its fade',
+    );
+    assert.deepEqual(
+      timingProblems(run.plan, 'nest', 'opacity', {
+        start: rail - label,
+        end: rail,
+        easing: tokens['--os-ease'],
+      }),
+      [],
     );
     const apart = later.filter((f) => Math.abs(f.value[1] - f.value[2]) > 0.02);
     assert.deepEqual(
@@ -491,10 +471,11 @@ for (const react of [true, false]) {
       [],
       'the nested list and the labels did not fade together',
     );
-    assert.ok(
-      stepsOf(run, 1) >= 3,
-      `the list's opacity took ${stepsOf(run, 1)} values between, not 3`,
-    );
+    if (COUNTS_FRAMES)
+      assert.ok(
+        stepsOf(run, 1) >= 3,
+        `the list's opacity took ${stepsOf(run, 1)} values between, not 3`,
+      );
     await page.context().close();
   });
 }
