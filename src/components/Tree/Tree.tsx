@@ -5,6 +5,8 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { fold } from '../../behaviour/fold';
 import { TREE_ITEM, rowOf, treeKey, visibleItems } from '../../behaviour/tree';
 import { cx } from '../../cx';
 import type { Dataset } from '../../dataset';
@@ -132,6 +134,13 @@ export function Tree({
     if (held === undefined) setOwn(list);
     onExpandedChange?.(list);
   };
+  /** Opens or closes the branch of item at once, tweening its group's height after a pointer press. */
+  const foldTo = (item: HTMLElement, value: string, next: boolean, pointer = false) => {
+    const group = item.querySelector<HTMLElement>(':scope > [role="group"]');
+    const flip = () => flushSync(() => toggle(value, next));
+    if (group) fold(group, flip, pointer);
+    else flip();
+  };
   const select = (value: string) => {
     if (heldSelected === undefined) setOwnSelected(value);
     if (value !== selected) onSelectedChange?.(value);
@@ -149,10 +158,11 @@ export function Tree({
     setActive(value);
     const chevron = (event.target as Element).closest(`.${s.chevron}`);
     const branch = item.hasAttribute('aria-expanded');
-    if (chevron && branch) return toggle(value, !open.has(value));
+    const pointer = event.detail > 0;
+    if (chevron && branch) return foldTo(item, value, !open.has(value), pointer);
     if (event.detail === 2) return onActivate?.(value);
     select(value);
-    if (branch) toggle(value, !open.has(value));
+    if (branch) foldTo(item, value, !open.has(value), pointer);
   };
   const keyDown = (event: KeyboardEvent<HTMLUListElement>) => {
     onKeyDown?.(event);
@@ -163,12 +173,12 @@ export function Tree({
     const action = treeKey(event, items.map(rowOf), items.indexOf(item));
     if (!action) return;
     event.preventDefault();
-    if (action.type === 'expand') return toggle(value, true);
-    if (action.type === 'collapse') return toggle(value, false);
-    if (action.type === 'toggle') return toggle(value, !open.has(value));
+    if (action.type === 'expand') return foldTo(item, value, true);
+    if (action.type === 'collapse') return foldTo(item, value, false);
+    if (action.type === 'toggle') return foldTo(item, value, !open.has(value));
     if (action.type === 'select') {
       select(value);
-      if (action.toggle) toggle(value, !open.has(value));
+      if (action.toggle) foldTo(item, value, !open.has(value));
       return;
     }
     if (action.type === 'activate') return onActivate?.(value);

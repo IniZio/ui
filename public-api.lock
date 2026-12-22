@@ -471,6 +471,7 @@ os-workspace-switcher-name
 --os-field
 --os-float
 --os-focus
+--os-fold
 --os-font-mono
 --os-font-text
 --os-font-title

@@ -15,8 +15,13 @@
     color: var(--os-text);
     user-select: none;
   }
+  /* A closing group holds its display through --os-fold while it tweens. Each group sets its own, so a
+     group inside a closing one stays shut. */
+  .group {
+    --os-fold: none;
+  }
   .group[hidden] {
-    display: none;
+    display: var(--os-fold);
   }
   .item:focus-visible {
     outline: none;
