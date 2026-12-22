@@ -14,7 +14,7 @@ import { sheet } from './sheet';
 import { sidebar } from './sidebar';
 import { splitView } from './split-view';
 import { tableSelect } from './table-select';
-import { tabs, watchTabs } from './tabs';
+import { tabs } from './tabs';
 import { tileSelect } from './tile-select';
 import { toast, watchToasts } from './toast';
 import { toggleChip } from './toggle-chip';
@@ -56,5 +56,3 @@ for (const behaviour of BEHAVIOURS) {
 }
 
 watchToasts();
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchTabs);
-else watchTabs();

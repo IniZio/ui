@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import {
@@ -44,19 +45,18 @@ createRoot(globalThis.document.getElementById('root')).render(h('div', { style: 
 let browser;
 let code;
 before(async () => {
-  browser = await launchEngine();
+  browser = await launchEngine(env.ENGINE);
   code = await bundle(source);
 });
 after(() => browser?.close());
 
-/** Where the selected fill paints: the indicator once it shows, else the selected tab itself. */
+/** Where the selected fill paints: the selected tab's ::after, from its computed insets and the tab's rect. */
 const fillRect = (root) => {
-  const list = root.querySelector('[role="tablist"]');
-  const fill =
-    list.querySelector('.os-tabs-indicator:not([hidden])') ??
-    list.querySelector('[aria-selected="true"]');
-  const r = fill.getBoundingClientRect();
-  return [r.left, r.width];
+  const tab = root.querySelector('[role="tablist"] > [aria-selected="true"]');
+  const r = tab.getBoundingClientRect();
+  const fill = globalThis.getComputedStyle(tab, '::after');
+  const scale = r.width / tab.offsetWidth;
+  return [r.left + Number.parseFloat(fill.left) * scale, Number.parseFloat(fill.width) * scale];
 };
 const selected = (root) => {
   const tab = root.querySelector('[aria-selected="true"]');

@@ -1,5 +1,14 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
+import { attachRef } from '../../attach-ref';
+import { slideFill } from '../../behaviour/tabs';
 import { cx } from '../../cx';
 import { useMoves } from '../../motion';
 import s from './Tabs.module.css';
@@ -19,6 +28,8 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
   size?: 'md' | 'sm' | 'xs';
 };
 
+const SELECTED = '[role="tablist"] > [aria-selected="true"]';
+
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
 export function Tabs({
   value,
@@ -29,14 +40,30 @@ export function Tabs({
   size = 'md',
   className,
   onPointerDownCapture,
+  ref,
   ...rest
 }: TabsProps) {
   const [chosen, setChosen] = useState(defaultValue);
   const moves = useMoves(value ?? chosen, onPointerDownCapture);
+  const root = useRef<HTMLDivElement | null>(null);
+  const was = useRef<Element | null>(null);
+  const hold = useCallback(
+    (element: HTMLDivElement | null) => {
+      root.current = element;
+      return element ? attachRef(ref, element) : undefined;
+    },
+    [ref],
+  );
+  useLayoutEffect(() => {
+    const now = root.current?.querySelector(SELECTED) ?? null;
+    slideFill(was.current, now);
+    was.current = now;
+  });
   return (
     <BaseTabs.Root
       {...rest}
       {...moves}
+      ref={hold}
       data-variant={variant}
       data-size={size === 'md' ? undefined : size}
       data-fill={fill === 'narrow' ? 'narrow' : fill ? '' : undefined}
@@ -56,30 +83,9 @@ export type TabsListProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
   label: string;
 };
 
-/** The selected tab's place in the list, for the fill to sit on and slide to. */
-const placed = (state: BaseTabs.Indicator.State): CSSProperties | undefined => {
-  const at = state.activeTabPosition;
-  const size = state.activeTabSize;
-  if (!at || !size) return undefined;
-  return {
-    '--os-tab-left': `${at.left}px`,
-    '--os-tab-top': `${at.top}px`,
-    '--os-tab-width': `${size.width}px`,
-    '--os-tab-height': `${size.height}px`,
-  } as CSSProperties;
-};
-
-/** The row of tabs. Arrow keys, Home and End move between them. The selected fill slides after a press. */
-export function TabsList({ label, className, children, ...rest }: TabsListProps) {
-  return (
-    <BaseTabs.List {...rest} aria-label={label} className={cx(s.list, className)}>
-      {children}
-      <BaseTabs.Indicator
-        className={s.indicator}
-        render={(props, state) => <span {...props} style={placed(state)} />}
-      />
-    </BaseTabs.List>
-  );
+/** The row of tabs. Arrow keys, Home and End move between them. */
+export function TabsList({ label, className, ...rest }: TabsListProps) {
+  return <BaseTabs.List {...rest} aria-label={label} className={cx(s.list, className)} />;
 }
 
 export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {

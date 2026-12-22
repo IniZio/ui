@@ -1,8 +1,6 @@
 import type { Behaviour } from './behaviour';
-import { LAYOUT } from './motion';
 
 const TAB = '[role="tab"]';
-const INDICATOR = '.os-tabs-indicator';
 const MOVES = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
 const tabOf = (target: EventTarget | null) =>
@@ -22,66 +20,50 @@ function rove(tab: HTMLElement) {
   for (const other of tabsOf(tab)) other.tabIndex = other === tab ? 0 : -1;
 }
 
-/**
- * Puts a list's fill on its selected tab, as laid out: the tab's press scale is undone about its centre.
- * The fill stays hidden while no tab is selected, and until this runs, so the tab paints its own fill.
- */
-function place(list: Element) {
-  const fill = list.querySelector<HTMLElement>(`:scope > ${INDICATOR}`);
-  const tab = list.querySelector<HTMLElement>(':scope > [aria-selected="true"]');
-  if (!fill) return;
-  fill.hidden = !tab;
-  if (!tab) return;
-  const box = tab.getBoundingClientRect();
-  const at = list.getBoundingClientRect();
-  const width = Number.parseFloat(getComputedStyle(tab).width);
-  const height = Number.parseFloat(getComputedStyle(tab).height);
-  const x = box.left + box.width / 2 - at.left + list.scrollLeft - list.clientLeft - width / 2;
-  const y = box.top + box.height / 2 - at.top + list.scrollTop - list.clientTop - height / 2;
-  fill.style.setProperty('--os-tab-left', `${x}px`);
-  fill.style.setProperty('--os-tab-top', `${y}px`);
-  fill.style.setProperty('--os-tab-width', `${width}px`);
-  fill.style.setProperty('--os-tab-height', `${height}px`);
+/** A CSS time's unit, in ms. */
+const UNIT = { ms: 1, s: 1000 };
+const TIME = /^([\d.]+)(ms|s)$/;
+
+/** A CSS time such as 150ms, in ms. */
+function millis(time: string): number {
+  const [, n, unit] = TIME.exec(time.trim()) ?? [];
+  return unit ? Number(n) * UNIT[unit as keyof typeof UNIT] : 0;
 }
 
-/** Places every list's fill now, again when a tab or the list changes size, and when the selection changes. */
-export function watchTabs() {
-  const fills = document.querySelectorAll(INDICATOR);
-  if (!fills.length) return;
-  const sizes = new ResizeObserver((entries) => {
-    for (const { target } of entries) {
-      const list = target.closest('[role="tablist"]');
-      list?.closest(LAYOUT)?.removeAttribute('data-moves');
-      if (list) place(list);
-    }
-  });
-  const selection = new MutationObserver((records) => {
-    for (const list of new Set(
-      records.map((r) => (r.target as Element).closest('[role="tablist"]')),
-    )) {
-      if (list) place(list);
-    }
-  });
-  for (const fill of fills) {
-    const list = fill.parentElement;
-    if (!list) continue;
-    place(list);
-    sizes.observe(list);
-    for (const tab of list.querySelectorAll(`:scope > ${TAB}`)) sizes.observe(tab);
-    selection.observe(list, { subtree: true, attributeFilter: ['aria-selected'] });
-  }
+/**
+ * Slides the fill the selected tab draws on its ::after from the tab it left to the tab it is on, after a
+ * pointer press: when the part is marked data-moves and motion is not reduced. The time and curve are the
+ * Tabs tokens. The animation has no fill mode, so nothing stays on the element, and nothing waits for it.
+ */
+export function slideFill(from: Element | null, to: Element | null) {
+  if (!from || !to || from === to || !to.closest('[data-moves]')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const tokens = getComputedStyle(to);
+  const duration = millis(tokens.getPropertyValue('--os-dur-tabs'));
+  const easing = tokens.getPropertyValue('--os-ease').trim();
+  if (!duration || !easing) return;
+  const was = from.getBoundingClientRect();
+  const now = to.getBoundingClientRect();
+  to.animate(
+    [
+      { left: `${was.left - now.left}px`, right: `${now.right - was.right}px` },
+      { left: '0px', right: '0px' },
+    ],
+    { duration, easing, pseudoElement: '::after' },
+  );
 }
 
 function select(tab: HTMLElement) {
-  for (const other of tabsOf(tab)) {
+  const all = tabsOf(tab);
+  const was = all.find((other) => other.getAttribute('aria-selected') === 'true') ?? null;
+  for (const other of all) {
     const on = other === tab;
     other.setAttribute('aria-selected', String(on));
     other.tabIndex = on ? 0 : -1;
     const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
     if (panel) panel.hidden = !on;
   }
-  const list = tab.closest('[role="tablist"]');
-  if (list) place(list);
+  slideFill(was, tab);
 }
 
 /**

@@ -8,33 +8,15 @@
     line-height: var(--os-lh-row);
   }
   .list {
-    position: relative;
     isolation: isolate;
     display: flex;
     gap: var(--os-space-1);
   }
-  /* The selected fill as its own layer behind the tabs, placed on the selected tab by script. It slides
-     to a tab a pointer press selects, and lands at once otherwise. Link and radio tabs have none. */
-  .indicator {
-    position: absolute;
-    z-index: -1;
-    top: 0;
-    left: 0;
-    width: var(--os-tab-width);
-    height: var(--os-tab-height);
-    translate: var(--os-tab-left) var(--os-tab-top);
-    border-radius: var(--os-radius-control);
-    background: var(--os-selected);
-    pointer-events: none;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .root[data-moves] .indicator {
-      transition:
-        translate var(--os-dur-tabs) var(--os-ease),
-        width var(--os-dur-tabs) var(--os-ease);
-    }
-  }
+  /* The selected tab draws its own fill on its ::after, behind its label, and a tab a press selects is slid
+     the fill by script. Each tab is a layer, the selected one lowest, so no label sinks under the sliding fill. */
   .tab {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -56,6 +38,14 @@
       transform var(--os-dur-state) var(--os-ease-out);
     user-select: none;
   }
+  .tab::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .tab:where(:not(:disabled, [aria-disabled='true'], [data-disabled])):active {
       transform: scale(var(--os-press));
@@ -74,14 +64,25 @@
   .tab[aria-selected='true'],
   .tab[aria-current='page'],
   .tab[aria-current='true'] {
-    background: var(--os-selected);
+    z-index: 0;
+    background: transparent;
     color: var(--os-text);
+  }
+  .tab[aria-selected='true']::after,
+  .tab[aria-current='page']::after,
+  .tab[aria-current='true']::after {
+    background: var(--os-selected);
   }
   .tab:disabled,
   .tab[aria-disabled='true'],
   .tab[data-disabled] {
     background: transparent;
     color: var(--os-disabled);
+  }
+  .tab:disabled::after,
+  .tab[aria-disabled='true']::after,
+  .tab[data-disabled]::after {
+    background: transparent;
   }
   .count {
     color: var(--os-muted);
@@ -133,22 +134,14 @@
   .root[data-variant='segmented'] .tab[aria-selected='true'],
   .root[data-variant='segmented'] .tab[aria-current='page'],
   .root[data-variant='segmented'] .tab[aria-current='true'] {
-    background: var(--os-thumb);
-    box-shadow: var(--os-shadow-thumb);
     color: var(--os-ink);
     transform: none;
   }
-  .root[data-variant='segmented'] .indicator {
+  .root[data-variant='segmented'] .tab[aria-selected='true']::after,
+  .root[data-variant='segmented'] .tab[aria-current='page']::after,
+  .root[data-variant='segmented'] .tab[aria-current='true']::after {
     background: var(--os-thumb);
     box-shadow: var(--os-shadow-thumb);
-  }
-  .root[data-variant='segmented'][data-size='xs'] .indicator {
-    border-radius: calc(var(--os-radius-mark) - 1px);
-  }
-  /* Once the fill shows, the selected tab paints none of its own. */
-  .root .list:has(> .indicator:not([hidden])) > .tab[aria-selected='true'] {
-    background: transparent;
-    box-shadow: none;
   }
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;

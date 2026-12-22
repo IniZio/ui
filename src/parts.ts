@@ -2,6 +2,7 @@
 export { attachRef } from './attach-ref';
 export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
+export { slideFill } from './behaviour/tabs';
 export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';
 export type { FrameTarget } from './behaviour/frame-gesture';
 export type { DragTarget, RowDrag, RowDrop } from './behaviour/row-drag';
