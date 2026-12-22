@@ -318,3 +318,42 @@ for (const form of FORMS.filter((f) => f.kind === 'table')) {
     await page.context().close();
   });
 }
+
+/** The names Chromium's own accessibility tree lists. */
+async function listed(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+  return nodes
+    .filter((node) => !node.ignored)
+    .map((node) => node.name?.value)
+    .join('\n');
+}
+
+for (const form of FORMS.filter((f) => f.kind === 'tree')) {
+  test(`${form.name}: while a branch closes, its rows are out of the keys and the accessibility tree`, async () => {
+    const page = await pageFor(form, 'open');
+    if (ENGINE === 'chrome')
+      assert.match(await listed(page), /One/, 'an open branch lists its rows');
+    await press(page, CONTROL.tree);
+    const group = page.locator(REGION.tree);
+    assert.equal(await group.evaluate((el) => el.hidden), true);
+    assert.equal(
+      await group.evaluate((el) => el.getAnimations().length > 0 && el.getClientRects().length > 0),
+      true,
+      'the branch is not painted mid-fold',
+    );
+    if (ENGINE === 'chrome') assert.doesNotMatch(await listed(page), /One|Two|Three|Four/);
+    const focused = () =>
+      page.evaluate(() => globalThis.document.activeElement.dataset.value ?? null);
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'b');
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowDown');
+    assert.equal(await focused(), 'b');
+    await page.keyboard.press('Tab');
+    assert.equal(await focused(), null);
+    await page.keyboard.press('Shift+Tab');
+    assert.equal((await focused())?.startsWith('a/'), false);
+    await page.context().close();
+  });
+}
