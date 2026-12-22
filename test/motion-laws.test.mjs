@@ -12,6 +12,10 @@ import { discover, gated } from '../gates/registry.ts';
 import {
   motion,
   pageFrames,
+  pageProblems,
+  partRules,
+  placeMarks,
+  placeParts,
   record,
   slowMotion,
   stop,
@@ -23,8 +27,14 @@ import {
 //
 //   1  The popup's box is final on its first painted frame: laid out without that frame's scale and
 //      offset, it stays within 0.5px of where it comes to rest.
-//   3  The page does not scroll or change width, and the trigger does not move, because an overlay opened.
+//   3  Nothing on the page moves, resizes or scrolls because an overlay opened. Read as a person sees it, in
+//      layout: the scroll position, the width of the document and of its body, the trigger, and four blocks
+//      the test places before opening (centred in the body, at the right edge in flow, fixed at the right
+//      edge, and fixed at 100vw wide), each against its rect on the first frame, before the open.
 //   7  Under reduced motion every visible frame has scale 1 and no offset, and a pointer open still fades.
+//
+// Part 2 of the audit repeats laws 1 and 3 for the parts whose CSS sizes with 100vw (Dialog, Sheet, Toast) in a
+// narrow window with scrollbars on a tall document, and opens a Dialog over a SaveBar and a Toast.
 //
 // Each overlay opens in its React story and in its plain HTML fixture, served by the gates server, at the
 // desktop size, with a real mouse press on its trigger (a focus where the step says so, and a hover too,
@@ -99,9 +109,9 @@ const rows = components.flatMap((c) => [
 /** A step that opens by focus is also opened by hover, which is how a tooltip appears under a pointer. */
 const ways = (open) => (open.focus ? ['focus', 'hover'] : ['press']);
 
-async function openPage(row, { reduced = false, tall = false } = {}) {
+async function openPage(row, { reduced = false, tall = false, marks = false, parts = false } = {}) {
   const context = await browser.newContext({
-    viewport: SIZE,
+    viewport: { width: row.width ?? SIZE.width, height: SIZE.height },
     deviceScaleFactor: 1,
     reducedMotion: reduced ? 'reduce' : 'no-preference',
   });
@@ -110,9 +120,18 @@ async function openPage(row, { reduced = false, tall = false } = {}) {
   );
   const page = await context.newPage();
   page.setDefaultTimeout(20000);
-  await page.goto(origin + row.url);
+  await page.goto(
+    origin + row.url + (row.size && row.url.includes('iframe') ? `&args=size:${row.size}` : ''),
+  );
   const trigger = find(page, row.open.activate);
   await trigger.waitFor();
+  if (row.size && !row.url.includes('iframe'))
+    await page.evaluate(
+      (size) =>
+        globalThis.document.querySelector('.os-sheet-popup').setAttribute('data-size', size),
+      row.size,
+    );
+  if (marks) await placeMarks(page);
   if (tall) {
     await page.evaluate(() => {
       const block = globalThis.document.createElement('div');
@@ -122,6 +141,12 @@ async function openPage(row, { reduced = false, tall = false } = {}) {
     });
     const top = await trigger.evaluate((el) => el.getBoundingClientRect().top + globalThis.scrollY);
     await page.evaluate((y) => globalThis.scrollTo(0, y), Math.max(0, Math.round(top - 300)));
+  }
+  if (parts) {
+    const below = await trigger.evaluate(
+      (el) => el.getBoundingClientRect().bottom + globalThis.scrollY,
+    );
+    await placeParts(page, await partRules(page, '/dist/os.css'), Math.round(below + 160));
   }
   return { page, context, trigger };
 }
@@ -175,21 +200,24 @@ const carrierOf = (row, how) =>
 
 /** The frames of the carrier and of the page while the trigger opens it, sampled from before the act. */
 const capture = (row, how, options = {}) =>
-  once(`capture|${row.url}|${how}|${options.reduced}|${options.tall}`, async () => {
-    const selector = await carrierOf(row, how);
-    const opened = await openPage(row, options);
-    const { page } = opened;
-    await opened.trigger.evaluate((el) => el.setAttribute('data-motion-trigger', ''));
-    await slowMotion(page);
-    await record(page, selector, '[data-motion-trigger]');
-    await act(opened, how);
-    await page.waitForTimeout(SETTLE_MS);
-    const shown = await stop(page);
-    const sampled = await pageFrames(page);
-    await opened.context.close();
-    assert.ok(shown.length > 0, `nothing matching ${selector} showed`);
-    return { shown, sampled, selector };
-  });
+  once(
+    `capture|${row.url}|${row.size}|${row.width}|${how}|${JSON.stringify(options)}`,
+    async () => {
+      const selector = await carrierOf(row, how);
+      const opened = await openPage(row, options);
+      const { page } = opened;
+      await opened.trigger.evaluate((el) => el.setAttribute('data-motion-trigger', ''));
+      await slowMotion(page);
+      await record(page, selector, '[data-motion-trigger]');
+      await act(opened, how);
+      await page.waitForTimeout(SETTLE_MS);
+      const shown = await stop(page);
+      const sampled = await pageFrames(page);
+      await opened.context.close();
+      assert.ok(shown.length > 0, `nothing matching ${selector} showed`);
+      return { shown, sampled, selector };
+    },
+  );
 
 const label = (row, how) =>
   `${row.name}, ${row.rendering}${row.open.focus ? `, opened by ${how}` : ''}`;
@@ -235,21 +263,14 @@ for (const row of rows) {
       ['document taller than the window', { tall: true }],
     ]) {
       test(`law 3 page-still: ${name}, ${view}`, async () => {
-        const { sampled } = await capture(row, how, options);
+        const { sampled } = await capture(row, how, { ...options, marks: true });
         assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
-        const [first, ...rest] = sampled;
-        assert.ok(first.held, 'the trigger was not found');
-        const problems = ['scrollX', 'scrollY', 'width'].flatMap((key) => {
-          const moved = rest.find((frame) => frame[key] !== first[key]);
-          return moved ? [`${key} went from ${first[key]} to ${moved[key]}`] : [];
-        });
-        const shift = Math.max(
-          ...rest.map((frame) =>
-            Math.max(...frame.held.map((v, i) => Math.abs(v - first.held[i]))),
-          ),
+        assert.ok(sampled[0].held, 'the trigger was not found');
+        assert.deepEqual(
+          pageProblems(sampled),
+          [],
+          `the page began at scrollY ${sampled[0].scrollY}`,
         );
-        if (shift > 0.01) problems.push(`the trigger moved ${shift.toFixed(2)}px`);
-        assert.deepEqual(problems, [], `the page began at scrollY ${first.scrollY}`);
       });
     }
 
@@ -285,5 +306,99 @@ for (const row of rows) {
         );
       });
     }
+  }
+}
+
+// Part 2. The parts whose CSS sizes with 100vw: Dialog.module.css min(440px, 100vw - 32px), Sheet.module.css
+// min(480px | 360px | 640px, 100vw - 32px), Toast.module.css min(380px, 100vw - 32px), and SaveBar.module.css
+// calc(50% - 50vw). Under a scroll lock that keeps the scrollbar's gutter, 100vw is 15px less than before the
+// lock, so a part sized by it would resize or shift after its first frame.
+//   Dialog 400: min() takes 100vw - 32 below 472px. Below 640px the bottom-sheet rule sets width: auto, so
+//     the formula is overridden: the row shows whether the lock reaches the sheet some other way.
+//   Toast 400: min() takes 100vw - 32 below 412px, and below 640px width: auto overrides it, as for Dialog.
+//   Sheet md 400: min() takes 100vw - 32 below 512px, and below 640px width: 100% overrides it.
+//   Sheet lg 650: min() takes 100vw - 32 below 672px, and 650 is above the 640px phone rule, so this is the
+//     one size where a 100vw width reaches the page: 618px wide, not 640px.
+const NARROW = [
+  { name: 'Dialog', width: 400 },
+  { name: 'Sheet', width: 400 },
+  { name: 'Sheet', width: 650, size: 'lg' },
+  { name: 'Toast', width: 400 },
+];
+const narrowRows = NARROW.flatMap((spec) =>
+  rows.filter((row) => row.name === spec.name).map((row) => ({ ...row, ...spec })),
+);
+const narrowLabel = (row) =>
+  `${row.name}${row.size ? ` ${row.size}` : ''}, ${row.rendering}, ${row.width}px wide`;
+const view = 'document taller than the window';
+const wide = (frame) => {
+  const [left, , right] = frame.marks['fixed, 100vw wide'];
+  return right - left;
+};
+
+for (const row of narrowRows) {
+  const how = ways(row.open)[0];
+
+  test(`law 1 box-stable, narrow: ${narrowLabel(row)}, ${view}`, async (t) => {
+    const { shown, selector } = await capture(row, how, { tall: true });
+    for (const frames of shown) {
+      assert.ok(atRest(frames.at(-1)), `${selector} had not come to rest after ${SETTLE_MS}ms`);
+      const boxes = frames.map(untransformed);
+      const rest = boxes.at(-1);
+      const off = boxes.map((b) =>
+        Math.max(
+          Math.abs(b.left - rest.left),
+          Math.abs(b.top - rest.top),
+          Math.abs(b.width - rest.width),
+          Math.abs(b.height - rest.height),
+        ),
+      );
+      const worst = Math.max(...off);
+      t.diagnostic(
+        `${selector} at rest: left ${rest.left.toFixed(2)}, width ${rest.width.toFixed(2)}; worst box offset ${worst.toFixed(2)}px`,
+      );
+      assert.ok(
+        worst <= BOX_TOLERANCE,
+        `${selector}: the box is ${worst.toFixed(2)}px from its resting box on frame ${off.indexOf(worst) + 1} of ${frames.length}`,
+      );
+    }
+  });
+
+  test(`law 3 page-still, narrow: ${narrowLabel(row)}, ${view}`, async (t) => {
+    const { sampled } = await capture(row, how, { tall: true, marks: true });
+    assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
+    assert.ok(sampled[0].held, 'the trigger was not found');
+    t.diagnostic(
+      `the 100vw block is ${wide(sampled[0])} wide before, ${wide(sampled.at(-1))} after; the document is ${sampled[0].docWidth} before, ${sampled.at(-1).docWidth} after`,
+    );
+    assert.deepEqual(pageProblems(sampled), [], `the page began at scrollY ${sampled[0].scrollY}`);
+  });
+}
+
+// A Dialog opened over a page that shows a SaveBar and a Toast: does either move? At 400px the SaveBar docks
+// across the window with margin-inline: calc(50% - 50vw); at 1280px it is a sticky sheet that uses no vw.
+for (const width of [400, SIZE.width]) {
+  for (const row of rows.filter((r) => r.name === 'Dialog')) {
+    const sized = { ...row, width };
+    test(`law 3 page-still, parts: Dialog over a SaveBar and a Toast, ${row.rendering}, ${width}px wide, ${view}`, async (t) => {
+      const { sampled } = await capture(sized, 'press', { tall: true, parts: true });
+      assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
+      assert.ok(
+        sampled[0].marks.SaveBar && sampled[0].marks.Toast,
+        'the SaveBar or the Toast is not in the page',
+      );
+      for (const part of ['SaveBar', 'Toast']) {
+        const [left, top, right, bottom] = sampled[0].marks[part];
+        assert.ok(
+          right - left > 0 && bottom - top > 0,
+          `the ${part} has no size: its styles did not load`,
+        );
+      }
+      t.diagnostic(
+        `before: SaveBar ${sampled[0].marks.SaveBar.map((v) => v.toFixed(1))}; Toast ${sampled[0].marks.Toast.map((v) => v.toFixed(1))}; the window shows ${sampled[0].visibleHeight}px of height, then ${sampled.at(-1).visibleHeight}px`,
+      );
+      const problems = pageProblems(sampled).filter((p) => /^the (SaveBar|Toast) /.test(p));
+      assert.deepEqual(problems, []);
+    });
   }
 }

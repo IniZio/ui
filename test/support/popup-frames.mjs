@@ -10,7 +10,8 @@ export async function slowMotion(page, rate = 0.2) {
 
 /**
  * Starts recording every element the selector matches on each painted frame. Given a second selector it
- * also records, on the same frames, how the page sits: its scroll, its width and where that element is.
+ * also records, on the same frames, how the page sits: its scroll, the layout width of the document and of
+ * its body, the height the window shows, and the rect of that element and of every element marked data-motion-mark.
  */
 export const record = (page, selector, pinned) =>
   page.evaluate(
@@ -38,15 +39,28 @@ export const record = (page, selector, pinned) =>
       };
       const channel = new globalThis.MessageChannel();
       channel.port1.onmessage = () => {
-        const held = pin ? globalThis.document.querySelector(pin)?.getBoundingClientRect() : null;
+        const doc = globalThis.document;
+        const held = pin ? doc.querySelector(pin)?.getBoundingClientRect() : null;
+        const rectOf = (el) => {
+          const r = el.getBoundingClientRect();
+          return [r.left, r.top, r.right, r.bottom];
+        };
         state.frames.push({
           t: globalThis.performance.now(),
           els: [...globalThis.document.querySelectorAll(sel)].map(read),
           page: {
             scrollX: globalThis.scrollX,
             scrollY: globalThis.scrollY,
-            width: globalThis.document.documentElement.clientWidth,
+            docWidth: doc.documentElement.getBoundingClientRect().width,
+            bodyWidth: doc.body.getBoundingClientRect().width,
+            visibleHeight: doc.documentElement.clientHeight,
             held: held ? [held.left, held.top, held.right, held.bottom] : null,
+            marks: Object.fromEntries(
+              [...doc.querySelectorAll('[data-motion-mark]')].map((el) => [
+                el.getAttribute('data-motion-mark'),
+                rectOf(el),
+              ]),
+            ),
           },
         });
       };
@@ -77,9 +91,131 @@ export async function stop(page) {
   return [...byElement.values()];
 }
 
-/** How the page sat on each recorded frame, oldest first: its scroll, its width and the pinned element's rect. */
+/** How the page sat on each recorded frame, oldest first: see record. */
 export const pageFrames = (page) =>
   page.evaluate(() => globalThis.__frames.frames.map((f) => ({ t: f.t, ...f.page })));
+
+/**
+ * Puts four blocks in the page, before an overlay opens, that sit on its width in the four ways a page
+ * lays things out: centred in the body, at the right edge in flow, fixed at the right edge, and fixed with
+ * a width of 100vw. Each is marked for record. They take no pointer events and hold no content.
+ */
+export const placeMarks = (page) =>
+  page.evaluate(() => {
+    const doc = globalThis.document;
+    const mark = (name, style) => {
+      const el = doc.createElement('div');
+      el.setAttribute('data-motion-mark', name);
+      el.setAttribute('aria-hidden', 'true');
+      el.style.cssText = `height:6px;background:#c0c;pointer-events:none;${style}`;
+      return el;
+    };
+    doc.body.prepend(
+      mark('centred in the body', 'width:200px;margin:0 auto'),
+      mark('right edge in flow', 'width:80px;margin-left:auto'),
+      mark('fixed at the right edge', 'position:fixed;top:8px;right:0;width:24px'),
+      mark('fixed, 100vw wide', 'position:fixed;top:20px;left:0;width:100vw'),
+    );
+  });
+
+/**
+ * Puts a SaveBar and a Toast in the page, as the plain HTML renders them, with the stylesheet rules they
+ * need (a React page loads only the parts it uses). Each is marked for record. The toast is shown, and the
+ * bar sits at top px from the top of the document.
+ */
+export const placeParts = (page, css, top) =>
+  page.evaluate(
+    ([rules, y]) => {
+      const doc = globalThis.document;
+      const style = doc.createElement('style');
+      style.textContent = rules;
+      doc.head.append(style);
+      const glyph = (name) =>
+        `<svg class="os-icon" aria-hidden="true" data-glyph="${name}"><use href="/dist/icons.svg#${name}"></use></svg>`;
+      const bar = doc.createElement('div');
+      bar.className = 'os-save-bar';
+      bar.setAttribute('role', 'region');
+      bar.setAttribute('aria-label', 'Unsaved changes');
+      bar.setAttribute('data-motion-mark', 'SaveBar');
+      bar.innerHTML =
+        `<span class="os-save-bar-message">${glyph('circle-alert')}Unsaved changes</span>` +
+        '<div class="os-save-bar-actions">' +
+        '<button class="os-button" type="button" data-variant="default" data-size="md">Discard</button>' +
+        '<button class="os-button" type="button" data-variant="primary" data-size="md">Save changes</button></div>';
+      const toast = doc.createElement('section');
+      toast.className = 'os-toast-viewport';
+      toast.setAttribute('popover', 'manual');
+      toast.setAttribute('aria-label', 'Notifications');
+      toast.setAttribute('data-motion-mark', 'Toast');
+      toast.innerHTML =
+        `<div class="os-toast" role="status" data-tone="ok">${glyph('status-ok')}<p class="os-toast-text">Run queued</p>` +
+        `<button type="button" class="os-toast-action">Undo</button></div>`;
+      // The bar sits in a block as wide as the page, out of the flow of the body (a story centres its body).
+      const column = doc.createElement('div');
+      column.style.cssText = `position:absolute;left:0;right:0;top:${y}px`;
+      column.append(bar);
+      doc.body.append(column, toast);
+      toast.showPopover();
+    },
+    [css, top],
+  );
+
+/** The rules of a stylesheet that mention a SaveBar or a Toast, grouped as the sheet groups them. */
+export const partRules = (page, href) =>
+  page.evaluate(async (url) => {
+    const text = await (await globalThis.fetch(url)).text();
+    const sheet = new globalThis.CSSStyleSheet();
+    sheet.replaceSync(text);
+    const wanted = /os-(save-bar|toast)/;
+    const keep = (rule) => {
+      if (rule.selectorText !== undefined)
+        return wanted.test(rule.selectorText) ? rule.cssText : '';
+      if (rule instanceof globalThis.CSSKeyframesRule)
+        return /toast|save/i.test(rule.name) ? rule.cssText : '';
+      if (!rule.cssRules) return '';
+      const inner = [...rule.cssRules].map(keep).join('');
+      return inner ? rule.cssText.slice(0, rule.cssText.indexOf('{') + 1) + inner + '}' : '';
+    };
+    return [...sheet.cssRules].map(keep).join('\n');
+  }, href);
+
+/**
+ * What a person would see move on the page between its first recorded frame and the rest: it scrolls, its
+ * document or body changes width, a marked block or the trigger moves or changes size. Each problem names
+ * the first frame it shows on and its numbers. 0.01px is the tolerance: layout rounds to 1/64px.
+ */
+export function pageProblems(frames, tolerance = 0.01) {
+  const [first, ...rest] = frames;
+  const problems = [];
+  const differs = (a, b) => Math.abs(a - b) > tolerance;
+  const fmt = (n) => String(Math.round(n * 100) / 100);
+  for (const key of ['scrollX', 'scrollY', 'docWidth', 'bodyWidth']) {
+    const at = rest.findIndex((frame) => differs(frame[key], first[key]));
+    if (at >= 0)
+      problems.push(
+        `${key} went from ${fmt(first[key])} to ${fmt(rest[at][key])} on frame ${at + 2}`,
+      );
+  }
+  const rects = (frame) => ({ trigger: frame.held, ...frame.marks });
+  for (const [name, was] of Object.entries(rects(first))) {
+    const at = rest.findIndex((frame) => {
+      const now = rects(frame)[name];
+      return !now || now.some((v, i) => differs(v, was[i]));
+    });
+    if (at < 0) continue;
+    const now = rects(rest[at])[name];
+    if (!now) {
+      problems.push(`the ${name} was gone on frame ${at + 2}`);
+      continue;
+    }
+    const size = (r) => [r[2] - r[0], r[3] - r[1]];
+    const resized = size(now).some((v, i) => differs(v, size(was)[i]));
+    problems.push(
+      `the ${name} ${resized ? 'resized' : 'moved'} on frame ${at + 2}: left ${fmt(was[0])} to ${fmt(now[0])}, top ${fmt(was[1])} to ${fmt(now[1])}, width ${fmt(size(was)[0])} to ${fmt(size(now)[0])}, height ${fmt(size(was)[1])} to ${fmt(size(now)[1])}`,
+    );
+  }
+  return problems;
+}
 
 const NUMBER = /-?\d*\.?\d+(?:e-?\d+)?/g;
 
