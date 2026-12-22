@@ -1,0 +1,426 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { env } from 'node:process';
+import { after, before, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { layoutFrames, launchEngine, slowLayout } from './support/layout-frames.mjs';
+import { bundle } from './support/react-page.mjs';
+import { open } from './support/styled-page.mjs';
+
+// Law 11 for the toast stack: when a toast leaves a stack of several after a pointer press or its own
+// timeout, the toasts that stay glide to their new places over 400ms (--os-dur-toast) instead of jumping.
+// The leaving toast plays its own exit where it was: it fades and drops 8px over 200ms, then is gone.
+// The state is final on the first frame. From the keyboard and under reduced motion the others land at
+// once. A second toast leaving mid-glide still ends with every toast in its place. At rest nothing keeps a
+// style of ours. Law 5 for the plain HTML stack: closing it waits on no animation, so a stack whose toast
+// holds a turning Status closes at once. Held in React and in plain HTML. LAYOUT_ENGINE=firefox or webkit
+// runs it in that engine.
+
+const ENGINE = env.LAYOUT_ENGINE ?? 'chrome';
+const FRAME = 17;
+const GLIDE = 400;
+const EXIT = 200;
+const DROP = 8;
+/** The rate the pages run at: a fifth of full speed in Chromium, full speed where it cannot be slowed. */
+let rate = 1;
+const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
+const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
+
+/** The stack from the top: the oldest toast first, the newest at the bottom, by the corner. */
+const NAMES = ['Run queued', 'Settings saved', 'Deploy failed'];
+const [TOP, MIDDLE, NEWEST] = [0, 1, 2];
+
+const source = `import { createElement as h, useEffect } from 'react';
+import { createRoot } from 'react-dom/client';
+import { ToastProvider, useToast } from ${entry};
+function Seed() {
+  const { add } = useToast();
+  useEffect(() => {
+    for (const [text, timeout] of globalThis.scenario.toasts) add({ text, timeout });
+  }, []);
+  return null;
+}
+createRoot(globalThis.document.getElementById('root')).render(h(ToastProvider, null, h(Seed)));`;
+
+const toastHtml = (text, inside = '') =>
+  `<div class="os-toast" role="status" data-tone="info">${inside}<p class="os-toast-text">${text}</p><button type="button" class="os-toast-close" aria-label="Dismiss ${text}">x</button></div>`;
+const stackHtml = (toasts, timeout = 0) =>
+  `<section id="stack" class="os-toast-viewport" popover="manual" aria-label="Notifications" data-timeout="${timeout}">${toasts.join('')}</section>`;
+
+const FORMS = [
+  { react: true, name: 'React' },
+  { react: false, name: 'plain HTML' },
+];
+
+/** For each name: whether it is painted, its top and its opacity. */
+const READ = (root) => {
+  const all = [...root.querySelectorAll('[class~="os-toast"]')];
+  return globalThis.NAMES.flatMap((name) => {
+    const el = all.find((t) => t.textContent.includes(name));
+    const stack = el?.closest('[class~="os-toast-viewport"]');
+    if (!el || !el.getClientRects().length || !stack.getClientRects().length) return [0, 0, 0];
+    return [1, el.getBoundingClientRect().top, Number(globalThis.getComputedStyle(el).opacity)];
+  });
+};
+/** The toasts that are in the stack: present, not hidden and not leaving. */
+const STATE = (root) =>
+  [...root.querySelectorAll('[class~="os-toast"]:not([hidden]):not([data-ending-style])')]
+    .map((t) => globalThis.NAMES.find((name) => t.textContent.includes(name)))
+    .join('|');
+const PAINTED = (i) => 3 * i;
+const TOPOF = (i) => 3 * i + 1;
+const OPACITY = (i) => 3 * i + 2;
+
+let browser;
+let code;
+before(async () => {
+  browser = await launchEngine(ENGINE);
+  code = await bundle(source);
+});
+after(() => browser?.close());
+
+/**
+ * Opens a stack of the three toasts, each with its timeout in ms (0 for none), and waits for them to
+ * enter. In plain HTML the stack's own data-timeout holds for every toast.
+ */
+async function pageFor(form, { timeouts = [0, 0, 0], stackTimeout = 0, ...options } = {}) {
+  const page = await open(
+    browser,
+    form.react
+      ? '<div id="root"></div>'
+      : stackHtml(
+          NAMES.map((n) => toastHtml(n)),
+          stackTimeout,
+        ),
+    options,
+  );
+  await page.addScriptTag({ content: `globalThis.NAMES = ${JSON.stringify(NAMES)};` });
+  if (form.react) {
+    await page.addScriptTag({
+      content: `globalThis.scenario = ${JSON.stringify({ toasts: NAMES.map((n, i) => [n, timeouts[i]]) })};`,
+    });
+    await page.addScriptTag({ content: code });
+  } else {
+    await page.addScriptTag({ content: script });
+    await page.evaluate(() => globalThis.document.getElementById('stack').showPopover());
+  }
+  await page.waitForFunction(
+    () => globalThis.document.querySelectorAll('[class~="os-toast"]').length === 3,
+  );
+  await page.waitForTimeout(700);
+  return page;
+}
+
+const frames = (page, act) =>
+  layoutFrames(page, { selector: 'body', read: READ, state: STATE, act, settleMs: 700 / rate });
+
+const pressClose = async (page, i) => {
+  const box = await page.getByRole('button', { name: `Dismiss ${NAMES[i]}` }).boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+/** The time the change happened: the input, or for a timeout the last frame before the state changed. */
+function originOf(run) {
+  if (run.inputAt) return run.inputAt;
+  const first = run.frames[0].state;
+  const at = run.frames.findIndex((f) => f.state !== first);
+  return at > 0 ? run.frames[at - 1].t : 0;
+}
+const later = (run) => run.frames.filter((f) => f.t > originOf(run));
+const startOf = (run) => run.frames.filter((f) => f.t <= originOf(run)).at(-1);
+const values = (run, i) => later(run).map((f) => f.value[i]);
+
+/** How many values the i-th measure took after the change, other than where it started and rests. */
+function stepsOf(run, i, tolerance = 0.01) {
+  const rest = run.frames.at(-1).value[i];
+  const start = startOf(run).value[i];
+  const away = values(run, i).filter(
+    (v) => Math.abs(v - rest) > tolerance && Math.abs(v - start) > tolerance,
+  );
+  return new Set(away.map((v) => v.toFixed(3))).size;
+}
+
+/** How long, in ms of page time, the i-th measure kept changing after the change. */
+function spanOf(run, i, tolerance = 0.01) {
+  const rest = run.frames.at(-1).value[i];
+  const moving = later(run).filter((f) => Math.abs(f.value[i] - rest) > tolerance);
+  return moving.length ? (moving.at(-1).t - originOf(run)) * rate : 0;
+}
+
+/** The first frame after the change where a top moved up, against the way a closing gap moves. */
+const turn = (run, i) => values(run, i).findIndex((v, n, list) => n > 0 && v < list[n - 1] - 0.01);
+
+const near = (span, ms) => Math.abs(span - ms) <= FRAME;
+
+/** A toast that stays glides down to its new place: at least 3 values between, over 400ms, never back. */
+function glideProblems(run, i) {
+  const name = NAMES[i];
+  const start = startOf(run).value[TOPOF(i)];
+  const rest = run.frames.at(-1).value[TOPOF(i)];
+  if (!(rest > start + 1)) return [`${name} rests at ${rest}, not below where it was, ${start}`];
+  const problems = [];
+  const steps = stepsOf(run, TOPOF(i));
+  if (steps < 3)
+    problems.push(
+      `${name} went from ${start.toFixed(2)} to ${rest.toFixed(2)} through ${steps} values between, not 3`,
+    );
+  const span = spanOf(run, TOPOF(i));
+  if (steps && !near(span, GLIDE))
+    problems.push(`${name} glided for ${Math.round(span)}ms, not ${GLIDE}ms`);
+  const back = turn(run, TOPOF(i));
+  if (back >= 0) problems.push(`${name} moved up at frame ${back + 1}`);
+  return problems;
+}
+
+/** A toast that stays and lands at once: every frame after the change shows its rest top. */
+function atOnceProblems(run, i) {
+  const rest = run.frames.at(-1).value[TOPOF(i)];
+  const off = values(run, i * 3 + 1).findIndex((v) => Math.abs(v - rest) > 0.01);
+  return off < 0
+    ? []
+    : [
+        `${NAMES[i]} showed top ${values(run, TOPOF(i))[off].toFixed(2)} at frame ${off + 1}, not ${rest.toFixed(2)}`,
+      ];
+}
+
+/** The leaving toast plays its own exit where it was: it fades and drops 8px over 200ms, then is gone. */
+function exitProblems(run, i, { drops = true } = {}) {
+  const name = NAMES[i];
+  const start = startOf(run).value[TOPOF(i)];
+  const painted = later(run).filter((f) => f.value[PAINTED(i)]);
+  const problems = [];
+  const fades = new Set(
+    painted
+      .map((f) => f.value[OPACITY(i)])
+      .filter((v) => v > 0.001 && v < 0.999)
+      .map((v) => v.toFixed(3)),
+  );
+  if (fades.size < 3) problems.push(`${name} faded through ${fades.size} values, not 3`);
+  const offsets = painted.map((f) => f.value[TOPOF(i)] - start);
+  const lowest = Math.max(0, ...offsets);
+  const highest = Math.min(0, ...offsets);
+  if (highest < -0.5) problems.push(`${name} rose ${(-highest).toFixed(2)}px from where it was`);
+  if (drops && !(lowest > DROP - 0.5 && lowest < DROP + 1))
+    problems.push(`${name} dropped ${lowest.toFixed(2)}px, not ${DROP}px`);
+  if (!drops && lowest > 0.5)
+    problems.push(`${name} dropped ${lowest.toFixed(2)}px under reduced motion`);
+  const gone = later(run).find((f) => !f.value[PAINTED(i)]);
+  if (!gone) problems.push(`${name} is still painted at rest`);
+  else {
+    const goneAt = (gone.t - originOf(run)) * rate;
+    if (goneAt > EXIT + FRAME)
+      problems.push(`${name} was gone after ${Math.round(goneAt)}ms, not ${EXIT}ms`);
+  }
+  return problems;
+}
+
+/**
+ * At rest: the toasts shown sit 8px apart with the newest on the stack's bottom edge, nothing runs on
+ * them, and no element keeps a style attribute. In React Base UI's own --toast-* properties may stay.
+ */
+const restProblems = (page) =>
+  page.evaluate(() => {
+    const problems = [];
+    for (const stack of globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')) {
+      for (const el of [stack, ...stack.querySelectorAll('*')]) {
+        const ours = [...el.style].filter((name) => !name.startsWith('--toast-'));
+        if (el.hasAttribute('style') && (ours.length || !el.style.length))
+          problems.push(`${el.className || el.tagName} keeps style="${el.getAttribute('style')}"`);
+      }
+      const running = stack
+        .getAnimations({ subtree: true })
+        .filter((a) => a.playState === 'running');
+      if (running.length) problems.push(`${running.length} animations still run in the stack`);
+      const shown = [...stack.querySelectorAll('[class~="os-toast"]')].filter(
+        (t) => t.getClientRects().length,
+      );
+      const boxes = shown.map((t) => t.getBoundingClientRect());
+      boxes.forEach((box, n) => {
+        const next = boxes[n + 1];
+        if (next && Math.abs(next.top - box.bottom - 8) > 0.5)
+          problems.push(
+            `toast ${n + 1} ends ${(next.top - box.bottom).toFixed(2)}px above the next, not 8px`,
+          );
+      });
+      const bottom = stack.getBoundingClientRect().bottom;
+      if (boxes.length && Math.abs(boxes.at(-1).bottom - bottom) > 0.5)
+        problems.push(
+          `the newest toast ends ${(bottom - boxes.at(-1).bottom).toFixed(2)}px above the stack's edge`,
+        );
+    }
+    return problems;
+  });
+
+/** Runs one leave: sets up, slows the page, records frames, and gives the run with the page. */
+async function leave(form, act, options) {
+  const page = await pageFor(form, options);
+  rate = await slowLayout(page);
+  const run = await frames(page, () => act(page));
+  return { page, run };
+}
+
+for (const form of FORMS) {
+  for (const [gone, stay] of [
+    [MIDDLE, [TOP]],
+    [NEWEST, [TOP, MIDDLE]],
+  ]) {
+    test(`${form.name}: after a pointer press on its close button, ${NAMES[gone]} leaves and the toasts above glide down over ${GLIDE}ms`, async () => {
+      const { page, run } = await leave(form, (p) => pressClose(p, gone));
+      const rest = run.frames.at(-1);
+      assert.equal(later(run)[0].state, rest.state, 'the state was not final on the first frame');
+      assert.ok(!rest.state.includes(NAMES[gone]), `${NAMES[gone]} did not leave`);
+      assert.deepEqual(
+        stay.flatMap((i) => glideProblems(run, i)),
+        [],
+      );
+      for (let i = gone + 1; i < NAMES.length; i++)
+        assert.deepEqual(atOnceProblems(run, i), [], 'a toast below moved');
+      assert.deepEqual(exitProblems(run, gone), []);
+      assert.deepEqual(await restProblems(page), []);
+      await page.context().close();
+    });
+  }
+
+  test(`${form.name}: when the toasts below time out, the toasts above glide down over ${GLIDE}ms`, async () => {
+    let page;
+    let run;
+    let stay;
+    let gone;
+    if (form.react) {
+      [gone, stay] = [[NEWEST], [TOP, MIDDLE]];
+      ({ page, run } = await leave(
+        form,
+        (p) =>
+          p.waitForFunction(() => globalThis.document.querySelector('[data-ending-style]'), null, {
+            timeout: 5000,
+          }),
+        { timeouts: [0, 0, 1600] },
+      ));
+    } else {
+      // The stack's time holds for every toast from its arrival, so the top toast arrives late and stays.
+      [gone, stay] = [[MIDDLE, NEWEST], [TOP]];
+      page = await open(
+        browser,
+        stackHtml(
+          [MIDDLE, NEWEST].map((i) => toastHtml(NAMES[i])),
+          6000,
+        ),
+      );
+      await page.addScriptTag({ content: `globalThis.NAMES = ${JSON.stringify(NAMES)};` });
+      await page.addScriptTag({ content: script });
+      await page.evaluate(() => globalThis.document.getElementById('stack').showPopover());
+      await page.waitForTimeout(5000);
+      await page.evaluate(
+        (html) =>
+          globalThis.document.getElementById('stack').insertAdjacentHTML('afterbegin', html),
+        toastHtml(NAMES[TOP]),
+      );
+      await page.waitForTimeout(700);
+      rate = await slowLayout(page);
+      run = await frames(page, () =>
+        page.waitForFunction(
+          () => globalThis.document.querySelector('[class~="os-toast"][hidden]'),
+          null,
+          { timeout: 5000 },
+        ),
+      );
+    }
+    const rest = run.frames.at(-1);
+    assert.ok(originOf(run) > 0, 'no frame was painted before the timeout');
+    for (const i of gone) assert.ok(!rest.state.includes(NAMES[i]), `${NAMES[i]} did not time out`);
+    assert.deepEqual(
+      stay.flatMap((i) => glideProblems(run, i)),
+      [],
+    );
+    assert.deepEqual(
+      gone.flatMap((i) => exitProblems(run, i)),
+      [],
+    );
+    assert.deepEqual(await restProblems(page), []);
+    await page.context().close();
+  });
+
+  for (const key of ['Escape', 'Enter']) {
+    test(`${form.name}: closed by ${key} from the keyboard, the others land at once`, async () => {
+      const page = await pageFor(form);
+      rate = await slowLayout(page);
+      await page.getByRole('button', { name: `Dismiss ${NAMES[MIDDLE]}` }).focus();
+      const run = await frames(page, () => page.keyboard.press(key));
+      const rest = run.frames.at(-1);
+      assert.ok(!rest.state.includes(NAMES[MIDDLE]), `${key} did not close the toast`);
+      assert.equal(later(run)[0].state, rest.state, 'the state was not final on the first frame');
+      assert.ok(
+        rest.value[TOPOF(TOP)] > run.frames[0].value[TOPOF(TOP)] + 1,
+        'the top toast did not move down',
+      );
+      assert.deepEqual(
+        [TOP, NEWEST].flatMap((i) => atOnceProblems(run, i)),
+        [],
+      );
+      assert.deepEqual(await restProblems(page), []);
+      await page.context().close();
+    });
+  }
+
+  test(`${form.name}: under reduced motion the others land at once and the leaving toast only fades`, async () => {
+    const { page, run } = await leave(form, (p) => pressClose(p, NEWEST), {
+      reducedMotion: 'reduce',
+    });
+    assert.ok(
+      !run.frames.at(-1).state.includes(NAMES[NEWEST]),
+      'the press did not close the toast',
+    );
+    assert.deepEqual(
+      [TOP, MIDDLE].flatMap((i) => atOnceProblems(run, i)),
+      [],
+    );
+    assert.deepEqual(exitProblems(run, NEWEST, { drops: false }), []);
+    assert.deepEqual(await restProblems(page), []);
+    await page.context().close();
+  });
+
+  test(`${form.name}: a second toast leaving mid-glide still ends with every toast in its place`, async () => {
+    const { page, run } = await leave(form, async (p) => {
+      await pressClose(p, NEWEST);
+      await p.waitForTimeout(GLIDE / 2 / rate);
+      await pressClose(p, MIDDLE);
+    });
+    const rest = run.frames.at(-1);
+    assert.equal(rest.state, NAMES[TOP], 'two presses did not leave the top toast alone');
+    const tops = run.frames.map((f) => f.value[TOPOF(TOP)]);
+    const back = tops.findIndex((v, n) => n > 0 && v < tops[n - 1] - 0.01);
+    assert.equal(back, -1, `the top toast moved up at frame ${back + 1}`);
+    const jump = Math.max(...tops.slice(1).map((v, n) => v - tops[n]));
+    assert.ok(jump < 20, `the top toast jumped ${jump.toFixed(2)}px in one frame`);
+    assert.deepEqual(await restProblems(page), []);
+    await page.context().close();
+  });
+}
+
+test('plain HTML: a timed stack whose toast holds a turning Status closes when its time ends, and frees what is under it', async () => {
+  const turning =
+    '<span class="os-status" data-tone="run"><svg class="os-icon" aria-hidden="true" data-glyph="status-run"></svg>Running</span>';
+  const under =
+    '<button type="button" id="under" style="position: fixed; right: 40px; bottom: 30px; width: 200px; height: 20px">Under</button>';
+  const page = await open(browser, under + stackHtml([toastHtml(NAMES[TOP], turning)], 1000));
+  await page.addScriptTag({ content: script });
+  await page.evaluate(() => {
+    globalThis.document.getElementById('stack').showPopover();
+    globalThis.document.getElementById('under').onclick = () =>
+      (globalThis.document.body.dataset.hit = 'yes');
+  });
+  await page.waitForTimeout(1000 + EXIT + 600);
+  assert.equal(
+    await page.evaluate(() => globalThis.document.getElementById('stack').matches(':popover-open')),
+    false,
+    'the stack is still open after its time and its exit',
+  );
+  const box = await page.locator('#under').boundingBox();
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  assert.equal(
+    await page.evaluate(() => globalThis.document.body.dataset.hit),
+    'yes',
+    'the closed stack still takes presses over the page',
+  );
+  await page.context().close();
+});
