@@ -19,8 +19,9 @@ import { open } from './support/styled-page.mjs';
 // pass through steps between the old tab and the new one. Selected from the keyboard, under reduced motion
 // and on first paint it lands at once. The selected tab's text colour is final on the first frame after the
 // press. Held in React and in plain HTML, for the underline and segmented variants. ENGINE=firefox or
-// webkit runs it in that engine. Times and curves are read from the fill's running animation, places from
-// painted frames.
+// webkit runs it in that engine. Times and curves are read from the fill's running animation. Places are
+// read by time from the input, stepping the paused animations, and from painted frames for what only real
+// time shows: a key, reduced motion, first paint and the labels the thumb passes.
 
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
@@ -104,13 +105,15 @@ async function pageFor(form, options = {}) {
   return page;
 }
 
-const frames = (page, form, act) =>
+/** Frames as painted; with step, read by time from the input instead, the same in every engine. */
+const frames = (page, form, act, step = false) =>
   layoutFrames(page, {
     selector: form.root,
     read: fillRect,
     state: selected,
     act,
     plan: { tab: `${form.root} [role="tablist"] > [aria-selected="true"]` },
+    step,
   });
 
 /** The fill, the selected tab's ::after, slides its left and right edges over --os-dur-tabs on --os-ease. */
@@ -149,7 +152,7 @@ const rectOf = (page, selector) =>
 for (const form of FORMS) {
   test(`${form.name}: a pointer press slides the fill to the new tab over 150ms`, async () => {
     const page = await pageFor(form);
-    const run = await frames(page, form, () => press(page, form.next));
+    const run = await frames(page, form, () => press(page, form.next), true);
     assert.deepEqual(movesProblems(run), []);
     assert.deepEqual(slideProblems(run), []);
     const rest = run.frames.at(-1).value;
@@ -278,7 +281,7 @@ for (const form of FORMS) {
     const page = await pageFor(form);
     // At rest the old tab has no transform, so its rect is its layout box.
     const old = await rectOf(page, form.first);
-    const run = await frames(page, form, () => hold(page, form.next));
+    const run = await frames(page, form, () => hold(page, form.next), true);
     const first = run.frames.find((f) => f.state.startsWith(form.next.slice(1)));
     assert.ok(first, 'no frame showed the new tab selected');
     assert.ok(
@@ -308,6 +311,7 @@ test('plain HTML radio segmented: a pointer press slides the thumb to the checke
     state: (el) => el.querySelector('input:checked').value,
     act: () => press(page, label),
     plan: { tab: `${root} label:has(> input:checked)` },
+    step: true,
   });
   assert.deepEqual(movesProblems(run), []);
   assert.deepEqual(slideProblems(run), []);
