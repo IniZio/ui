@@ -202,19 +202,17 @@ type RowProps = Omit<ComponentProps<'a'>, 'ref'> & {
   rail: boolean;
 };
 
-/** The link or button of a row, a component of its own so a ContextMenu can hand its handlers to it and the rail's Tooltip can wrap the very element they land on. */
+/** The link or button of a row, a component of its own so a ContextMenu can hand its handlers to it and the rail's Tooltip can wrap the very element they land on. The Tooltip wraps it in both forms, so the row stays one element and moves when the rail switches. */
 function RowControl({ button, text, rail, ...rest }: RowProps) {
   const control = button ? (
     <button {...(rest as ComponentProps<'button'>)} type="button" />
   ) : (
     <a {...rest} />
   );
-  return rail ? (
-    <Tooltip label={text} side="end">
+  return (
+    <Tooltip label={text} side="end" disabled={!rail}>
       {control}
     </Tooltip>
-  ) : (
-    control
   );
 }
 

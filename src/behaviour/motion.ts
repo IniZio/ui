@@ -17,7 +17,7 @@ const ANCHORED = [
  * data-moves and unmarks the rest. A key or a click with no pointer unmarks them all. A part whose layout
  * the window width changes clears its own mark when it reacts to the width.
  */
-export const LAYOUT = '.os-tabs';
+export const LAYOUT = '.os-tabs, .os-app-shell';
 
 const markLayout = (part: Element | null) => {
   for (const el of document.querySelectorAll('[data-moves]')) {

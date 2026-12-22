@@ -34,6 +34,7 @@
     display: none;
     align-items: center;
     justify-content: center;
+    align-self: center;
     justify-self: center;
     box-sizing: border-box;
     width: 36px;
@@ -629,6 +630,195 @@
   @media (width < 640px), (width >= 1024px) {
     .root:not([data-rail]) .list [class~='os-tooltip-popup'] {
       display: none;
+    }
+  }
+
+  /* At 1024px and wider the rail keeps the full sidebar's boxes, so the switch can move between the two forms: a
+     glyph sits on its fill by the row's padding, a label and a count stay in the row unseen, the search field
+     closes to no height, and a headed group fades before it leaves. At rest it draws as the rail above. */
+  @media (width >= 1024px) {
+    .root:not([data-rail-size='lg']) .head {
+      display: flex;
+      flex-direction: column;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .link {
+      justify-content: flex-start;
+      padding: 0 0 0 calc((40px - var(--os-glyph)) / 2);
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .link:has(> [class~='os-status-dot']) {
+      padding-inline-start: calc((40px - 7px) / 2);
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .link > .text,
+    .root:not([data-rail-size='lg'])[data-rail] .head [class~='os-workspace-switcher-name'],
+    .root:not([data-rail-size='lg'])[data-rail] .personName {
+      position: static;
+      width: auto;
+      max-width: 0;
+      height: auto;
+      clip-path: none;
+      opacity: 0;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .count:not([data-unread]) {
+      inset-inline-end: 6px;
+      opacity: 0;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .head [class~='os-input-group'] {
+      display: flex;
+      height: 0;
+      margin-top: -8px;
+      overflow: clip;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .head [class~='os-workspace-switcher'] {
+      justify-content: flex-start;
+      padding: 0 0 0 calc((40px - var(--os-size-avatar-sm)) / 2);
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .foot {
+      padding-inline: calc((40px - var(--os-size-avatar-sm)) / 2) 0;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .person {
+      justify-content: flex-start;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .group:has(> .label, > .toggle) {
+      opacity: 0;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .group:has(> .label, > .toggle) > .label {
+      display: block;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .group:has(> .label, > .toggle) > .toggle {
+      display: flex;
+    }
+    .root:not([data-rail-size='lg'])[data-rail] .group:has(> .label, > .toggle) > .list[hidden] {
+      display: none;
+    }
+  }
+  @media (width >= 1024px) and (pointer: coarse) {
+    .root:not([data-rail-size='lg'])[data-rail] .link {
+      padding-inline-start: calc((40px - 18px) / 2);
+    }
+  }
+  /* After a pointer press on the AppShell's toggle the width tweens, and the pane beside it follows. Rows, the
+     switcher and the person move on the same curve; the labels fade out early in a fold and in late in an unfold. */
+  @media (width >= 1024px) and (prefers-reduced-motion: no-preference) {
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg']) {
+      transition: width var(--os-dur-rail) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg'])[data-rail] {
+      transition-duration: var(--os-dur-rail-exit);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg']) .link {
+      transition:
+        background-color var(--os-dur-state) var(--os-ease),
+        color var(--os-dur-state) var(--os-ease),
+        padding var(--os-dur-rail) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg'])[data-rail] .link {
+      transition-duration: var(--os-dur-state), var(--os-dur-state), var(--os-dur-rail-exit);
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .head
+      [class~='os-workspace-switcher'] {
+      transition:
+        background-color var(--os-dur-state) var(--os-ease),
+        transform var(--os-dur-state) var(--os-ease-out),
+        padding var(--os-dur-rail) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .head
+      [class~='os-workspace-switcher'] {
+      transition-duration: var(--os-dur-state), var(--os-dur-state), var(--os-dur-rail-exit);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg']) .foot {
+      transition: padding var(--os-dur-rail) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg'])[data-rail] .foot {
+      transition-duration: var(--os-dur-rail-exit);
+    }
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg']) .link > .text,
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .count:not([data-unread]),
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .head
+      [class~='os-workspace-switcher-name'],
+    :where([class~='os-app-shell'][data-moves]) .root:not([data-rail-size='lg']) .personName {
+      transition: opacity var(--os-dur-rail-label) var(--os-ease)
+        calc(var(--os-dur-rail) - var(--os-dur-rail-label));
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .link
+      > .text,
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .head
+      [class~='os-workspace-switcher-name'],
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .personName {
+      transition:
+        opacity var(--os-dur-rail-label-exit) var(--os-ease),
+        max-width 0s var(--os-dur-rail-label-exit) allow-discrete;
+    }
+    /* A plain count shrinks out of sight in the rail once it has faded. */
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .count:not([data-unread]) {
+      transition:
+        opacity var(--os-dur-rail-label-exit) var(--os-ease),
+        width 0s var(--os-dur-rail-label-exit) allow-discrete,
+        height 0s var(--os-dur-rail-label-exit) allow-discrete,
+        overflow 0s var(--os-dur-rail-label-exit) allow-discrete,
+        clip-path 0s var(--os-dur-rail-label-exit) allow-discrete;
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .head
+      [class~='os-input-group'] {
+      transition:
+        height var(--os-dur-rail) var(--os-ease),
+        margin-top var(--os-dur-rail) var(--os-ease),
+        visibility var(--os-dur-rail),
+        opacity var(--os-dur-rail-label) var(--os-ease)
+          calc(var(--os-dur-rail) - var(--os-dur-rail-label)),
+        box-shadow var(--os-dur-state) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .head
+      [class~='os-input-group'] {
+      transition:
+        height var(--os-dur-rail-exit) var(--os-ease),
+        margin-top var(--os-dur-rail-exit) var(--os-ease),
+        visibility var(--os-dur-rail-exit),
+        opacity var(--os-dur-rail-label-exit) var(--os-ease),
+        box-shadow var(--os-dur-state) var(--os-ease);
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .group:has(> .label, > .toggle) {
+      transition:
+        opacity var(--os-dur-rail-label) var(--os-ease)
+          calc(var(--os-dur-rail) - var(--os-dur-rail-label)),
+        display var(--os-dur-rail) allow-discrete;
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])[data-rail]
+      .group:has(> .label, > .toggle) {
+      transition:
+        opacity var(--os-dur-rail-label-exit) var(--os-ease),
+        display var(--os-dur-rail-label-exit) allow-discrete;
+    }
+    @starting-style {
+      :where([class~='os-app-shell'][data-moves])
+        .root:not([data-rail-size='lg']):not([data-rail])
+        .group:has(> .label, > .toggle) {
+        opacity: 0;
+      }
     }
   }
 
