@@ -252,7 +252,7 @@ A product that keeps its own page styles leaves base.css out. os.css then change
 </div>
 ```
 
-- `popovertarget` opens the menu under its trigger. CSS anchor positioning places it. It flips when the space below runs out.
+- `popovertarget` opens the menu under its trigger. CSS anchor positioning places it. It flips above when the space below runs out, and lines up with the trigger's end when the space to the right runs out. In a corner of the window it does both, so it stays inside the window and clear of its trigger.
 - A click outside closes it. Escape closes it and returns focus to the trigger.
 - os.js moves focus to the first item on Enter, Space or ArrowDown, and to the last item on ArrowUp.
 - Arrow keys, Home and End move between items and wrap at the ends. Disabled items take focus but do nothing.

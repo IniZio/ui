@@ -70,7 +70,8 @@
       }
     }
   }
-  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. */
+  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. In a corner of the
+     window it flips on both axes, so it opens above its trigger and lines up with the trigger's end. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
@@ -79,8 +80,11 @@
     position-try-fallbacks:
       flip-block,
       flip-inline,
+      flip-block flip-inline,
       --os-menu-capped,
-      --os-menu-capped flip-block;
+      --os-menu-capped flip-block,
+      --os-menu-capped flip-inline,
+      --os-menu-capped flip-block flip-inline;
   }
   /* A submenu opens beside the item that owns it, its first item level with that item, and flips to the other side at the window edge. */
   .popup[data-submenu]:popover-open {
@@ -89,8 +93,11 @@
     position-try-fallbacks:
       flip-inline,
       flip-block,
+      flip-block flip-inline,
       --os-submenu-capped,
-      --os-submenu-capped flip-block;
+      --os-submenu-capped flip-block,
+      --os-submenu-capped flip-inline,
+      --os-submenu-capped flip-block flip-inline;
   }
   .item {
     display: flex;

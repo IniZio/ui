@@ -102,14 +102,18 @@
       }
     }
   }
-  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, as a menu does. */
+  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, and flips on both
+     axes in a corner of the window, as a menu does. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
     margin: 4px 0 0;
     min-width: min(max(anchor-size(width), 280px), 400px);
     position-area: bottom span-right;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
   }
   /* With no search field the popup still needs the input that Base UI's keys and focus are built on. It is
      read-only and has no box. */
