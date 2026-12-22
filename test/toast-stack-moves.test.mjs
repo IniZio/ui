@@ -183,73 +183,110 @@ function atOnceProblems(run, i) {
       ];
 }
 
-/** The leaving toast plays its own exit where it was: it fades and drops 8px over 200ms, then is gone. */
-function exitProblems(run, i, { drops = true } = {}) {
-  const name = NAMES[i];
-  const start = startOf(run).value[TOPOF(i)];
-  const painted = later(run).filter((f) => f.value[PAINTED(i)]);
-  const problems = [];
+/** The leaving toast fades through at least 3 values. */
+function fadeProblems(run, i) {
   const fades = new Set(
-    painted
+    later(run)
+      .filter((f) => f.value[PAINTED(i)])
       .map((f) => f.value[OPACITY(i)])
       .filter((v) => v > 0.001 && v < 0.999)
       .map((v) => v.toFixed(3)),
   );
-  if (fades.size < 3) problems.push(`${name} faded through ${fades.size} values, not 3`);
-  const offsets = painted.map((f) => f.value[TOPOF(i)] - start);
+  return fades.size < 3 ? [`${NAMES[i]} faded through ${fades.size} values, not 3`] : [];
+}
+
+/** The leaving toast stays where it was, dropping 8px, or not at all under reduced motion. */
+function dropProblems(run, i, drops) {
+  const name = NAMES[i];
+  const start = startOf(run).value[TOPOF(i)];
+  const offsets = later(run)
+    .filter((f) => f.value[PAINTED(i)])
+    .map((f) => f.value[TOPOF(i)] - start);
   const lowest = Math.max(0, ...offsets);
   const highest = Math.min(0, ...offsets);
+  const problems = [];
   if (highest < -0.5) problems.push(`${name} rose ${(-highest).toFixed(2)}px from where it was`);
-  if (drops && !(lowest > DROP - 0.5 && lowest < DROP + 1))
-    problems.push(`${name} dropped ${lowest.toFixed(2)}px, not ${DROP}px`);
+  const dropped = lowest > DROP - 0.5 && lowest < DROP + 1;
+  if (drops && !dropped) problems.push(`${name} dropped ${lowest.toFixed(2)}px, not ${DROP}px`);
   if (!drops && lowest > 0.5)
     problems.push(`${name} dropped ${lowest.toFixed(2)}px under reduced motion`);
-  const gone = later(run).find((f) => !f.value[PAINTED(i)]);
-  if (!gone) problems.push(`${name} is still painted at rest`);
-  else {
-    const goneAt = (gone.t - originOf(run)) * rate;
-    if (goneAt > EXIT + FRAME)
-      problems.push(`${name} was gone after ${Math.round(goneAt)}ms, not ${EXIT}ms`);
-  }
   return problems;
 }
 
-/**
- * At rest: the toasts shown sit 8px apart with the newest on the stack's bottom edge, nothing runs on
- * them, and no element keeps a style attribute. In React Base UI's own --toast-* properties may stay.
- */
-const restProblems = (page) =>
-  page.evaluate(() => {
-    const problems = [];
-    for (const stack of globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')) {
-      for (const el of [stack, ...stack.querySelectorAll('*')]) {
-        const ours = [...el.style].filter((name) => !name.startsWith('--toast-'));
-        if (el.hasAttribute('style') && (ours.length || !el.style.length))
-          problems.push(`${el.className || el.tagName} keeps style="${el.getAttribute('style')}"`);
-      }
-      const running = stack
-        .getAnimations({ subtree: true })
-        .filter((a) => a.playState === 'running');
-      if (running.length) problems.push(`${running.length} animations still run in the stack`);
-      const shown = [...stack.querySelectorAll('[class~="os-toast"]')].filter(
-        (t) => t.getClientRects().length,
-      );
-      const boxes = shown.map((t) => t.getBoundingClientRect());
-      boxes.forEach((box, n) => {
-        const next = boxes[n + 1];
-        if (next && Math.abs(next.top - box.bottom - 8) > 0.5)
-          problems.push(
-            `toast ${n + 1} ends ${(next.top - box.bottom).toFixed(2)}px above the next, not 8px`,
-          );
-      });
-      const bottom = stack.getBoundingClientRect().bottom;
-      if (boxes.length && Math.abs(boxes.at(-1).bottom - bottom) > 0.5)
-        problems.push(
-          `the newest toast ends ${(bottom - boxes.at(-1).bottom).toFixed(2)}px above the stack's edge`,
-        );
-    }
-    return problems;
-  });
+/** The leaving toast is gone 200ms after the change. */
+function goneProblems(run, i) {
+  const gone = later(run).find((f) => !f.value[PAINTED(i)]);
+  if (!gone) return [`${NAMES[i]} is still painted at rest`];
+  const goneAt = (gone.t - originOf(run)) * rate;
+  return goneAt > EXIT + FRAME
+    ? [`${NAMES[i]} was gone after ${Math.round(goneAt)}ms, not ${EXIT}ms`]
+    : [];
+}
+
+/** The leaving toast plays its own exit where it was: it fades and drops 8px over 200ms, then is gone. */
+const exitProblems = (run, i, { drops = true } = {}) => [
+  ...fadeProblems(run, i),
+  ...dropProblems(run, i, drops),
+  ...goneProblems(run, i),
+];
+
+/** No element in a stack keeps a style attribute. In React Base UI's own --toast-* properties may stay. */
+const styleProblems = (page) =>
+  page.evaluate(() =>
+    [
+      ...globalThis.document.querySelectorAll(
+        '[class~="os-toast-viewport"], [class~="os-toast-viewport"] *',
+      ),
+    ]
+      .filter((el) => el.hasAttribute('style'))
+      .filter(
+        (el) => !el.style.length || [...el.style].some((name) => !name.startsWith('--toast-')),
+      )
+      .map((el) => `${el.className || el.tagName} keeps style="${el.getAttribute('style')}"`),
+  );
+
+/** Nothing still runs on a stack's toasts. */
+const runningProblems = (page) =>
+  page.evaluate(() =>
+    [...globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')]
+      .map(
+        (stack) =>
+          stack.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
+      )
+      .filter((count) => count)
+      .map((count) => `${count} animations still run in the stack`),
+  );
+
+/** The toasts shown sit 8px apart with the newest on the stack's bottom edge. */
+const placeProblems = (page) =>
+  page.evaluate(() =>
+    [...globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')].flatMap((stack) => {
+      const boxes = [...stack.querySelectorAll('[class~="os-toast"]')]
+        .filter((t) => t.getClientRects().length)
+        .map((t) => t.getBoundingClientRect());
+      const edge = stack.getBoundingClientRect().bottom;
+      const gaps = boxes.slice(1).map((next, n) => next.top - boxes[n].bottom);
+      return [
+        ...gaps.flatMap((gap, n) =>
+          Math.abs(gap - 8) > 0.5
+            ? [`toast ${n + 1} ends ${gap.toFixed(2)}px above the next, not 8px`]
+            : [],
+        ),
+        ...(boxes.length && Math.abs(boxes.at(-1).bottom - edge) > 0.5
+          ? [
+              `the newest toast ends ${(edge - boxes.at(-1).bottom).toFixed(2)}px above the stack's edge`,
+            ]
+          : []),
+      ];
+    }),
+  );
+
+/** At rest: no style of ours stays, nothing runs, and every toast shown is in its place. */
+const restProblems = async (page) => [
+  ...(await styleProblems(page)),
+  ...(await runningProblems(page)),
+  ...(await placeProblems(page)),
+];
 
 /** Runs one leave: sets up, slows the page, records frames, and gives the run with the page. */
 async function leave(form, act, options) {
