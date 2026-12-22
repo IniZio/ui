@@ -59,7 +59,6 @@
     line-height: var(--os-lh-row);
     outline: none;
     will-change: transform;
-    transform-origin: var(--transform-origin);
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
       transform var(--os-dur-pop-exit) var(--os-ease-out),
@@ -71,21 +70,23 @@
   .popup:popover-open {
     display: flex;
   }
-  /* It grows from the point where it meets its trigger: in React Base UI's positioner names it, in plain
-     HTML os.js marks the side and the trigger edge the popup lines up with. */
-  @media (width >= 640px) {
-    .popup[popover] {
-      transform-origin: top left;
-    }
-    .popup[popover][data-align='end'] {
-      transform-origin: top right;
-    }
-    .popup[popover][data-side='top'] {
-      transform-origin: bottom left;
-    }
-    .popup[popover][data-side='top'][data-align='end'] {
-      transform-origin: bottom right;
-    }
+  /* It fades in and slides 4px away from its trigger, over 180ms, and leaves over 120ms the way it came.
+     Opened or closed from the keyboard it does not animate. In React, Base UI names the side the popup
+     sits on. In plain HTML, os.js marks it after the popup is placed. */
+  .popup {
+    --os-slide-x: 0px;
+    --os-slide-y: -4px;
+  }
+  .popup[data-side='top'] {
+    --os-slide-y: 4px;
+  }
+  .popup[data-side='inline-end'] {
+    --os-slide-x: -4px;
+    --os-slide-y: 0px;
+  }
+  .popup[data-side='inline-start'] {
+    --os-slide-x: 4px;
+    --os-slide-y: 0px;
   }
   .popup:is([data-open], :popover-open) {
     transition-duration: var(--os-dur-pop);
@@ -103,15 +104,15 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 640px) {
     .popup[data-starting-style],
     .popup[data-ending-style],
     .popup[popover]:not(:popover-open) {
-      transform: scale(0.96);
+      transform: translate(var(--os-slide-x), var(--os-slide-y));
     }
     @starting-style {
       .popup:popover-open {
-        transform: scale(0.96);
+        transform: translate(var(--os-slide-x), var(--os-slide-y));
       }
     }
   }
@@ -270,7 +271,6 @@
       margin: 0;
       padding: 24px 8px calc(8px + var(--os-safe-bottom));
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
-      transform-origin: bottom center;
     }
     .popup:has(.search input:focus) {
       height: calc(100dvh - var(--os-sheet-gap));
