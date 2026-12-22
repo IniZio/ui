@@ -25,7 +25,7 @@ export { cx } from './cx';
 export type { Dataset } from './dataset';
 export { holdsName, isGlyphName, renderGlyph, type GlyphSlot } from './glyph-slot';
 export { GLYPHS, GLYPH_NAMES, GRID, STROKE } from './icons/glyphs';
-export { useInstant } from './motion';
+export { useInstant, useMoves, type MovesProps } from './motion';
 export { nextSelection, type SelectionGesture, type SelectionState } from './selection';
 export { DRAWER, NARROW, TABLET, useMedia, useNarrow } from './narrow';
 export { useFrame } from './use-frame';
