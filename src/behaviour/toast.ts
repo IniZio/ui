@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { closeUp, keep, release, topsOf } from './fold';
 
 const VIEWPORT = '[popover][data-timeout]';
 const TOAST = '.os-toast';
@@ -11,9 +12,6 @@ type Clock = { id: number; from: number; hover: boolean; focus: boolean };
 const clocks = new WeakMap<Element, Clock>();
 /** What remains of each timed toast's time, as of its stack's last stop. */
 const lefts = new WeakMap<Element, number>();
-/** Counts each stack's opens, so a close that waited on the exit gives way to a newer open. */
-const opens = new WeakMap<Element, number>();
-const leaving = new WeakSet<HTMLElement>();
 const openers = new WeakMap<Element, Element>();
 
 const viewportOf = (target: EventTarget | null) =>
@@ -31,6 +29,9 @@ function clockOf(stack: HTMLElement): Clock {
 const shownIn = (stack: HTMLElement) => [
   ...stack.querySelectorAll<HTMLElement>(`${TOAST}:not([hidden])`),
 ];
+/** The toasts painted in a stack: those shown, and those hidden that still play their exit. */
+const paintedIn = (stack: HTMLElement) =>
+  [...stack.querySelectorAll<HTMLElement>(TOAST)].filter((item) => item.getClientRects().length);
 
 /** Gives a toast its stack's whole time from now. Zero or no data-timeout means no timer. */
 function time(stack: HTMLElement, toast: HTMLElement) {
@@ -58,40 +59,56 @@ function expire(stack: HTMLElement) {
     leave(stack);
     return;
   }
-  for (const item of due) item.hidden = true;
+  hide(stack, due, true);
   settle(stack);
 }
 
-/** Plays the toasts' exit, then closes the stack, as the React viewport removes them after theirs. */
+/**
+ * Hides toasts that leave a stack others stay in. Each plays its exit where it was, and the others close
+ * up: they glide when moves, else they land at once.
+ */
+function hide(stack: HTMLElement, items: HTMLElement[], moves: boolean) {
+  const painted = paintedIn(stack);
+  const before = topsOf(painted);
+  for (const item of items) keep(item);
+  for (const item of items) item.hidden = true;
+  closeUp(
+    before,
+    painted.filter((item) => item.hidden),
+    moves,
+  );
+}
+
+/** Closes the stack at once. Its toasts play their exit where they were while it stays in view. */
 function leave(stack: HTMLElement) {
   const clock = clockOf(stack);
   window.clearTimeout(clock.id);
   clock.id = 0;
-  const open = opens.get(stack);
-  for (const item of stack.querySelectorAll(`${TOAST}:not([hidden])`)) {
-    item.setAttribute('data-ending-style', '');
-  }
-  const exits = stack
-    .getAnimations({ subtree: true })
-    .map((a) => a.finished.catch(() => undefined));
-  leaving.add(stack);
-  void Promise.all(exits).then(() => {
-    if (opens.get(stack) === open) close(stack);
-  });
+  const painted = paintedIn(stack);
+  const before = topsOf(painted);
+  keep(stack);
+  for (const item of shownIn(stack)) item.setAttribute('data-ending-style', '');
+  if (stack.matches(':popover-open')) stack.hidePopover();
+  closeUp(before, painted, false);
 }
 
 /**
- * Ends a stack's exit and closes it. Opening it again mid-exit calls this first. A stack opened by a
- * trigger keeps its closed toasts for the next open; a pushed stack removes them.
+ * Clears a stack's last close as it opens again. A stack opened by a trigger keeps its closed toasts for
+ * the next open; a pushed stack removes them.
  */
-function close(stack: HTMLElement) {
-  leaving.delete(stack);
-  if (stack.matches(':popover-open')) stack.hidePopover();
+function reset(stack: HTMLElement) {
+  release(stack);
   const pushed = stack.matches(PUSHED);
-  for (const item of stack.querySelectorAll<HTMLElement>(`${TOAST}[hidden], [data-ending-style]`)) {
-    if (pushed && item.matches(TOAST)) item.remove();
-    else if (item.hidden) item.hidden = false;
-    else item.removeAttribute('data-ending-style');
+  for (const item of stack.querySelectorAll<HTMLElement>(
+    `${TOAST}[hidden], ${TOAST}[data-ending-style]`,
+  )) {
+    release(item);
+    if (pushed) {
+      item.remove();
+      continue;
+    }
+    item.hidden = false;
+    item.removeAttribute('data-ending-style');
   }
 }
 
@@ -123,13 +140,15 @@ function neighbour(toast: HTMLElement) {
   return shown[at - 1] ?? shown[at + 1] ?? null;
 }
 
-function dismiss(toast: HTMLElement) {
+/** Closes one toast. moves is false when a key closed it, so the others land at once. */
+function dismiss(toast: HTMLElement, moves: boolean) {
   const stack = viewportOf(toast);
   if (!stack) return;
   const focused = toast.contains(document.activeElement);
   const keyboard = focused && document.activeElement!.matches(':focus-visible');
   const next = neighbour(toast);
-  toast.hidden = true;
+  if (next) hide(stack, [toast], moves);
+  else leave(stack);
   if (next && keyboard) {
     next.tabIndex = -1;
     next.focus();
@@ -139,7 +158,6 @@ function dismiss(toast: HTMLElement) {
   clock.focus = false;
   const opener = openers.get(stack);
   if (next) settle(stack);
-  else leave(stack);
   if (focused && opener?.isConnected && opener instanceof HTMLElement) opener.focus();
 }
 
@@ -148,6 +166,10 @@ const toastOf = (target: EventTarget | null) =>
 
 /** Toasts in a popover stack: dismiss timer, pause on hover and focus, close and action buttons. */
 export const toast: Behaviour = {
+  beforetoggle(event) {
+    const stack = viewportOf(event.target);
+    if (stack && event.target === stack && event.newState === 'open') reset(stack);
+  },
   toggle(event) {
     const stack = viewportOf(event.target);
     if (!stack || event.target !== stack) return;
@@ -155,10 +177,6 @@ export const toast: Behaviour = {
     window.clearTimeout(clock.id);
     clock.id = 0;
     if (event.newState !== 'open') return;
-    opens.set(stack, (opens.get(stack) ?? 0) + 1);
-    for (const ending of stack.querySelectorAll('[data-ending-style]')) {
-      ending.removeAttribute('data-ending-style');
-    }
     if (document.activeElement) openers.set(stack, document.activeElement);
     for (const item of shownIn(stack)) time(stack, item);
     clock.hover = stack.matches(':hover');
@@ -167,17 +185,14 @@ export const toast: Behaviour = {
   },
   click(event) {
     const target = event.target;
-    if (!(target instanceof Element)) return;
-    const invoked = target.closest('button')?.popoverTargetElement;
-    if (invoked instanceof HTMLElement && leaving.has(invoked)) close(invoked);
-    if (target.closest('.os-toast-close, .os-toast-action')) {
-      const item = toastOf(target);
-      if (item) dismiss(item);
-    }
+    if (!(target instanceof Element) || !target.closest('.os-toast-close, .os-toast-action'))
+      return;
+    const item = toastOf(target);
+    if (item) dismiss(item, event.detail > 0);
   },
   keydown(event) {
     const item = event.key === 'Escape' ? toastOf(event.target) : null;
-    if (item) dismiss(item);
+    if (item) dismiss(item, false);
   },
   mouseover(event) {
     const stack = viewportOf(event.target);
@@ -207,21 +222,19 @@ export const toast: Behaviour = {
 
 /**
  * A toast that arrives after load, by any swap or script. In an open stack it gets its own whole
- * time. A pushed stack that is closed, or closing, opens for it.
+ * time. A pushed stack that is closed opens for it.
  */
 function arrive(item: HTMLElement) {
   const stack = viewportOf(item);
   if (!stack || item.hidden) return;
-  if (stack.matches(':popover-open') && !leaving.has(stack)) {
+  if (stack.matches(':popover-open')) {
     const clock = clockOf(stack);
     hold(stack, clock);
     time(stack, item);
     settle(stack);
     return;
   }
-  if (!stack.matches(PUSHED)) return;
-  if (leaving.has(stack)) close(stack);
-  stack.showPopover();
+  if (stack.matches(PUSHED)) stack.showPopover();
 }
 
 /**
