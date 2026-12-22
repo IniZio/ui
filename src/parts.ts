@@ -7,7 +7,7 @@ export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';
 export type { FrameTarget } from './behaviour/frame-gesture';
 export type { DragTarget, RowDrag, RowDrop } from './behaviour/row-drag';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
-export { fold } from './behaviour/fold';
+export { fold, settleBar } from './behaviour/fold';
 export { moveInSelection } from './behaviour/selection-bar';
 export { rowDrop, type SidebarDrop } from './behaviour/sidebar-drop';
 export { sidebarKeys } from './behaviour/sidebar-keys';
