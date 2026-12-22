@@ -237,33 +237,32 @@ const styleProblems = (page) =>
       ...globalThis.document.querySelectorAll(
         '[class~="os-toast-viewport"], [class~="os-toast-viewport"] *',
       ),
-    ]
-      .filter((el) => el.hasAttribute('style'))
-      .filter(
-        (el) => !el.style.length || [...el.style].some((name) => !name.startsWith('--toast-')),
-      )
-      .map((el) => `${el.className || el.tagName} keeps style="${el.getAttribute('style')}"`),
+    ].flatMap((el) =>
+      el.hasAttribute('style') &&
+      (!el.style.length || [...el.style].some((name) => !name.startsWith('--toast-')))
+        ? [`${el.className || el.tagName} keeps style="${el.getAttribute('style')}"`]
+        : [],
+    ),
   );
 
 /** Nothing still runs on a stack's toasts. */
 const runningProblems = (page) =>
   page.evaluate(() =>
-    [...globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')]
-      .map(
-        (stack) =>
-          stack.getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length,
-      )
-      .filter((count) => count)
-      .map((count) => `${count} animations still run in the stack`),
+    [...globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')].flatMap((stack) => {
+      const count = stack
+        .getAnimations({ subtree: true })
+        .reduce((n, a) => n + (a.playState === 'running' ? 1 : 0), 0);
+      return count ? [`${count} animations still run in the stack`] : [];
+    }),
   );
 
 /** The toasts shown sit 8px apart with the newest on the stack's bottom edge. */
 const placeProblems = (page) =>
   page.evaluate(() =>
     [...globalThis.document.querySelectorAll('[class~="os-toast-viewport"]')].flatMap((stack) => {
-      const boxes = [...stack.querySelectorAll('[class~="os-toast"]')]
-        .filter((t) => t.getClientRects().length)
-        .map((t) => t.getBoundingClientRect());
+      const boxes = [...stack.querySelectorAll('[class~="os-toast"]')].flatMap((t) =>
+        t.getClientRects().length ? [t.getBoundingClientRect()] : [],
+      );
       const edge = stack.getBoundingClientRect().bottom;
       const gaps = boxes.slice(1).map((next, n) => next.top - boxes[n].bottom);
       return [
