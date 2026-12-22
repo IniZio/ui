@@ -8,8 +8,6 @@ import postcss from 'postcss';
 // Laws 4, 8 and 9 of the Motion table in docs/design-language.md, read from the stylesheets in src/:
 //
 //   4  Exit is shorter than enter: for every --os-dur-<kind>-exit token, the --os-dur-<kind> token beside it.
-//   5  A change never waits for its animation: no script under src/ listens for transitionend or
-//      animationend, or reads an animation's finished promise or onfinish.
 //   8  An overlay moves only opacity and movement: its transitions name only opacity, transform, translate,
 //      scale, overlay, display and visibility, and the @keyframes it uses set only opacity and movement.
 //   9  No rule uses `transition: all`.
