@@ -8,6 +8,8 @@ import postcss from 'postcss';
 // Laws 4, 8 and 9 of the Motion table in docs/design-language.md, read from the stylesheets in src/:
 //
 //   4  Exit is shorter than enter: for every --os-dur-<kind>-exit token, the --os-dur-<kind> token beside it.
+//   5  A change never waits for its animation: no script under src/ listens for transitionend or
+//      animationend, or reads an animation's finished promise or onfinish.
 //   8  An overlay moves only opacity and movement: its transitions name only opacity, transform, translate,
 //      scale, overlay, display and visibility, and the @keyframes it uses set only opacity and movement.
 //   9  No rule uses `transition: all`.
@@ -135,7 +137,7 @@ const exits = tokenSets.flatMap((set) =>
   ),
 );
 
-for (const kind of ['pop', 'tip', 'modal', 'toast']) {
+for (const kind of ['pop', 'tip', 'modal', 'toast', 'rail', 'rail-label', 'fold']) {
   test(`law 4 exit-shorter: --os-dur-${kind}-exit is declared beside --os-dur-${kind}`, () => {
     assert.ok(
       exits.some((pair) => pair.exit === `--os-dur-${kind}-exit`),
@@ -153,6 +155,25 @@ for (const { set, exit, enter } of exits) {
     );
   });
 }
+
+const scripts = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return scripts(path);
+    return /\.tsx?$/.test(entry.name) && !/\.(stories|gates)\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+const WAITS = /transitionend|animationend|\.finished\b|onfinish/i;
+
+test('law 5 no-wait: no script under src/ waits for an animation to end', () => {
+  const files = scripts(SRC);
+  assert.ok(files.length > 50, `found only ${files.length} scripts`);
+  const found = files.flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) => (WAITS.test(line) ? [`${where(path)}:${i + 1} ${line.trim()}`] : [])),
+  );
+  assert.deepEqual(found, []);
+});
 
 const overlayDirs = async () => {
   const dirs = readdirSync(join(SRC, 'components'), { withFileTypes: true }).filter((e) =>
