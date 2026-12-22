@@ -1,6 +1,8 @@
 import type { Behaviour } from './behaviour';
 
 const TAB = '[role="tab"]';
+/** A label over a radio, the tab of a form's segmented well. */
+const RADIO_TAB = '.os-tabs-tab:has(> input[type="radio"])';
 const MOVES = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
 const tabOf = (target: EventTarget | null) =>
@@ -70,14 +72,32 @@ function select(tab: HTMLElement) {
   slideFill(was, tab);
 }
 
+const radioTabOf = (target: EventTarget | null) =>
+  target instanceof Element ? target.closest(RADIO_TAB) : null;
+
+/** The label that was checked when a press began, read before the browser moves the check. */
+let checked: Element | null = null;
+
 /**
  * Click selects a tab. Arrow keys, Home and End move focus and the tab stop with it. Enter and
  * Space then select. A disabled tab stays reachable by key and cannot be selected.
  */
 export const tabs: Behaviour = {
+  pointerdown(event) {
+    checked =
+      radioTabOf(event.target)?.parentElement?.querySelector(
+        `:scope > ${RADIO_TAB}:has(> :checked)`,
+      ) ?? null;
+  },
   click(event) {
     const tab = tabOf(event.target);
     if (tab && !disabled(tab)) select(tab);
+    // The first click of a press, on the label or its radio, slides the thumb; the radio's own click follows.
+    const label = radioTabOf(event.target);
+    if (label && label !== checked) {
+      slideFill(checked, label);
+      checked = null;
+    }
   },
   keydown(event) {
     const tab = tabOf(event.target);

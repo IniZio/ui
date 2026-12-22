@@ -268,3 +268,33 @@ for (const form of FORMS) {
   });
 }
 
+test('plain HTML radio segmented: a pointer press slides the thumb to the checked label', async () => {
+  const page = await open(browser, markup);
+  rate = await slowLayout(page);
+  await page.addScriptTag({ content: script });
+  await page.waitForTimeout(400);
+  const root = '.os-tabs[role="radiogroup"]';
+  const label = root + ' label:has(> input[value="schedule"])';
+  const run = await layoutFrames(page, {
+    selector: root,
+    read: (el) => {
+      const tab = el.querySelector('label:has(> input:checked)');
+      const r = tab.getBoundingClientRect();
+      const fill = globalThis.getComputedStyle(tab, '::after');
+      const scale = r.width / tab.offsetWidth;
+      return [r.left + Number.parseFloat(fill.left) * scale, Number.parseFloat(fill.width) * scale];
+    },
+    state: (el) => el.querySelector('input:checked').value,
+    act: () => press(page, label),
+  });
+  assert.deepEqual(movesProblems(run), []);
+  const span = motionSpan(run) * rate;
+  assert.ok(span > 100 && span < 220, `the thumb moved for ${Math.round(span)}ms`);
+  const rest = run.frames.at(-1).value;
+  const tab = await rectOf(page, label);
+  assert.ok(
+    rest.every((n, i) => Math.abs(n - tab[i]) <= 0.5),
+    `the thumb rests at ${rest} and the label is at ${tab}`,
+  );
+  await page.context().close();
+});
