@@ -3,12 +3,14 @@ import {
   useId,
   useLayoutEffect,
   useRef,
+  useState,
   type ComponentProps,
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
 import { cx } from '../../cx';
+import { useInstant } from '../../motion';
 import { useNarrow } from '../../narrow';
 import { Button } from '../Button/Button';
 import { Icon } from '../Icon/Icon';
@@ -126,6 +128,8 @@ export function SearchSelect({
   ...rest
 }: SearchSelectProps) {
   const narrow = useNarrow();
+  const [open, setOpen] = useState(false);
+  const instant = useInstant(open) ? '' : undefined;
   const trigger = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
   const actions = useRef<Combobox.Root.Actions>(null);
@@ -146,6 +150,8 @@ export function SearchSelect({
     <Combobox.Root
       id={id}
       actionsRef={actions}
+      open={open}
+      onOpenChange={setOpen}
       items={items}
       value={current}
       onValueChange={(next) => {
@@ -175,6 +181,7 @@ export function SearchSelect({
         <Combobox.Positioner className={s.positioner} side="bottom" align="start" sideOffset={4}>
           <Combobox.Popup
             className={s.popup}
+            data-instant={instant}
             style={() => reach(trigger.current)}
             aria-label={label}
             initialFocus={narrow ? false : undefined}
