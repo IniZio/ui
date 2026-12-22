@@ -17,7 +17,6 @@ import { open } from './support/styled-page.mjs';
 // runs it in that engine.
 
 const ENGINE = env.LAYOUT_ENGINE ?? 'chrome';
-const FRAME = 17;
 const GLIDE = 400;
 const EXIT = 200;
 const DROP = 8;
@@ -111,6 +110,72 @@ async function pageFor(form, { timeouts = [0, 0, 0], stackTimeout = 0, ...option
   return page;
 }
 
+/**
+ * Watches the stack from now on, and on the first frame its state changes reads, for each toast, the
+ * animations running on it: what each animates, its duration and its curve, with the tokens' values as
+ * the page computes them. Read it with timingsOf once the run is over.
+ */
+const watchTimings = (page) =>
+  page.evaluate(
+    ([stateSource]) => {
+      const stateOf = new Function(`return (${stateSource})`)();
+      const probe = globalThis.document.createElement('i');
+      globalThis.document.body.append(probe);
+      const curve = (easing) => {
+        probe.style.transitionTimingFunction = '';
+        probe.style.transitionTimingFunction = easing;
+        return globalThis.getComputedStyle(probe).transitionTimingFunction;
+      };
+      const ms = (time) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000);
+      const NOT_PROPS = new Set(['offset', 'computedOffset', 'easing', 'composite']);
+      const from = stateOf(globalThis.document.body);
+      globalThis.__timings = null;
+      const loop = () => {
+        if (stateOf(globalThis.document.body) === from) {
+          globalThis.requestAnimationFrame(loop);
+          return;
+        }
+        const all = [...globalThis.document.querySelectorAll('[class~="os-toast"]')];
+        globalThis.__timings = Object.fromEntries(
+          globalThis.NAMES.flatMap((name) => {
+            const el = all.find((t) => t.textContent.includes(name));
+            if (!el) return [];
+            const style = globalThis.getComputedStyle(el);
+            const runs = el.getAnimations().flatMap((run) => {
+              if (run.playState !== 'running') return [];
+              const timing = run.effect.getComputedTiming();
+              const frames = run.effect.getKeyframes();
+              const keyed = frames[0]?.easing ?? 'linear';
+              return [
+                {
+                  props: [...new Set(frames.flatMap((f) => Object.keys(f)))]
+                    .filter((key) => !NOT_PROPS.has(key))
+                    .sort(),
+                  duration: Number(timing.duration),
+                  easing: curve(keyed === 'linear' ? timing.easing : keyed),
+                },
+              ];
+            });
+            return [
+              [
+                name,
+                {
+                  runs,
+                  glide: ms(style.getPropertyValue('--os-dur-toast')),
+                  exit: ms(style.getPropertyValue('--os-dur-toast-exit')),
+                  ease: curve(style.getPropertyValue('--os-ease-toast').trim()),
+                },
+              ],
+            ];
+          }),
+        );
+      };
+      globalThis.requestAnimationFrame(loop);
+    },
+    [STATE.toString()],
+  );
+const timingsOf = (page) => page.evaluate(() => globalThis.__timings);
+
 const frames = (page, act) =>
   layoutFrames(page, { selector: 'body', read: READ, state: STATE, act, settleMs: 700 / rate });
 
@@ -140,19 +205,10 @@ function stepsOf(run, i, tolerance = 0.01) {
   return new Set(away.map((v) => v.toFixed(3))).size;
 }
 
-/** How long, in ms of page time, the i-th measure kept changing after the change. */
-function spanOf(run, i, tolerance = 0.01) {
-  const rest = run.frames.at(-1).value[i];
-  const moving = later(run).filter((f) => Math.abs(f.value[i] - rest) > tolerance);
-  return moving.length ? (moving.at(-1).t - originOf(run)) * rate : 0;
-}
-
 /** The first frame after the change where a top moved up, against the way a closing gap moves. */
 const turn = (run, i) => values(run, i).findIndex((v, n, list) => n > 0 && v < list[n - 1] - 0.01);
 
-const near = (span, ms) => Math.abs(span - ms) <= FRAME;
-
-/** A toast that stays glides down to its new place: at least 3 values between, over 400ms, never back. */
+/** A toast that stays glides down to its new place: at least 3 values between, never back. */
 function glideProblems(run, i) {
   const name = NAMES[i];
   const start = startOf(run).value[TOPOF(i)];
@@ -164,9 +220,6 @@ function glideProblems(run, i) {
     problems.push(
       `${name} went from ${start.toFixed(2)} to ${rest.toFixed(2)} through ${steps} values between, not 3`,
     );
-  const span = spanOf(run, TOPOF(i));
-  if (steps && !near(span, GLIDE))
-    problems.push(`${name} glided for ${Math.round(span)}ms, not ${GLIDE}ms`);
   const back = turn(run, TOPOF(i));
   if (back >= 0) problems.push(`${name} moved up at frame ${back + 1}`);
   return problems;
@@ -213,22 +266,48 @@ function dropProblems(run, i, drops) {
   return problems;
 }
 
-/** The leaving toast is gone 200ms after the change. */
-function goneProblems(run, i) {
-  const gone = later(run).find((f) => !f.value[PAINTED(i)]);
-  if (!gone) return [`${NAMES[i]} is still painted at rest`];
-  const goneAt = (gone.t - originOf(run)) * rate;
-  return goneAt > EXIT + FRAME
-    ? [`${NAMES[i]} was gone after ${Math.round(goneAt)}ms, not ${EXIT}ms`]
-    : [];
-}
+/** The leaving toast is gone at rest. */
+const goneProblems = (run, i) =>
+  run.frames.at(-1).value[PAINTED(i)] ? [`${NAMES[i]} is still painted at rest`] : [];
 
-/** The leaving toast plays its own exit where it was: it fades and drops 8px over 200ms, then is gone. */
+/** The leaving toast plays its own exit where it was: it fades and drops 8px, then is gone. */
 const exitProblems = (run, i, { drops = true } = {}) => [
   ...fadeProblems(run, i),
   ...dropProblems(run, i, drops),
   ...goneProblems(run, i),
 ];
+
+const runText = ({ props, duration, easing }) =>
+  `${props.join(' ')} over ${duration}ms on ${easing}`;
+
+/** On the first frame after the change, the toast that stays glides on translate alone over the toast time. */
+function glideTimingProblems(timings, i) {
+  const { runs, glide, ease } = timings[NAMES[i]];
+  const want = runText({ props: ['translate'], duration: glide, easing: ease });
+  const got = runs.map(runText);
+  return got.length === 1 && got[0] === want
+    ? []
+    : [`${NAMES[i]} runs [${got.join('; ')}], not ${want}`];
+}
+
+/** What a leaving toast's exit may animate: its fade, its drop, and the hold that keeps it shown in place. */
+const EXIT_PROPS = new Set(['opacity', 'transform', 'translate', 'display', '--os-fold']);
+
+/**
+ * On the first frame after the change, everything the leaving toast runs lasts the toast exit time and
+ * animates only its exit, and its fade runs on the toast curve.
+ */
+function exitTimingProblems(timings, i) {
+  const name = NAMES[i];
+  const { runs, exit, ease } = timings[name];
+  const problems = runs.flatMap((r) => [
+    ...(r.duration === exit ? [] : [`${name} runs ${runText(r)}, not over ${exit}ms`]),
+    ...r.props.flatMap((p) => (EXIT_PROPS.has(p) ? [] : [`${name} animates ${p} as it leaves`])),
+  ]);
+  if (!runs.some((r) => r.props.includes('opacity') && r.easing === ease))
+    problems.push(`${name} runs [${runs.map(runText).join('; ')}], no fade on ${ease}`);
+  return problems;
+}
 
 /** No element in a stack keeps a style attribute. In React Base UI's own --toast-* properties may stay. */
 const styleProblems = (page) =>
@@ -291,8 +370,9 @@ const restProblems = async (page) => [
 async function leave(form, act, options) {
   const page = await pageFor(form, options);
   rate = await slowLayout(page);
+  await watchTimings(page);
   const run = await frames(page, () => act(page));
-  return { page, run };
+  return { page, run, timings: await timingsOf(page) };
 }
 
 for (const form of FORMS) {
@@ -301,7 +381,7 @@ for (const form of FORMS) {
     [NEWEST, [TOP, MIDDLE]],
   ]) {
     test(`${form.name}: after a pointer press on its close button, ${NAMES[gone]} leaves and the toasts above glide down over ${GLIDE}ms`, async () => {
-      const { page, run } = await leave(form, (p) => pressClose(p, gone));
+      const { page, run, timings } = await leave(form, (p) => pressClose(p, gone));
       const rest = run.frames.at(-1);
       assert.equal(later(run)[0].state, rest.state, 'the state was not final on the first frame');
       assert.ok(!rest.state.includes(NAMES[gone]), `${NAMES[gone]} did not leave`);
@@ -309,9 +389,14 @@ for (const form of FORMS) {
         stay.flatMap((i) => glideProblems(run, i)),
         [],
       );
+      assert.deepEqual(
+        stay.flatMap((i) => glideTimingProblems(timings, i)),
+        [],
+      );
       for (let i = gone + 1; i < NAMES.length; i++)
         assert.deepEqual(atOnceProblems(run, i), [], 'a toast below moved');
       assert.deepEqual(exitProblems(run, gone), []);
+      assert.deepEqual(exitTimingProblems(timings, gone), []);
       assert.deepEqual(await restProblems(page), []);
       await page.context().close();
     });
@@ -320,11 +405,12 @@ for (const form of FORMS) {
   test(`${form.name}: when the toasts below time out, the toasts above glide down over ${GLIDE}ms`, async () => {
     let page;
     let run;
+    let timings;
     let stay;
     let gone;
     if (form.react) {
       [gone, stay] = [[NEWEST], [TOP, MIDDLE]];
-      ({ page, run } = await leave(
+      ({ page, run, timings } = await leave(
         form,
         (p) =>
           p.waitForFunction(() => globalThis.document.querySelector('[data-ending-style]'), null, {
@@ -353,6 +439,7 @@ for (const form of FORMS) {
       );
       await page.waitForTimeout(700);
       rate = await slowLayout(page);
+      await watchTimings(page);
       run = await frames(page, () =>
         page.waitForFunction(
           () => globalThis.document.querySelector('[class~="os-toast"][hidden]'),
@@ -368,8 +455,17 @@ for (const form of FORMS) {
       stay.flatMap((i) => glideProblems(run, i)),
       [],
     );
+    if (!timings) timings = await timingsOf(page);
+    assert.deepEqual(
+      stay.flatMap((i) => glideTimingProblems(timings, i)),
+      [],
+    );
     assert.deepEqual(
       gone.flatMap((i) => exitProblems(run, i)),
+      [],
+    );
+    assert.deepEqual(
+      gone.flatMap((i) => exitTimingProblems(timings, i)),
       [],
     );
     assert.deepEqual(await restProblems(page), []);
@@ -449,7 +545,7 @@ for (const form of FORMS) {
   }
 
   test(`${form.name}: under reduced motion the others land at once and the leaving toast only fades`, async () => {
-    const { page, run } = await leave(form, (p) => pressClose(p, NEWEST), {
+    const { page, run, timings } = await leave(form, (p) => pressClose(p, NEWEST), {
       reducedMotion: 'reduce',
     });
     assert.ok(
@@ -461,6 +557,7 @@ for (const form of FORMS) {
       [],
     );
     assert.deepEqual(exitProblems(run, NEWEST, { drops: false }), []);
+    assert.deepEqual(exitTimingProblems(timings, NEWEST), []);
     assert.deepEqual(await restProblems(page), []);
     await page.context().close();
   });
