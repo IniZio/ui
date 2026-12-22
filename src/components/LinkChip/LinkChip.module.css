@@ -25,6 +25,7 @@
   }
   .root:hover {
     box-shadow: var(--os-shadow-control-hover);
+    transition-duration: 0s, 0s;
   }
   @media (prefers-reduced-motion: no-preference) {
     .root:hover {

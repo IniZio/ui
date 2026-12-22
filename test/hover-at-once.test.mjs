@@ -2,13 +2,18 @@ import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, URL } from 'node:url';
+import { createElement as h } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as ui from '@iniz/ui';
+import { controls, framed } from './support/hover-controls.mjs';
 import { bundle } from './support/react-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
 // The State row of the Motion table in docs/design-language.md: hover appears at once. On every frame
 // after the pointer arrives, a control's fill, shadow and ink are either the rest look or the hover look,
-// never a step between them.
+// never a step between them. Button, IconButton and Tabs are written out below. The other parts come from
+// support/hover-controls.mjs, each alone on a page, as React and as static markup with the stylesheet.
 
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
@@ -50,6 +55,16 @@ createRoot(document.getElementById('root')).render(
     h(IconButton, { icon: 'play', label: 'Play', variant: 'accent', 'data-probe': 'IconButton accent' }),
     tabs('underline'), tabs('segmented')));`);
 
+const SUPPORT = fileURLToPath(new URL('./support/hover-controls.mjs', import.meta.url));
+const reactParts = await bundle(`import { createElement as h } from 'react';
+import { createRoot } from 'react-dom/client';
+import * as ui from ${JSON.stringify(entry)};
+import { controls, framed } from ${JSON.stringify(SUPPORT)};
+globalThis.mountPart = (name) =>
+  createRoot(document.getElementById('root')).render(
+    framed(h, controls(h, ui).find((control) => control.name === name)));`);
+const parts = controls(h, ui);
+
 const pages = {
   'plain HTML': (page) =>
     page.setContent(withStyles('<html><body style="margin:0">' + html + '</body></html>', css)),
@@ -68,53 +83,91 @@ before(async () => {
 after(() => browser?.close());
 
 /** The look of the probed control on every painted frame from now on. */
-const record = (page, name) =>
-  page.evaluate((probe) => {
+const record = (page, selector) =>
+  page.evaluate((selector) => {
     const state = { frames: [], stop: false };
     globalThis.__hover = state;
-    const el = globalThis.document.querySelector(`[data-probe="${probe}"]`);
+    const el = globalThis.document.querySelector(selector);
     const loop = () => {
       if (state.stop) return;
       const cs = globalThis.getComputedStyle(el);
-      state.frames.push([cs.backgroundColor, cs.boxShadow, cs.color].join(' | '));
+      state.frames.push(
+        [cs.backgroundColor, cs.boxShadow, cs.color, cs.borderTopColor].join(' | '),
+      );
       globalThis.requestAnimationFrame(loop);
     };
     globalThis.requestAnimationFrame(loop);
-  }, name);
+  }, selector);
+
+async function hoverAtOnce(page, selector) {
+  const box = await page.locator(selector).boundingBox();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(300);
+  await record(page, selector);
+  await page.waitForTimeout(50);
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.waitForTimeout(400);
+  const frames = await page.evaluate(() => {
+    globalThis.__hover.stop = true;
+    return globalThis.__hover.frames;
+  });
+  const rest = frames[0];
+  const hover = frames.at(-1);
+  assert.notEqual(hover, rest, 'hover changed nothing');
+  const between = frames.filter((f) => f !== rest && f !== hover);
+  assert.equal(
+    between.length,
+    0,
+    `${between.length} frames between rest and hover, first: ${between[0]}`,
+  );
+}
+
+async function onPage(load, run) {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 500 } });
+  page.setDefaultTimeout(5000);
+  try {
+    await load(page);
+    await run(page);
+  } finally {
+    await page.close();
+  }
+}
+
+const partPages = {
+  'plain HTML': (control) => (page) =>
+    page.setContent(
+      withStyles(
+        '<html><body style="margin:0">' +
+          renderToStaticMarkup(framed(h, control)) +
+          '</body></html>',
+        css,
+      ),
+    ),
+  React: (control) => async (page) => {
+    await page.setContent(
+      withStyles('<html><body style="margin:0"><div id="root"></div></body></html>', css),
+    );
+    await page.addScriptTag({ content: reactParts });
+    await page.evaluate((name) => globalThis.mountPart(name), control.name);
+  },
+};
 
 for (const [kind, load] of Object.entries(pages)) {
   describe(kind, () => {
     for (const name of CONTROLS) {
-      test(`${name}: hover appears at once`, async () => {
-        const page = await browser.newPage({ viewport: { width: 1000, height: 400 } });
-        page.setDefaultTimeout(5000);
-        try {
-          await load(page);
-          const control = page.locator(`[data-probe="${name}"]`);
-          const box = await control.boundingBox();
-          await page.mouse.move(0, 0);
-          await page.waitForTimeout(300);
-          await record(page, name);
-          await page.waitForTimeout(50);
-          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-          await page.waitForTimeout(400);
-          const frames = await page.evaluate(() => {
-            globalThis.__hover.stop = true;
-            return globalThis.__hover.frames;
-          });
-          const rest = frames[0];
-          const hover = frames.at(-1);
-          assert.notEqual(hover, rest, 'hover changed nothing');
-          const between = frames.filter((f) => f !== rest && f !== hover);
-          assert.equal(
-            between.length,
-            0,
-            `${between.length} frames between rest and hover, first: ${between[0]}`,
-          );
-        } finally {
-          await page.close();
-        }
-      });
+      test(`${name}: hover appears at once`, () =>
+        onPage(load, (page) => hoverAtOnce(page, `[data-probe="${name}"]`)));
+    }
+  });
+}
+
+for (const [kind, loadFor] of Object.entries(partPages)) {
+  describe(kind, () => {
+    for (const control of parts) {
+      test(`${control.name}: hover appears at once`, () =>
+        onPage(loadFor(control), (page) =>
+          hoverAtOnce(page, `[data-control="${control.name}"] ${control.probe}`),
+        ));
     }
   });
 }
