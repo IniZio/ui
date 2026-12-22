@@ -2,7 +2,32 @@
 // checks it against the motion rules for layout: a pointer press moves it through steps to rest, a key
 // and reduced motion land it at once, and its state is final on the first frame after the input.
 
-export { slowMotion } from './popup-frames.mjs';
+import { chromium, firefox, webkit } from '@playwright/test';
+import { slowMotion } from './popup-frames.mjs';
+
+/** The engines a layout check runs in. chrome is the system Chrome the other tests use. */
+const ENGINES = {
+  chrome: () => chromium.launch({ channel: 'chrome', headless: true }),
+  chromium: () => chromium.launch({ headless: true }),
+  firefox: () => firefox.launch({ headless: true }),
+  webkit: () => webkit.launch({ headless: true }),
+};
+
+/** Launches the named engine, the system Chrome unless told otherwise. */
+export function launchEngine(engine = 'chrome') {
+  if (!ENGINES[engine]) throw new Error(`no engine ${engine}: one of ${Object.keys(ENGINES)}`);
+  return ENGINES[engine]();
+}
+
+/**
+ * Slows the page's transitions to rate where the engine allows it, which a Chromium engine does through
+ * CDP. Returns the rate the page runs at: 1 in Firefox and WebKit, so a span is read at full speed there.
+ */
+export async function slowLayout(page, rate = 0.2) {
+  if (page.context().browser()?.browserType().name() !== 'chromium') return 1;
+  await slowMotion(page, rate);
+  return rate;
+}
 
 const INPUTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup'];
 
