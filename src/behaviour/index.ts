@@ -47,7 +47,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
 ];
 
 /** Events that do not bubble, so a listener on document sees them only while capturing. */
-const CAPTURED = new Set(['toggle']);
+const CAPTURED = new Set(['beforetoggle', 'toggle']);
 
 for (const behaviour of BEHAVIOURS) {
   for (const [type, listener] of Object.entries(behaviour)) {

@@ -27,17 +27,38 @@
     overscroll-behavior: contain;
     outline: none;
     will-change: transform;
-    transform-origin: top left;
+    transform-origin: var(--transform-origin);
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
       transform var(--os-dur-pop-exit) var(--os-ease-out),
       overlay var(--os-dur-pop-exit) allow-discrete,
       display var(--os-dur-pop-exit) allow-discrete;
   }
-  /* It grows from the side its trigger is on, enters over 180ms and leaves over 120ms. Opened or closed
-     from the keyboard it does not animate. */
-  .popup[data-side='top'] {
-    transform-origin: bottom left;
+  /* It grows from the point where it meets its trigger, enters over 180ms and leaves over 120ms. Opened or
+     closed from the keyboard it does not animate. In React, Base UI's positioner names that point. In
+     plain HTML, os.js marks the side the popup opened on and the trigger edge it lines up with; a submenu marks the side of its item. */
+  @media (width >= 640px) {
+    .popup[popover] {
+      transform-origin: top left;
+    }
+    .popup[popover][data-align='end'] {
+      transform-origin: top right;
+    }
+    .popup[popover][data-side='top'] {
+      transform-origin: bottom left;
+    }
+    .popup[popover][data-side='top'][data-align='end'] {
+      transform-origin: bottom right;
+    }
+    .popup[popover][data-side='inline-start'] {
+      transform-origin: top right;
+    }
+    .popup[popover][data-side='inline-start'][data-align='end'] {
+      transform-origin: bottom right;
+    }
+    .popup[popover][data-side='inline-end'][data-align='end'] {
+      transform-origin: bottom left;
+    }
   }
   .popup:is([data-open], :popover-open) {
     transition-duration: var(--os-dur-pop);
