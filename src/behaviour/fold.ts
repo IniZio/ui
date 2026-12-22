@@ -1,5 +1,12 @@
-/** Names a fold's or a bar's motion, so the next change finds the one still running. */
+/** Names a fold's, a bar's or a toast glide's motion, so the next change finds the one still running. */
 const FOLD = 'os-fold';
+/** Names what keeps a leaving toast, or a closing toast stack, in view through its exit. */
+const KEEP = 'os-fold-keep';
+/** The tokens each kind of motion runs on: its enter time, its exit time and its curve. */
+const TIMING = {
+  fold: ['--os-dur-fold', '--os-dur-fold-exit', '--os-ease-out'],
+  toast: ['--os-dur-toast', '--os-dur-toast-exit', '--os-ease-toast'],
+} as const;
 /** How far a bar sits below its place as it arrives and as it leaves. */
 const DROP = 8;
 /** The display a bar holds while it leaves. Every bar lays out as a flex row. */
@@ -19,16 +26,8 @@ export type Pose = {
   margin?: number;
 };
 
-/**
- * Plays poses on el as evenly spaced steps, each over --os-dur-fold when opens, else --os-dur-fold-exit,
- * on --os-ease-out. hold is the value of --os-fold throughout, which a part's CSS reads so a closed part
- * stays in view while it moves. Nothing waits on it, and it leaves no style behind.
- */
-function play(el: HTMLElement, poses: Pose[], opens: boolean, hold: string): Animation {
-  const style = getComputedStyle(el);
-  const step = ms(style.getPropertyValue(opens ? '--os-dur-fold' : '--os-dur-fold-exit'));
-  const easing = style.getPropertyValue('--os-ease-out').trim() || 'ease-out';
-  const frames = poses.map(({ height, opacity, drop, margin }) => ({
+const framesOf = (poses: Pose[], hold: string, easing: string) =>
+  poses.map(({ height, opacity, drop, margin }) => ({
     easing,
     '--os-fold': hold,
     ...(height !== undefined && {
@@ -41,7 +40,25 @@ function play(el: HTMLElement, poses: Pose[], opens: boolean, hold: string): Ani
     ...(drop !== undefined && { translate: `0 ${drop}px` }),
     ...(margin !== undefined && { marginBlockEnd: `${margin}px` }),
   }));
-  return el.animate(frames, { id: FOLD, duration: step * (poses.length - 1) });
+
+/**
+ * Plays poses on el as evenly spaced steps, each over the kind's enter time when opens, else its exit
+ * time, on its curve. hold is the value of --os-fold throughout, which a part's CSS reads so a closed part
+ * stays in view while it moves. Nothing waits on it, and it leaves no style behind.
+ */
+function play(
+  el: HTMLElement,
+  poses: Pose[],
+  opens: boolean,
+  hold: string,
+  kind: keyof typeof TIMING = 'fold',
+  id = FOLD,
+): Animation {
+  const [enter, exit, ease] = TIMING[kind];
+  const style = getComputedStyle(el);
+  const step = ms(style.getPropertyValue(opens ? enter : exit));
+  const easing = style.getPropertyValue(ease).trim() || 'ease-out';
+  return el.animate(framesOf(poses, hold, easing), { id, duration: step * (poses.length - 1) });
 }
 
 const runningOn = (el: HTMLElement) => el.getAnimations().find((run) => run.id === FOLD);
@@ -115,4 +132,50 @@ export function settleBar(bar: HTMLElement, moves: boolean, glides: boolean): vo
     false,
     BAR_SHOWN,
   );
+}
+
+/** Where each toast is painted, by the top of its box in px. */
+export type Tops = Map<HTMLElement, number>;
+
+/** Where each element is painted now, any motion on it included. */
+export const topsOf = (els: Iterable<HTMLElement>): Tops =>
+  new Map([...els].map((el) => [el, el.getBoundingClientRect().top]));
+
+/** Ends what keep and closeUp run on el, so it shows as its CSS has it now. */
+export function release(el: HTMLElement): void {
+  for (const run of el.getAnimations()) if (run.id === FOLD || run.id === KEEP) run.cancel();
+}
+
+/**
+ * Keeps el in view through the toast exit (--os-dur-toast-exit), holding --os-fold at display. Call it
+ * before the change that hides el, so its exit transition starts from where it is.
+ */
+export function keep(el: HTMLElement, display = 'flex'): Animation {
+  release(el);
+  return play(el, [{}, {}], false, display, 'toast', KEEP);
+}
+
+/**
+ * Closes a toast stack up after a change took the toasts in leaving out of its flow. before holds where
+ * each toast was painted just before the change, leaving ones included. Each leaving toast is kept where
+ * it was through its exit. When moves is true and motion is allowed, every other toast glides from where
+ * it was painted to its new place over --os-dur-toast on --os-ease-toast, so a glide still running goes
+ * on from where it is; else it is there at once.
+ */
+export function closeUp(before: Tops, leaving: HTMLElement[], moves: boolean): void {
+  const staying = [...before.keys()].filter((el) => !leaving.includes(el));
+  for (const el of staying) runningOn(el)?.cancel();
+  for (const el of leaving) {
+    const kept = el.getAnimations().find((run) => run.id === KEEP) ?? keep(el);
+    const effect = kept.effect as KeyframeEffect;
+    effect.setKeyframes(framesOf([{}, {}], 'flex', 'linear'));
+    const drop = (before.get(el) ?? 0) - el.getBoundingClientRect().top;
+    effect.setKeyframes(framesOf([{ drop }, { drop }], 'flex', 'linear'));
+  }
+  if (!moves || still()) return;
+  for (const el of staying) {
+    const drop = (before.get(el) ?? 0) - el.getBoundingClientRect().top;
+    if (el.isConnected && Math.abs(drop) > 0.01)
+      play(el, [{ drop }, { drop: 0 }], true, 'flex', 'toast');
+  }
 }
