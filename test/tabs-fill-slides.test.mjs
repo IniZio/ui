@@ -55,7 +55,7 @@ const fillRect = (root) => {
   const tab = root.querySelector('[role="tablist"] > [aria-selected="true"]');
   const r = tab.getBoundingClientRect();
   const fill = globalThis.getComputedStyle(tab, '::after');
-  const scale = r.width / tab.offsetWidth;
+  const scale = new globalThis.DOMMatrixReadOnly(globalThis.getComputedStyle(tab).transform).a;
   return [r.left + Number.parseFloat(fill.left) * scale, Number.parseFloat(fill.width) * scale];
 };
 const selected = (root) => {
@@ -110,6 +110,15 @@ const frames = (page, form, act) =>
 const press = async (page, selector) => {
   const box = await page.locator(selector).boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+/** A press held for 100ms, as a finger or a mouse gives, so the tab's press scale is still running when it is selected. */
+const hold = async (page, selector) => {
+  const box = await page.locator(selector).boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(100);
+  await page.mouse.up();
 };
 
 const rectOf = (page, selector) =>
@@ -206,3 +215,56 @@ for (const form of FORMS.filter((f) => f.name.includes('underline'))) {
     await page.context().close();
   });
 }
+
+/** Makes the fill hittable, so a label centre the fill paints over hits the fill's tab instead. */
+const HITTABLE_FILL = '[role="tablist"] > *::after { pointer-events: auto !important; }';
+
+for (const form of FORMS.filter((f) => f.name.includes('segmented'))) {
+  test(`${form.name}: no label is under the thumb while it slides`, async () => {
+    const page = await pageFor(form);
+    await page.addStyleTag({ content: HITTABLE_FILL });
+    const run = await layoutFrames(page, {
+      selector: form.root,
+      read: (root) => {
+        const tab = root.querySelector('[role="tablist"] > [aria-selected="true"]');
+        const fill = globalThis.getComputedStyle(tab, '::after');
+        const left = tab.getBoundingClientRect().left + Number.parseFloat(fill.left);
+        const onTop = [...root.querySelectorAll('[role="tablist"] > [role="tab"]')].map((t) => {
+          const r = t.getBoundingClientRect();
+          const hit = globalThis.document.elementFromPoint(
+            r.left + r.width / 2,
+            r.top + r.height / 2,
+          );
+          return hit && t.contains(hit) ? 1 : 0;
+        });
+        return [left, ...onTop];
+      },
+      act: () => hold(page, form.next),
+    });
+    assert.deepEqual(movesProblems(run), []);
+    const covered = run.frames.filter((f) => f.value.slice(1).includes(0));
+    assert.deepEqual(
+      covered.map((f) => f.value.join(' ')),
+      [],
+      `${covered.length} of ${run.frames.length} frames had a label under the thumb`,
+    );
+    await page.context().close();
+  });
+}
+
+for (const form of FORMS) {
+  test(`${form.name}: the fill's first frame is on the old tab's layout box`, async () => {
+    const page = await pageFor(form);
+    // At rest the old tab has no transform, so its rect is its layout box.
+    const old = await rectOf(page, form.first);
+    const run = await frames(page, form, () => hold(page, form.next));
+    const first = run.frames.find((f) => f.state.startsWith(form.next.slice(1)));
+    assert.ok(first, 'no frame showed the new tab selected');
+    assert.ok(
+      first.value.every((n, i) => Math.abs(n - old[i]) <= 0.5),
+      `the first frame's fill is at ${first.value} and the old tab is at ${old}`,
+    );
+    await page.context().close();
+  });
+}
+
