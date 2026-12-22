@@ -7,9 +7,11 @@ import {
   COUNTS_FRAMES,
   ENGINE,
   firstFrameProblems,
+  holdNextMotion,
   layoutFrames,
   launchEngine,
   movesProblems,
+  releaseMotion,
   slowLayout,
   stillProblems,
   timingProblems,
@@ -366,6 +368,8 @@ for (const form of FORMS) {
     const page = await pageFor(form, 'open');
     if (ENGINE === 'chrome')
       assert.match(await listed(page), /Three/, 'an open fold lists its rows');
+    // The fold is held halfway through its close for every check below, however long they take.
+    await holdNextMotion(page);
     await press(page, CONTROL[form.kind]);
     const fold = page.locator(REGION[form.kind]);
     assert.equal(await fold.evaluate((el) => el.hidden), true);
@@ -383,6 +387,7 @@ for (const form of FORMS) {
       await page.keyboard.press('ArrowDown');
       assert.equal(await focusedHref(page), '#next', 'Down did not skip the closing rows');
     }
+    await releaseMotion(page);
     await page.context().close();
   });
 }
