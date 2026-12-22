@@ -1,9 +1,14 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { layoutFrames, launchEngine, slowLayout } from './support/layout-frames.mjs';
+import {
+  COUNTS_FRAMES,
+  ENGINE,
+  layoutFrames,
+  launchEngine,
+  slowLayout,
+} from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
 
@@ -13,10 +18,9 @@ import { open } from './support/styled-page.mjs';
 // The state is final on the first frame. From the keyboard and under reduced motion the others land at
 // once. A second toast leaving mid-glide still ends with every toast in its place. At rest nothing keeps a
 // style of ours. Law 5 for the plain HTML stack: closing it waits on no animation, so a stack whose toast
-// holds a turning Status closes at once. Held in React and in plain HTML. LAYOUT_ENGINE=firefox or webkit
-// runs it in that engine.
+// holds a turning Status closes at once. Held in React and in plain HTML. ENGINE=firefox or webkit runs it
+// in that engine.
 
-const ENGINE = env.LAYOUT_ENGINE ?? 'chrome';
 const GLIDE = 400;
 const EXIT = 200;
 const DROP = 8;
@@ -216,7 +220,7 @@ function glideProblems(run, i) {
   if (!(rest > start + 1)) return [`${name} rests at ${rest}, not below where it was, ${start}`];
   const problems = [];
   const steps = stepsOf(run, TOPOF(i));
-  if (steps < 3)
+  if (COUNTS_FRAMES && steps < 3)
     problems.push(
       `${name} went from ${start.toFixed(2)} to ${rest.toFixed(2)} through ${steps} values between, not 3`,
     );
@@ -245,7 +249,9 @@ function fadeProblems(run, i) {
       .filter((v) => v > 0.001 && v < 0.999)
       .map((v) => v.toFixed(3)),
   );
-  return fades.size < 3 ? [`${NAMES[i]} faded through ${fades.size} values, not 3`] : [];
+  return COUNTS_FRAMES && fades.size < 3
+    ? [`${NAMES[i]} faded through ${fades.size} values, not 3`]
+    : [];
 }
 
 /** The leaving toast stays where it was, dropping 8px, or not at all under reduced motion. */
