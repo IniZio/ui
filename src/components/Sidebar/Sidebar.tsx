@@ -1,6 +1,7 @@
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   type ComponentProps,
   type DragEvent,
@@ -8,6 +9,8 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react';
+import { flushSync } from 'react-dom';
+import { fold } from '../../behaviour/fold';
 import { rowDrop, type SidebarDrop } from '../../behaviour/sidebar-drop';
 import { sidebarKeys } from '../../behaviour/sidebar-keys';
 import { cx } from '../../cx';
@@ -324,11 +327,17 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
     ...anchor
   } = link;
   const id = useId();
+  const nest = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(() => defaultExpanded ?? links.some(holdsCurrent));
   const expanded = held ?? open;
-  const toggle = () => {
-    if (held === undefined) setOpen(!expanded);
-    onExpandedChange?.(!expanded);
+  const toggle = (event: MouseEvent) => {
+    const flip = () =>
+      flushSync(() => {
+        if (held === undefined) setOpen(!expanded);
+        onExpandedChange?.(!expanded);
+      });
+    if (nest.current) fold(nest.current, flip, event.detail > 0);
+    else flip();
   };
   return (
     <li className={s.branch} data-menu={menu && !rail ? '' : undefined} {...dropOn(drop)}>
@@ -345,9 +354,11 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
       </button>
       {menu && <MoreButton label={link.label} menuLabel={menuLabel} rail={rail} menu={menu} />}
       <ul
+        ref={nest}
         className={s.nest}
         id={id}
         hidden={!expanded}
+        inert={!expanded || undefined}
         aria-busy={pending?.state === 'loading' ? true : undefined}
       >
         {links.map((child) => (
@@ -377,12 +388,18 @@ function Section({
   bar: boolean;
 }) {
   const id = useId();
+  const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState(group.collapsible ? (group.defaultExpanded ?? true) : true);
   const expanded = group.collapsible ? (group.expanded ?? open) : true;
-  const toggle = () => {
+  const toggle = (event: MouseEvent) => {
     if (!group.collapsible) return;
-    if (group.expanded === undefined) setOpen(!expanded);
-    group.onExpandedChange?.(!expanded);
+    const flip = () =>
+      flushSync(() => {
+        if (group.expanded === undefined) setOpen(!expanded);
+        group.onExpandedChange?.(!expanded);
+      });
+    if (list.current) fold(list.current, flip, event.detail > 0);
+    else flip();
   };
   return (
     <div
@@ -411,10 +428,12 @@ function Section({
         )
       )}
       <ul
+        ref={list}
         className={s.list}
         id={group.collapsible ? id : undefined}
         aria-label={group.label ?? group['aria-label']}
         hidden={!expanded}
+        inert={!expanded || undefined}
       >
         {group.links.map((link) => (
           <LinkRow key={link.label} link={link} rail={rail} />

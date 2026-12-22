@@ -208,8 +208,14 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
+  /* A closing list holds its display through --os-fold while it tweens. Each list sets its own, so a list
+     inside a closing one stays shut. */
+  .list,
+  .nest {
+    --os-fold: none;
+  }
   .list[hidden] {
-    display: none;
+    display: var(--os-fold);
   }
   .link {
     position: relative;
@@ -298,7 +304,7 @@
     gap: 0;
   }
   .nest[hidden] {
-    display: none;
+    display: var(--os-fold);
   }
   .toggle[aria-expanded='false'] > svg {
     transform: rotate(-90deg);
@@ -813,10 +819,35 @@
         opacity var(--os-dur-rail-label-exit) var(--os-ease),
         display var(--os-dur-rail-label-exit) allow-discrete;
     }
+    /* An open branch's nested list is cut on the first frame of a fold. On an unfold it takes its room at
+       once and fades in with the labels, and so does its chevron. */
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .list
+      > .branch
+      > .nest {
+      transition: opacity var(--os-dur-rail-label) var(--os-ease)
+        calc(var(--os-dur-rail) - var(--os-dur-rail-label));
+    }
+    :where([class~='os-app-shell'][data-moves])
+      .root:not([data-rail-size='lg'])
+      .list
+      > .branch
+      > .disclosure {
+      transition:
+        background-color var(--os-dur-state) var(--os-ease),
+        opacity var(--os-dur-rail-label) var(--os-ease)
+          calc(var(--os-dur-rail) - var(--os-dur-rail-label));
+    }
     @starting-style {
       :where([class~='os-app-shell'][data-moves])
         .root:not([data-rail-size='lg']):not([data-rail])
-        .group:has(> .label, > .toggle) {
+        .group:has(> .label, > .toggle),
+      :where([class~='os-app-shell'][data-moves])
+        .root:not([data-rail-size='lg']):not([data-rail])
+        .list
+        > .branch
+        > :is(.nest, .disclosure) {
         opacity: 0;
       }
     }

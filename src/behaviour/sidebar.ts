@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { fold } from './fold';
 import { sidebarDrop } from './sidebar-drop';
 import { sidebarKeys } from './sidebar-keys';
 
@@ -27,7 +28,7 @@ function titleWhenCut(row: HTMLElement, text: HTMLElement) {
 
 /**
  * A press on a sidebar group's heading, or on a branch's chevron, flips aria-expanded and hides or
- * shows the list it controls. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
+ * shows the list it controls, which tweens its height after a pointer press. aria-controls is the list's id. A name cut short by its row gets the full name as a title on hover.
  * The keys of a focused row are those of sidebarKeys. */
 export const sidebar: Behaviour = {
   ...sidebarDrop,
@@ -36,9 +37,15 @@ export const sidebar: Behaviour = {
       event.target instanceof Element ? event.target.closest<HTMLElement>(TOGGLE) : null;
     if (!toggle) return;
     const expanded = toggle.getAttribute('aria-expanded') !== 'true';
-    toggle.setAttribute('aria-expanded', String(expanded));
     const list = document.getElementById(toggle.getAttribute('aria-controls') ?? '');
-    if (list) list.hidden = !expanded;
+    const flip = () => {
+      toggle.setAttribute('aria-expanded', String(expanded));
+      if (!list) return;
+      list.hidden = !expanded;
+      list.inert = !expanded;
+    };
+    if (list) fold(list, flip, event.detail > 0);
+    else flip();
   },
   keydown(event) {
     const nav = event.target instanceof Element ? event.target.closest('.os-sidebar') : null;
