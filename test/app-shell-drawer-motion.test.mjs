@@ -8,7 +8,7 @@ import { withStyles } from './support/styled-html.mjs';
 
 // The Modal row of the Motion table in docs/design-language.md, for the drawer below 1024px wide. A pointer
 // open slides the drawer in from the start edge on a tablet and on a phone. From the keyboard it shows at
-// once.
+// once. Under reduced motion it does not move and its scrim still fades (law 7).
 
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
@@ -123,6 +123,16 @@ for (const [kind, load] of Object.entries(pages)) {
         const frames = await open(load, { width, keyboard: true });
         assert.ok(frames.length > 0, 'the drawer never showed');
         assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
+      });
+
+      test(`law 7 reduced: at ${width}px the drawer does not move and the scrim fades`, async () => {
+        const frames = await open(load, { width, reduced: true });
+        assert.ok(frames.length > 0, 'the drawer never showed');
+        assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
+        assert.ok(
+          frames.some((f) => f.scrim > 0 && f.scrim < 1),
+          `the scrim never showed an opacity between 0 and 1: ${frames.map((f) => f.scrim.toFixed(2))}`,
+        );
       });
     }
   });
