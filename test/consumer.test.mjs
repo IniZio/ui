@@ -69,6 +69,7 @@ test('the ./os.js export is a classic script that listens on document and watche
   const { document, listened, watched, context } = fakePage();
   new Script(code).runInContext(context);
   assert.deepEqual([...listened.keys()].sort(), [
+    'beforetoggle',
     'click',
     'contextmenu',
     'dragend',
@@ -90,12 +91,13 @@ test('the ./os.js export is a classic script that listens on document and watche
   assert.deepEqual({ ...watched[0][1] }, { childList: true, subtree: true });
 });
 
-test('os.js captures toggle, which does not bubble, and bubbles every other event', async () => {
+test('os.js captures toggle and beforetoggle, which do not bubble, and bubbles every other event', async () => {
   const href = import.meta.resolve('@iniz/ui/os.js');
   const code = await readFile(fileURLToPath(href), 'utf8');
   const { listened, context } = fakePage();
   new Script(code).runInContext(context);
-  for (const [type, capture] of listened) assert.equal(capture, type === 'toggle', type);
+  for (const [type, capture] of listened)
+    assert.equal(capture, type === 'toggle' || type === 'beforetoggle', type);
 });
 
 test('Icon renders the os-icon class, hidden unless it has a label', () => {
