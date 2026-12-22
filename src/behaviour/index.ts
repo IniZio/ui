@@ -2,6 +2,7 @@ import { appShell } from './app-shell';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
+import { disclosure } from './disclosure';
 import { dropOverlay } from './drop-overlay';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
@@ -27,6 +28,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   appShell,
   composer,
   dialog,
+  disclosure,
   dropOverlay,
   filter,
   groupHeader,

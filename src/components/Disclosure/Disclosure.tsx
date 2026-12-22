@@ -1,4 +1,6 @@
 import { Children, isValidElement } from 'react';
+import { flushSync } from 'react-dom';
+import { fold } from '../../behaviour/fold';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { cx } from '../../cx';
 import { Icon } from '../Icon';
@@ -40,8 +42,13 @@ export function Disclosure({
   function toggle(event: MouseEvent<HTMLElement>) {
     const details = event.currentTarget.closest('details');
     if (!details) return;
-    if (controlled) event.preventDefault();
-    onOpenChange?.(!details.open);
+    event.preventDefault();
+    const next = !details.open;
+    const flip = () => {
+      if (!controlled) details.open = next;
+      flushSync(() => onOpenChange?.(next));
+    };
+    fold(details, flip, event.detail > 0);
   }
   return (
     <details

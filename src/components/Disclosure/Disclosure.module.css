@@ -1,8 +1,14 @@
 @layer os.components {
   .root {
+    --os-fold: hidden;
+
     display: block;
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
+  }
+  /* A closing disclosure keeps its content in view through --os-fold while it tweens. */
+  .root:not([open])::details-content {
+    content-visibility: var(--os-fold);
   }
   .head {
     display: flex;
