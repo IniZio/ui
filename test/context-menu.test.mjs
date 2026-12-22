@@ -109,6 +109,24 @@ test('a key pressed as soon as the menu opens reaches the menu', async () => {
   await page.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Rerun');
 });
 
+test('ArrowLeft and ArrowRight inside the menu leave it open', async () => {
+  await page.locator('#row').focus();
+  await page.keyboard.press('Shift+F10');
+  await menu().waitFor();
+  await page.keyboard.press('ArrowDown');
+  await page.waitForFunction(() => globalThis.document.activeElement?.textContent === 'Rerun');
+  for (const key of ['ArrowLeft', 'ArrowRight']) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(600);
+    assert.equal(await menu().isVisible(), true, key);
+    assert.equal(
+      await page.evaluate(() => globalThis.document.activeElement?.textContent),
+      'Rerun',
+      key,
+    );
+  }
+});
+
 test('an item runs and closes the menu', async () => {
   await page.locator('#row').click({ button: 'right' });
   await page.getByRole('menuitem', { name: 'Rerun' }).click();

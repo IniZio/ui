@@ -1,5 +1,6 @@
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import type { BaseUIEvent } from '@base-ui/react/types';
 import {
   createContext,
   useContext,
@@ -101,6 +102,16 @@ function FocusOnOpen({ popup }: { popup: RefObject<HTMLDivElement | null> }) {
   return null;
 }
 
+/**
+ * Base UI handles a context menu as a submenu of its target, so Left or Right on one of its own items
+ * would close it. It is a top menu, where those keys do nothing.
+ */
+function keepContextMenuOnCrossKey(event: BaseUIEvent<KeyboardEvent>) {
+  const own = (event.target as Element).closest('[role="menu"]') === event.currentTarget;
+  if (own && (event.key === 'ArrowLeft' || event.key === 'ArrowRight'))
+    event.preventBaseUIHandler();
+}
+
 /** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
 function Layers({
   anchor,
@@ -122,7 +133,10 @@ function Layers({
     <BaseMenu.Popup
       ref={popupRef}
       className={cx(s.popup, className)}
-      onKeyDown={onKeyDown}
+      onKeyDown={(event) => {
+        onKeyDown(event);
+        if (anchor === 'point') keepContextMenuOnCrossKey(event);
+      }}
       {...instantProps(instant)}
     >
       <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>

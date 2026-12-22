@@ -118,6 +118,18 @@ test('React: a context menu opened with Shift+F10 and closed with Escape does no
   await page.context().close();
 });
 
+test('React: a context menu opened with the ContextMenu key and closed with Escape does not animate', async () => {
+  const page = await reactPage();
+  await page.locator('#area').focus();
+  await instant(
+    page,
+    '.os-menu-popup',
+    () => page.keyboard.press('ContextMenu'),
+    () => page.keyboard.press('Escape'),
+  );
+  await page.context().close();
+});
+
 test('React: a SearchSelect opened with ArrowDown and closed with Escape does not animate', async () => {
   const page = await reactPage();
   await page.locator('.os-search-select-trigger').focus();
