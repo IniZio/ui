@@ -42,6 +42,10 @@ export function slideFill(from: Element | null, to: Element | null) {
   const duration = millis(tokens.getPropertyValue('--os-dur-tabs'));
   const easing = tokens.getPropertyValue('--os-ease').trim();
   if (!duration || !easing) return;
+  // A tab a press still scales is a stacking context, whose ::after would slide over the labels it passes.
+  for (const run of to.getAnimations()) {
+    if (run instanceof CSSTransition && run.transitionProperty === 'transform') run.finish();
+  }
   const was = from.getBoundingClientRect();
   const now = to.getBoundingClientRect();
   to.animate(
