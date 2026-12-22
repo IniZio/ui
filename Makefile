@@ -1,4 +1,4 @@
-.PHONY: setup audit lint format check-format build test storybook storybook-build gates ci
+.PHONY: setup audit lint format check-format build test test-engines storybook storybook-build gates ci
 .PHONY: check-public-api update-public-api check-themes check-glyphs list-checks screens gate-map
 
 setup:
@@ -21,6 +21,14 @@ build:
 
 test: build storybook-build
 	pnpm test
+
+MOTION_TESTS = test/rail-moves.test.mjs test/tabs-fill-slides.test.mjs test/fold-moves.test.mjs \
+	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs
+
+test-engines: build
+	status=0; for engine in firefox webkit; do \
+		ENGINE=$$engine node --test --test-concurrency=2 $(MOTION_TESTS) || status=1; \
+	done; exit $$status
 
 storybook: build
 	pnpm storybook
