@@ -1125,6 +1125,15 @@
     --os-dur-modal-exit: 180ms;
     --os-dur-toast: 400ms;
     --os-dur-toast-exit: 200ms;
+    /* Layout motion, after a pointer press only. The rail's width, and its labels within that time.
+       A fold's height, and a bar that appears or leaves. The Tabs fill sliding to the new tab. */
+    --os-dur-rail: 200ms;
+    --os-dur-rail-exit: 180ms;
+    --os-dur-rail-label: 120ms;
+    --os-dur-rail-label-exit: 90ms;
+    --os-dur-fold: 180ms;
+    --os-dur-fold-exit: 120ms;
+    --os-dur-tabs: 150ms;
     --os-z-sticky: 10;
     --os-z-modal: 100;
     --os-z-pop: 150;
