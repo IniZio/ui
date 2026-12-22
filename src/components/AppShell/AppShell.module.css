@@ -119,7 +119,7 @@
       inset-block: 0;
       inset-inline-start: 0;
       z-index: calc(var(--os-z-modal) + 1);
-      width: min(300px, calc(100vw - 56px));
+      width: min(300px, calc(100% - 56px));
       padding-block: var(--os-safe-top) var(--os-safe-bottom);
       border-start-end-radius: var(--os-radius-modal);
       border-end-end-radius: var(--os-radius-modal);
@@ -135,7 +135,7 @@
       transform: translateX(100%);
     }
     .root[data-drawer] .side {
-      width: min(300px, calc(100vw - 56px));
+      width: min(300px, calc(100% - 56px));
       transform: none;
       visibility: visible;
       transition-duration: var(--os-dur-modal), 0s;

@@ -39,7 +39,7 @@
     inset: 0;
     z-index: var(--os-z-modal);
     margin: auto;
-    width: min(440px, calc(100vw - 32px));
+    width: min(440px, calc(100% - 32px));
     height: fit-content;
     padding: var(--os-pad-dialog);
     border: 0;

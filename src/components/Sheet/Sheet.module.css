@@ -43,7 +43,7 @@
     display: flex;
     flex-direction: column;
     box-sizing: border-box;
-    width: min(480px, calc(100vw - 32px));
+    width: min(480px, calc(100% - 32px));
     height: 100%;
     max-width: none;
     max-height: none;
@@ -81,10 +81,10 @@
     border-end-end-radius: var(--os-radius-modal);
   }
   .popup[data-size='sm'] {
-    width: min(360px, calc(100vw - 32px));
+    width: min(360px, calc(100% - 32px));
   }
   .popup[data-size='lg'] {
-    width: min(640px, calc(100vw - 32px));
+    width: min(640px, calc(100% - 32px));
   }
   dialog.popup:not([open]) {
     display: none;
