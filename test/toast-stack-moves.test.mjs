@@ -376,6 +376,56 @@ for (const form of FORMS) {
     await page.context().close();
   });
 
+  for (const [gone, stay] of [
+    [[MIDDLE, NEWEST], TOP],
+    [[TOP, NEWEST], MIDDLE],
+  ]) {
+    test(`${form.name}: when ${gone.map((i) => NAMES[i]).join(' and ')} time out on the same frame, ${NAMES[stay]} rests at its place`, async () => {
+      let page;
+      if (form.react) {
+        page = await pageFor(form, {
+          timeouts: NAMES.map((_, i) => (gone.includes(i) ? 1600 : 0)),
+        });
+      } else {
+        // The stack's time holds for every toast from its arrival, so the toast that stays arrives late.
+        page = await open(
+          browser,
+          stackHtml(
+            gone.map((i) => toastHtml(NAMES[i])),
+            4000,
+          ),
+        );
+        await page.addScriptTag({ content: `globalThis.NAMES = ${JSON.stringify(NAMES)};` });
+        await page.addScriptTag({ content: script });
+        await page.evaluate(() => globalThis.document.getElementById('stack').showPopover());
+        await page.waitForTimeout(1500);
+        await page.evaluate(
+          ([html, at]) => {
+            const shown = globalThis.document.querySelectorAll('[class~="os-toast"]');
+            if (at < shown.length) shown[at].insertAdjacentHTML('beforebegin', html);
+            else shown[at - 1].insertAdjacentHTML('afterend', html);
+          },
+          [toastHtml(NAMES[stay]), stay],
+        );
+      }
+      // The page reads every toast's place on every frame, as a page that measures layout may.
+      rate = 1;
+      const run = await frames(page, () =>
+        page.waitForFunction(
+          () =>
+            globalThis.document.querySelectorAll(
+              '[class~="os-toast"]:not([hidden]):not([data-ending-style])',
+            ).length === 1,
+          null,
+          { timeout: 6000 },
+        ),
+      );
+      assert.equal(run.frames.at(-1).state, NAMES[stay], `${NAMES[stay]} did not stay`);
+      assert.deepEqual(await restProblems(page), []);
+      await page.context().close();
+    });
+  }
+
   for (const key of ['Escape', 'Enter']) {
     test(`${form.name}: closed by ${key} from the keyboard, the others land at once`, async () => {
       const page = await pageFor(form);

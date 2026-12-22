@@ -26,10 +26,10 @@ export type Pose = {
   margin?: number;
 };
 
-const framesOf = (poses: Pose[], hold: string, easing: string) =>
+const framesOf = (poses: Pose[], hold: string | null, easing: string) =>
   poses.map(({ height, opacity, drop, margin }) => ({
     easing,
-    '--os-fold': hold,
+    ...(hold !== null && { '--os-fold': hold }),
     ...(height !== undefined && {
       height: `${height}px`,
       minHeight: '0px',
@@ -44,13 +44,13 @@ const framesOf = (poses: Pose[], hold: string, easing: string) =>
 /**
  * Plays poses on el as evenly spaced steps, each over the kind's enter time when opens, else its exit
  * time, on its curve. hold is the value of --os-fold throughout, which a part's CSS reads so a closed part
- * stays in view while it moves. Nothing waits on it, and it leaves no style behind.
+ * stays in view while it moves; null holds nothing, for a part that stays shown. Nothing waits on it, and it leaves no style behind.
  */
 function play(
   el: HTMLElement,
   poses: Pose[],
   opens: boolean,
-  hold: string,
+  hold: string | null,
   kind: keyof typeof TIMING = 'fold',
   id = FOLD,
 ): Animation {
@@ -176,6 +176,6 @@ export function closeUp(before: Tops, leaving: HTMLElement[], moves: boolean): v
   for (const el of staying) {
     const drop = (before.get(el) ?? 0) - el.getBoundingClientRect().top;
     if (el.isConnected && Math.abs(drop) > 0.01)
-      play(el, [{ drop }, { drop: 0 }], true, 'flex', 'toast');
+      play(el, [{ drop }, { drop: 0 }], true, null, 'toast');
   }
 }
