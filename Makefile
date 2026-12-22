@@ -23,7 +23,8 @@ test: build storybook-build
 	pnpm test
 
 MOTION_TESTS = test/rail-moves.test.mjs test/tabs-fill-slides.test.mjs test/fold-moves.test.mjs \
-	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs
+	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs \
+	test/toast-stack-moves.test.mjs
 
 test-engines: build
 	status=0; for engine in firefox webkit; do \
