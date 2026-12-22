@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
   atOnceProblems,
+  COUNTS_FRAMES,
   layoutFrames,
   launchEngine,
   slowLayout,
+  stillProblems,
+  timingProblems,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -18,11 +20,9 @@ import { open } from './support/styled-page.mjs';
 // with it, touching its bottom on every frame. A SaveBar or SelectionBar moves nothing else: what follows
 // takes its place at once. hidden is final on the first frame. Shown again mid-leave it ends shown. From
 // the keyboard it lands at once. Under reduced motion only the fade runs. At rest no style attribute
-// stays and the bar clips nothing. Held in React and in plain HTML. LAYOUT_ENGINE=firefox or webkit runs
-// it in that engine.
+// stays and the bar clips nothing. Held in React and in plain HTML. ENGINE=firefox or webkit runs it in
+// that engine. Times and curves are read from the bar's running animation, places from painted frames.
 
-const ENGINE = env.LAYOUT_ENGINE ?? 'chrome';
-const FRAME = 17;
 const ENTER = 180;
 const EXIT = 120;
 /** The rate the pages run at: a fifth of full speed in Chromium, full speed where it cannot be slowed. */
@@ -95,7 +95,7 @@ const STATE = (root) => String(root.querySelector('#bar').hidden);
 let browser;
 let code;
 before(async () => {
-  browser = await launchEngine(ENGINE);
+  browser = await launchEngine();
   code = await bundle(source);
 });
 after(() => browser?.close());
@@ -122,7 +122,13 @@ async function pageFor(form, start, options = {}) {
 }
 
 const frames = (page, act) =>
-  layoutFrames(page, { selector: '#bar-root', read: READ, state: STATE, act });
+  layoutFrames(page, {
+    selector: '#bar-root',
+    read: READ,
+    state: STATE,
+    act,
+    plan: { bar: '#bar' },
+  });
 
 const press = async (page) => {
   const box = await page.locator('#cause').boundingBox();
@@ -146,12 +152,26 @@ function stepsOf(run, i, tolerance = 0.001) {
   return new Set(away.map((v) => v.toFixed(3))).size;
 }
 
-/** How long, in ms of page time, the i-th measure kept changing after the input. */
-function spanOf(run, i, tolerance = 0.0001) {
-  const rest = run.frames.at(-1).value[i];
-  const moving = later(run).filter((f) => Math.abs(f.value[i] - rest) > tolerance);
-  return moving.length ? (moving.at(-1).t - run.inputAt) * rate : 0;
+/** The bar's one running animation in the plan, and how far below its place its keyframes start and end. */
+function barMotion(run) {
+  const runs = run.plan.at.bar ?? [];
+  assert.equal(runs.length, 1, `${runs.length} animations ran on the bar, not 1`);
+  const [m] = runs;
+  const y = (v) => Number.parseFloat(String(v ?? '0').split(' ')[1] ?? '0');
+  const end = Math.max(...Object.values(m.spans).map(([, to]) => to));
+  return { ...m, from: y(m.first.translate), to: y(m.last.translate), end };
 }
+
+/** The fold tokens compute to the picked times, so a time read against them is the picked one. */
+const tokenProblems = (run) =>
+  [
+    ['--os-dur-fold', ENTER],
+    ['--os-dur-fold-exit', EXIT],
+  ].flatMap(([token, ms]) =>
+    run.plan.tokens[token] === ms
+      ? []
+      : [`${token} computes to ${run.plan.tokens[token]}, not ${ms}ms`],
+  );
 
 /** The first frame that turns the wrong way: a measure that should only rise falls, or the reverse. */
 function turn(run, i, rising) {
@@ -160,8 +180,6 @@ function turn(run, i, rising) {
     (v, n) => n > 0 && (rising ? v < list[n - 1] - 0.001 : v > list[n - 1] + 0.001),
   );
 }
-
-const near = (span, ms) => Math.abs(span - ms) <= FRAME;
 
 const gapProblems = (run) =>
   run.frames
@@ -202,21 +220,36 @@ for (const form of FORMS) {
       rest.value[NEXT],
       'the next block was not in place on the first frame',
     );
-    assert.ok(
-      stepsOf(run, OPACITY) >= 3,
-      `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
-    );
+    if (COUNTS_FRAMES)
+      assert.ok(
+        stepsOf(run, OPACITY) >= 3,
+        `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+      );
     assert.equal(turn(run, OPACITY, true), -1, 'the opacity fell');
     const drops = values(run, DROP);
     assert.ok(
-      Math.max(...drops) > 7 && Math.max(...drops) <= 8.01,
-      `it started ${Math.max(...drops).toFixed(2)}px low, not 8px`,
+      Math.max(...drops) <= 8.01,
+      `it sat ${Math.max(...drops).toFixed(2)}px low, past 8px`,
     );
     assert.equal(turn(run, DROP, false), -1, 'it sank again as it rose');
     assert.ok(Math.abs(rest.value[DROP]) <= 0.01, `it rests ${rest.value[DROP]}px from its place`);
     assert.equal(rest.value[OPACITY], 1);
-    const span = spanOf(run, OPACITY);
-    assert.ok(near(span, ENTER), `it faded in for ${Math.round(span)}ms, not ${ENTER}ms`);
+    assert.deepEqual(tokenProblems(run), []);
+    const { tokens } = run.plan;
+    const motion = barMotion(run);
+    assert.deepEqual(
+      [motion.first.opacity, motion.last.opacity, motion.from, motion.to],
+      ['0', '1', 8, 0],
+      'it does not fade from 0 to 1 and rise from 8px low',
+    );
+    const timing = { end: tokens['--os-dur-fold'], easing: tokens['--os-ease-out'] };
+    assert.deepEqual(
+      [
+        ...timingProblems(run.plan, 'bar', 'opacity', timing),
+        ...timingProblems(run.plan, 'bar', 'translate', timing),
+      ],
+      [],
+    );
     assert.deepEqual(await restProblems(page), []);
     await page.context().close();
   });
@@ -230,26 +263,45 @@ for (const form of FORMS) {
     assert.equal(rest.state, 'true', 'the press did not hide the bar');
     assert.equal(later(run)[0].state, 'true', 'hidden was not set on the first frame');
     assert.equal(rest.value[SHOWN], 0, 'the bar is still painted at rest');
-    assert.ok(
-      stepsOf(run, OPACITY) >= 3,
-      `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
-    );
+    if (COUNTS_FRAMES)
+      assert.ok(
+        stepsOf(run, OPACITY) >= 3,
+        `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+      );
     assert.equal(turn(run, OPACITY, false), -1, 'the opacity rose');
     const painted = later(run).filter((f) => f.value[SHOWN]);
     const drops = painted.map((f) => f.value[DROP]);
     assert.ok(
-      Math.max(...drops) > 7 && Math.max(...drops) <= 8.01,
-      `it dropped ${Math.max(...drops).toFixed(2)}px, not 8px`,
+      Math.max(...drops) <= 8.01,
+      `it dropped ${Math.max(...drops).toFixed(2)}px, past 8px`,
     );
-    const span = spanOf(run, OPACITY);
-    assert.ok(near(span, EXIT), `it faded out for ${Math.round(span)}ms, not ${EXIT}ms`);
-    const goneAt = (later(run).find((f) => !f.value[SHOWN]).t - run.inputAt) * rate;
-    assert.ok(near(goneAt, gone), `it was gone after ${Math.round(goneAt)}ms, not ${gone}ms`);
+    assert.deepEqual(tokenProblems(run), []);
+    const { tokens } = run.plan;
+    const motion = barMotion(run);
+    assert.deepEqual(
+      [motion.first.opacity, motion.last.opacity, motion.from, motion.to],
+      ['1', '0', 0, 8],
+      'it does not fade from 1 to 0 and drop 8px',
+    );
+    const exit = tokens['--os-dur-fold-exit'];
+    const timing = { end: exit, easing: tokens['--os-ease-out'] };
+    assert.deepEqual(
+      [
+        ...timingProblems(run.plan, 'bar', 'opacity', timing),
+        ...timingProblems(run.plan, 'bar', 'translate', timing),
+        ...(banner
+          ? timingProblems(run.plan, 'bar', 'height', { ...timing, start: exit, end: 2 * exit })
+          : []),
+      ],
+      [],
+    );
+    assert.equal(motion.end, gone, `it is gone after ${motion.end}ms, not ${gone}ms`);
     if (banner) {
-      assert.ok(
-        stepsOf(run, NEXT) >= 3,
-        `the next top took ${stepsOf(run, NEXT)} values between, not 3`,
-      );
+      if (COUNTS_FRAMES)
+        assert.ok(
+          stepsOf(run, NEXT) >= 3,
+          `the next top took ${stepsOf(run, NEXT)} values between, not 3`,
+        );
       assert.equal(turn(run, NEXT, false), -1, 'the next block moved down');
       assert.deepEqual(gapProblems(run), []);
     } else {
@@ -284,6 +336,7 @@ for (const form of FORMS) {
       const run = await frames(page, () => key(page));
       assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the key did not change it');
       assert.deepEqual(atOnceProblems(run), []);
+      assert.deepEqual(stillProblems(run.plan), []);
       assert.deepEqual(await restProblems(page), []);
       await page.context().close();
     });
@@ -304,9 +357,20 @@ for (const form of FORMS) {
         undefined,
         `${start}: a frame sat ${moved?.value[DROP]}px low at height ${moved?.value[HEIGHT]}, not ${height}`,
       );
-      assert.ok(
-        stepsOf(run, OPACITY) >= 3,
-        `${start}: the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+      if (COUNTS_FRAMES)
+        assert.ok(
+          stepsOf(run, OPACITY) >= 3,
+          `${start}: the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+        );
+      assert.deepEqual(stillProblems(run.plan, { fades: true }), [], start);
+      const { tokens } = run.plan;
+      assert.deepEqual(
+        timingProblems(run.plan, 'bar', 'opacity', {
+          end: tokens[start === 'hidden' ? '--os-dur-fold' : '--os-dur-fold-exit'],
+          easing: tokens['--os-ease-out'],
+        }),
+        [],
+        start,
       );
       assert.deepEqual(await restProblems(page), []);
       await page.context().close();
