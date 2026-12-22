@@ -175,9 +175,11 @@ for (const form of FORMS) {
       page
         .locator(form.root)
         .evaluate((root) =>
-          [...root.querySelectorAll('[role="tablist"], [role="tablist"] *')]
-            .filter((el) => el.hasAttribute('style'))
-            .map((el) => `${el.tagName.toLowerCase()} ${el.getAttribute('style')}`),
+          [...root.querySelectorAll('[role="tablist"], [role="tablist"] *')].flatMap((el) =>
+            el.hasAttribute('style')
+              ? [`${el.tagName.toLowerCase()} ${el.getAttribute('style')}`]
+              : [],
+          ),
         );
     assert.deepEqual(await styled(), []);
     await press(page, form.next);
