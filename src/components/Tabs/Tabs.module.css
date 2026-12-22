@@ -12,11 +12,10 @@
     display: flex;
     gap: var(--os-space-1);
   }
-  /* The selected tab draws its own fill on its ::after, behind its label, and a tab a press selects is slid
-     the fill by script. Each tab is a layer, the selected one lowest, so no label sinks under the sliding fill. */
+  /* The selected tab draws its fill on its ::after, and a tab a press selects is slid the fill by script.
+     The fill sits in the list's stacking context below every tab, so no label sinks under it as it slides. */
   .tab {
     position: relative;
-    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -64,7 +63,6 @@
   .tab[aria-selected='true'],
   .tab[aria-current='page'],
   .tab[aria-current='true'] {
-    z-index: 0;
     background: transparent;
     color: var(--os-text);
   }
@@ -157,7 +155,6 @@
     border-radius: var(--os-radius-mark);
   }
   .root[data-variant='segmented'][data-size='xs'] .tab {
-    position: relative;
     justify-content: center;
     min-width: 20px;
     padding: 0 4px;
@@ -197,9 +194,6 @@
     cursor: pointer;
   }
   @media (pointer: coarse) {
-    .tab {
-      position: relative;
-    }
     .tab::before {
       content: '';
       position: absolute;
