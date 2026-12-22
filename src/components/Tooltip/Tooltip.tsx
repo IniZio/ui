@@ -22,18 +22,21 @@ export type TooltipProps = {
   label: string;
   /** Which side of the control it opens on. `end` is the inline end, to the right in a left-to-right page, as a rail's tooltip needs so it covers no control. Defaults to `top`. */
   side?: 'top' | 'end';
+  /** Never shows, while the control stays the same element, as a Sidebar row does when it leaves the rail. */
+  disabled?: boolean;
   /** The control it describes, such as a Button. It must pass DOM props and a ref through. */
   children: ReactElement<{ 'data-popup-open'?: string }>;
 };
 
 /** A short label above a control (or beside it with `side="end"`), shown on hover after a delay and on keyboard focus; under a coarse pointer, on keyboard focus only. Built on Base UI. */
-export function Tooltip({ label, side = 'top', children }: TooltipProps) {
+export function Tooltip({ label, side = 'top', disabled = false, children }: TooltipProps) {
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const popup = useRef<HTMLDivElement>(null);
   const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
+  const visible = open && !disabled;
 
   useEffect(() => {
     popups.add(popup);
@@ -61,7 +64,8 @@ export function Tooltip({ label, side = 'top', children }: TooltipProps) {
 
   return (
     <BaseTooltip.Root
-      open={open}
+      open={visible}
+      disabled={disabled}
       onOpenChange={(next, details) => {
         clearTimeout(pending.current);
         const hover = details.reason === 'trigger-hover';
@@ -83,7 +87,7 @@ export function Tooltip({ label, side = 'top', children }: TooltipProps) {
         delay={0}
         closeDelay={0}
         closeOnClick={false}
-        aria-describedby={open ? id : undefined}
+        aria-describedby={visible ? id : undefined}
       />
       <BaseTooltip.Portal>
         <BaseTooltip.Positioner
