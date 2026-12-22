@@ -90,6 +90,7 @@ const placeOnFirstFrame = (popover: HTMLElement) => {
  */
 export const motion: Behaviour = {
   pointerdown(event) {
+    mark(MOVES, false);
     markLayout(event.target instanceof Element ? event.target.closest(LAYOUT) : null);
   },
   click(event) {
@@ -99,9 +100,6 @@ export const motion: Behaviour = {
   keydown() {
     mark(MOVES, true);
     markLayout(null);
-  },
-  pointerdown() {
-    mark(MOVES, false);
   },
   beforetoggle(event) {
     const target = event.target;
