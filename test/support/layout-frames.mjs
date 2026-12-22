@@ -130,52 +130,116 @@ const readPlan = (root, targets, tokens) => {
  * first, the time of the last input event act sent (0 when it sent none, as for a first paint), and the
  * plan: readPlan over plan, a map of names to selectors, on the first frame after that input, or after
  * act when it sent none.
+ *
+ * With step, frames after the input are read by time, not by paint, so they are the same in every engine
+ * at any load. From the act on, every animation the page runs is paused the moment it starts: at each
+ * input, at each change to the document, and on each frame for one started in a frame callback. An input
+ * first plays them on from where they would be by then, so the page acts on the state a person sees, and
+ * the frame read just before it is the frame before the input. After act, every paused animation is set
+ * to each point in turn, as ms from the last input (or from the first animation when act sent no input):
+ * every 2.5 percent of each animation's span (0, 25, 50, 75 and 100 among them), and 1ms before its end,
+ * its last moment.
+ * An animation not yet started at a point shows its first keyframe. Then all play on, and the last frame
+ * is the rest painted after settleMs. painted holds the states of the frames painted after the input.
  */
 export async function layoutFrames(
   page,
-  { selector, read, state = () => '', act, plan = {}, settleMs = 1500 },
+  { selector, read, state = () => '', act, plan = {}, settleMs = 1500, step = false },
 ) {
   await page.evaluate(
-    ([sel, readSource, stateSource, inputs, planSource, targets, tokens]) => {
+    ([sel, readSource, stateSource, inputs, planSource, targets, tokens, stepping]) => {
       const readOf = new Function(`return (${readSource})`)();
       const stateOf = new Function(`return (${stateSource})`)();
       const planOf = new Function(`return (${planSource})`)();
-      const run = { frames: [], inputAt: 0, stop: false, plan: null };
+      const run = {
+        frames: [],
+        inputAt: 0,
+        stop: false,
+        plan: null,
+        armed: false,
+        paused: new Map(),
+        held: [],
+      };
       globalThis.__layoutFrames = run;
       run.readPlan = () => planOf(globalThis.document.querySelector(sel), targets, tokens);
+      run.frame = (t) => {
+        const el = globalThis.document.querySelector(sel);
+        const value = el ? readOf(el) : null;
+        return {
+          t,
+          value: value === null || value === undefined ? null : [value].flat(),
+          state: el ? String(stateOf(el)) : '',
+        };
+      };
+      const clock = () => globalThis.document.timeline.currentTime;
+      // Pauses every animation that runs, noting where it is and so when it started on the document's clock.
+      run.pause = () => {
+        if (!run.armed) return;
+        for (const a of globalThis.document.getAnimations()) {
+          if (run.paused.has(a) || a.playState !== 'running') continue;
+          const at = a.currentTime ?? 0;
+          run.paused.set(a, { at, born: clock() - at });
+          a.pause();
+        }
+      };
+      // Plays every paused animation on from where it was paused.
+      run.resume = () => {
+        for (const [a] of run.paused) if (a.playState === 'paused') a.play();
+        run.paused.clear();
+      };
       for (const type of inputs) {
         globalThis.addEventListener(
           type,
           () => {
             run.inputAt = globalThis.performance.now();
+            // The frame just before the input, read with every animation held where the page has it now.
+            if (stepping) {
+              run.armed = true;
+              run.pause();
+              run.frames.push(run.frame(run.inputAt - 0.001));
+              run.inputClock = clock();
+              run.resume();
+            }
             globalThis.requestAnimationFrame(() => (run.plan = run.readPlan()));
           },
           true,
         );
+        if (stepping) globalThis.addEventListener(type, run.pause);
       }
-      const channel = new globalThis.MessageChannel();
-      channel.port1.onmessage = () => {
-        const el = globalThis.document.querySelector(sel);
-        const value = el ? readOf(el) : null;
-        run.frames.push({
-          t: globalThis.performance.now(),
-          value: value === null || value === undefined ? null : [value].flat(),
-          state: el ? String(stateOf(el)) : '',
+      if (stepping)
+        new globalThis.MutationObserver(run.pause).observe(globalThis.document, {
+          subtree: true,
+          childList: true,
+          attributes: true,
         });
+      const channel = new globalThis.MessageChannel();
+      // While stepping holds the page, a painted frame shows paused motion: only its state is kept.
+      channel.port1.onmessage = () => {
+        if (run.stepped) return;
+        const frame = run.frame(globalThis.performance.now());
+        if (stepping && run.holding) run.held.push(frame);
+        else run.frames.push(frame);
       };
       const loop = () => {
         if (run.stop) return;
+        if (stepping) run.pause();
         channel.port2.postMessage(0);
         globalThis.requestAnimationFrame(loop);
       };
       globalThis.requestAnimationFrame(loop);
     },
-    [selector, read.toString(), state.toString(), INPUTS, readPlan.toString(), plan, TOKENS],
+    [selector, read.toString(), state.toString(), INPUTS, readPlan.toString(), plan, TOKENS, step],
   );
   await page.evaluate(
     () =>
       new Promise((done) =>
-        globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(done)),
+        globalThis.requestAnimationFrame(() =>
+          globalThis.requestAnimationFrame(() => {
+            globalThis.__layoutFrames.armed = true;
+            globalThis.__layoutFrames.holding = true;
+            done();
+          }),
+        ),
       ),
   );
   await act();
@@ -190,17 +254,118 @@ export async function layoutFrames(
         }),
       ),
   );
+  if (step) await page.evaluate(stepThrough, SHARES);
   await page.waitForTimeout(settleMs);
-  return page.evaluate(() => {
+  return page.evaluate((stepping) => {
     const run = globalThis.__layoutFrames;
     run.stop = true;
-    return { frames: run.frames.filter((f) => f.value), inputAt: run.inputAt, plan: run.plan };
-  });
+    const frames = run.frames.filter((f) => f.value);
+    if (!stepping) return { frames, inputAt: run.inputAt, plan: run.plan };
+    const rest = run.frame(globalThis.performance.now());
+    return {
+      frames: [...frames, ...(rest.value ? [rest] : [])],
+      inputAt: run.inputAt,
+      plan: run.plan,
+      painted: run.painted,
+    };
+  }, step);
 }
+
+/** Where in each animation's span a stepped run reads a frame: every 2.5%, so 0, 25, 50, 75 and 100 among them. */
+const SHARES = Array.from({ length: 41 }, (_, i) => i / 40);
+
+/**
+ * Runs in the page after act: reads a frame at each point of the plan's time, then plays all on. An
+ * animation a point is past is finished for real, and the page gets a frame to act on its end, as a part
+ * that removes an element once its exit ends does.
+ */
+async function stepThrough(shares) {
+  const run = globalThis.__layoutFrames;
+  const clock = () => globalThis.document.timeline.currentTime;
+  run.pause();
+  run.armed = false;
+  const paused = [...run.paused].filter(([a]) => a.playState === 'paused');
+  const from = run.inputClock ?? Math.min(clock(), ...paused.map(([, { born }]) => born));
+  const endOf = ([a, { born }]) => born - from + a.effect.getComputedTiming().endTime;
+  // Each animation's span, from where it starts to where it ends, in ms from the origin.
+  const spans = paused.flatMap((entry) => {
+    const end = endOf(entry);
+    return Number.isFinite(end) ? [[Math.max(0, entry[1].born - from), end]] : [];
+  });
+  const points = [
+    ...new Set(
+      spans.flatMap(([start, end]) => [
+        ...shares.map((share) => start + share * (end - start)),
+        ...(end - start > 1 ? [end - 1] : []),
+      ]),
+    ),
+  ].sort((a, b) => a - b);
+  if (!points.length) points.push(0);
+  const base = run.inputAt || globalThis.performance.now();
+  // A frame at the origin first, for what the page itself reads on its next frame.
+  for (const [a, { born }] of paused) a.currentTime = Math.max(0, from - born);
+  await new Promise((done) => globalThis.requestAnimationFrame(() => globalThis.setTimeout(done)));
+  run.painted = run.held.flatMap((f) => (f.t > base ? [f.state] : []));
+  run.stepped = [];
+  let live = paused;
+  for (const at of points) {
+    const ended = live.filter((entry) => endOf(entry) <= at);
+    live = live.filter((entry) => endOf(entry) > at);
+    for (const [a, { born }] of live) a.currentTime = Math.max(0, from + at - born);
+    for (const [a] of ended) a.finish();
+    if (ended.length)
+      await new Promise((done) =>
+        globalThis.requestAnimationFrame(() => globalThis.setTimeout(done)),
+      );
+    run.frames.push(run.frame(base + at + 0.001));
+    run.stepped.push(at);
+  }
+  for (const [a, { at }] of live) {
+    a.currentTime = at;
+    a.play();
+  }
+  run.paused.clear();
+}
+
+/**
+ * Holds the motion the next click starts at its midpoint, however long the checks after it take, so they
+ * run while it moves. Every animation running just after the click's own handlers is paused there.
+ */
+export const holdNextMotion = (page) =>
+  page.evaluate(() => {
+    const held = [];
+    globalThis.__heldMotion = held;
+    const hold = () => {
+      for (const a of globalThis.document.getAnimations()) {
+        if (a.playState !== 'running') continue;
+        a.pause();
+        a.currentTime = a.effect.getComputedTiming().endTime / 2;
+        held.push(a);
+      }
+    };
+    globalThis.addEventListener('click', hold, { once: true });
+  });
+
+/** Plays on what holdNextMotion held. */
+export const releaseMotion = (page) =>
+  page.evaluate(() => {
+    for (const a of globalThis.__heldMotion) a.play();
+  });
+
+/** With step, plays the page's paused animations on in real time, as between two presses a person makes. */
+export const playOn = (page) =>
+  page.evaluate(() => {
+    const run = globalThis.__layoutFrames;
+    run.resume();
+    run.armed = false;
+  });
 
 const fmt = (value) => value.map((n) => Math.round(n * 100) / 100).join(', ');
 const same = (a, b, tolerance) => a.every((n, i) => Math.abs(n - b[i]) <= tolerance);
 const after = ({ frames, inputAt }) => frames.filter((f) => f.t > inputAt);
+
+/** Whether a run can count values between: a stepped run can in every engine, a painted one in Chrome only. */
+export const counts = (run) => run.painted !== undefined || COUNTS_FRAMES;
 
 /**
  * A pointer press: the value passes through at least steps values between where it started and where
@@ -219,14 +384,13 @@ export function movesProblems(run, { steps = 3, tolerance = 0.01 } = {}) {
       )
       .map((f) => fmt(f.value)),
   );
-  if (COUNTS_FRAMES && between.size < steps)
+  if (counts(run) && between.size < steps)
     problems.push(
       `it went from ${fmt(before.value)} to ${fmt(rest.value)} through ${between.size} values between, not ${steps}`,
     );
-  if (later[0].state !== rest.state)
-    problems.push(
-      `the first frame after the input shows state ${later[0].state}, not ${rest.state}`,
-    );
+  const first = run.painted ? run.painted[0] : later[0].state;
+  if (first !== rest.state)
+    problems.push(`the first frame after the input shows state ${first}, not ${rest.state}`);
   return problems;
 }
 
