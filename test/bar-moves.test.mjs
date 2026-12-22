@@ -3,7 +3,12 @@ import { readFile } from 'node:fs/promises';
 import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { atOnceProblems, layoutFrames, launchEngine, slowLayout } from './support/layout-frames.mjs';
+import {
+  atOnceProblems,
+  layoutFrames,
+  launchEngine,
+  slowLayout,
+} from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
 
@@ -151,7 +156,9 @@ function spanOf(run, i, tolerance = 0.0001) {
 /** The first frame that turns the wrong way: a measure that should only rise falls, or the reverse. */
 function turn(run, i, rising) {
   const list = values(run, i);
-  return list.findIndex((v, n) => n > 0 && (rising ? v < list[n - 1] - 0.001 : v > list[n - 1] + 0.001));
+  return list.findIndex(
+    (v, n) => n > 0 && (rising ? v < list[n - 1] - 0.001 : v > list[n - 1] + 0.001),
+  );
 }
 
 const near = (span, ms) => Math.abs(span - ms) <= FRAME;
@@ -190,11 +197,21 @@ for (const form of FORMS) {
     const [first] = later(run);
     assert.equal(first.state, 'false', 'hidden was not removed on the first frame');
     assert.equal(first.value[SHOWN], 1, 'the bar was not painted on the first frame');
-    assert.equal(first.value[NEXT], rest.value[NEXT], 'the next block was not in place on the first frame');
-    assert.ok(stepsOf(run, OPACITY) >= 3, `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`);
+    assert.equal(
+      first.value[NEXT],
+      rest.value[NEXT],
+      'the next block was not in place on the first frame',
+    );
+    assert.ok(
+      stepsOf(run, OPACITY) >= 3,
+      `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+    );
     assert.equal(turn(run, OPACITY, true), -1, 'the opacity fell');
     const drops = values(run, DROP);
-    assert.ok(Math.max(...drops) > 7 && Math.max(...drops) <= 8.01, `it started ${Math.max(...drops).toFixed(2)}px low, not 8px`);
+    assert.ok(
+      Math.max(...drops) > 7 && Math.max(...drops) <= 8.01,
+      `it started ${Math.max(...drops).toFixed(2)}px low, not 8px`,
+    );
     assert.equal(turn(run, DROP, false), -1, 'it sank again as it rose');
     assert.ok(Math.abs(rest.value[DROP]) <= 0.01, `it rests ${rest.value[DROP]}px from its place`);
     assert.equal(rest.value[OPACITY], 1);
@@ -213,17 +230,26 @@ for (const form of FORMS) {
     assert.equal(rest.state, 'true', 'the press did not hide the bar');
     assert.equal(later(run)[0].state, 'true', 'hidden was not set on the first frame');
     assert.equal(rest.value[SHOWN], 0, 'the bar is still painted at rest');
-    assert.ok(stepsOf(run, OPACITY) >= 3, `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`);
+    assert.ok(
+      stepsOf(run, OPACITY) >= 3,
+      `the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+    );
     assert.equal(turn(run, OPACITY, false), -1, 'the opacity rose');
     const painted = later(run).filter((f) => f.value[SHOWN]);
     const drops = painted.map((f) => f.value[DROP]);
-    assert.ok(Math.max(...drops) > 7 && Math.max(...drops) <= 8.01, `it dropped ${Math.max(...drops).toFixed(2)}px, not 8px`);
+    assert.ok(
+      Math.max(...drops) > 7 && Math.max(...drops) <= 8.01,
+      `it dropped ${Math.max(...drops).toFixed(2)}px, not 8px`,
+    );
     const span = spanOf(run, OPACITY);
     assert.ok(near(span, EXIT), `it faded out for ${Math.round(span)}ms, not ${EXIT}ms`);
     const goneAt = (later(run).find((f) => !f.value[SHOWN]).t - run.inputAt) * rate;
     assert.ok(near(goneAt, gone), `it was gone after ${Math.round(goneAt)}ms, not ${gone}ms`);
     if (banner) {
-      assert.ok(stepsOf(run, NEXT) >= 3, `the next top took ${stepsOf(run, NEXT)} values between, not 3`);
+      assert.ok(
+        stepsOf(run, NEXT) >= 3,
+        `the next top took ${stepsOf(run, NEXT)} values between, not 3`,
+      );
       assert.equal(turn(run, NEXT, false), -1, 'the next block moved down');
       assert.deepEqual(gapProblems(run), []);
     } else {
@@ -238,7 +264,7 @@ for (const form of FORMS) {
     const page = await pageFor(form, 'shown');
     const run = await frames(page, async () => {
       await press(page);
-      await page.waitForTimeout((EXIT / 2) / rate);
+      await page.waitForTimeout(EXIT / 2 / rate);
       await press(page);
     });
     const [first, rest] = [run.frames[0], run.frames.at(-1)];
@@ -270,9 +296,18 @@ for (const form of FORMS) {
       assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the press did not change it');
       const painted = run.frames.filter((f) => f.value[SHOWN]);
       const height = Math.max(...painted.map((f) => f.value[HEIGHT]));
-      const moved = painted.find((f) => Math.abs(f.value[DROP]) > 0.01 || Math.abs(f.value[HEIGHT] - height) > 0.01);
-      assert.equal(moved, undefined, `${start}: a frame sat ${moved?.value[DROP]}px low at height ${moved?.value[HEIGHT]}, not ${height}`);
-      assert.ok(stepsOf(run, OPACITY) >= 3, `${start}: the opacity took ${stepsOf(run, OPACITY)} values between, not 3`);
+      const moved = painted.find(
+        (f) => Math.abs(f.value[DROP]) > 0.01 || Math.abs(f.value[HEIGHT] - height) > 0.01,
+      );
+      assert.equal(
+        moved,
+        undefined,
+        `${start}: a frame sat ${moved?.value[DROP]}px low at height ${moved?.value[HEIGHT]}, not ${height}`,
+      );
+      assert.ok(
+        stepsOf(run, OPACITY) >= 3,
+        `${start}: the opacity took ${stepsOf(run, OPACITY)} values between, not 3`,
+      );
       assert.deepEqual(await restProblems(page), []);
       await page.context().close();
     }
