@@ -59,7 +59,7 @@
     line-height: var(--os-lh-row);
     outline: none;
     will-change: transform;
-    transform-origin: top left;
+    transform-origin: var(--transform-origin);
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
       transform var(--os-dur-pop-exit) var(--os-ease-out),
@@ -71,8 +71,21 @@
   .popup:popover-open {
     display: flex;
   }
-  .popup[data-side='top'] {
-    transform-origin: bottom left;
+  /* It grows from the point where it meets its trigger: in React Base UI's positioner names it, in plain
+     HTML os.js marks the side and the trigger edge the popup lines up with. */
+  @media (width >= 640px) {
+    .popup[popover] {
+      transform-origin: top left;
+    }
+    .popup[popover][data-align='end'] {
+      transform-origin: top right;
+    }
+    .popup[popover][data-side='top'] {
+      transform-origin: bottom left;
+    }
+    .popup[popover][data-side='top'][data-align='end'] {
+      transform-origin: bottom right;
+    }
   }
   .popup:is([data-open], :popover-open) {
     transition-duration: var(--os-dur-pop);
@@ -102,14 +115,18 @@
       }
     }
   }
-  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, as a menu does. */
+  /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, and flips on both
+     axes in a corner of the window, as a menu does. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
     margin: 4px 0 0;
     min-width: min(max(anchor-size(width), 280px), 400px);
     position-area: bottom span-right;
-    position-try-fallbacks: flip-block, flip-inline;
+    position-try-fallbacks:
+      flip-block,
+      flip-inline,
+      flip-block flip-inline;
   }
   /* With no search field the popup still needs the input that Base UI's keys and focus are built on. It is
      read-only and has no box. */

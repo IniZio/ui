@@ -1,5 +1,6 @@
 import { ContextMenu as BaseContextMenu } from '@base-ui/react/context-menu';
 import { Menu as BaseMenu } from '@base-ui/react/menu';
+import type { BaseUIEvent } from '@base-ui/react/types';
 import {
   createContext,
   useContext,
@@ -13,6 +14,7 @@ import {
   type RefObject,
 } from 'react';
 import { cx } from '../../cx';
+import { useInstant } from '../../motion';
 import { useNarrow } from '../../narrow';
 import { holdsName, renderGlyph, type GlyphSlot } from '../../glyph-slot';
 import { Icon } from '../Icon';
@@ -44,12 +46,23 @@ const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
 
 type Details = { reason: string; cancel: () => void };
 
+/** The data-instant prop of a popup opened or closed from the keyboard, which then shows and hides at once. */
+const instantProps = (instant: boolean) => (instant ? { 'data-instant': '' } : {});
+
 /**
- * The open state handler of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu
+ * The open state of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu
  * closes and its menu stays. Tab closes the whole menu and focus goes back to what opened it, as the
- * plain-HTML menu does, rather than on to the next element on the page.
+ * plain-HTML menu does, rather than on to the next element on the page. Opened or closed from the
+ * keyboard it does not animate.
  */
-function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
+function useSheetLayers({
+  open,
+  defaultOpen = false,
+  onOpenChange,
+}: Omit<MenuProps, 'trigger' | 'children'>) {
+  const [own, setOwn] = useState(defaultOpen);
+  const shown = open ?? own;
+  const instant = useInstant(shown);
   const [submenus] = useState(() => new Map<string, () => void>());
   const actions = useRef<BaseMenu.Root.Actions | null>(null);
   const closeOnTab = (event: KeyboardEvent) => {
@@ -65,9 +78,10 @@ function useSheetLayers(onOpenChange: MenuProps['onOpenChange']) {
       top();
       return;
     }
+    setOwn(next);
     onOpenChange?.(next);
   };
-  return { submenus, change, actions, closeOnTab };
+  return { shown, instant, submenus, change, actions, closeOnTab };
 }
 
 /**
@@ -88,15 +102,27 @@ function FocusOnOpen({ popup }: { popup: RefObject<HTMLDivElement | null> }) {
   return null;
 }
 
+/**
+ * Base UI handles a context menu as a submenu of its target, so Left or Right on one of its own items
+ * would close it. It is a top menu, where those keys do nothing.
+ */
+function keepContextMenuOnCrossKey(event: BaseUIEvent<KeyboardEvent>) {
+  const own = (event.target as Element).closest('[role="menu"]') === event.currentTarget;
+  if (own && (event.key === 'ArrowLeft' || event.key === 'ArrowRight'))
+    event.preventBaseUIHandler();
+}
+
 /** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
 function Layers({
   anchor,
+  instant,
   submenus,
   onKeyDown,
   className,
   children,
 }: {
   anchor: 'trigger' | 'point';
+  instant: boolean;
   submenus: Map<string, () => void>;
   onKeyDown: (event: KeyboardEvent) => void;
   className?: string;
@@ -104,7 +130,15 @@ function Layers({
 }) {
   const popupRef = useRef<HTMLDivElement>(null);
   const popup = (
-    <BaseMenu.Popup ref={popupRef} className={cx(s.popup, className)} onKeyDown={onKeyDown}>
+    <BaseMenu.Popup
+      ref={popupRef}
+      className={cx(s.popup, className)}
+      onKeyDown={(event) => {
+        onKeyDown(event);
+        if (anchor === 'point') keepContextMenuOnCrossKey(event);
+      }}
+      {...instantProps(instant)}
+    >
       <OpenSubmenus.Provider value={submenus}>{children}</OpenSubmenus.Provider>
     </BaseMenu.Popup>
   );
@@ -129,17 +163,21 @@ function Layers({
 
 /** A list of actions that floats under its trigger, or rises as a bottom sheet on a phone. Built on Base UI. */
 export function Menu({ trigger, children, open, defaultOpen, onOpenChange, className }: MenuProps) {
-  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
+  const { shown, instant, submenus, change, actions, closeOnTab } = useSheetLayers({
+    open,
+    defaultOpen,
+    onOpenChange,
+  });
   return (
-    <BaseMenu.Root
-      modal={false}
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={change}
-      actionsRef={actions}
-    >
+    <BaseMenu.Root modal={false} open={shown} onOpenChange={change} actionsRef={actions}>
       <BaseMenu.Trigger render={trigger} />
-      <Layers anchor="trigger" submenus={submenus} onKeyDown={closeOnTab} className={className}>
+      <Layers
+        anchor="trigger"
+        instant={instant}
+        submenus={submenus}
+        onKeyDown={closeOnTab}
+        className={className}
+      >
         {children}
       </Layers>
     </BaseMenu.Root>
@@ -155,16 +193,21 @@ export function ContextMenu({
   onOpenChange,
   className,
 }: ContextMenuProps) {
-  const { submenus, change, actions, closeOnTab } = useSheetLayers(onOpenChange);
+  const { shown, instant, submenus, change, actions, closeOnTab } = useSheetLayers({
+    open,
+    defaultOpen,
+    onOpenChange,
+  });
   return (
-    <BaseContextMenu.Root
-      open={open}
-      defaultOpen={defaultOpen}
-      onOpenChange={change}
-      actionsRef={actions}
-    >
+    <BaseContextMenu.Root open={shown} onOpenChange={change} actionsRef={actions}>
       <BaseContextMenu.Trigger render={target} />
-      <Layers anchor="point" submenus={submenus} onKeyDown={closeOnTab} className={className}>
+      <Layers
+        anchor="point"
+        instant={instant}
+        submenus={submenus}
+        onKeyDown={closeOnTab}
+        className={className}
+      >
         {children}
       </Layers>
     </BaseContextMenu.Root>
@@ -269,6 +312,7 @@ export function MenuSubmenu({ label, icon, value, disabled, children }: MenuSubm
   const id = useId();
   const submenus = useContext(OpenSubmenus);
   const [open, setOpen] = useState(false);
+  const instant = useInstant(open);
   const change = (next: boolean) => {
     setOpen(next);
     if (next) submenus?.set(id, () => change(false));
@@ -288,7 +332,7 @@ export function MenuSubmenu({ label, icon, value, disabled, children }: MenuSubm
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>
         <BaseMenu.Positioner className={s.positioner} sideOffset={-4} alignOffset={-4}>
-          <BaseMenu.Popup className={s.popup} data-submenu="">
+          <BaseMenu.Popup className={s.popup} data-submenu="" {...instantProps(instant)}>
             {children}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>

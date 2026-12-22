@@ -19,7 +19,7 @@ check-format:
 build:
 	pnpm build
 
-test: build
+test: build storybook-build
 	pnpm test
 
 storybook: build

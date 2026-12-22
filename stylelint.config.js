@@ -1,6 +1,6 @@
 const COLOR_FN = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*(?!from\b)/i;
 const KNOB_READ = /var\(\s*--k-/;
-const BASE_UI_VARS = 'available-height';
+const BASE_UI_VARS = 'available-height|transform-origin';
 const BARE_READ = new RegExp(`var\\(\\s*--(?!os-|k-|(?:${BASE_UI_VARS})\\))`);
 const BARE_MESSAGE =
   'Custom properties in the package are --os-* tokens or --k-* knobs. Run node scripts/prefix-tokens.mjs.';
