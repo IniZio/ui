@@ -1,4 +1,14 @@
-import { cloneElement, isValidElement, type ComponentProps, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  useLayoutEffect,
+  useRef,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
+import { attachRef } from '../../attach-ref';
+import { settleBar } from '../../behaviour/fold';
+import { useInstant } from '../../motion';
 import { Icon, type GlyphName } from '../Icon/Icon';
 import { cx } from '../../cx';
 import s from './Banner.module.css';
@@ -28,10 +38,32 @@ const actionOf = (action: ReactNode) =>
     : action;
 
 /** A full-width band that reports one state of the page. A bad banner is announced as an alert. */
-export function Banner({ tone = 'info', action, role, children, className, ...rest }: BannerProps) {
+export function Banner({
+  tone = 'info',
+  action,
+  role,
+  children,
+  className,
+  hidden,
+  ref,
+  ...rest
+}: BannerProps) {
+  const own = useRef<HTMLDivElement | null>(null);
+  const instant = useInstant(!hidden);
+  const was = useRef(Boolean(hidden));
+  useLayoutEffect(() => {
+    if (!own.current || was.current === Boolean(hidden)) return;
+    was.current = Boolean(hidden);
+    settleBar(own.current, !instant, true);
+  }, [hidden, instant]);
   return (
     <div
       {...rest}
+      hidden={hidden}
+      ref={(element: HTMLDivElement | null) => {
+        own.current = element;
+        return attachRef(ref, element);
+      }}
       role={role ?? (tone === 'bad' ? 'alert' : 'status')}
       className={cx(s.root, className)}
       data-tone={tone}

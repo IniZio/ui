@@ -2,6 +2,7 @@
   /* A float sheet that sticks to the bottom of the scrolling region: paper, a hairline edge, the float
      shadow and the sheet corner. */
   .root {
+    --os-fold: none;
     position: sticky;
     bottom: var(--os-space-3);
     z-index: var(--os-z-sticky);
@@ -19,8 +20,9 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
   }
+  /* A leaving bar holds its display through --os-fold while it fades. */
   .root[hidden] {
-    display: none;
+    display: var(--os-fold);
   }
   /* The glyph sits on the first line of a message that wraps. */
   .message {
