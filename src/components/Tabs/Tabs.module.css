@@ -139,7 +139,8 @@
   }
   .root[data-variant='segmented'] .tab[aria-selected='true']::after,
   .root[data-variant='segmented'] .tab[aria-current='page']::after,
-  .root[data-variant='segmented'] .tab[aria-current='true']::after {
+  .root[data-variant='segmented'] .tab[aria-current='true']::after,
+  .root[data-variant='segmented'] .tab:has(> input[type='radio']:checked)::after {
     background: var(--os-thumb);
     box-shadow: var(--os-shadow-thumb);
   }
@@ -176,12 +177,9 @@
   }
   /* A form's segmented well: each tab is a label over a radio, so the browser moves the checked one. */
   .root[data-variant='segmented'] .tab:has(> input[type='radio']) {
-    position: relative;
     cursor: pointer;
   }
   .root[data-variant='segmented'] .tab:has(> input[type='radio']:checked) {
-    background: var(--os-thumb);
-    box-shadow: var(--os-shadow-thumb);
     color: var(--os-ink);
     transform: none;
   }

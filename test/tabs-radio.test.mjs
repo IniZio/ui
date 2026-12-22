@@ -28,7 +28,7 @@ after(() => browser?.close());
 const paint = (sel) =>
   page.locator(sel).evaluate(async (el) => {
     await Promise.all(globalThis.document.getAnimations().map((a) => a.finished));
-    const cs = globalThis.getComputedStyle(el);
+    const cs = globalThis.getComputedStyle(el, '::after');
     return { background: cs.backgroundImage + cs.backgroundColor, shadow: cs.boxShadow };
   });
 

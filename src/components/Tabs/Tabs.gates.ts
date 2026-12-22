@@ -131,12 +131,17 @@ export default {
       coarse: { height: 36, fontSize: 15, lineHeight: 20 },
     },
     {
-      name: 'Link tab current, underline: aria-current is the selected fill',
+      name: 'Link tab current, underline',
       selector: '.os-tabs[data-variant="underline"] a.os-tabs-tab[aria-current="page"]',
       height: 28,
       color: 'text',
-      background: 'selected',
       coarse: { height: 36 },
+    },
+    {
+      name: 'Link tab current, underline: aria-current is the selected fill',
+      selector: '.os-tabs[data-variant="underline"] a.os-tabs-tab[aria-current="page"]',
+      pseudo: '::after',
+      background: 'selected',
     },
     {
       name: 'Link tab rest, segmented',
