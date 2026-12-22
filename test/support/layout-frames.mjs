@@ -257,13 +257,6 @@ export function firstFrameProblems(run, { tolerance = 0.01 } = {}) {
       ];
 }
 
-/** How long, in ms of page time, the value kept changing after the input. */
-export function motionSpan(run, { tolerance = 0.01 } = {}) {
-  const rest = run.frames.at(-1);
-  const moving = after(run).filter((f) => !same(f.value, rest.value, tolerance));
-  return moving.length ? moving.at(-1).t - run.inputAt : 0;
-}
-
 const space = (s) => String(s).replace(/\s+/g, '');
 /** Properties that move a box: its size, place, margin or padding. */
 const MOVES =
