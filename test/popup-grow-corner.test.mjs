@@ -63,8 +63,7 @@ async function grows(page, selector, act, anchor, options) {
   await page.waitForTimeout(1400);
   const [frames] = await stop(page);
   assert.ok(frames?.length > 1, 'no visible frames');
-  const point = typeof anchor === 'function' ? await anchor() : anchor;
-  const moved = drift(frames, point, options);
+  const moved = drift(frames, anchor, options);
   assert.ok(
     moved <= 0.5,
     `the corner at the trigger travels ${moved.toFixed(1)}px while the popup grows`,
