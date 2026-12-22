@@ -26,6 +26,8 @@
     outline: none;
     overscroll-behavior: contain;
     will-change: transform;
+    --os-slide-x: 0px;
+    --os-slide-y: -4px;
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
       transform var(--os-dur-pop-exit) var(--os-ease-out),
@@ -35,10 +37,6 @@
   /* It fades in and slides 4px away from its trigger, over 180ms, and leaves over 120ms the way it came.
      Opened or closed from the keyboard it does not animate. In React, Base UI names the side the popup
      sits on. In plain HTML, os.js marks it after the popup is placed. */
-  .popup {
-    --os-slide-x: 0px;
-    --os-slide-y: -4px;
-  }
   .popup[data-side='top'] {
     --os-slide-y: 4px;
   }
