@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 import { after, before, test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import {
@@ -8,9 +7,10 @@ import {
   firstFrameProblems,
   layoutFrames,
   launchEngine,
-  motionSpan,
   movesProblems,
   slowLayout,
+  stillProblems,
+  timingProblems,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -18,10 +18,10 @@ import { open } from './support/styled-page.mjs';
 // The Tabs fill slides to the tab a pointer press selects, over --os-dur-tabs (150ms): its left and width
 // pass through steps between the old tab and the new one. Selected from the keyboard, under reduced motion
 // and on first paint it lands at once. The selected tab's text colour is final on the first frame after the
-// press. Held in React and in plain HTML, for the underline and segmented variants.
+// press. Held in React and in plain HTML, for the underline and segmented variants. ENGINE=firefox or
+// webkit runs it in that engine. Times and curves are read from the fill's running animation, places from
+// painted frames.
 
-/** The rate the pages run at: a fifth of full speed in Chromium, full speed where it cannot be slowed. */
-let rate = 1;
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
 const markup = await readFile(new URL('../src/components/Tabs/Tabs.html', import.meta.url), 'utf8');
@@ -45,7 +45,7 @@ createRoot(globalThis.document.getElementById('root')).render(h('div', { style: 
 let browser;
 let code;
 before(async () => {
-  browser = await launchEngine(env.ENGINE);
+  browser = await launchEngine();
   code = await bundle(source);
 });
 after(() => browser?.close());
@@ -97,7 +97,7 @@ const load = (page, form) =>
 
 async function pageFor(form, options = {}) {
   const page = await open(browser, form.react ? '<div id="root"></div>' : markup, options);
-  rate = await slowLayout(page);
+  await slowLayout(page);
   await load(page, form);
   await page.locator(form.first).waitFor();
   await page.waitForTimeout(400);
@@ -105,7 +105,26 @@ async function pageFor(form, options = {}) {
 }
 
 const frames = (page, form, act) =>
-  layoutFrames(page, { selector: form.root, read: fillRect, state: selected, act });
+  layoutFrames(page, {
+    selector: form.root,
+    read: fillRect,
+    state: selected,
+    act,
+    plan: { tab: `${form.root} [role="tablist"] > [aria-selected="true"]` },
+  });
+
+/** The fill, the selected tab's ::after, slides its left and right edges over --os-dur-tabs on --os-ease. */
+function slideProblems(run) {
+  const { tokens } = run.plan;
+  const timing = { end: tokens['--os-dur-tabs'], easing: tokens['--os-ease'], pseudo: '::after' };
+  return [
+    ...(tokens['--os-dur-tabs'] === 150
+      ? []
+      : [`--os-dur-tabs computes to ${tokens['--os-dur-tabs']}, not 150ms`]),
+    ...timingProblems(run.plan, 'tab', 'left', timing),
+    ...timingProblems(run.plan, 'tab', 'right', timing),
+  ];
+}
 
 const press = async (page, selector) => {
   const box = await page.locator(selector).boundingBox();
@@ -128,12 +147,11 @@ const rectOf = (page, selector) =>
   });
 
 for (const form of FORMS) {
-  test(`${form.name}: a pointer press slides the fill to the new tab over about 150ms`, async () => {
+  test(`${form.name}: a pointer press slides the fill to the new tab over 150ms`, async () => {
     const page = await pageFor(form);
     const run = await frames(page, form, () => press(page, form.next));
     assert.deepEqual(movesProblems(run), []);
-    const span = motionSpan(run) * rate;
-    assert.ok(span > 100 && span < 220, `the fill moved for ${Math.round(span)}ms`);
+    assert.deepEqual(slideProblems(run), []);
     const rest = run.frames.at(-1).value;
     const tab = await rectOf(page, form.next);
     assert.ok(
@@ -157,6 +175,7 @@ for (const form of FORMS) {
       'the key selected no tab',
     );
     assert.deepEqual(atOnceProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan), []);
     await page.context().close();
   });
 
@@ -164,15 +183,17 @@ for (const form of FORMS) {
     const page = await pageFor(form, { reducedMotion: 'reduce' });
     const run = await frames(page, form, () => press(page, form.next));
     assert.deepEqual(firstFrameProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan, { fades: true }), []);
     await page.context().close();
   });
 
   test(`${form.name}: the fill does not move on first paint`, async () => {
     const page = await open(browser, form.react ? '<div id="root"></div>' : markup);
-    rate = await slowLayout(page);
+    await slowLayout(page);
     const run = await frames(page, form, () => load(page, form));
     assert.ok(run.frames.length > 0, 'the tabs never painted');
     assert.deepEqual(atOnceProblems(run), []);
+    assert.deepEqual(stillProblems(run.plan), []);
     await page.context().close();
   });
 }
@@ -268,9 +289,9 @@ for (const form of FORMS) {
   });
 }
 
-test('plain HTML radio segmented: a pointer press slides the thumb to the checked label', async () => {
+test('plain HTML radio segmented: a pointer press slides the thumb to the checked label over 150ms', async () => {
   const page = await open(browser, markup);
-  rate = await slowLayout(page);
+  await slowLayout(page);
   await page.addScriptTag({ content: script });
   await page.waitForTimeout(400);
   const root = '.os-tabs[role="radiogroup"]';
@@ -286,10 +307,10 @@ test('plain HTML radio segmented: a pointer press slides the thumb to the checke
     },
     state: (el) => el.querySelector('input:checked').value,
     act: () => press(page, label),
+    plan: { tab: `${root} label:has(> input:checked)` },
   });
   assert.deepEqual(movesProblems(run), []);
-  const span = motionSpan(run) * rate;
-  assert.ok(span > 100 && span < 220, `the thumb moved for ${Math.round(span)}ms`);
+  assert.deepEqual(slideProblems(run), []);
   const rest = run.frames.at(-1).value;
   const tab = await rectOf(page, label);
   assert.ok(
