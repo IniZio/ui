@@ -14,7 +14,8 @@ const ANCHORED = [
 
 /**
  * Parts whose layout moves after a pointer press on their own control. A press inside one marks it
- * data-moves and unmarks the rest. A key, a click with no pointer, or a resize unmarks them all.
+ * data-moves and unmarks the rest. A key or a click with no pointer unmarks them all. A part whose layout
+ * the window width changes clears its own mark when it reacts to the width.
  */
 export const LAYOUT = '.os-tabs';
 
@@ -24,9 +25,6 @@ const markLayout = (part: Element | null) => {
   }
   part?.setAttribute('data-moves', '');
 };
-
-/** Unmarks every part when the window resizes, so a layout the width changes lands at once. */
-export const watchLayout = () => window.addEventListener('resize', () => markLayout(null));
 
 const mark = (selector: string, instant: boolean) => {
   for (const el of document.querySelectorAll(selector)) el.toggleAttribute('data-instant', instant);

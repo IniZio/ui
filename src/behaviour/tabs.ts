@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { LAYOUT } from './motion';
 
 const TAB = '[role="tab"]';
 const INDICATOR = '.os-tabs-indicator';
@@ -45,9 +46,12 @@ function place(list: Element) {
 
 /** Places every list's fill now, again when a tab or the list changes size, and when the selection changes. */
 export function watchTabs() {
+  const fills = document.querySelectorAll(INDICATOR);
+  if (!fills.length) return;
   const sizes = new ResizeObserver((entries) => {
     for (const { target } of entries) {
       const list = target.closest('[role="tablist"]');
+      list?.closest(LAYOUT)?.removeAttribute('data-moves');
       if (list) place(list);
     }
   });
@@ -58,7 +62,7 @@ export function watchTabs() {
       if (list) place(list);
     }
   });
-  for (const fill of document.querySelectorAll(INDICATOR)) {
+  for (const fill of fills) {
     const list = fill.parentElement;
     if (!list) continue;
     place(list);

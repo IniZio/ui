@@ -6,7 +6,7 @@ import { dropOverlay } from './drop-overlay';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
 import { menu } from './menu';
-import { motion, watchLayout } from './motion';
+import { motion } from './motion';
 import { popover } from './popover';
 import { searchSelect } from './search-select';
 import { selectionBar } from './selection-bar';
@@ -58,4 +58,3 @@ for (const behaviour of BEHAVIOURS) {
 watchToasts();
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchTabs);
 else watchTabs();
-watchLayout();
