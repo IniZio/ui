@@ -21,10 +21,13 @@ const triggerOf = (popover: HTMLElement) => {
   return found && popover.id ? document.querySelector(found[1](CSS.escape(popover.id))) : null;
 };
 
+/** A menu opened at the pointer over an area with data-context-menu. menu.ts marks its side as it places it. */
+const isContextMenu = (popover: HTMLElement) =>
+  !!popover.id && !!document.querySelector(`[data-context-menu="${CSS.escape(popover.id)}"]`);
+
 /**
  * Marks the side of its trigger a shown popover sits on, after the browser has placed it, so a menu, a
- * popover panel or a search select slides from that side. A tooltip reads it too. A popover with no
- * trigger, such as a context menu at the pointer, is not marked and slides down.
+ * popover panel or a search select slides from that side. A tooltip reads it too.
  */
 function placeSide(popover: HTMLElement) {
   const trigger = triggerOf(popover);
@@ -52,7 +55,7 @@ function restartSlide(popover: HTMLElement) {
   slide.effect.setKeyframes([{ transform: from }, { transform: 'none' }]);
 }
 
-/** Places each opening popover once layout has put it beside its trigger and before it paints. */
+/** Places each opening popover once layout has put it beside its trigger or the pointer, and before it paints. */
 let placer: ResizeObserver | undefined;
 const placeOnFirstFrame = (popover: HTMLElement) => {
   placer ??= new ResizeObserver((entries) => {
@@ -68,7 +71,8 @@ const placeOnFirstFrame = (popover: HTMLElement) => {
 
 /**
  * Overlay motion: no enter or exit when the keyboard opened or closed it, and the side of the trigger.
- * A key, or a click with detail 0, marks them. Both run before the popover or dialog toggles.
+ * A key, or a click with detail 0, marks them, and a pointer press clears the mark, as before a right-click.
+ * All run before the popover or dialog toggles.
  */
 export const motion: Behaviour = {
   click(event) {
@@ -77,9 +81,16 @@ export const motion: Behaviour = {
   keydown() {
     mark(MOVES, true);
   },
+  pointerdown() {
+    mark(MOVES, false);
+  },
   beforetoggle(event) {
     const target = event.target;
-    if (target instanceof HTMLElement && event.newState === 'open' && triggerOf(target)) {
+    if (
+      target instanceof HTMLElement &&
+      event.newState === 'open' &&
+      (triggerOf(target) || isContextMenu(target))
+    ) {
       placeOnFirstFrame(target);
     }
   },

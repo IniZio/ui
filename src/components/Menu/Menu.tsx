@@ -46,8 +46,11 @@ const OpenSubmenus = createContext<Map<string, () => void> | null>(null);
 
 type Details = { reason: string; cancel: () => void };
 
-/** The data-instant prop of a popup opened or closed from the keyboard, which then shows and hides at once. */
-const instantProps = (instant: boolean) => (instant ? { 'data-instant': '' } : {});
+/**
+ * The data-instant prop of a popup opened or closed from the keyboard, which then shows and hides at once.
+ * It replaces Base UI's own, which reads a right-click as a keyboard click (its contextmenu event has detail 0).
+ */
+const instantProps = (instant: boolean) => ({ 'data-instant': instant ? '' : undefined });
 
 /**
  * The open state of a top menu. On a phone a scrim tap closes the top sheet alone, so a submenu
@@ -112,6 +115,9 @@ function keepContextMenuOnCrossKey(event: BaseUIEvent<KeyboardEvent>) {
     event.preventBaseUIHandler();
 }
 
+/** Near the bottom edge a context menu sits above the pointer, and near the right edge to its left, rather than over it. */
+const POINTER_FLIP = { side: 'flip', align: 'flip', fallbackAxisSide: 'none' } as const;
+
 /** The scrim, the place and the popup of a top menu. A menu sits under its trigger; a context menu sits at the point it was opened at. */
 function Layers({
   anchor,
@@ -147,7 +153,12 @@ function Layers({
       <BaseMenu.Backdrop className={s.backdrop} />
       {anchor === 'point' ? (
         <>
-          <BaseContextMenu.Positioner className={s.positioner} sideOffset={0} alignOffset={0}>
+          <BaseContextMenu.Positioner
+            className={s.positioner}
+            sideOffset={0}
+            alignOffset={0}
+            collisionAvoidance={POINTER_FLIP}
+          >
             {popup}
           </BaseContextMenu.Positioner>
           <FocusOnOpen popup={popupRef} />

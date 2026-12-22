@@ -337,39 +337,124 @@ for (const [place, spot] of Object.entries({
   );
 }
 
-for (const [where, point] of Object.entries({
-  'top-left': [80, 80],
-  'bottom-right': [1250, 880],
-})) {
+// A context menu has no trigger: it slides 4px away from the pointer, down when it sits below the pointer and
+// up when it sits above it, as near the bottom of the window. Opened from the keyboard it does not move.
+const CONTEXT_PLACES = {
+  'below the pointer': { top: '40px' },
+  'above the pointer, near the window bottom': { bottom: '12px' },
+};
+
+/** A page with a context menu target at a place, the popup's selector, and the point a right-click opens it at. */
+async function contextPage(rendering, place) {
+  if (rendering === 'React') {
+    const page = await reactPage({ part: 'ContextMenu' });
+    const point = place.top ? [80, 80] : [80, 880];
+    return { page, popup: '.os-menu-popup', target: page.locator('#area'), point };
+  }
+  const page = await plainPage('Menu', PLACES['top-left']);
+  const target = page.locator('[data-context-menu]');
+  await target.evaluate((el, spot) => {
+    el.style.setProperty('position', 'fixed');
+    el.style.setProperty('left', '400px');
+    for (const [k, v] of Object.entries(spot)) el.style.setProperty(k, v);
+  }, place);
+  const box = await target.boundingBox();
+  return { page, popup: '#os-menu-context', target, point: [box.x + 10, box.y + 6] };
+}
+
+for (const rendering of ['React', 'plain HTML']) {
+  for (const [where, place] of Object.entries(CONTEXT_PLACES)) {
+    test(
+      rendering +
+        ': a context menu opened with the pointer ' +
+        where +
+        ' fades in and slides 4px from it',
+      async (t) => {
+        const { page, popup, point } = await contextPage(rendering, place);
+        const [x, y] = point;
+        await slowMotion(page);
+        await record(page, popup);
+        await page.mouse.click(x, y, { button: 'right' });
+        await page.waitForTimeout(1400);
+        const [frames] = await stop(page);
+        assert.ok(frames?.length > 1, 'no visible frames');
+        assert.ok(
+          frames.some((f) => f.opacity < 1 - TOLERANCE),
+          'every frame is at full opacity: it does not fade in',
+        );
+        const rest = frames.at(-1).rect;
+        const above = !!place.bottom;
+        assert.ok(
+          above ? rest[3] <= y + 1 : rest[1] >= y - 1,
+          'the menu rests at ' +
+            rest[1].toFixed(1) +
+            ' to ' +
+            rest[3].toFixed(1) +
+            ', not ' +
+            (above ? 'above' : 'below') +
+            ' the pointer at ' +
+            y,
+        );
+        await page.mouse.click(1, 1);
+        await page.locator(popup).waitFor({ state: 'hidden' });
+        await page.waitForTimeout(800);
+        const travel = await enters(
+          page,
+          popup,
+          () => page.mouse.click(x, y, { button: 'right' }),
+          [x, y, x, y],
+          'y',
+        );
+        t.diagnostic('far edge travel ' + travel.toFixed(2) + 'px');
+        await page.context().close();
+      },
+    );
+  }
   test(
-    'React: a context menu opened near the ' + where + ' corner slides 4px from the pointer',
-    async (t) => {
-      const page = await reactPage({ part: 'ContextMenu' });
-      const act = () => page.mouse.click(point[0], point[1], { button: 'right' });
-      const travel = await enters(page, '.os-menu-popup', act, [
-        point[0],
-        point[1],
-        point[0],
-        point[1],
-      ]);
-      t.diagnostic('far edge travel ' + travel.toFixed(2) + 'px');
+    rendering + ': a context menu opened with the pointer after Escape closed one still fades in',
+    async () => {
+      const { page, popup, target, point } = await contextPage(
+        rendering,
+        CONTEXT_PLACES['below the pointer'],
+      );
+      await target.focus();
+      await page.keyboard.press('Shift+F10');
+      await page.locator(popup).waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator(popup).waitFor({ state: 'hidden' });
+      await slowMotion(page);
+      await record(page, popup);
+      await page.mouse.click(point[0], point[1], { button: 'right' });
+      await page.waitForTimeout(1400);
+      const [frames] = await stop(page);
+      assert.ok(frames?.length > 1, 'no visible frames');
+      assert.ok(
+        frames.some((f) => f.opacity < 1 - TOLERANCE),
+        'every frame is at full opacity: it does not fade in',
+      );
       await page.context().close();
     },
   );
+  test(rendering + ': a context menu opened with Shift+F10 neither fades nor slides', async () => {
+    const { page, popup, target } = await contextPage(
+      rendering,
+      CONTEXT_PLACES['below the pointer'],
+    );
+    await target.focus();
+    await slowMotion(page);
+    await record(page, popup);
+    await page.keyboard.press('Shift+F10');
+    await page.waitForTimeout(1400);
+    const [frames] = await stop(page);
+    assert.ok(frames?.length > 1, 'no visible frames');
+    frames.map(motion).forEach((m, i) => {
+      const frame = 'frame ' + (i + 1) + ' of ' + frames.length;
+      assert.ok(frames[i].opacity >= 1 - TOLERANCE, frame + ' has opacity ' + frames[i].opacity);
+      assert.ok(
+        near(m.tx, 0) && near(m.ty, 0),
+        frame + ' is offset ' + m.tx.toFixed(2) + 'px, ' + m.ty.toFixed(2) + 'px',
+      );
+    });
+    await page.context().close();
+  });
 }
-
-test('plain HTML: a context menu opened with the pointer slides 4px from the pointer', async (t) => {
-  const page = await plainPage('Menu', PLACES['top-left']);
-  const link = page.locator('[data-context-menu]');
-  const box = await link.boundingBox();
-  const point = [box.x + 10, box.y + 8];
-  const act = () => page.mouse.click(point[0], point[1], { button: 'right' });
-  const travel = await enters(page, '#os-menu-context', act, [
-    point[0],
-    point[1],
-    point[0],
-    point[1],
-  ]);
-  t.diagnostic('far edge travel ' + travel.toFixed(2) + 'px');
-  await page.context().close();
-});
