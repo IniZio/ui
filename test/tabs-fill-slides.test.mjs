@@ -21,10 +21,7 @@ import { launch, open } from './support/styled-page.mjs';
 const RATE = 0.2;
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
-const markup = await readFile(
-  new URL('../src/components/Tabs/Tabs.html', import.meta.url),
-  'utf8',
-);
+const markup = await readFile(new URL('../src/components/Tabs/Tabs.html', import.meta.url), 'utf8');
 
 const source = `import { createElement as h, useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -143,7 +140,11 @@ for (const form of FORMS) {
       await page.keyboard.press('ArrowLeft');
       await page.keyboard.press('Enter');
     });
-    assert.notEqual(run.frames.at(-1).state.split(' ')[0], form.next.slice(1), 'the key selected no tab');
+    assert.notEqual(
+      run.frames.at(-1).state.split(' ')[0],
+      form.next.slice(1),
+      'the key selected no tab',
+    );
     assert.deepEqual(atOnceProblems(run), []);
     await page.context().close();
   });

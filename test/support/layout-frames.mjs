@@ -12,7 +12,10 @@ const INPUTS = ['pointerdown', 'pointerup', 'click', 'keydown', 'keyup'];
  * A frame with no element, or where read returns null, has value null. Returns the frames, oldest
  * first, and the time of the last input event act sent (0 when it sent none, as for a first paint).
  */
-export async function layoutFrames(page, { selector, read, state = () => '', act, settleMs = 1500 }) {
+export async function layoutFrames(
+  page,
+  { selector, read, state = () => '', act, settleMs = 1500 },
+) {
   await page.evaluate(
     ([sel, readSource, stateSource, inputs]) => {
       const readOf = new Function(`return (${readSource})`)();
@@ -42,7 +45,10 @@ export async function layoutFrames(page, { selector, read, state = () => '', act
     [selector, read.toString(), state.toString(), INPUTS],
   );
   await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    () =>
+      new Promise((done) =>
+        globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(done)),
+      ),
   );
   await act();
   await page.waitForTimeout(settleMs);
@@ -69,7 +75,9 @@ export function movesProblems(run, { steps = 3, tolerance = 0.01 } = {}) {
   const problems = [];
   const between = new Set(
     later
-      .filter((f) => !same(f.value, before.value, tolerance) && !same(f.value, rest.value, tolerance))
+      .filter(
+        (f) => !same(f.value, before.value, tolerance) && !same(f.value, rest.value, tolerance),
+      )
       .map((f) => fmt(f.value)),
   );
   if (between.size < steps)
@@ -77,7 +85,9 @@ export function movesProblems(run, { steps = 3, tolerance = 0.01 } = {}) {
       `it went from ${fmt(before.value)} to ${fmt(rest.value)} through ${between.size} values between, not ${steps}`,
     );
   if (later[0].state !== rest.state)
-    problems.push(`the first frame after the input shows state ${later[0].state}, not ${rest.state}`);
+    problems.push(
+      `the first frame after the input shows state ${later[0].state}, not ${rest.state}`,
+    );
   return problems;
 }
 
@@ -103,7 +113,9 @@ export function firstFrameProblems(run, { tolerance = 0.01 } = {}) {
   if (!first) return ['no frame was painted after the input'];
   return same(first.value, rest.value, tolerance)
     ? []
-    : [`the first frame after the input shows ${fmt(first.value)}, the rest frame ${fmt(rest.value)}`];
+    : [
+        `the first frame after the input shows ${fmt(first.value)}, the rest frame ${fmt(rest.value)}`,
+      ];
 }
 
 /** How long, in ms of page time, the value kept changing after the input. */
