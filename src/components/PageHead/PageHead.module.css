@@ -66,6 +66,7 @@
     color: var(--os-muted);
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
+    overflow-wrap: anywhere;
   }
   .actions {
     display: flex;

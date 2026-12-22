@@ -22,9 +22,11 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-body);
     font-weight: var(--os-weight-head);
+    overflow-wrap: anywhere;
   }
   .text {
     color: var(--os-muted);
+    overflow-wrap: anywhere;
   }
   .detail {
     max-width: 100%;

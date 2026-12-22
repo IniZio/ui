@@ -198,6 +198,7 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     white-space: normal;
+    overflow-wrap: anywhere;
   }
   @media (width >= 640px) {
     .description {

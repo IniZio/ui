@@ -108,10 +108,12 @@
     line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
     letter-spacing: var(--os-tracking-section);
+    overflow-wrap: anywhere;
   }
   .text {
     margin-top: 4px;
     color: var(--os-muted);
+    overflow-wrap: anywhere;
   }
   .body {
     display: grid;

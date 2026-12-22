@@ -98,6 +98,7 @@
     line-height: var(--os-lh-section);
     font-weight: var(--os-weight-strong);
     letter-spacing: var(--os-tracking-section);
+    overflow-wrap: anywhere;
   }
   .section {
     display: grid;
