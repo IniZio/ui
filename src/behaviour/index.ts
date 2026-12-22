@@ -1,4 +1,5 @@
 import { appShell } from './app-shell';
+import { bars, watchBars } from './bar';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
@@ -26,6 +27,7 @@ import { tree } from './tree';
 const BEHAVIOURS: readonly Behaviour[] = [
   motion,
   appShell,
+  bars,
   composer,
   dialog,
   disclosure,
@@ -58,3 +60,5 @@ for (const behaviour of BEHAVIOURS) {
 }
 
 watchToasts();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBars);
+else watchBars();
