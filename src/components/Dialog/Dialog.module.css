@@ -117,6 +117,7 @@
     display: grid;
     gap: 6px;
     margin-top: 16px;
+    overscroll-behavior: contain;
   }
   .body > :where(label) {
     margin-top: 8px;
@@ -190,7 +191,6 @@
       margin: 12px -4px -4px;
       padding: 4px;
       overflow-y: auto;
-      overscroll-behavior: contain;
     }
     .actions {
       height: auto;

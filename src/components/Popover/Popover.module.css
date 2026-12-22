@@ -24,6 +24,7 @@
     font-size: var(--os-text-body);
     line-height: var(--os-lh-row);
     outline: none;
+    overscroll-behavior: contain;
     will-change: transform;
     transform-origin: var(--transform-origin);
     transition:
@@ -139,7 +140,6 @@
       max-height: calc(100dvh - var(--os-sheet-gap));
       margin: 0;
       overflow-y: auto;
-      overscroll-behavior: contain;
       padding: 24px 16px calc(16px + var(--os-safe-bottom));
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
       transform-origin: bottom center;
