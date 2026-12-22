@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { env } from 'node:process';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
 import {
   atOnceProblems,
+  COUNTS_FRAMES,
   firstFrameProblems,
   layoutFrames,
   launchEngine,
-  motionSpan,
   movesProblems,
   slowLayout,
+  stillProblems,
+  timingProblems,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -21,6 +22,7 @@ import { open } from './support/styled-page.mjs';
 // follows the sidebar's edge on every frame. From the keyboard, under reduced motion, on first paint, on a
 // programmatic change and across 1024px it lands at once. React and plain HTML, on the AppShell story's frame
 // with a head of a workspace switcher and a search field. ENGINE=firefox or webkit runs it in that engine.
+// Times and curves are read from the running transitions, places from painted frames.
 
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
 const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
@@ -93,11 +95,10 @@ createRoot(document.getElementById('root')).render(
   ),
 );`;
 
-const engine = env.ENGINE ?? 'chrome';
 let browser;
 let code;
 before(async () => {
-  browser = await launchEngine(engine);
+  browser = await launchEngine();
   code = await bundle(source);
 });
 after(() => browser?.close());
@@ -162,7 +163,15 @@ const state = (shell) =>
     .querySelector('[aria-controls="' + shell.querySelector('.os-app-shell-side').id + '"]')
     .getAttribute('aria-pressed')}`;
 
-const frames = (page, act) => layoutFrames(page, { selector: '.os-app-shell', read, state, act });
+/** What the plan reads: the sidebar, the current row and its label. */
+const PLAN = {
+  nav: '.os-sidebar',
+  row: '.os-sidebar-link[aria-current="page"]',
+  label: '.os-sidebar-link[aria-current="page"] .os-sidebar-text',
+};
+
+const frames = (page, act) =>
+  layoutFrames(page, { selector: '.os-app-shell', read, state, act, plan: PLAN });
 
 /** The run with each frame's value cut to the measures at the given indexes. */
 const pick = (run, ...at) => ({
@@ -224,13 +233,30 @@ function rowProblems(run, climb) {
   return problems.slice(0, 6);
 }
 
-/** The width tween: steps, the state final at once, and the picked time within a frame. */
-function widthProblems(run, ms) {
-  const problems = [...movesProblems(pick(run, W)), ...movesProblems(pick(run, TOP))];
-  const span = motionSpan(pick(run, W)) * rate;
-  if (Math.abs(span - ms) > 17)
-    problems.push(`the width moved for ${Math.round(span)}ms, not ${ms}`);
-  return problems;
+/** The rail tokens compute to the picked times, so a time read against them is the picked one. */
+const tokenProblems = (run) =>
+  [
+    ['--os-dur-rail', 200],
+    ['--os-dur-rail-exit', 180],
+    ['--os-dur-rail-label', 120],
+    ['--os-dur-rail-label-exit', 90],
+  ].flatMap(([token, ms]) =>
+    run.plan.tokens[token] === ms
+      ? []
+      : [`${token} computes to ${run.plan.tokens[token]}, not ${ms}ms`],
+  );
+
+/** The width tween: steps, the state final at once, and the width and the row's padding on the token's time. */
+function widthProblems(run, token) {
+  const { tokens } = run.plan;
+  const timing = { end: tokens[token], easing: tokens['--os-ease'] };
+  return [
+    ...movesProblems(pick(run, W)),
+    ...movesProblems(pick(run, TOP)),
+    ...tokenProblems(run),
+    ...timingProblems(run.plan, 'nav', 'width', timing),
+    ...timingProblems(run.plan, 'row', 'paddingLeft', timing),
+  ];
 }
 
 /** Frames whose width or row top sits between the first frame's and the rest frame's: a jump has none. */
@@ -256,13 +282,18 @@ for (const form of FORMS) {
         'true',
         'the press did not fold the sidebar',
       );
-      assert.deepEqual(widthProblems(run, 180), []);
-      const late = timed(run).filter((f) => f.ms >= 90 + 17 && !faded(f));
+      assert.deepEqual(widthProblems(run, '--os-dur-rail-exit'), []);
+      const { tokens } = run.plan;
       assert.deepEqual(
-        late.map((f) => `label ${f.value[LABEL]} at ${Math.round(f.ms)}ms`).slice(0, 3),
+        timingProblems(run.plan, 'label', 'opacity', {
+          end: tokens['--os-dur-rail-label-exit'],
+          easing: tokens['--os-ease'],
+        }),
         [],
       );
-      assert.ok(timed(run).some(between), 'the label never showed between shown and gone');
+      assert.ok(faded(run.frames.at(-1)), 'the label shows at rest');
+      if (COUNTS_FRAMES)
+        assert.ok(timed(run).some(between), 'the label never showed between shown and gone');
       assert.deepEqual(rowProblems(run, -36), []);
       await page.context().close();
     });
@@ -275,13 +306,18 @@ for (const form of FORMS) {
         'false',
         'the press did not unfold the sidebar',
       );
-      assert.deepEqual(widthProblems(run, 200), []);
-      const early = timed(run).filter((f) => f.ms < 200 - 120 - 17 && !faded(f));
+      assert.deepEqual(widthProblems(run, '--os-dur-rail'), []);
+      const { tokens } = run.plan;
       assert.deepEqual(
-        early.map((f) => `label ${f.value[LABEL]} at ${Math.round(f.ms)}ms`).slice(0, 3),
+        timingProblems(run.plan, 'label', 'opacity', {
+          start: tokens['--os-dur-rail'] - tokens['--os-dur-rail-label'],
+          end: tokens['--os-dur-rail'],
+          easing: tokens['--os-ease'],
+        }),
         [],
       );
-      assert.ok(timed(run).some(between), 'the label never showed between gone and shown');
+      if (COUNTS_FRAMES)
+        assert.ok(timed(run).some(between), 'the label never showed between gone and shown');
       assert.equal(run.frames.at(-1).value[LABEL], 1);
       assert.deepEqual(rowProblems(run, 36), []);
       await page.context().close();
@@ -297,6 +333,7 @@ for (const form of FORMS) {
         'Enter did not fold the sidebar',
       );
       assert.deepEqual(atOnceProblems(fold), []);
+      assert.deepEqual(stillProblems(fold.plan), []);
       const unfold = await frames(page, () => page.keyboard.press('\\'));
       assert.equal(
         unfold.frames.at(-1).state.split(' ')[0],
@@ -304,6 +341,7 @@ for (const form of FORMS) {
         'the shortcut did not unfold',
       );
       assert.deepEqual(atOnceProblems(unfold), []);
+      assert.deepEqual(stillProblems(unfold.plan), []);
       await page.context().close();
     });
 
@@ -314,6 +352,7 @@ for (const form of FORMS) {
       const run = await frames(page, () => page.keyboard.press('\\'));
       assert.equal(run.frames.at(-1).state.split(' ')[0], 'false');
       assert.deepEqual(atOnceProblems(run), []);
+      assert.deepEqual(stillProblems(run.plan), []);
       await page.context().close();
     });
 
@@ -322,6 +361,7 @@ for (const form of FORMS) {
       const run = await frames(page, () => press(page, form.toggle));
       assert.equal(run.frames.at(-1).state.split(' ')[0], 'true');
       assert.deepEqual(firstFrameProblems(pick(run, W, EDGE, PANE, TOP, DX, DY)), []);
+      assert.deepEqual(stillProblems(run.plan, { fades: true }), []);
       await page.context().close();
     });
 
@@ -333,6 +373,7 @@ for (const form of FORMS) {
       const run = await frames(page, () => load(page, form, true));
       assert.equal(run.frames.at(-1).state.split(' ')[0], 'true');
       assert.deepEqual(tweened(run), []);
+      assert.deepEqual(stillProblems(run.plan), []);
       await page.context().close();
     });
 
@@ -343,6 +384,7 @@ for (const form of FORMS) {
       const run = await frames(page, () => page.evaluate(() => globalThis.setNav(false)));
       assert.equal(run.frames.at(-1).state.split(' ')[0], 'true');
       assert.deepEqual(tweened(run), []);
+      assert.deepEqual(stillProblems(run.plan), []);
       await page.context().close();
     });
 
@@ -357,6 +399,7 @@ for (const form of FORMS) {
       const [from, to] = [run.frames[0].value, run.frames.at(-1).value];
       assert.notEqual(to[W], from[W], 'the sidebar kept its width');
       assert.deepEqual(tweened(run), []);
+      assert.deepEqual(stillProblems(run.plan), []);
       await page.context().close();
     });
   });
