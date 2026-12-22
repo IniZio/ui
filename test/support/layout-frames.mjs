@@ -49,6 +49,7 @@ const TOKENS = [
   '--os-dur-rail-label',
   '--os-dur-rail-label-exit',
   '--os-dur-tabs',
+  '--os-dur-modal',
   '--os-ease',
   '--os-ease-out',
 ];
