@@ -17,6 +17,7 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     font-weight: var(--os-weight-strong);
+    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     vertical-align: middle;
     user-select: none;
