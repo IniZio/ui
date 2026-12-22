@@ -75,6 +75,11 @@
   .toggle[aria-expanded='false'] > svg {
     transform: rotate(-90deg);
   }
+  @media (prefers-reduced-motion: reduce) {
+    .toggle > svg {
+      transition: none;
+    }
+  }
   .body {
     display: grid;
     align-content: start;
