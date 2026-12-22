@@ -81,33 +81,56 @@
     }
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. In a corner of the
-     window it flips on both axes, so it opens above its trigger and lines up with the trigger's end. */
+     window it flips on both axes, so it opens above its trigger and lines up with the trigger's end. A
+     menu taller than the room takes the side with its whole height or 40% of the window, stops 4px short
+     of the edge and scrolls. The cap sits in the base style: Chrome drops the scroll of a popup placed
+     by a @position-try rule each time the popup's style changes, as it does while it fades in. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
     margin: 4px 0 0;
     position-area: bottom span-right;
+    min-height: calc-size(max-content, min(size, 40dvh));
+    max-height: calc(100% - 8px);
     position-try-fallbacks:
       flip-block,
       flip-inline,
-      flip-block flip-inline,
-      --os-menu-capped,
-      --os-menu-capped flip-block,
-      --os-menu-capped flip-inline,
-      --os-menu-capped flip-block flip-inline;
+      flip-block flip-inline;
   }
   /* A submenu opens beside the item that owns it, its first item level with that item, and flips to the other side at the window edge. */
   .popup[data-submenu]:popover-open {
     margin: -4px 0 0 -4px;
     position-area: right span-bottom;
+    max-height: 100%;
     position-try-fallbacks:
       flip-inline,
       flip-block,
-      flip-block flip-inline,
-      --os-submenu-capped,
-      --os-submenu-capped flip-block,
-      --os-submenu-capped flip-inline,
-      --os-submenu-capped flip-block flip-inline;
+      flip-block flip-inline;
+  }
+  @supports not (min-height: calc-size(max-content, size)) {
+    .popup:popover-open {
+      min-height: 0;
+      max-height: none;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --os-menu-capped,
+        --os-menu-capped flip-block,
+        --os-menu-capped flip-inline,
+        --os-menu-capped flip-block flip-inline;
+    }
+    .popup[data-submenu]:popover-open {
+      max-height: none;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline,
+        --os-submenu-capped,
+        --os-submenu-capped flip-block,
+        --os-submenu-capped flip-inline,
+        --os-submenu-capped flip-block flip-inline;
+    }
   }
   .item {
     display: flex;
