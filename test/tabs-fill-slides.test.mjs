@@ -167,3 +167,40 @@ for (const form of FORMS) {
     await page.context().close();
   });
 }
+
+for (const form of FORMS) {
+  test(`${form.name}: no element in the tablist has a style attribute at rest`, async () => {
+    const page = await pageFor(form);
+    const styled = () =>
+      page
+        .locator(form.root)
+        .evaluate((root) =>
+          [...root.querySelectorAll('[role="tablist"], [role="tablist"] *')]
+            .filter((el) => el.hasAttribute('style'))
+            .map((el) => `${el.tagName.toLowerCase()} ${el.getAttribute('style')}`),
+        );
+    assert.deepEqual(await styled(), []);
+    await press(page, form.next);
+    await page.waitForTimeout(1500);
+    assert.deepEqual(await styled(), []);
+    await page.context().close();
+  });
+}
+
+for (const form of FORMS.filter((f) => f.name.includes('underline'))) {
+  test(`${form.name}: the fill's box shrinks with the tab while it is pressed`, async () => {
+    const page = await pageFor(form);
+    const [, rested] = await page.locator(form.root).evaluate(fillRect);
+    const box = await page.locator(form.first).boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    await page.waitForTimeout(1500);
+    const [, pressed] = await page.locator(form.root).evaluate(fillRect);
+    await page.mouse.up();
+    assert.ok(
+      pressed < rested * 0.99 && pressed > rested * 0.9,
+      `the fill is ${pressed}px wide while pressed and ${rested}px at rest`,
+    );
+    await page.context().close();
+  });
+}
