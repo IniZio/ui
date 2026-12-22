@@ -133,7 +133,7 @@ Gaps and padding read the spacing scale, `--os-space-1` to `--os-space-8` (4, 8,
 
 ## Storybook
 
-Storybook is the component registry. See [docs/storybook.md](docs/storybook.md). To add a component, see [docs/adding-a-component.md](docs/adding-a-component.md). The design decisions are in [docs/charter.md](docs/charter.md). The visual rules are in [docs/design-language.md](docs/design-language.md).
+Storybook is the component registry. See [docs/storybook.md](docs/storybook.md). To add a component, see [docs/adding-a-component.md](docs/adding-a-component.md). The design decisions are in [docs/charter.md](docs/charter.md). The visual rules are in [docs/design-language.md](docs/design-language.md). The interaction rules, with their sources and checks, are in [docs/interaction-details.md](docs/interaction-details.md).
 
 ## Using in a product
 

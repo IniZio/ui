@@ -1,6 +1,6 @@
 # Design language
 
-These rules hold for every component in the package. Tokens live in [`tokens.css`](../src/styles/tokens.css). A product theme sets only the knobs in [Knobs](#knobs).
+These rules hold for every component in the package. Tokens live in [`tokens.css`](../src/styles/tokens.css). A product theme sets only the knobs in [Knobs](#knobs). The interaction rules, each with its source and check, are in [Interaction details](interaction-details.md).
 
 The look is Graphite with texture. One white pane sits inset on a near-white page, and controls are softly raised or recessed. Every product uses it. A theme changes four things and nothing else.
 
