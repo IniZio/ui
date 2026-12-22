@@ -1,6 +1,7 @@
 import type { Behaviour } from './behaviour';
 
 const TAB = '[role="tab"]';
+const INDICATOR = '.os-tabs-indicator';
 const MOVES = new Set(['ArrowLeft', 'ArrowRight', 'Home', 'End']);
 
 const tabOf = (target: EventTarget | null) =>
@@ -20,6 +21,53 @@ function rove(tab: HTMLElement) {
   for (const other of tabsOf(tab)) other.tabIndex = other === tab ? 0 : -1;
 }
 
+/**
+ * Puts a list's fill on its selected tab, as laid out: the tab's press scale is undone about its centre.
+ * The fill stays hidden while no tab is selected, and until this runs, so the tab paints its own fill.
+ */
+function place(list: Element) {
+  const fill = list.querySelector<HTMLElement>(`:scope > ${INDICATOR}`);
+  const tab = list.querySelector<HTMLElement>(':scope > [aria-selected="true"]');
+  if (!fill) return;
+  fill.hidden = !tab;
+  if (!tab) return;
+  const box = tab.getBoundingClientRect();
+  const at = list.getBoundingClientRect();
+  const width = Number.parseFloat(getComputedStyle(tab).width);
+  const height = Number.parseFloat(getComputedStyle(tab).height);
+  const x = box.left + box.width / 2 - at.left + list.scrollLeft - list.clientLeft - width / 2;
+  const y = box.top + box.height / 2 - at.top + list.scrollTop - list.clientTop - height / 2;
+  fill.style.setProperty('--os-tab-left', `${x}px`);
+  fill.style.setProperty('--os-tab-top', `${y}px`);
+  fill.style.setProperty('--os-tab-width', `${width}px`);
+  fill.style.setProperty('--os-tab-height', `${height}px`);
+}
+
+/** Places every list's fill now, again when a tab or the list changes size, and when the selection changes. */
+export function watchTabs() {
+  const sizes = new ResizeObserver((entries) => {
+    for (const { target } of entries) {
+      const list = target.closest('[role="tablist"]');
+      if (list) place(list);
+    }
+  });
+  const selection = new MutationObserver((records) => {
+    for (const list of new Set(
+      records.map((r) => (r.target as Element).closest('[role="tablist"]')),
+    )) {
+      if (list) place(list);
+    }
+  });
+  for (const fill of document.querySelectorAll(INDICATOR)) {
+    const list = fill.parentElement;
+    if (!list) continue;
+    place(list);
+    sizes.observe(list);
+    for (const tab of list.querySelectorAll(`:scope > ${TAB}`)) sizes.observe(tab);
+    selection.observe(list, { subtree: true, attributeFilter: ['aria-selected'] });
+  }
+}
+
 function select(tab: HTMLElement) {
   for (const other of tabsOf(tab)) {
     const on = other === tab;
@@ -28,6 +76,8 @@ function select(tab: HTMLElement) {
     const panel = document.getElementById(other.getAttribute('aria-controls') ?? '');
     if (panel) panel.hidden = !on;
   }
+  const list = tab.closest('[role="tablist"]');
+  if (list) place(list);
 }
 
 /**

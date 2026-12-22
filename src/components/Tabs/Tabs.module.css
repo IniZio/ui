@@ -8,8 +8,31 @@
     line-height: var(--os-lh-row);
   }
   .list {
+    position: relative;
+    isolation: isolate;
     display: flex;
     gap: var(--os-space-1);
+  }
+  /* The selected fill as its own layer behind the tabs, placed on the selected tab by script. It slides
+     to a tab a pointer press selects, and lands at once otherwise. Link and radio tabs have none. */
+  .indicator {
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: var(--os-tab-width);
+    height: var(--os-tab-height);
+    translate: var(--os-tab-left) var(--os-tab-top);
+    border-radius: var(--os-radius-control);
+    background: var(--os-selected);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .root[data-moves] .indicator {
+      transition:
+        translate var(--os-dur-tabs) var(--os-ease),
+        width var(--os-dur-tabs) var(--os-ease);
+    }
   }
   .tab {
     display: inline-flex;
@@ -38,7 +61,8 @@
       transform: scale(var(--os-press));
     }
   }
-  .tab:hover {
+  .tab:hover,
+  .tab[aria-selected='true'] {
     color: var(--os-text);
     transition-duration: 0s, 0s, var(--os-dur-state);
   }
@@ -99,7 +123,8 @@
     padding: 0 var(--os-pad-control);
     border-radius: var(--os-radius-control);
   }
-  .root[data-variant='segmented'] .tab:hover {
+  .root[data-variant='segmented'] .tab:hover,
+  .root[data-variant='segmented'] .tab[aria-selected='true'] {
     transition-duration: 0s, var(--os-dur-state);
   }
   .root[data-variant='segmented'] .tab:active {
@@ -112,6 +137,18 @@
     box-shadow: var(--os-shadow-thumb);
     color: var(--os-ink);
     transform: none;
+  }
+  .root[data-variant='segmented'] .indicator {
+    background: var(--os-thumb);
+    box-shadow: var(--os-shadow-thumb);
+  }
+  .root[data-variant='segmented'][data-size='xs'] .indicator {
+    border-radius: calc(var(--os-radius-mark) - 1px);
+  }
+  /* Once the fill shows, the selected tab paints none of its own. */
+  .root .list:has(> .indicator:not([hidden])) > .tab[aria-selected='true'] {
+    background: transparent;
+    box-shadow: none;
   }
   .root[data-variant='segmented'] .tab:focus-visible {
     outline-offset: 0;

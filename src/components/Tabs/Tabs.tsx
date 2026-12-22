@@ -1,6 +1,7 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import type { ComponentProps, ReactNode } from 'react';
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
 import { cx } from '../../cx';
+import { useMoves } from '../../motion';
 import s from './Tabs.module.css';
 
 export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
@@ -27,17 +28,24 @@ export function Tabs({
   fill = false,
   size = 'md',
   className,
+  onPointerDownCapture,
   ...rest
 }: TabsProps) {
+  const [chosen, setChosen] = useState(defaultValue);
+  const moves = useMoves(value ?? chosen, onPointerDownCapture);
   return (
     <BaseTabs.Root
       {...rest}
+      {...moves}
       data-variant={variant}
       data-size={size === 'md' ? undefined : size}
       data-fill={fill === 'narrow' ? 'narrow' : fill ? '' : undefined}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+      onValueChange={(next) => {
+        setChosen(String(next));
+        onValueChange?.(String(next));
+      }}
       className={cx(s.root, className)}
     />
   );
@@ -48,9 +56,30 @@ export type TabsListProps = Omit<ComponentProps<'div'>, 'aria-label'> & {
   label: string;
 };
 
-/** The row of tabs. Arrow keys, Home and End move between them. */
-export function TabsList({ label, className, ...rest }: TabsListProps) {
-  return <BaseTabs.List {...rest} aria-label={label} className={cx(s.list, className)} />;
+/** The selected tab's place in the list, for the fill to sit on and slide to. */
+const placed = (state: BaseTabs.Indicator.State): CSSProperties | undefined => {
+  const at = state.activeTabPosition;
+  const size = state.activeTabSize;
+  if (!at || !size) return undefined;
+  return {
+    '--os-tab-left': `${at.left}px`,
+    '--os-tab-top': `${at.top}px`,
+    '--os-tab-width': `${size.width}px`,
+    '--os-tab-height': `${size.height}px`,
+  } as CSSProperties;
+};
+
+/** The row of tabs. Arrow keys, Home and End move between them. The selected fill slides after a press. */
+export function TabsList({ label, className, children, ...rest }: TabsListProps) {
+  return (
+    <BaseTabs.List {...rest} aria-label={label} className={cx(s.list, className)}>
+      {children}
+      <BaseTabs.Indicator
+        className={s.indicator}
+        render={(props, state) => <span {...props} style={placed(state)} />}
+      />
+    </BaseTabs.List>
+  );
 }
 
 export type TabsTabProps = Omit<ComponentProps<'button'>, 'value'> & {

@@ -6,7 +6,7 @@ import { dropOverlay } from './drop-overlay';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
 import { menu } from './menu';
-import { motion } from './motion';
+import { motion, watchLayout } from './motion';
 import { popover } from './popover';
 import { searchSelect } from './search-select';
 import { selectionBar } from './selection-bar';
@@ -14,7 +14,7 @@ import { sheet } from './sheet';
 import { sidebar } from './sidebar';
 import { splitView } from './split-view';
 import { tableSelect } from './table-select';
-import { tabs } from './tabs';
+import { tabs, watchTabs } from './tabs';
 import { tileSelect } from './tile-select';
 import { toast, watchToasts } from './toast';
 import { toggleChip } from './toggle-chip';
@@ -56,3 +56,6 @@ for (const behaviour of BEHAVIOURS) {
 }
 
 watchToasts();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchTabs);
+else watchTabs();
+watchLayout();
