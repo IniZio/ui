@@ -154,19 +154,19 @@ Nothing animates layout. A chevron that turns beside a fold is a state change, a
 
 These laws hold across every class. Each names the check that holds it.
 
-| Law | Rule                                                               | Check                     |
-| --- | ------------------------------------------------------------------ | ------------------------- |
-| 1   | A popup's box is final on its first painted frame.                 | `motion box-stable`       |
-| 2   | A popup grows from its trigger.                                    | `motion from-anchor`      |
-| 3   | The page never scrolls or changes width because an overlay opened. | `motion page-still`       |
-| 4   | Exit is shorter than enter.                                        | no check yet              |
-| 5   | A change is applied at once and never waits for its animation.     | no check yet              |
-| 6   | An open or close from the keyboard does not animate.               | `motion keyboard-instant` |
-| 7   | Reduced motion keeps fades and drops every movement.               | `motion reduced`          |
-| 8   | Overlays move only transform and opacity.                          | no check yet              |
-| 9   | No rule uses `transition: all`.                                    | no check yet              |
+| Law | Rule                                                               | Check                                                                                                                                  |
+| --- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | A popup's box is final on its first painted frame.                 | [motion-laws.test.mjs](../test/motion-laws.test.mjs), `law 1 box-stable` for every overlay, in React and plain HTML                    |
+| 2   | A popup grows from its trigger.                                    | [popup-grow-corner.test.mjs](../test/popup-grow-corner.test.mjs), `grows from its trigger`, for the anchored popups                    |
+| 3   | The page never scrolls or changes width because an overlay opened. | [motion-laws.test.mjs](../test/motion-laws.test.mjs), `law 3 page-still`, on the page as is and on a document taller than the window   |
+| 4   | Exit is shorter than enter.                                        | [motion-source.test.mjs](../test/motion-source.test.mjs), `law 4 exit-shorter`                                                         |
+| 5   | A change is applied at once and never waits for its animation.     | no check yet                                                                                                                           |
+| 6   | An open or close from the keyboard does not animate.               | [popup-keyboard-instant.test.mjs](../test/popup-keyboard-instant.test.mjs), `does not animate`, for Menu, ContextMenu and SearchSelect |
+| 7   | Reduced motion keeps fades and drops every movement.               | [motion-laws.test.mjs](../test/motion-laws.test.mjs), `law 7 reduced`                                                                  |
+| 8   | Overlays move only transform and opacity.                          | [motion-source.test.mjs](../test/motion-source.test.mjs), `law 8 overlay-motion`                                                       |
+| 9   | No rule uses `transition: all`.                                    | [motion-source.test.mjs](../test/motion-source.test.mjs), `law 9 no-transition-all`                                                    |
 
-The `motion duration` check holds the enter and exit times in the class table.
+Law 5 has no check yet. A component whose gates file declares an open step is covered by laws 1, 3, 7 and 8 with no edit to a test. Laws 4 and 9 cover every token and every stylesheet.
 
 ## Status marks
 
