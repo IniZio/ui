@@ -91,6 +91,11 @@ before(async () => {
 });
 after(() => browser?.close());
 
+const settled = async (page, locator) => {
+  const handle = await locator.elementHandle();
+  await page.waitForFunction((el) => el.getAnimations().length === 0, handle, { timeout: 2000 });
+};
+
 const focused = (page) =>
   page.evaluate(() => {
     const item = document.activeElement.closest('[role="treeitem"]');
@@ -226,9 +231,13 @@ describe('React', () => {
     const chevron = item('src').locator(':scope > .os-tree-row > .os-tree-chevron');
     await chevron.click();
     assert.equal(await item('src').getAttribute('aria-expanded'), 'false');
+    const group = item('src').locator(':scope > [role="group"]');
+    assert.equal(await group.evaluate((el) => el.hidden), true);
+    await settled(page, group);
     assert.equal(await item('app.tsx').isVisible(), false);
     assert.deepEqual(await calls(), [['expanded', []]]);
     await chevron.click();
+    await settled(page, group);
     assert.equal(await item('src').getAttribute('aria-expanded'), 'true');
   });
 
