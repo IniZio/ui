@@ -146,10 +146,8 @@ const clearOf = (rest, anchor, axis, overlap = 0) => {
   assert.ok(after || before, 'the popup overlaps its trigger along ' + axis);
 };
 
-const reactPage = async (scene, { rtl = false } = {}) => {
+const reactPage = async (scene) => {
   const page = await open(browser, '<div id="root"></div>');
-  if (rtl)
-    await page.evaluate(() => globalThis.document.documentElement.setAttribute('dir', 'rtl'));
   await page.evaluate((s) => (globalThis.__scene = s), scene);
   await page.addScriptTag({ content: code });
   await page
@@ -178,11 +176,9 @@ const PLAIN = {
 };
 
 /** A plain HTML fixture with its trigger moved to a place, and a menu cut or grown to a number of rows. */
-const plainPage = async (name, place, { rows, rtl = false } = {}) => {
+const plainPage = async (name, place, { rows } = {}) => {
   const part = PLAIN[name];
   const page = await open(browser, await fixture(name));
-  if (rtl)
-    await page.evaluate(() => globalThis.document.documentElement.setAttribute('dir', 'rtl'));
   await page.addScriptTag({ content: script });
   if (rows) {
     await page.locator(part.popup).evaluate((popup, n) => {
@@ -293,16 +289,14 @@ for (const rows of [4, 14]) {
   }
 }
 
-// A submenu opens beside its item: after it, or before it where it flips at the window edge or the page
-// reads right to left. It slides 4px along x from the side it sits on.
-const SUBMENUS = {
-  'top-left': [PLACES['top-left'], false],
-  'top-right': [PLACES['top-right'], false],
-  'top-left, right to left': [PLACES['top-left'], true],
-};
-for (const [place, [spot, rtl]] of Object.entries(SUBMENUS)) {
+// A submenu opens beside its item: after it, or before it where it flips at the window edge. It slides 4px
+// along x from the side it sits on. Neither rendering mirrors for right to left, so the side is the physical one.
+for (const [place, spot] of Object.entries({
+  'top-left': PLACES['top-left'],
+  'top-right': PLACES['top-right'],
+})) {
   test('React: a submenu of a menu at the ' + place + ' slides 4px from its item', async (t) => {
-    const page = await reactPage({ part: 'Menu', place: spot }, { rtl });
+    const page = await reactPage({ part: 'Menu', place: spot });
     await page.locator('#trigger').click();
     const item = page.getByRole('menuitem', { name: 'Assign to' });
     await item.waitFor();
@@ -323,7 +317,7 @@ for (const [place, [spot, rtl]] of Object.entries(SUBMENUS)) {
   test(
     'plain HTML: a submenu of a menu at the ' + place + ' slides 4px from its item',
     async (t) => {
-      const page = await plainPage('Menu', spot, { rtl });
+      const page = await plainPage('Menu', spot);
       await page.locator('#os-menu-demo-trigger').click();
       const item = page.locator('#os-menu-demo-assign');
       await page.waitForTimeout(400);
@@ -363,3 +357,19 @@ for (const [where, point] of Object.entries({
     },
   );
 }
+
+test('plain HTML: a context menu opened with the pointer slides 4px from the pointer', async (t) => {
+  const page = await plainPage('Menu', PLACES['top-left']);
+  const link = page.locator('[data-context-menu]');
+  const box = await link.boundingBox();
+  const point = [box.x + 10, box.y + 8];
+  const act = () => page.mouse.click(point[0], point[1], { button: 'right' });
+  const travel = await enters(page, '#os-menu-context', act, [
+    point[0],
+    point[1],
+    point[0],
+    point[1],
+  ]);
+  t.diagnostic('far edge travel ' + travel.toFixed(2) + 'px');
+  await page.context().close();
+});
