@@ -41,14 +41,43 @@ function watchWidth() {
   if (watching) return;
   watching = true;
   matchMedia(DRAWER).addEventListener('change', () => {
-    for (const shell of document.querySelectorAll('.os-app-shell[data-moves]')) {
+    for (const shell of document.querySelectorAll<HTMLElement>('.os-app-shell')) {
       shell.removeAttribute('data-moves');
+      stopDrawerExit(shell);
     }
   });
 }
 
+/** Names the drawer's exit, so the next change finds it. */
+const EXIT = 'os-drawer-exit';
+/** A pointer close on a tablet slides the drawer out. Reduced motion keeps it still. */
+const SLIDES = '(640px <= width < 1024px) and (prefers-reduced-motion: no-preference)';
+const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000) || 0;
+
+/** Ends a drawer exit still running on the shell, so the drawer shows as its state has it. */
+export function stopDrawerExit(shell: HTMLElement): void {
+  for (const run of shell.getAnimations({ subtree: true })) if (run.id === EXIT) run.cancel();
+}
+
+/**
+ * Slides the drawer out after its state closed, over --os-dur-modal-exit on --os-ease-out. The shell
+ * holds --os-drawer-held through it, which the shell's and the Sidebar's CSS read to keep the drawer's
+ * open form while it moves. Nothing waits on it, and it leaves no style behind.
+ */
+export function slideDrawerOut(shell: HTMLElement, side: HTMLElement): void {
+  stopDrawerExit(shell);
+  if (!matchMedia(SLIDES).matches) return;
+  const style = getComputedStyle(shell);
+  const duration = ms(style.getPropertyValue('--os-dur-modal-exit'));
+  const easing = style.getPropertyValue('--os-ease-out').trim() || 'ease-out';
+  const off = getComputedStyle(side).direction === 'rtl' ? 'translateX(100%)' : 'translateX(-100%)';
+  shell.animate([{ '--os-drawer-held': ' ' }, { '--os-drawer-held': ' ' }], { id: EXIT, duration });
+  side.animate([{ transform: 'none' }, { transform: off }], { id: EXIT, duration, easing });
+}
+
 /** Opens or closes the drawer. The top bar and the pane are inert while it is open. */
 function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
+  stopDrawerExit(shell);
   shell.toggleAttribute('data-instant', instant);
   shell.toggleAttribute('data-drawer', open);
   const regions = shell.querySelectorAll<HTMLElement>(
@@ -59,6 +88,7 @@ function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   stateOpeners(shell, open);
   const side = sideOf(shell);
   if (open && side) focusCurrent(side);
+  if (!open && !instant && side) slideDrawerOut(shell, side);
 }
 
 function stateOpeners(shell: HTMLElement, open: boolean) {

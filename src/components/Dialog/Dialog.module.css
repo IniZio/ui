@@ -4,10 +4,7 @@
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    transition:
-      opacity var(--os-dur-modal-exit) var(--os-ease-out),
-      overlay var(--os-dur-modal-exit) allow-discrete,
-      display var(--os-dur-modal-exit) allow-discrete;
+    transition: opacity var(--os-dur-modal-exit) var(--os-ease-out);
   }
   .backdrop[data-open],
   dialog.popup[open]::backdrop {
@@ -52,9 +49,7 @@
     isolation: isolate;
     transition:
       opacity var(--os-dur-modal-exit) var(--os-ease-out),
-      transform var(--os-dur-modal-exit) var(--os-ease-out),
-      overlay var(--os-dur-modal-exit) allow-discrete,
-      display var(--os-dur-modal-exit) allow-discrete;
+      transform var(--os-dur-modal-exit) var(--os-ease-out);
   }
   /* The card fades and grows from 0.96 over 260ms and leaves over 180ms, with its scrim. Opened or closed
      from the keyboard it does not animate. */
@@ -64,8 +59,12 @@
   .popup[data-instant] {
     transition-duration: 0s;
   }
+  /* A closed dialog: os.js plays its exit and holds --os-fold at the shown display. */
   dialog.popup:not([open]) {
-    display: none;
+    --os-fold: none;
+    display: var(--os-fold);
+    pointer-events: none;
+    transition: none;
   }
   .popup[data-starting-style],
   .popup[data-ending-style],
@@ -78,14 +77,17 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    .popup {
+      --os-exit-transform: scale(0.96);
+    }
     .popup[data-starting-style],
     .popup[data-ending-style],
     dialog.popup:not([open]) {
-      transform: scale(0.96);
+      transform: var(--os-exit-transform);
     }
     @starting-style {
       dialog.popup[open] {
-        transform: scale(0.96);
+        transform: var(--os-exit-transform);
       }
     }
   }
@@ -166,6 +168,11 @@
       box-shadow: var(--os-shadow-float);
       transform-origin: bottom center;
     }
+    @media (prefers-reduced-motion: no-preference) {
+      .popup {
+        --os-exit-transform: translateY(var(--os-sheet-rise));
+      }
+    }
     .popup::before {
       inset: 16px 4px calc(22px + var(--os-h-control) + var(--os-safe-bottom));
     }
@@ -200,18 +207,6 @@
     }
     .actions > button:where([class^='os-'], [class*=' os-']) {
       flex: 1;
-    }
-    @media (prefers-reduced-motion: no-preference) {
-      .popup[data-starting-style],
-      .popup[data-ending-style],
-      dialog.popup:not([open]) {
-        transform: translateY(var(--os-sheet-rise));
-      }
-      @starting-style {
-        dialog.popup[open] {
-          transform: translateY(var(--os-sheet-rise));
-        }
-      }
     }
   }
 }

@@ -5,6 +5,7 @@ import { composer } from './composer';
 import { dialog } from './dialog';
 import { disclosure } from './disclosure';
 import { dropOverlay } from './drop-overlay';
+import { exit } from './exit';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
 import { menu } from './menu';
@@ -32,6 +33,7 @@ const BEHAVIOURS: readonly Behaviour[] = [
   dialog,
   disclosure,
   dropOverlay,
+  exit,
   filter,
   groupHeader,
   menu,

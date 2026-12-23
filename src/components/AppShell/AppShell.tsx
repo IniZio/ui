@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react';
+import { slideDrawerOut, stopDrawerExit } from '../../behaviour/app-shell';
 import { tabbables, wrapTab } from '../../behaviour/dialog';
 import { cx } from '../../cx';
 import { useInstant, useMoves, type MovesProps } from '../../motion';
@@ -163,6 +164,15 @@ export function AppShell({
   const open = drawer && navOpen && Boolean(sidebar) && !bar;
   const instant = useInstant(open);
   const moves = useMoves(navOpen);
+
+  const wasOpen = useRef(open);
+  useLayoutEffect(() => {
+    const was = wasOpen.current;
+    wasOpen.current = open;
+    if (!root.current || !side.current) return;
+    if (open || instant || !drawer) stopDrawerExit(root.current);
+    else if (was) slideDrawerOut(root.current, side.current);
+  }, [open, instant, drawer]);
 
   useEffect(() => {
     if (open) {

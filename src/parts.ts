@@ -2,12 +2,14 @@
 export { attachRef } from './attach-ref';
 export type { Behaviour } from './behaviour/behaviour';
 export { tabbables, wrapTab } from './behaviour/dialog';
+export { slideDrawerOut, stopDrawerExit } from './behaviour/app-shell';
 export { slideFill } from './behaviour/tabs';
 export { hasFiles, trackFileDrag } from './behaviour/drop-overlay';
 export type { FrameTarget } from './behaviour/frame-gesture';
 export type { DragTarget, RowDrag, RowDrop } from './behaviour/row-drag';
 export { focusBeside, isRemoveKey, moveInBar } from './behaviour/filter';
 export { closeUp, fold, settleBar, topsOf, type Tops } from './behaviour/fold';
+export { fadeRowsIn } from './behaviour/group-header';
 export { moveInSelection } from './behaviour/selection-bar';
 export { rowDrop, type SidebarDrop } from './behaviour/sidebar-drop';
 export { sidebarKeys } from './behaviour/sidebar-keys';

@@ -18,23 +18,9 @@
     text-align: left;
     vertical-align: middle;
   }
-  /* The rows a GroupHeader shows after a pointer press on its toggle take their space at once, then
-     fade in and settle 4px. They close at once. The transition is on every row, since WebKit starts no
-     transition that arrives in the same change as the row's display. */
   .root tbody tr {
     border-radius: var(--os-radius-control);
-    transition:
-      background-color var(--os-dur-state) var(--os-ease),
-      opacity var(--os-dur-fold) var(--os-ease-out),
-      translate var(--os-dur-fold) var(--os-ease-out);
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    @starting-style {
-      .root tbody tr[data-moves] ~ tr {
-        opacity: 0;
-        translate: 0 -4px;
-      }
-    }
+    transition: background-color var(--os-dur-state) var(--os-ease);
   }
   /* A row does not paint its own corner, so a clip rounds its fill. A touch target in a row reaches
      past the row's edge, so under a coarse pointer the row keeps square ends and the full tap area. */

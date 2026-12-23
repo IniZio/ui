@@ -4,10 +4,7 @@
   .backdrop,
   .popup::backdrop {
     background: var(--os-scrim);
-    transition:
-      opacity var(--os-dur-modal-exit) var(--os-ease-out),
-      overlay var(--os-dur-modal-exit) allow-discrete,
-      display var(--os-dur-modal-exit) allow-discrete;
+    transition: opacity var(--os-dur-modal-exit) var(--os-ease-out);
   }
   .backdrop[data-open],
   dialog.popup[open]::backdrop {
@@ -59,9 +56,7 @@
     line-height: var(--os-lh-body);
     transition:
       transform var(--os-dur-modal-exit) var(--os-ease-out),
-      opacity var(--os-dur-modal-exit) var(--os-ease-out),
-      overlay var(--os-dur-modal-exit) allow-discrete,
-      display var(--os-dur-modal-exit) allow-discrete;
+      opacity var(--os-dur-modal-exit) var(--os-ease-out);
   }
   /* It slides in from the end edge over 260ms and leaves over 180ms. Opened or closed from the keyboard it
      does not animate; with reduced motion it fades instead of sliding. */
@@ -86,42 +81,33 @@
   .popup[data-size='lg'] {
     width: min(640px, calc(100% - 32px));
   }
+  /* A closed sheet: os.js plays its exit and holds --os-fold at the shown display. */
   dialog.popup:not([open]) {
-    display: none;
+    --os-fold: none;
+    display: var(--os-fold);
+    pointer-events: none;
+    transition: none;
   }
   @media (prefers-reduced-motion: no-preference) {
+    .popup {
+      --os-exit-opacity: 1;
+      --os-exit-transform: translateX(100%);
+    }
+    .popup:dir(rtl),
+    .popup[data-side='start'] {
+      --os-exit-transform: translateX(-100%);
+    }
+    .popup[data-side='start']:dir(rtl) {
+      --os-exit-transform: translateX(100%);
+    }
     .popup[data-starting-style],
     .popup[data-ending-style],
     dialog.popup:not([open]) {
-      transform: translateX(100%);
-    }
-    .popup[data-starting-style]:dir(rtl),
-    .popup[data-ending-style]:dir(rtl),
-    dialog.popup:not([open]):dir(rtl) {
-      transform: translateX(-100%);
+      transform: var(--os-exit-transform);
     }
     @starting-style {
       dialog.popup[open] {
-        transform: translateX(100%);
-      }
-      dialog.popup[open]:dir(rtl) {
-        transform: translateX(-100%);
-      }
-    }
-    .popup[data-side='start']:is([data-starting-style], [data-ending-style]),
-    dialog.popup[data-side='start']:not([open]) {
-      transform: translateX(-100%);
-    }
-    .popup[data-side='start']:is([data-starting-style], [data-ending-style]):dir(rtl),
-    dialog.popup[data-side='start']:not([open]):dir(rtl) {
-      transform: translateX(100%);
-    }
-    @starting-style {
-      dialog.popup[data-side='start'][open] {
-        transform: translateX(-100%);
-      }
-      dialog.popup[data-side='start'][open]:dir(rtl) {
-        transform: translateX(100%);
+        transform: var(--os-exit-transform);
       }
     }
   }
@@ -256,15 +242,17 @@
   }
   /* It rises 16px as it fades, on the sheet's timing. Under reduced motion it only fades. */
   @media (prefers-reduced-motion: no-preference) {
+    .popup[data-side='bottom'] {
+      --os-exit-opacity: 0;
+      --os-exit-transform: translateY(var(--os-sheet-rise));
+    }
     .popup[data-side='bottom']:is([data-starting-style], [data-ending-style]),
     dialog.popup[data-side='bottom']:not([open]) {
-      transform: translateY(var(--os-sheet-rise));
-      opacity: 0;
+      opacity: var(--os-exit-opacity);
     }
     @starting-style {
       dialog.popup[data-side='bottom'][open] {
-        transform: translateY(var(--os-sheet-rise));
-        opacity: 0;
+        opacity: var(--os-exit-opacity);
       }
     }
   }

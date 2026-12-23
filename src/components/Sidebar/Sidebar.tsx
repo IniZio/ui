@@ -186,13 +186,13 @@ function dropOn(drop: SidebarDrop | undefined) {
   };
 }
 
-/** `rail`: the rail shows now, so the link carries its label as a tooltip. */
-function LinkRow({ link, rail }: { link: SidebarLink; rail: boolean }) {
-  if (link.links) return <BranchRow link={link} rail={rail} />;
+/** `rail`: the sidebar is fixed or folded to the rail, which has no more button. `tips`: the rail shows now, so the link carries its label as a tooltip. */
+function LinkRow({ link, rail, tips }: { link: SidebarLink; rail: boolean; tips: boolean }) {
+  if (link.links) return <BranchRow link={link} rail={rail} tips={tips} />;
   const { menu, menuLabel, drop, ...anchor } = link;
   return (
     <li data-menu={menu && !rail ? '' : undefined} {...dropOn(drop)}>
-      {linkAnchor(anchor, rail, menu)}
+      {linkAnchor(anchor, tips, menu)}
       {menu && <MoreButton label={link.label} menuLabel={menuLabel} rail={rail} menu={menu} />}
     </li>
   );
@@ -312,7 +312,7 @@ function PendingRow({ pending }: { pending: SidebarPending }) {
   );
 }
 
-function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
+function BranchRow({ link, rail, tips }: { link: Branch; rail: boolean; tips: boolean }) {
   const {
     links,
     pending,
@@ -341,7 +341,7 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
   };
   return (
     <li className={s.branch} data-menu={menu && !rail ? '' : undefined} {...dropOn(drop)}>
-      {linkAnchor(anchor, rail, menu)}
+      {linkAnchor(anchor, tips, menu)}
       <button
         type="button"
         className={s.disclosure}
@@ -362,7 +362,7 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
         aria-busy={pending?.state === 'loading' ? true : undefined}
       >
         {links.map((child) => (
-          <LinkRow key={child.label} link={child} rail={false} />
+          <LinkRow key={child.label} link={child} rail={false} tips={false} />
         ))}
         {pending && <PendingRow pending={pending} />}
         {!pending && empty && links.length === 0 && (
@@ -380,10 +380,12 @@ function BranchRow({ link, rail }: { link: Branch; rail: boolean }) {
 function Section({
   group,
   rail,
+  tips,
   bar,
 }: {
   group: SidebarGroup;
   rail: boolean;
+  tips: boolean;
   /** The group is the one a phone bar is made of. */
   bar: boolean;
 }) {
@@ -436,7 +438,7 @@ function Section({
         inert={!expanded || undefined}
       >
         {group.links.map((link) => (
-          <LinkRow key={link.label} link={link} rail={rail} />
+          <LinkRow key={link.label} link={link} rail={rail} tips={tips} />
         ))}
       </ul>
     </div>
@@ -456,12 +458,10 @@ function RailSearch({ search, shown }: { search: SidebarRailSearch; shown: boole
         <Icon name="search" />
       </a>
     );
-  return shown ? (
-    <Tooltip label={label} side="end">
+  return (
+    <Tooltip label={label} side="end" disabled={!shown}>
       {control}
     </Tooltip>
-  ) : (
-    control
   );
 }
 
@@ -508,7 +508,8 @@ export function Sidebar({
     <Section
       key={group.label ?? groups.indexOf(group)}
       group={group}
-      rail={shown}
+      rail={folded}
+      tips={shown}
       bar={nav?.phoneNav === 'bar' && group === groups[0]}
     />
   );
