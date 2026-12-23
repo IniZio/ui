@@ -640,9 +640,32 @@ describe('React form', () => {
     return page;
   };
   const settle = (page) =>
-    page.evaluate(() => Promise.all(globalThis.document.getAnimations().map((a) => a.finished)));
+    page.evaluate(async () => {
+      const doc = globalThis.document;
+      const entryBegun = () => !doc.querySelector('[data-starting-style]');
+      await new Promise((resolve) => {
+        if (entryBegun()) return resolve();
+        const watch = new globalThis.MutationObserver(() => {
+          if (!entryBegun()) return;
+          watch.disconnect();
+          resolve();
+        });
+        watch.observe(doc.body, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ['data-starting-style'],
+        });
+      });
+      let running = doc.getAnimations();
+      while (running.length) {
+        await Promise.allSettled(running.map((a) => a.finished));
+        running = doc.getAnimations().filter((a) => a.playState !== 'finished');
+      }
+    });
   const picks = (page) => page.evaluate(() => globalThis.picks);
   const popup = (page) => page.getByRole('dialog', { name: 'Repository' });
+  const focused = (page) => popup(page).locator('input:focus').waitFor();
   const marked = (page) =>
     page.evaluate(() =>
       [...globalThis.document.querySelectorAll('[data-highlighted]')].map((el) => el.textContent),
@@ -714,6 +737,7 @@ describe('React form', () => {
       await page.keyboard.press('Enter');
       await popup(page).waitFor();
       await settle(page);
+      await focused(page);
       await page.keyboard.press('ArrowUp');
       assert.deepEqual(
         await marked(page),
@@ -743,6 +767,7 @@ describe('React form', () => {
     try {
       await trigger(page).click();
       await popup(page).waitFor();
+      await focused(page);
       await page.keyboard.press('Enter');
       assert.equal(await popup(page).isVisible(), true);
       assert.deepEqual(await picks(page), []);
@@ -763,6 +788,7 @@ describe('React form', () => {
       await page.keyboard.press('Enter');
       await popup(page).waitFor();
       await settle(page);
+      await focused(page);
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('ArrowDown');
       await page.keyboard.press('Enter');
@@ -894,6 +920,7 @@ describe('React form', () => {
         await trigger(page).click();
         await popup(page).waitFor();
         await settle(page);
+        await focused(page);
         await page.keyboard.press('Shift+Tab');
         await popup(page).waitFor({ state: 'detached' });
         await settle(page);

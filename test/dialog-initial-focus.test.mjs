@@ -71,7 +71,7 @@ const open = async (aim, how) => {
   } else {
     await page.locator('#opener').click();
   }
-  await page.locator('[role="dialog"]').waitFor();
+  await page.locator('[role="dialog"]:focus-within').waitFor();
   const focused = await page.evaluate(
     () =>
       globalThis.document.activeElement?.getAttribute('role') ||
