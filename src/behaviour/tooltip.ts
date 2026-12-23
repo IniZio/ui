@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { closingByPointer } from './exit';
 
 const TIP = '[role="tooltip"][popover]';
 /** Matches the React Tooltip: the first tooltip waits this long, in ms. */
@@ -45,6 +46,7 @@ function hide(trigger: HTMLElement, now: boolean) {
   const tip = tipOf(trigger);
   if (!tip?.matches(':popover-open')) return;
   tip.toggleAttribute('data-instant', now);
+  if (!now) closingByPointer(tip);
   tip.hidePopover();
   closedAt = performance.now();
 }

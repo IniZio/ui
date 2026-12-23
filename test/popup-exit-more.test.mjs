@@ -123,10 +123,36 @@ const PARTS = {
     },
     script: (el) => el.hidePopover(),
   },
+  Tooltip: {
+    fixture: 'Tooltip',
+    popup: '#os-tooltip-rerun',
+    open: openTip,
+    exit: '--os-dur-tip-exit',
+    causes: { 'the pointer leaving its control': (page) => () => page.mouse.move(600, 600) },
+    script: (el) => el.hidePopover(),
+  },
 };
 
+test('plain HTML: Tooltip shown by focus leaves at once as Tab moves on', async () => {
+  const part = PARTS.Tooltip;
+  const page = await pageWith(browser, [part.fixture]);
+  await page.keyboard.press('Tab');
+  await page.locator(part.popup).waitFor();
+  assert.deepEqual(await atOnceProblems(page, part, () => page.keyboard.press('Tab')), []);
+  await page.context().close();
+});
+
+/** Shows the Rerun tooltip by hovering its control, and lets its entrance finish. */
+async function openTip(page) {
+  await hover(page, '[aria-describedby="os-tooltip-rerun"]');
+  await page.locator('#os-tooltip-rerun').waitFor();
+  await page.waitForFunction(
+    () => globalThis.document.querySelector('#os-tooltip-rerun').getAnimations().length === 0,
+  );
+}
+
 /** Causes with no press or key, which layout-frames does not mark as the input. */
-const HOVERS = new Set(['the pointer moving onto another item']);
+const HOVERS = new Set(['the pointer moving onto another item', 'the pointer leaving its control']);
 
 const RERUN = '#os-menu-demo > [role="menuitem"]:not([aria-haspopup])';
 

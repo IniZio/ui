@@ -22,9 +22,7 @@
     transform-origin: bottom center;
     transition:
       opacity var(--os-dur-tip-exit) var(--os-ease-out),
-      transform var(--os-dur-tip-exit) var(--os-ease-out),
-      overlay var(--os-dur-tip-exit) allow-discrete,
-      display var(--os-dur-tip-exit) allow-discrete;
+      transform var(--os-dur-tip-exit) var(--os-ease-out);
     user-select: none;
   }
   /* It grows from its control's side over 125ms and leaves over 90ms. The next tooltip while one shows,
@@ -51,15 +49,27 @@
       opacity: 0;
     }
   }
+  /* Plain HTML: os.js plays the exit and holds --os-fold at the shown display, so the platform's exit
+     transitions, which only Chrome runs, are off. */
+  .popup[popover]:not(:popover-open) {
+    --os-fold: none;
+    display: var(--os-fold);
+    z-index: var(--os-z-toast);
+    pointer-events: none;
+    transition: none;
+  }
   @media (prefers-reduced-motion: no-preference) {
+    .popup {
+      --os-exit-transform: scale(0.97);
+    }
     .popup[data-starting-style],
     .popup[data-ending-style],
     .popup[popover]:not(:popover-open) {
-      transform: scale(0.97);
+      transform: var(--os-exit-transform);
     }
     @starting-style {
       .popup:popover-open {
-        transform: scale(0.97);
+        transform: var(--os-exit-transform);
       }
     }
   }

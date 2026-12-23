@@ -2,7 +2,9 @@ import type { Behaviour } from './behaviour';
 import { ms, still } from './fold';
 import { isNarrow } from './sheet';
 
-const POP = ':is(.os-menu-popup, .os-popover-popup, .os-search-select-popup)[popover]';
+const POP =
+  ':is(.os-menu-popup, .os-popover-popup, .os-search-select-popup, .os-tooltip-popup)[popover]';
+const TIP = '.os-tooltip-popup';
 const MODAL = 'dialog:is(.os-dialog-popup, .os-sheet-popup)';
 const EXIT = 'os-exit';
 
@@ -91,7 +93,12 @@ function leave(el: HTMLElement) {
         { ...to, ...scrimOf(style, 'transparent') },
       ]
     : [from, to];
-  const duration = ms(style.getPropertyValue(modal ? '--os-dur-modal-exit' : '--os-dur-pop-exit'));
+  const token = modal
+    ? '--os-dur-modal-exit'
+    : el.matches(TIP)
+      ? '--os-dur-tip-exit'
+      : '--os-dur-pop-exit';
+  const duration = ms(style.getPropertyValue(token));
   const easing = style.getPropertyValue('--os-ease-out').trim() || 'ease-out';
   el.animate(
     frames.map((frame) => ({ ...frame, easing })),
