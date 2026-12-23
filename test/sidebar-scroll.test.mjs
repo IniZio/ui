@@ -1,8 +1,8 @@
-import { chromium } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { launchEngine } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
@@ -11,7 +11,7 @@ import { withStyles } from './support/styled-html.mjs';
 // The head, the foot and the groups pinned to the top and the bottom never scroll: only the other
 // groups do, in one scroll container. Scrolling a deep row into view leaves Search, the pinned links and the person
 // where they were, and the heading of the group being scrolled stays in sight over its rows. In the
-// full sidebar, the rail and the drawer alike, in React and in plain HTML.
+// full sidebar, the rail and the drawer alike, in React and in plain HTML, in any ENGINE.
 
 const entry = fileURLToPath(import.meta.resolve('@iniz/ui'));
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
@@ -122,7 +122,7 @@ const loaders = {
 
 let browser;
 before(async () => {
-  browser = await chromium.launch({ channel: 'chrome', headless: true });
+  browser = await launchEngine();
 });
 after(() => browser?.close());
 
@@ -155,9 +155,8 @@ const bottomGroup = (page) =>
     };
   });
 
-/** The seams of the scrolling groups: the hairline at their bottom edge, and the fade under each
- * heading that sticks at their top. Read from the pseudo-elements' computed style after a frame,
- * since a scroll-state query settles on the next one. */
+/** The seams of the scrolling groups: the hairlines at their top and bottom edges, and the fade under
+ * each heading that sticks at their top. Read from the pseudo-elements' computed style after a frame. */
 const seams = (page, scroll) =>
   page.evaluate(async (to) => {
     const box = document.querySelector('nav.os-sidebar .os-sidebar-groups');
@@ -169,13 +168,19 @@ const seams = (page, scroll) =>
       box.scrollTop = box.scrollHeight;
     }
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const drawn = (value) =>
+      [...value.matchAll(/[a-z]+\(([^()]*)\)/g)].some(([, args]) => {
+        const parts = args.includes('/') ? args.split('/') : args.split(',');
+        return parts.length < 2 || parseFloat(parts.at(-1)) > 0;
+      });
     const headings = [...box.querySelectorAll('p, button')].filter((el) =>
       ['Projects'].includes(el.textContent),
     );
     return {
       overflows: box.scrollHeight > box.clientHeight + 1,
       atTop: box.scrollTop === 0,
-      bottomLine: /(oklch|rgb)/.test(getComputedStyle(box, '::after').boxShadow),
+      topLine: drawn(getComputedStyle(box, '::before').backgroundColor),
+      bottomLine: drawn(getComputedStyle(box, '::after').boxShadow),
       fades: headings.filter((h) => {
         const after = getComputedStyle(h, '::after');
         return after.content !== 'none' && after.backgroundImage !== 'none';
@@ -263,14 +268,17 @@ for (const [kind, load] of Object.entries(loaders)) {
           }
           const start = await seams(page);
           assert.ok(start.overflows && start.atTop, 'the groups overflow and sit at the top');
+          assert.ok(!start.topLine, 'no hairline under the still part before the groups scroll');
           assert.ok(start.bottomLine, 'a hairline marks the bottom edge while rows lie below');
           assert.equal(start.fades, 0, 'no heading fades before it sticks');
           if (navOpen !== false) {
             const middle = await seams(page, 'middle');
             assert.equal(middle.fades, 1, 'the stuck heading fades the rows passing under it');
+            assert.ok(middle.topLine, 'a hairline under the still part once the groups scroll');
             assert.ok(middle.bottomLine, 'the bottom hairline stays while rows lie below');
           }
           const end = await seams(page, 'end');
+          assert.ok(end.topLine, 'the top hairline stays once the groups have scrolled');
           assert.ok(!end.bottomLine, 'no bottom hairline once the last row shows');
         } finally {
           await page.close();
@@ -285,6 +293,7 @@ for (const [kind, load] of Object.entries(loaders)) {
         await load(page, true);
         const fit = await seams(page);
         assert.ok(!fit.overflows, 'the groups fit');
+        assert.ok(!fit.topLine, 'no top hairline');
         assert.ok(!fit.bottomLine, 'no bottom hairline');
         assert.equal(fit.fades, 0, 'no heading fade');
       } finally {
