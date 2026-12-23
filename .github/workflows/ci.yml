@@ -35,8 +35,12 @@ jobs:
       - run: make test
 
   engines:
-    name: motion in Firefox and WebKit
+    name: motion in ${{ matrix.engine }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [firefox, webkit]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
@@ -48,8 +52,8 @@ jobs:
           cache: pnpm
 
       - run: make setup
-      - run: pnpm exec playwright install --with-deps firefox webkit
-      - run: make test-engines
+      - run: pnpm exec playwright install --with-deps ${{ matrix.engine }}
+      - run: make test-engines ENGINES=${{ matrix.engine }}
 
   gates:
     name: gates (${{ matrix.shard }}/4)

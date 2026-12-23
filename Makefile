@@ -24,10 +24,11 @@ test: build storybook-build
 
 MOTION_TESTS = test/rail-moves.test.mjs test/tabs-fill-slides.test.mjs test/fold-moves.test.mjs \
 	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs \
-	test/toast-stack-moves.test.mjs
+	test/toast-stack-moves.test.mjs test/popup-exit.test.mjs test/popup-exit-more.test.mjs
+ENGINES ?= firefox webkit
 
 test-engines: build
-	status=0; for engine in firefox webkit; do \
+	status=0; for engine in $(ENGINES); do \
 		ENGINE=$$engine node --test --test-concurrency=2 $(MOTION_TESTS) || status=1; \
 	done; exit $$status
 
