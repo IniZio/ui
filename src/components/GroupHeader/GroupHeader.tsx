@@ -1,4 +1,5 @@
-import { Children, type ComponentProps, type ReactNode } from 'react';
+import { Children, useLayoutEffect, type ComponentProps, type ReactNode } from 'react';
+import { fadeRowsIn } from '../../behaviour/group-header';
 import { cx } from '../../cx';
 import type { Dataset } from '../../dataset';
 import { renderGlyph, type GlyphSlot } from '../../glyph-slot';
@@ -74,6 +75,10 @@ export function GroupHeader({
   ...rest
 }: GroupHeaderProps) {
   const moves = useMoves<boolean | undefined, HTMLTableRowElement>(expanded);
+  const fades = as === 'row' && expanded === true && moves['data-moves'] === '';
+  useLayoutEffect(() => {
+    if (fades && controls) fadeRowsIn(controls);
+  }, [fades, controls]);
   const band = (
     <div
       {...rest}
