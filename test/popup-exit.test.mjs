@@ -332,3 +332,51 @@ test('plain HTML: a Popover opened during a Menu exit shows above the fading Men
   assert.deepEqual(problems, []);
   await page.context().close();
 });
+
+const INSIDE = {
+  Menu: '#os-menu-demo > [role="separator"]',
+  Popover: '#os-popover-demo',
+};
+
+for (const name of ['Menu', 'Popover']) {
+  const part = { ...PARTS[name], name };
+  test(
+    'plain HTML: ' + name + ' pressed inside, then hidden by product code, leaves at once',
+    async () => {
+      const page = await pageWith([name]);
+      await opened(page, part);
+      const inside = await page.locator(INSIDE[name]).first().boundingBox();
+      await page.mouse.click(inside.x + 4, inside.y + inside.height / 2);
+      const shown = await page.locator(part.popup).evaluate((el) => el.matches(':popover-open'));
+      assert.equal(shown, true, 'the press inside closed it');
+      const close = () => page.locator(part.popup).evaluate((el) => el.hidePopover());
+      assert.deepEqual(await atOnceProblems(page, name, close), []);
+      await page.context().close();
+    },
+  );
+  test('plain HTML: ' + name + ' closed during its entrance holds its resting place', async () => {
+    const page = await pageWith([name]);
+    await press(page, part.trigger)();
+    await page.locator(part.popup).waitFor();
+    const held = await page.locator(part.popup).evaluate((el) =>
+      el.getAnimations().map((run) => {
+        run.pause();
+        // Early, where an ease-out entrance still sits most of its slide away.
+        run.currentTime = run.effect.getComputedTiming().duration / 10;
+        return run.currentTime;
+      }),
+    );
+    assert.ok(held.length > 0, 'no entrance runs to hold');
+    const run = await layoutFrames(page, {
+      selector: part.popup,
+      read: READ,
+      state: STATE,
+      act: pressAt(page, OUTSIDE),
+      plan: { popup: part.popup },
+      step: true,
+    });
+    const problems = placeProblems(run).filter((p) => !p.startsWith('the opacity runs'));
+    assert.deepEqual(problems, []);
+    await page.context().close();
+  });
+}

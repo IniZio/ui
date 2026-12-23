@@ -6,8 +6,22 @@ const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]:not([data-submenu])
 const MODAL = 'dialog.os-dialog-popup';
 const EXIT = 'os-exit';
 
-/** Where each open popup sat at the last pointer press: WebKit has dropped a popover's anchor by beforetoggle. */
+/** Where each open popup rests, read at a pointer press: WebKit has dropped a popover's anchor by beforetoggle. */
 let pressed = new Map<HTMLElement, DOMRect>();
+/** Forgets the press once its task ends, so a later close by product code leaves at once. */
+let forget: ReturnType<typeof setTimeout> | undefined;
+
+/** The layout box, without the transform an entrance still runs. */
+function restingBox(el: HTMLElement) {
+  const box = el.getBoundingClientRect();
+  const style = getComputedStyle(el);
+  if (style.transform === 'none') return box;
+  const m = new DOMMatrix(style.transform);
+  const [ox = 0, oy = 0] = style.transformOrigin.split(' ').map(parseFloat);
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  return new DOMRect(box.left - ox + m.a * ox - m.e, box.top - oy + m.d * oy - m.f, w, h);
+}
 
 /** A closed popup lays out against its containing block, which any of these on an ancestor makes other than the window. */
 const capturesFixed = (s: CSSStyleDeclaration) =>
@@ -86,11 +100,19 @@ function leave(el: HTMLElement) {
 
 export const exit: Behaviour = {
   pointerdown() {
+    clearTimeout(forget);
     pressed = new Map(
       [...document.querySelectorAll<HTMLElement>(`${POP}:popover-open, ${MODAL}[open]`)].map(
-        (el) => [el, el.getBoundingClientRect()],
+        (el) => [el, restingBox(el)],
       ),
     );
+  },
+  pointerup() {
+    // Light dismiss, the click and an item's close all run in the pointerup's task.
+    forget = setTimeout(() => pressed.clear());
+  },
+  pointercancel() {
+    pressed.clear();
   },
   keydown() {
     pressed.clear();
