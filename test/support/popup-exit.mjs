@@ -143,8 +143,11 @@ export async function restProblems(page, part, attributes, run) {
   ];
 }
 
-/** Problems with an exit: fades on the token, holds its box, flips its state first, leaves nothing. */
-export async function exitProblems(page, part, act) {
+/**
+ * Problems with an exit: fades on the token, holds its box, flips its state first, leaves nothing.
+ * inputs names more events that count as the input.
+ */
+export async function exitProblems(page, part, act, { inputs } = {}) {
   const tokens = await tokensOf(page, part.popup, [part.exit, '--os-ease-out']);
   const attributes = await attributesOf(page, part.popup);
   const run = await layoutFrames(page, {
@@ -154,6 +157,7 @@ export async function exitProblems(page, part, act) {
     act,
     plan: { popup: part.popup },
     step: true,
+    inputs,
   });
   const timing = { end: tokens[part.exit], easing: tokens['--os-ease-out'] };
   return [

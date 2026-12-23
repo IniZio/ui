@@ -50,8 +50,8 @@ before(async () => {
 after(() => browser?.close());
 
 const pageWith = (names, options) => pageOf(browser, names, options);
-const exitProblems = (page, name, act) =>
-  exitOf(page, { ...PARTS[name], scrim: name === 'Dialog' }, act);
+const exitProblems = (page, name, act, options) =>
+  exitOf(page, { ...PARTS[name], scrim: name === 'Dialog' }, act, options);
 const atOnceProblems = (page, name, act) => atOnceOf(page, PARTS[name], act);
 
 const CAUSES = {

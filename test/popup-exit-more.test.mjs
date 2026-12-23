@@ -189,8 +189,9 @@ async function openTip(page) {
   );
 }
 
-/** Causes with no press or key, which layout-frames does not mark as the input. */
+/** Causes with no press or key: the pointer leaving an element is their input. */
 const HOVERS = new Set(['the pointer moving onto another item', 'the pointer leaving its control']);
+const inputsOf = (cause) => (HOVERS.has(cause) ? ['pointerout'] : undefined);
 
 const RERUN = '#os-menu-demo > [role="menuitem"]:not([aria-haspopup])';
 
@@ -215,17 +216,13 @@ for (const [name, part] of Object.entries(PARTS)) {
   const pageFor = (options = {}) =>
     pageWith(browser, [part.fixture], { width: part.width, ...options });
   for (const [cause, act] of Object.entries(part.causes)) {
-    const todo = HOVERS.has(cause) && 'layout-frames counts no pointer move as an input';
-    test(
-      'plain HTML: ' + name + ' closed by ' + cause + ' fades where it sat',
-      { todo },
-      async () => {
-        const page = await pageFor();
-        await (part.open ?? opened)(page, part);
-        assert.deepEqual(await exitProblems(page, part, act(page)), []);
-        await page.context().close();
-      },
-    );
+    test('plain HTML: ' + name + ' closed by ' + cause + ' fades where it sat', async () => {
+      const page = await pageFor();
+      await (part.open ?? opened)(page, part);
+      const inputs = inputsOf(cause);
+      assert.deepEqual(await exitProblems(page, part, act(page), { inputs }), []);
+      await page.context().close();
+    });
   }
   test('plain HTML: ' + name + ' ends its exit at the pose the CSS exit had', async () => {
     const page = await pageFor();

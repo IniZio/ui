@@ -141,11 +141,11 @@ const readPlan = (root, targets, tokens) => {
  * its last moment.
  * An animation not yet started at a point shows its first keyframe. Then all play on, and the last frame
  * is the rest, read once untilRest finds the page at rest. painted holds the states of the frames painted
- * after the input.
+ * after the input. inputs names events that count as an input for this run beside the presses and keys.
  */
 export async function layoutFrames(
   page,
-  { selector, read, state = () => '', act, plan = {}, step = false },
+  { selector, read, state = () => '', act, plan = {}, step = false, inputs = [] },
 ) {
   await page.evaluate(
     ([sel, readSource, stateSource, inputs, planSource, targets, tokens, stepping]) => {
@@ -234,7 +234,16 @@ export async function layoutFrames(
       };
       globalThis.requestAnimationFrame(loop);
     },
-    [selector, read.toString(), state.toString(), INPUTS, readPlan.toString(), plan, TOKENS, step],
+    [
+      selector,
+      read.toString(),
+      state.toString(),
+      [...INPUTS, ...inputs],
+      readPlan.toString(),
+      plan,
+      TOKENS,
+      step,
+    ],
   );
   await page.evaluate(
     () =>
