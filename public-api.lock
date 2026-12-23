@@ -611,6 +611,7 @@ os-workspace-switcher-name
 --os-radius-modal
 --os-radius-pane
 --os-radius-sheet
+--os-rail-in
 --os-raised
 --os-ring
 --os-safe-bottom

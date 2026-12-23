@@ -13,6 +13,10 @@ const toggleOf = (shell: Element) => {
   return id ? shell.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(id)}"]`) : null;
 };
 
+/** A click from the keyboard has no detail, and in Firefox one on a link has a detail of 1 but an empty pointer type. */
+const byKey = (event: MouseEvent) =>
+  event.detail === 0 || (event as PointerEvent).pointerType === '';
+
 /** Controls that open the navigation, and state whether it is open when they carry aria-expanded. */
 const OPENERS = '[data-nav-open]';
 
@@ -35,7 +39,7 @@ function focusCurrent(side: HTMLElement) {
   (current ?? tabbables(side)[0])?.focus();
 }
 
-/** The window crossing 1024px clears the shell's motion mark, so the sidebar takes the new width's form at once. */
+/** The window crossing 1024px clears the shell's motion mark, so the sidebar takes the new width's form at once. Crossing 640px ends a drawer exit too. */
 let watching = false;
 function watchWidth() {
   if (watching) return;
@@ -43,6 +47,11 @@ function watchWidth() {
   matchMedia(DRAWER).addEventListener('change', () => {
     for (const shell of document.querySelectorAll<HTMLElement>('.os-app-shell')) {
       shell.removeAttribute('data-moves');
+      stopDrawerExit(shell);
+    }
+  });
+  matchMedia(NARROW).addEventListener('change', () => {
+    for (const shell of document.querySelectorAll<HTMLElement>('.os-app-shell')) {
       stopDrawerExit(shell);
     }
   });
@@ -62,7 +71,9 @@ export function stopDrawerExit(shell: HTMLElement): void {
 /**
  * Slides the drawer out after its state closed, over --os-dur-modal-exit on --os-ease-out. The shell
  * holds --os-drawer-held through it, which the shell's and the Sidebar's CSS read to keep the drawer's
- * open form while it moves. Nothing waits on it, and it leaves no style behind.
+ * open form while it moves. The rail then fades in over --os-dur-rail-label on --os-ease, through
+ * --os-rail-in, which the Sidebar's rail form reads as its opacity. Nothing waits on either, and
+ * neither leaves a style behind.
  */
 export function slideDrawerOut(shell: HTMLElement, side: HTMLElement): void {
   stopDrawerExit(shell);
@@ -73,6 +84,13 @@ export function slideDrawerOut(shell: HTMLElement, side: HTMLElement): void {
   const off = getComputedStyle(side).direction === 'rtl' ? 'translateX(100%)' : 'translateX(-100%)';
   shell.animate([{ '--os-drawer-held': ' ' }, { '--os-drawer-held': ' ' }], { id: EXIT, duration });
   side.animate([{ transform: 'none' }, { transform: off }], { id: EXIT, duration, easing });
+  const fade = {
+    id: EXIT,
+    delay: duration,
+    duration: ms(style.getPropertyValue('--os-dur-rail-label')),
+    easing: style.getPropertyValue('--os-ease').trim() || 'ease',
+  };
+  shell.animate([{ '--os-rail-in': 0 }, { '--os-rail-in': 1 }], fade);
 }
 
 /** Opens or closes the drawer. The top bar and the pane are inert while it is open. */
@@ -149,18 +167,18 @@ export const appShell: Behaviour = {
     const opener = event.target
       .closest<HTMLElement>(OPENERS)
       ?.closest<HTMLElement>('.os-app-shell');
-    if (opener) return openNav(opener, event.detail === 0);
+    if (opener) return openNav(opener, byKey(event));
     const toggle = event.target.closest<HTMLElement>('[aria-controls]');
     const owner = toggle?.closest<HTMLElement>('.os-app-shell');
     if (toggle && owner && toggleOf(owner) === toggle) {
       if (matchMedia(DRAWER).matches && !barOnPhone(owner)) {
-        setDrawer(owner, !owner.hasAttribute('data-drawer'), event.detail === 0);
+        setDrawer(owner, !owner.hasAttribute('data-drawer'), byKey(event));
       }
       return;
     }
     if (!shell || !shell.contains(event.target)) return;
     const inside = sideOf(shell)?.contains(event.target) ?? false;
-    if (!inside || event.target.closest('a[href]')) close(shell, event.detail === 0);
+    if (!inside || event.target.closest('a[href]')) close(shell, byKey(event));
   },
   keydown(event) {
     const shell = openShell();
