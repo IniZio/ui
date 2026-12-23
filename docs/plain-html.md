@@ -757,9 +757,20 @@ A toast with an action carries its own request. The action closes its toast, and
 - Keep the text short and plain. Rich content belongs in a dialog.
 - Use a tooltip on a button with text only to explain it. An icon button already has one.
 
+## Popup exits
+
+os.js runs one exit for Menu, submenu, Popover, SearchSelect, Tooltip, Dialog and Sheet, in [behaviour/exit.ts](../src/behaviour/exit.ts). The [Motion](design-language.md#motion) section of the design language gives the tokens.
+
+- A close caused by a pointer press fades the popup where it rests. So does the pointer leaving a Tooltip or a submenu.
+- A dialog, a sheet and a phone sheet fade their scrim with it.
+- A key, or a close from the product's script outside a pointer press, makes the popup leave at once.
+- Under an ancestor with `transform`, `filter`, `contain` or `container-type`, the popup leaves at once.
+- Under reduced motion it fades and does not move.
+- [popup-exit.test.mjs](../test/popup-exit.test.mjs) and [popup-exit-more.test.mjs](../test/popup-exit-more.test.mjs) hold this in Chrome, Firefox and WebKit.
+
 ## Browser floor
 
-Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker commands and anchor positioning arrived in those versions. Outside-click close needs Safari 27.3. The gates test Chrome only. The Firefox and Safari versions come from documentation, not from tests here. React rendering has no floor.
+Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker commands and anchor positioning arrived in those versions. Outside-click close needs Safari 27.3. The gates test Chrome only. The Firefox and Safari versions come from documentation, not from tests here. `make test-engines` runs the motion tests, popup exits included, in Firefox and Playwright's WebKit. Real Safari is not tested. React rendering has no floor.
 
 ## Unsolved
 
@@ -767,6 +778,7 @@ Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker command
 - Screen reader announcement of a stack swapped in whole is untested. Some readers skip a live region that arrives with its content already in it.
 - A toast stack does not queue past a limit. React holds back toasts beyond five. The plain-HTML stack shows every toast it contains.
 - A swap while a popup is open is untested.
+- In WebKit a Menu or Popover reopened during its exit opens with no entrance.
 - A popup near a screen edge does not shift to stay on screen. A menu clipped at the left edge in the prototype.
 - There is no select-like popup. Use the native `<select>`.
 - A submenu flips to the other side near the window edge through CSS alone. It has no hover grace area, so a pointer crossing from the item to the submenu can close it on the way.

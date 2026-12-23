@@ -1111,7 +1111,9 @@
     --os-wash: color-mix(in srgb, var(--os-bg) 88%, transparent);
     --os-grabber: color-mix(in oklab, var(--os-icon) 45%, transparent);
     /* ---- motion. State changes take 150ms: fills and colours on the standard curve, movement on the
-       strong ease-out. A press scales to 0.97. Overlays enter on the ease-out and leave faster. ---- */
+       strong ease-out. A press scales to 0.97. Overlays enter on the ease-out and leave faster. A popup
+       part sets its closed pose in --os-exit-transform and its closed opacity in --os-exit-opacity, and
+       the plain HTML exit in behaviour/exit.ts fades to them. ---- */
     --os-ease: cubic-bezier(0.4, 0, 0.2, 1);
     --os-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
     --os-ease-toast: ease;
