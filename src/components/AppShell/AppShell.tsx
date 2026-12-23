@@ -165,7 +165,6 @@ export function AppShell({
   const instant = useInstant(open);
   const moves = useMoves(navOpen);
 
-  // A pointer close slides the drawer out from where its open form was, before the closed form paints.
   const wasOpen = useRef(open);
   useLayoutEffect(() => {
     const was = wasOpen.current;
