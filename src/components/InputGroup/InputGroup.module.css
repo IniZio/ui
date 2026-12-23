@@ -22,6 +22,7 @@
   }
   .root:is(:hover, :has(> .control:hover)) {
     box-shadow: var(--os-shadow-field-hover);
+    transition-duration: 0s;
   }
   .root[data-invalid] {
     box-shadow: var(--os-shadow-invalid);

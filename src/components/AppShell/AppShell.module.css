@@ -109,6 +109,24 @@
       grid-column: 2;
     }
   }
+  @media (640px <= width < 1024px) and (prefers-reduced-motion: no-preference) {
+    .root[data-drawer]:not([data-instant]) .side {
+      animation: drawer-in var(--os-dur-modal) var(--os-ease-out);
+    }
+    .root[data-drawer]:not([data-instant]) .side:dir(rtl) {
+      animation-name: drawer-in-rtl;
+    }
+  }
+  @keyframes drawer-in {
+    from {
+      transform: translateX(-100%);
+    }
+  }
+  @keyframes drawer-in-rtl {
+    from {
+      transform: translateX(100%);
+    }
+  }
   /* On a phone the drawer waits off the canvas, and the pane is the whole window: no inset, corner or shadow. */
   @media (width < 640px) {
     .root[data-sidebar] .body {
@@ -188,7 +206,8 @@
     }
   }
 
-  /* Opened or closed from the keyboard, or under reduced motion, the drawer and scrim show at once. */
+  /* Opened or closed from the keyboard the drawer and scrim show at once. Under reduced motion the drawer
+     does not move and the scrim keeps its fade. */
   @media (width < 1024px) {
     .root[data-instant]::after,
     .root[data-instant] .side {
@@ -197,7 +216,6 @@
     }
   }
   @media (width < 1024px) and (prefers-reduced-motion: reduce) {
-    .root:is([data-sidebar], [data-drawer])::after,
     .root:is([data-sidebar], [data-drawer]) .side {
       transition-duration: 0s;
       transition-delay: 0s;

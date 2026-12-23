@@ -108,15 +108,18 @@
     line-height: var(--os-lh-heading);
     font-weight: var(--os-weight-head);
     letter-spacing: var(--os-tracking-section);
+    overflow-wrap: anywhere;
   }
   .text {
     margin-top: 4px;
     color: var(--os-muted);
+    overflow-wrap: anywhere;
   }
   .body {
     display: grid;
     gap: 6px;
     margin-top: 16px;
+    overscroll-behavior: contain;
   }
   .body > :where(label) {
     margin-top: 8px;
@@ -190,7 +193,6 @@
       margin: 12px -4px -4px;
       padding: 4px;
       overflow-y: auto;
-      overscroll-behavior: contain;
     }
     .actions {
       height: auto;

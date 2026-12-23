@@ -242,23 +242,3 @@ export function untransformed(frame) {
     height: (bottom - top) / sy,
   };
 }
-
-/**
- * How far, in px, the popup point that meets its anchor travels while the popup grows: the corner nearest
- * the anchor's centre, or the middle of the near edge for a centred popup. 0 when it grows from its anchor.
- */
-export function drift(frames, anchor, { centred = false } = {}) {
-  const rest = frames.at(-1).rect;
-  const cx = (anchor[0] + anchor[2]) / 2;
-  const cy = (anchor[1] + anchor[3]) / 2;
-  const left = Math.abs(rest[0] - cx) <= Math.abs(rest[2] - cx);
-  const top = Math.abs(rest[1] - cy) <= Math.abs(rest[3] - cy);
-  const point = (r) => [centred ? (r[0] + r[2]) / 2 : left ? r[0] : r[2], top ? r[1] : r[3]];
-  const home = point(rest);
-  return Math.max(
-    ...frames.map((f) => Math.hypot(point(f.rect)[0] - home[0], point(f.rect)[1] - home[1])),
-  );
-}
-
-/** The transform origins the popup showed on its visible frames. */
-export const origins = (frames) => [...new Set(frames.map((f) => f.origin))];

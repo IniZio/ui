@@ -2,7 +2,7 @@ import type { Behaviour } from './behaviour';
 
 /** Menus, popover panels and dialogs. Tooltips and toast stacks time their own motion. */
 const MOVES = '[role="menu"][popover], [role="dialog"][popover], dialog';
-/** Popovers that grow from their trigger, with the trigger that names them: a button, or the item that opens a submenu. */
+/** Popovers that open from a trigger, with the trigger that names them: a button, or the item that opens a submenu. */
 const ANCHORED = [
   [
     '[role="menu"][popover]',
@@ -21,10 +21,13 @@ const triggerOf = (popover: HTMLElement) => {
   return found && popover.id ? document.querySelector(found[1](CSS.escape(popover.id))) : null;
 };
 
+/** A menu opened at the pointer over an area with data-context-menu. menu.ts marks its side as it places it. */
+const isContextMenu = (popover: HTMLElement) =>
+  !!popover.id && !!document.querySelector(`[data-context-menu="${CSS.escape(popover.id)}"]`);
+
 /**
- * Marks the side of its trigger a shown popover sits on, and the trigger edge it lines up with, so it
- * grows from the point where it meets its trigger. A popover with no trigger, such as a context menu at
- * the pointer, keeps its top left corner.
+ * Marks the side of its trigger a shown popover sits on, after the browser has placed it, so a menu, a
+ * popover panel or a search select slides from that side. A tooltip reads it too.
  */
 function placeSide(popover: HTMLElement) {
   const trigger = triggerOf(popover);
@@ -32,21 +35,34 @@ function placeSide(popover: HTMLElement) {
   const box = popover.getBoundingClientRect();
   const at = trigger.getBoundingClientRect();
   const middle = at.left + at.width / 2;
-  const beside = box.left > middle ? 'inline-end' : box.right < middle ? 'inline-start' : null;
-  const [start, end] = beside
-    ? [Math.abs(box.top - at.top), Math.abs(box.bottom - at.bottom)]
-    : [Math.abs(box.left - at.left), Math.abs(box.right - at.right)];
-  popover.dataset.side = beside ?? (box.top >= at.bottom - 1 ? 'bottom' : 'top');
-  popover.dataset.align = end < start ? 'end' : 'start';
+  let side = box.top >= at.bottom - 1 ? 'bottom' : 'top';
+  if (box.left > middle) side = 'inline-end';
+  else if (box.right < middle) side = 'inline-start';
+  popover.dataset.side = side;
 }
 
-/** Places each opening popover once layout has put it beside its trigger and before it paints. */
+/**
+ * A slide that started before the popover was placed began from the side the last open left, or from below.
+ * It runs again from the side the popover sits on. Nothing runs under reduced motion or from the keyboard.
+ */
+function restartSlide(popover: HTMLElement) {
+  const slide = popover
+    .getAnimations()
+    .find((a) => a instanceof CSSTransition && a.transitionProperty === 'transform');
+  if (!(slide?.effect instanceof KeyframeEffect)) return;
+  const style = getComputedStyle(popover);
+  const from = `translate(${style.getPropertyValue('--os-slide-x')}, ${style.getPropertyValue('--os-slide-y')})`;
+  slide.effect.setKeyframes([{ transform: from }, { transform: 'none' }]);
+}
+
+/** Places each opening popover once layout has put it beside its trigger or the pointer, and before it paints. */
 let placer: ResizeObserver | undefined;
 const placeOnFirstFrame = (popover: HTMLElement) => {
   placer ??= new ResizeObserver((entries) => {
     for (const { target } of entries) {
       if (!(target instanceof HTMLElement) || !target.matches(':popover-open')) continue;
       placeSide(target);
+      restartSlide(target);
       placer?.unobserve(target);
     }
   });
@@ -54,8 +70,9 @@ const placeOnFirstFrame = (popover: HTMLElement) => {
 };
 
 /**
- * Overlay motion: no enter or exit when the keyboard opened or closed it, and growth from the trigger.
- * A key, or a click with detail 0, marks them. Both run before the popover or dialog toggles.
+ * Overlay motion: no enter or exit when the keyboard opened or closed it, and the side of the trigger.
+ * A key, or a click with detail 0, marks them, and a pointer press clears the mark, as before a right-click.
+ * All run before the popover or dialog toggles.
  */
 export const motion: Behaviour = {
   click(event) {
@@ -64,9 +81,16 @@ export const motion: Behaviour = {
   keydown() {
     mark(MOVES, true);
   },
+  pointerdown() {
+    mark(MOVES, false);
+  },
   beforetoggle(event) {
     const target = event.target;
-    if (target instanceof HTMLElement && event.newState === 'open' && triggerOf(target)) {
+    if (
+      target instanceof HTMLElement &&
+      event.newState === 'open' &&
+      (triggerOf(target) || isContextMenu(target))
+    ) {
       placeOnFirstFrame(target);
     }
   },

@@ -56,6 +56,7 @@
   }
   .railSearch:hover {
     box-shadow: var(--os-shadow-control-hover);
+    transition-duration: 0s;
   }
   .railSearch:active {
     box-shadow: var(--os-shadow-control-pressed);

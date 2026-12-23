@@ -27,38 +27,27 @@
     overscroll-behavior: contain;
     outline: none;
     will-change: transform;
-    transform-origin: var(--transform-origin);
+    --os-slide-x: 0px;
+    --os-slide-y: -4px;
     transition:
       opacity var(--os-dur-pop-exit) var(--os-ease-out),
       transform var(--os-dur-pop-exit) var(--os-ease-out),
       overlay var(--os-dur-pop-exit) allow-discrete,
       display var(--os-dur-pop-exit) allow-discrete;
   }
-  /* It grows from the point where it meets its trigger, enters over 180ms and leaves over 120ms. Opened or
-     closed from the keyboard it does not animate. In React, Base UI's positioner names that point. In
-     plain HTML, os.js marks the side the popup opened on and the trigger edge it lines up with; a submenu marks the side of its item. */
-  @media (width >= 640px) {
-    .popup[popover] {
-      transform-origin: top left;
-    }
-    .popup[popover][data-align='end'] {
-      transform-origin: top right;
-    }
-    .popup[popover][data-side='top'] {
-      transform-origin: bottom left;
-    }
-    .popup[popover][data-side='top'][data-align='end'] {
-      transform-origin: bottom right;
-    }
-    .popup[popover][data-side='inline-start'] {
-      transform-origin: top right;
-    }
-    .popup[popover][data-side='inline-start'][data-align='end'] {
-      transform-origin: bottom right;
-    }
-    .popup[popover][data-side='inline-end'][data-align='end'] {
-      transform-origin: bottom left;
-    }
+  /* It fades in and slides 4px away from its trigger, over 180ms, and leaves over 120ms the way it came.
+     Opened or closed from the keyboard it does not animate. In React, Base UI names the side the popup
+     sits on. In plain HTML, os.js marks it after the popup is placed: a submenu marks the side of its item. */
+  .popup[data-side='top'] {
+    --os-slide-y: 4px;
+  }
+  .popup[data-side='inline-end'] {
+    --os-slide-x: -4px;
+    --os-slide-y: 0px;
+  }
+  .popup[data-side='inline-start'] {
+    --os-slide-x: 4px;
+    --os-slide-y: 0px;
   }
   .popup:is([data-open], :popover-open) {
     transition-duration: var(--os-dur-pop);
@@ -79,46 +68,69 @@
       opacity: 0;
     }
   }
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 640px) {
     .popup[data-starting-style],
     .popup[data-ending-style],
     .popup[popover]:not(:popover-open) {
-      transform: scale(0.96);
+      transform: translate(var(--os-slide-x), var(--os-slide-y));
     }
     @starting-style {
       .popup:popover-open {
-        transform: scale(0.96);
+        transform: translate(var(--os-slide-x), var(--os-slide-y));
       }
     }
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning. In a corner of the
-     window it flips on both axes, so it opens above its trigger and lines up with the trigger's end. */
+     window it flips on both axes, so it opens above its trigger and lines up with the trigger's end. A
+     menu taller than the room takes the side with its whole height or 40% of the window, stops 4px short
+     of the edge and scrolls. The cap sits in the base style: Chrome drops the scroll of a popup placed
+     by a @position-try rule each time the popup's style changes, as it does while it fades in. */
   .popup:popover-open {
     position: fixed;
     inset: auto;
     margin: 4px 0 0;
     position-area: bottom span-right;
+    min-height: calc-size(max-content, min(size, 40dvh));
+    max-height: calc(100% - 8px);
     position-try-fallbacks:
       flip-block,
       flip-inline,
-      flip-block flip-inline,
-      --os-menu-capped,
-      --os-menu-capped flip-block,
-      --os-menu-capped flip-inline,
-      --os-menu-capped flip-block flip-inline;
+      flip-block flip-inline;
   }
   /* A submenu opens beside the item that owns it, its first item level with that item, and flips to the other side at the window edge. */
   .popup[data-submenu]:popover-open {
     margin: -4px 0 0 -4px;
     position-area: right span-bottom;
+    max-height: 100%;
     position-try-fallbacks:
       flip-inline,
       flip-block,
-      flip-block flip-inline,
-      --os-submenu-capped,
-      --os-submenu-capped flip-block,
-      --os-submenu-capped flip-inline,
-      --os-submenu-capped flip-block flip-inline;
+      flip-block flip-inline;
+  }
+  @supports not (min-height: calc-size(max-content, size)) {
+    .popup:popover-open {
+      min-height: 0;
+      max-height: none;
+      position-try-fallbacks:
+        flip-block,
+        flip-inline,
+        flip-block flip-inline,
+        --os-menu-capped,
+        --os-menu-capped flip-block,
+        --os-menu-capped flip-inline,
+        --os-menu-capped flip-block flip-inline;
+    }
+    .popup[data-submenu]:popover-open {
+      max-height: none;
+      position-try-fallbacks:
+        flip-inline,
+        flip-block,
+        flip-block flip-inline,
+        --os-submenu-capped,
+        --os-submenu-capped flip-block,
+        --os-submenu-capped flip-inline,
+        --os-submenu-capped flip-block flip-inline;
+    }
   }
   .item {
     display: flex;
@@ -198,6 +210,7 @@
     font-size: var(--os-text-small);
     line-height: var(--os-lh-small);
     white-space: normal;
+    overflow-wrap: anywhere;
   }
   @media (width >= 640px) {
     .description {
@@ -279,7 +292,6 @@
       overscroll-behavior: contain;
       padding: 24px 8px calc(8px + var(--os-safe-bottom));
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
-      transform-origin: bottom center;
     }
     .backdrop {
       display: block;

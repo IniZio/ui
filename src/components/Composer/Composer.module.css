@@ -16,6 +16,7 @@
   }
   .root:hover {
     box-shadow: var(--os-shadow-field-hover);
+    transition-duration: 0s;
   }
   .root:is(:focus-visible, :has(.input:focus-visible)) {
     outline: none;

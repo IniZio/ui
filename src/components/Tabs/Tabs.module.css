@@ -40,6 +40,7 @@
   }
   .tab:hover {
     color: var(--os-text);
+    transition-duration: 0s, 0s, var(--os-dur-state);
   }
   .tab:active {
     background: var(--os-hover);
@@ -97,6 +98,9 @@
     height: 100%;
     padding: 0 var(--os-pad-control);
     border-radius: var(--os-radius-control);
+  }
+  .root[data-variant='segmented'] .tab:hover {
+    transition-duration: 0s, var(--os-dur-state);
   }
   .root[data-variant='segmented'] .tab:active {
     background: transparent;

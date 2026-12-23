@@ -25,6 +25,7 @@
   }
   .root:hover {
     box-shadow: var(--os-shadow-field-hover);
+    transition-duration: 0s;
   }
   .root[aria-invalid='true'],
   .root[data-invalid] {

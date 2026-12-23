@@ -53,9 +53,10 @@ const reactPage = async (top = 40) => {
   await page.getByRole('menu').waitFor();
   return page;
 };
-const plainPage = async (top, days = DAYS) => {
+const plainPage = async (top, days = DAYS, css = '') => {
   const page = await open(browser, plain(top, days));
   await page.addScriptTag({ content: script });
+  if (css) await page.addStyleTag({ content: css });
   await page.getByRole('button', { name: 'Version' }).click();
   await page.getByRole('menu').waitFor();
   await page.waitForFunction(() => globalThis.document.activeElement?.closest('[role=menu]'));
@@ -130,6 +131,36 @@ for (const [path, load] of [
     await page.context().close();
   });
 }
+
+test('plain HTML: arrowing to the last item while the menu still opens scrolls it into view', async () => {
+  const page = await plainPage(40, DAYS, '.os-menu-popup { --os-dur-pop: 5s; }');
+  const last = await arrowToLast(page);
+  assert.ok(
+    last.itemBottom <= last.popupBottom + 0.5,
+    `last item ends at ${last.itemBottom}, below the popup at ${last.popupBottom}`,
+  );
+  await page.context().close();
+});
+
+test('plain HTML: choosing an item below the fold keeps the menu scrolled to it', async () => {
+  const page = await plainPage(40);
+  await arrowToLast(page);
+  const item = page.getByRole('menuitemradio', { name: new RegExp(`Version ${COUNT}(?!\\d)`) });
+  await item.click();
+  const at = await item.evaluate((el) => {
+    const box = el.closest('[role=menu]').getBoundingClientRect();
+    return {
+      bottom: el.getBoundingClientRect().bottom,
+      popup: Math.min(box.bottom, globalThis.innerHeight),
+    };
+  });
+  assert.equal(await item.getAttribute('aria-checked'), 'true');
+  assert.ok(
+    at.bottom <= at.popup + 0.5,
+    `chosen item ends at ${at.bottom}, below the popup at ${at.popup}`,
+  );
+  await page.context().close();
+});
 
 test('plain HTML: a short menu keeps its height and flips above a trigger near the bottom', async () => {
   const page = await plainPage(840, DAYS.slice(0, 1));

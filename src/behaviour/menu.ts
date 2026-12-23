@@ -86,6 +86,20 @@ function typeahead(menu: HTMLElement, from: Element, key: string): HTMLElement |
   return ordered.find((item) => labelOf(item).startsWith(typed));
 }
 
+/**
+ * Keeps a context menu at the pointer inside the window, as Base UI's does: near the bottom edge it sits
+ * above the pointer, and near the right edge to its left. It marks the side, so it slides from the pointer.
+ */
+function keepInWindow(menu: HTMLElement, x: number, y: number) {
+  const box = menu.getBoundingClientRect();
+  const { clientWidth, clientHeight } = document.documentElement;
+  const above = y + box.height > clientHeight && y >= box.height;
+  const before = x + box.width > clientWidth && x >= box.width;
+  menu.style.top = `${above ? y - box.height : y}px`;
+  menu.style.left = `${before ? x - box.width : x}px`;
+  menu.dataset.side = above ? 'top' : 'bottom';
+}
+
 /** A checkbox item flips; a radio item selects itself and clears the others in its group. */
 function choose(item: HTMLElement, menu: HTMLElement) {
   if (item.getAttribute('role') === 'menuitemcheckbox') {
@@ -183,6 +197,7 @@ export const menu: Behaviour = {
         };
     Object.assign(open.style, at, { margin: isNarrow() ? '' : '0' });
     open.showPopover();
+    if (!isNarrow()) keepInWindow(open, event.clientX, event.clientY);
     open.focus();
   },
   keydown(event) {

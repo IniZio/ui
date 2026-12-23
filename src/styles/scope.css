@@ -51,6 +51,24 @@
     outline: 2px solid var(--os-focus);
     outline-offset: 2px;
   }
+  :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)):where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemcheckbox'],
+    [role='menuitemradio'],
+    [role='treeitem']
+  ),
+  :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)):where(table) tr[data-interactive] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
   /* The outermost package element takes the page type from tokens, so it never inherits a host font. */
   :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)):not(
     :where(:is([class^='os-'], [class*=' os-']):not(.os-hit)) *
