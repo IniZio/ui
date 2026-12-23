@@ -267,20 +267,29 @@ async function watchTimers(page: Page, names: readonly string[]) {
         (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === name,
       );
     for (const name of names) records[name] = { held: 0, shown: false, engaged: false, since: 0 };
+    let rereadFrame = 0;
+    /** Reads one overlay; true while it is closed yet still shown, as it plays its exit. */
+    const read = (name: string, now: number) => {
+      const r = records[name]!;
+      const button = named(name);
+      const shown = button?.checkVisibility() ?? false;
+      const stack = button?.closest('[popover], [role="region"]');
+      const engaged =
+        shown && !!stack && (stack.matches(':hover') || stack.contains(document.activeElement));
+      if (r.engaged) r.held += now - r.since;
+      if (shown && !r.shown) Object.assign(r, { opened: activated, hid: undefined, held: 0 });
+      if (!shown && r.shown) r.hid = now;
+      Object.assign(r, { shown, engaged, since: now });
+      return shown && !!stack?.matches('[popover]:not(:popover-open)');
+    };
     const update = () => {
       const now = performance.now();
-      for (const name of names) {
-        const r = records[name]!;
-        const button = named(name);
-        const shown = button?.checkVisibility() ?? false;
-        const stack = button?.closest('[popover], [role="region"]');
-        const engaged =
-          shown && !!stack && (stack.matches(':hover') || stack.contains(document.activeElement));
-        if (r.engaged) r.held += now - r.since;
-        if (shown && !r.shown) Object.assign(r, { opened: activated, hid: undefined, held: 0 });
-        if (!shown && r.shown) r.hid = now;
-        Object.assign(r, { shown, engaged, since: now });
-      }
+      const leaving = names.filter((name) => read(name, now));
+      if (leaving.length && !rereadFrame)
+        rereadFrame = requestAnimationFrame(() => {
+          rereadFrame = 0;
+          update();
+        });
     };
     document.addEventListener('click', () => (activated = performance.now()), true);
     for (const type of ['toggle', 'mouseover', 'mouseout', 'focusin', 'focusout']) {

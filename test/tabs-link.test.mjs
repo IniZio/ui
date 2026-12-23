@@ -101,7 +101,11 @@ test('a link tab marked aria-current is drawn as the selected tab, not as a rest
   const c = CASES[0];
   const current = await read(page, tabOf(page, 'link page', c.name, 0), REST);
   const rest = await read(page, tabOf(page, 'link page', c.name, 1), REST);
-  assert.notEqual(current.backgroundColor, rest.backgroundColor);
+  const fill = (which) =>
+    tabOf(page, 'link page', c.name, which).evaluate(
+      (el) => globalThis.getComputedStyle(el, '::after').backgroundColor,
+    );
+  assert.notEqual(await fill(0), await fill(1));
   assert.notEqual(current.color, rest.color);
   await page.context().close();
 });

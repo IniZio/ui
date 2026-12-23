@@ -446,11 +446,18 @@ os-workspace-switcher-name
 --os-control-light-hover
 --os-control-light-pressed
 --os-disabled
+--os-dur-fold
+--os-dur-fold-exit
 --os-dur-modal
 --os-dur-modal-exit
 --os-dur-pop
 --os-dur-pop-exit
+--os-dur-rail
+--os-dur-rail-exit
+--os-dur-rail-label
+--os-dur-rail-label-exit
 --os-dur-state
+--os-dur-tabs
 --os-dur-tip
 --os-dur-tip-exit
 --os-dur-toast
@@ -464,6 +471,7 @@ os-workspace-switcher-name
 --os-field
 --os-float
 --os-focus
+--os-fold
 --os-font-mono
 --os-font-text
 --os-font-title

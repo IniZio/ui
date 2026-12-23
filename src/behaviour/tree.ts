@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { fold } from './fold';
 
 /** What the key model reads of one visible row. expanded is undefined for a leaf. */
 export type TreeRow = { level: number; expanded: boolean | undefined; text: string };
@@ -113,14 +114,19 @@ function focusItem(tree: Element, item: HTMLElement) {
   item.focus();
 }
 
-function setExpanded(item: HTMLElement, expanded: boolean) {
-  item.setAttribute('aria-expanded', String(expanded));
+/** Opens or closes a branch at once, and tweens its group's height after a pointer press. */
+function setExpanded(item: HTMLElement, expanded: boolean, pointer = false) {
   const group = item.querySelector<HTMLElement>(':scope > [role="group"]');
-  if (group) group.hidden = !expanded;
+  const flip = () => {
+    item.setAttribute('aria-expanded', String(expanded));
+    if (group) group.hidden = !expanded;
+  };
+  if (group) fold(group, flip, pointer);
+  else flip();
 }
 
-const toggle = (item: HTMLElement) =>
-  setExpanded(item, item.getAttribute('aria-expanded') !== 'true');
+const toggle = (item: HTMLElement, pointer = false) =>
+  setExpanded(item, item.getAttribute('aria-expanded') !== 'true', pointer);
 
 function select(tree: Element, item: HTMLElement) {
   for (const other of tree.querySelectorAll(TREE_ITEM))
@@ -141,10 +147,11 @@ export const tree: Behaviour = {
     if (!at || event.defaultPrevented) return;
     focusItem(at.tree, at.item);
     const branch = at.item.hasAttribute('aria-expanded');
-    if (branch && at.element?.closest('.os-tree-chevron')) return toggle(at.item);
+    const pointer = event.detail > 0;
+    if (branch && at.element?.closest('.os-tree-chevron')) return toggle(at.item, pointer);
     if (event.detail === 2) return activate(at.item);
     select(at.tree, at.item);
-    if (branch) toggle(at.item);
+    if (branch) toggle(at.item, pointer);
   },
   keydown(event) {
     const at = itemOf(event);

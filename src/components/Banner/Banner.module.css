@@ -3,6 +3,7 @@
      with no shadow, so it sits in the page rather than over it. The glyph shape differs per tone, so the
      tone reads without colour. */
   .root {
+    --os-fold: none;
     display: flex;
     align-items: flex-start;
     gap: 10px;
@@ -43,6 +44,10 @@
   }
   .root[data-tone='ok'] > svg {
     color: var(--os-ok);
+  }
+  /* A leaving bar holds its display through --os-fold while it fades. */
+  .root[hidden] {
+    display: var(--os-fold);
   }
   .text {
     flex: 1;

@@ -1,6 +1,16 @@
 import { Tabs as BaseTabs } from '@base-ui/react/tabs';
-import type { ComponentProps, ReactNode } from 'react';
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
+import { attachRef } from '../../attach-ref';
+import { slideFill } from '../../behaviour/tabs';
 import { cx } from '../../cx';
+import { useMoves } from '../../motion';
 import s from './Tabs.module.css';
 
 export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
@@ -18,6 +28,8 @@ export type TabsProps = Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'>
   size?: 'md' | 'sm' | 'xs';
 };
 
+const SELECTED = '[role="tablist"] > [aria-selected="true"]';
+
 /** Groups a TabsList with its TabsPanels and keeps track of the selected tab. Built on Base UI. */
 export function Tabs({
   value,
@@ -27,17 +39,40 @@ export function Tabs({
   fill = false,
   size = 'md',
   className,
+  onPointerDownCapture,
+  ref,
   ...rest
 }: TabsProps) {
+  const [chosen, setChosen] = useState(defaultValue);
+  const moves = useMoves(value ?? chosen, onPointerDownCapture);
+  const root = useRef<HTMLDivElement | null>(null);
+  const was = useRef<Element | null>(null);
+  const hold = useCallback(
+    (element: HTMLDivElement | null) => {
+      root.current = element;
+      return element ? attachRef(ref, element) : undefined;
+    },
+    [ref],
+  );
+  useLayoutEffect(() => {
+    const now = root.current?.querySelector(SELECTED) ?? null;
+    slideFill(was.current, now);
+    was.current = now;
+  });
   return (
     <BaseTabs.Root
       {...rest}
+      {...moves}
+      ref={hold}
       data-variant={variant}
       data-size={size === 'md' ? undefined : size}
       data-fill={fill === 'narrow' ? 'narrow' : fill ? '' : undefined}
       value={value}
       defaultValue={defaultValue}
-      onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+      onValueChange={(next) => {
+        setChosen(String(next));
+        onValueChange?.(String(next));
+      }}
       className={cx(s.root, className)}
     />
   );

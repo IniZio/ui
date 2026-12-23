@@ -12,6 +12,20 @@ const ANCHORED = [
   ['[role="tooltip"][popover]', (id: string) => `[aria-describedby~="${id}"]`],
 ] as const;
 
+/**
+ * Parts whose layout moves after a pointer press on their own control. A press inside one marks it
+ * data-moves and unmarks the rest. A key or a click with no pointer unmarks them all. A part whose layout
+ * the window width changes clears its own mark when it reacts to the width.
+ */
+export const LAYOUT = '.os-tabs, .os-app-shell, .os-group-header-row';
+
+const markLayout = (part: Element | null) => {
+  for (const el of document.querySelectorAll('[data-moves]')) {
+    if (el !== part) el.removeAttribute('data-moves');
+  }
+  part?.setAttribute('data-moves', '');
+};
+
 const mark = (selector: string, instant: boolean) => {
   for (const el of document.querySelectorAll(selector)) el.toggleAttribute('data-instant', instant);
 };
@@ -75,14 +89,17 @@ const placeOnFirstFrame = (popover: HTMLElement) => {
  * All run before the popover or dialog toggles.
  */
 export const motion: Behaviour = {
+  pointerdown(event) {
+    mark(MOVES, false);
+    markLayout(event.target instanceof Element ? event.target.closest(LAYOUT) : null);
+  },
   click(event) {
     mark(MOVES, event.detail === 0);
+    if (event.detail === 0) markLayout(null);
   },
   keydown() {
     mark(MOVES, true);
-  },
-  pointerdown() {
-    mark(MOVES, false);
+    markLayout(null);
   },
   beforetoggle(event) {
     const target = event.target;

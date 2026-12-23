@@ -35,6 +35,18 @@ function focusCurrent(side: HTMLElement) {
   (current ?? tabbables(side)[0])?.focus();
 }
 
+/** The window crossing 1024px clears the shell's motion mark, so the sidebar takes the new width's form at once. */
+let watching = false;
+function watchWidth() {
+  if (watching) return;
+  watching = true;
+  matchMedia(DRAWER).addEventListener('change', () => {
+    for (const shell of document.querySelectorAll('.os-app-shell[data-moves]')) {
+      shell.removeAttribute('data-moves');
+    }
+  });
+}
+
 /** Opens or closes the drawer. The top bar and the pane are inert while it is open. */
 function setDrawer(shell: HTMLElement, open: boolean, instant: boolean) {
   shell.toggleAttribute('data-instant', instant);
@@ -91,6 +103,15 @@ function outgrown(shell: HTMLElement | null) {
  * sidebar unfolded from the rail when wider.
  */
 export const appShell: Behaviour = {
+  pointerdown(event) {
+    watchWidth();
+    const shell =
+      event.target instanceof Element ? event.target.closest<HTMLElement>('.os-app-shell') : null;
+    // Only a press on the shell's own toggle moves the sidebar.
+    if (shell && !toggleOf(shell)?.contains(event.target as Node)) {
+      shell.removeAttribute('data-moves');
+    }
+  },
   click(event) {
     if (!(event.target instanceof Element)) return;
     const shell = openShell();

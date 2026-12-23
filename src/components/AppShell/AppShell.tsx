@@ -13,7 +13,7 @@ import {
 } from 'react';
 import { tabbables, wrapTab } from '../../behaviour/dialog';
 import { cx } from '../../cx';
-import { useInstant } from '../../motion';
+import { useInstant, useMoves, type MovesProps } from '../../motion';
 import { DRAWER, NARROW, useMedia } from '../../narrow';
 import type { GlyphName } from '../Icon';
 import { IconButton, type IconButtonProps } from '../IconButton';
@@ -30,6 +30,8 @@ type Nav = {
   setNavOpen: (open: boolean) => void;
   /** What the sidebar is on a phone: the drawer, or the bottom bar. */
   phoneNav: 'drawer' | 'bar';
+  /** Notes a pointer press on the toggle, so the sidebar's next change moves. */
+  press: MovesProps['onPointerDownCapture'];
 };
 
 const NavContext = createContext<Nav | null>(null);
@@ -160,6 +162,7 @@ export function AppShell({
   const bar = phoneNav === 'bar' && narrow;
   const open = drawer && navOpen && Boolean(sidebar) && !bar;
   const instant = useInstant(open);
+  const moves = useMoves(navOpen);
 
   useEffect(() => {
     if (open) {
@@ -193,7 +196,9 @@ export function AppShell({
   };
 
   return (
-    <NavContext.Provider value={{ side: id, drawer, navOpen, setNavOpen, phoneNav }}>
+    <NavContext.Provider
+      value={{ side: id, drawer, navOpen, setNavOpen, phoneNav, press: moves.onPointerDownCapture }}
+    >
       <div
         {...rest}
         ref={root}
@@ -203,6 +208,7 @@ export function AppShell({
         data-phone-nav={phoneNav === 'bar' ? 'bar' : undefined}
         data-drawer={open ? '' : undefined}
         data-instant={instant ? '' : undefined}
+        data-moves={moves['data-moves']}
         onClick={click}
         onKeyDown={keydown}
       >
@@ -244,6 +250,7 @@ export function AppShellToggle({
   label = 'Toggle sidebar',
   icon = 'panel-left',
   onClick,
+  onPointerDownCapture,
   ...rest
 }: AppShellToggleProps) {
   const nav = useContext(NavContext);
@@ -257,6 +264,10 @@ export function AppShellToggle({
       aria-controls={nav?.side}
       aria-expanded={drawer ? nav?.navOpen : undefined}
       aria-pressed={drawer ? undefined : nav?.navOpen}
+      onPointerDownCapture={(event) => {
+        onPointerDownCapture?.(event);
+        nav?.press(event);
+      }}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) nav?.setNavOpen(!nav.navOpen);

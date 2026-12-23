@@ -28,6 +28,12 @@ before(async () => {
 after(() => browser?.close());
 
 const nav = () => page.getByRole('navigation', { name: 'Workspace', exact: true });
+
+/** Waits, up to 2s, until the locator's element runs no animation: a closing list stays painted while it folds. */
+const settled = async (locator) => {
+  const handle = await locator.elementHandle();
+  await page.waitForFunction((el) => el.getAnimations().length === 0, handle, { timeout: 2000 });
+};
 const chevron = (name) => nav().getByRole('button', { name: 'Links under ' + name, exact: true });
 
 test('the chevron folds the links under it in plain HTML, without following the link', async () => {
@@ -37,9 +43,13 @@ test('the chevron folds the links under it in plain HTML, without following the 
   assert.equal(await list.isVisible(), true);
   await button.click();
   assert.equal(await button.getAttribute('aria-expanded'), 'false');
+  assert.equal(await list.evaluate((el) => el.hidden), true);
+  await settled(list);
   assert.equal(await list.isVisible(), false);
   await button.click();
   assert.equal(await button.getAttribute('aria-expanded'), 'true');
+  assert.equal(await list.evaluate((el) => el.hidden), false);
+  await settled(list);
   assert.equal(await list.isVisible(), true);
 });
 

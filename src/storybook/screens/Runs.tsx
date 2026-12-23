@@ -66,16 +66,16 @@ export const TONE: Record<RunStatus, StatusTone> = {
   waiting: 'wait',
 };
 
-/** Select, priority, id, status, title, branch, coverage, duration, assignee, updated, actions: priority, coverage and duration give way at tablet width. */
+/** Select, priority, id, status, title, branch, coverage, duration, assignee, updated, actions: priority, coverage and duration give way below 1200px wide, where the full sidebar leaves the title too little room. */
 const COLUMNS: readonly TableColumn[] = [
   {},
-  { hide: 'tablet' },
+  { hide: 'below-1200' },
   {},
   {},
   {},
   {},
-  { hide: 'tablet' },
-  { hide: 'tablet' },
+  { hide: 'below-1200' },
+  { hide: 'below-1200' },
   {},
   {},
   {},

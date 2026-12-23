@@ -2,6 +2,7 @@ import { Children, type ComponentProps, type ReactNode } from 'react';
 import { cx } from '../../cx';
 import type { Dataset } from '../../dataset';
 import { renderGlyph, type GlyphSlot } from '../../glyph-slot';
+import { useMoves } from '../../motion';
 import { Icon } from '../Icon';
 import s from './GroupHeader.module.css';
 
@@ -72,6 +73,7 @@ export function GroupHeader({
   className,
   ...rest
 }: GroupHeaderProps) {
+  const moves = useMoves<boolean | undefined, HTMLTableRowElement>(expanded);
   const band = (
     <div
       {...rest}
@@ -108,7 +110,7 @@ export function GroupHeader({
   );
   if (as === 'div') return band;
   return (
-    <tr className={s.row} data-sticky={sticky ? '' : undefined}>
+    <tr {...moves} className={s.row} data-sticky={sticky ? '' : undefined}>
       <th className={s.cell} scope="rowgroup" colSpan={colSpan}>
         {band}
       </th>

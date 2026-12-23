@@ -1,4 +1,8 @@
 import type { ComponentProps, ReactNode } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import { attachRef } from '../../attach-ref';
+import { settleBar } from '../../behaviour/fold';
+import { useInstant } from '../../motion';
 import { moveInSelection } from '../../behaviour/selection-bar';
 import { cx } from '../../cx';
 import { IconButton } from '../IconButton';
@@ -49,11 +53,26 @@ export function SelectionBar({
   start,
   className,
   onKeyDown,
+  hidden,
+  ref,
   ...rest
 }: SelectionBarProps) {
+  const own = useRef<HTMLDivElement | null>(null);
+  const instant = useInstant(!hidden);
+  const was = useRef(Boolean(hidden));
+  useLayoutEffect(() => {
+    if (!own.current || was.current === Boolean(hidden)) return;
+    was.current = Boolean(hidden);
+    settleBar(own.current, !instant, false);
+  }, [hidden, instant]);
   return (
     <div
       {...rest}
+      hidden={hidden}
+      ref={(element: HTMLDivElement | null) => {
+        own.current = element;
+        return attachRef(ref, element);
+      }}
       role="toolbar"
       aria-label={label}
       aria-orientation="horizontal"

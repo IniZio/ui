@@ -135,7 +135,7 @@ const exits = tokenSets.flatMap((set) =>
   ),
 );
 
-for (const kind of ['pop', 'tip', 'modal', 'toast']) {
+for (const kind of ['pop', 'tip', 'modal', 'toast', 'rail', 'rail-label', 'fold']) {
   test(`law 4 exit-shorter: --os-dur-${kind}-exit is declared beside --os-dur-${kind}`, () => {
     assert.ok(
       exits.some((pair) => pair.exit === `--os-dur-${kind}-exit`),
@@ -153,6 +153,25 @@ for (const { set, exit, enter } of exits) {
     );
   });
 }
+
+const scripts = (dir) =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) return scripts(path);
+    return /\.tsx?$/.test(entry.name) && !/\.(stories|gates)\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+const WAITS = /transitionend|animationend|\.finished\b|onfinish/i;
+
+test('law 5 no-wait: no script under src/ waits for an animation to end', () => {
+  const files = scripts(SRC);
+  assert.ok(files.length > 50, `found only ${files.length} scripts`);
+  const found = files.flatMap((path) =>
+    readFileSync(path, 'utf8')
+      .split('\n')
+      .flatMap((line, i) => (WAITS.test(line) ? [`${where(path)}:${i + 1} ${line.trim()}`] : [])),
+  );
+  assert.deepEqual(found, []);
+});
 
 const overlayDirs = async () => {
   const dirs = readdirSync(join(SRC, 'components'), { withFileTypes: true }).filter((e) =>

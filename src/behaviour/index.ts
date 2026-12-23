@@ -1,7 +1,9 @@
 import { appShell } from './app-shell';
+import { bars, watchBars } from './bar';
 import type { Behaviour } from './behaviour';
 import { composer } from './composer';
 import { dialog } from './dialog';
+import { disclosure } from './disclosure';
 import { dropOverlay } from './drop-overlay';
 import { filter } from './filter';
 import { groupHeader } from './group-header';
@@ -25,8 +27,10 @@ import { tree } from './tree';
 const BEHAVIOURS: readonly Behaviour[] = [
   motion,
   appShell,
+  bars,
   composer,
   dialog,
+  disclosure,
   dropOverlay,
   filter,
   groupHeader,
@@ -56,3 +60,5 @@ for (const behaviour of BEHAVIOURS) {
 }
 
 watchToasts();
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchBars);
+else watchBars();

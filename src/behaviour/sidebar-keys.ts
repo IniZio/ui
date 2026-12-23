@@ -13,8 +13,9 @@ const ARROWS = new Set(['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Home
 /** What has been typed in each sidebar, and when the last letter came. */
 const typed = new WeakMap<Element, { text: string; at: number }>();
 
-/** A row or chevron the page shows now: not under a hidden list, and not drawn away in the rail. */
-const shows = (element: Element) => element.getClientRects().length > 0;
+/** A row or chevron the page shows now: not under a hidden list, even one still folding away, and not drawn away in the rail. */
+const shows = (element: Element) =>
+  element.getClientRects().length > 0 && !element.parentElement?.closest('[hidden]');
 
 export function chevronOf(row: HTMLElement): HTMLElement | null {
   const chevron = row.closest('li')?.querySelector<HTMLElement>(DISCLOSURE);

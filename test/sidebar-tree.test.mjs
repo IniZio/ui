@@ -90,6 +90,12 @@ after(() => browser?.close());
 const nav = () => page.getByRole('navigation', { name: 'Projects' });
 const toggle = (name) => nav().getByRole('button', { name: 'Links under ' + name, exact: true });
 
+/** Waits, up to 2s, until the locator's element runs no animation: a closing list stays painted while it folds. */
+const settled = async (locator) => {
+  const handle = await locator.elementHandle();
+  await page.waitForFunction((el) => el.getAnimations().length === 0, handle, { timeout: 2000 });
+};
+
 test('a link with links under it starts folded, with a chevron that says so', async () => {
   const chevron = toggle('Atlas');
   assert.equal(await chevron.getAttribute('aria-expanded'), 'false');
@@ -114,6 +120,10 @@ test('the chevron opens the folders without following the link', async () => {
   await nav().getByRole('link', { name: 'Atlas builds' }).waitFor();
   assert.equal(await page.evaluate(() => location.hash), before);
   await toggle('Atlas').click();
+  assert.equal(await toggle('Atlas').getAttribute('aria-expanded'), 'false');
+  const list = page.locator('#' + (await toggle('Atlas').getAttribute('aria-controls')));
+  assert.equal(await list.evaluate((el) => el.hidden), true);
+  await settled(list);
   assert.equal(await nav().getByRole('link', { name: 'Atlas docs' }).count(), 0);
 });
 
