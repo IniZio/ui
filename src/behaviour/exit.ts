@@ -62,7 +62,7 @@ function holdOf(style: CSSStyleDeclaration, box: DOMRect | undefined) {
   };
 }
 
-/** A dialog's ::backdrop goes as it closes, so the dialog draws the scrim as a spread shadow and fades that. */
+/** A dialog's or a phone sheet's ::backdrop goes as it closes, so the popup draws the scrim as a spread shadow and fades that. */
 function scrimOf(style: CSSStyleDeclaration, tint: string) {
   const own = style.boxShadow === 'none' ? '' : `${style.boxShadow}, `;
   return { boxShadow: `${own}0 0 0 100vmax ${tint}` };
@@ -74,7 +74,7 @@ function leave(el: HTMLElement) {
   const box = pressed.get(el);
   pressed.delete(el);
   if (!box || el.hasAttribute('data-instant') || still() || !homeIsWindow(el)) return;
-  if (!modal && isNarrow()) return;
+  const scrimmed = modal || isNarrow();
   const style = getComputedStyle(el);
   const hold = holdOf(style, modal ? undefined : box);
   const from = { ...hold, opacity: style.opacity, transform: style.transform };
@@ -84,7 +84,7 @@ function leave(el: HTMLElement) {
     transform: style.getPropertyValue('--os-exit-transform') || 'none',
   };
   const scrim = style.getPropertyValue('--os-scrim');
-  const frames = modal
+  const frames = scrimmed
     ? [
         { ...from, ...scrimOf(style, scrim) },
         { ...to, ...scrimOf(style, 'transparent') },

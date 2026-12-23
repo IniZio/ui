@@ -52,6 +52,30 @@ const PARTS = {
     },
     script: (el) => el.close(),
   },
+  'Menu on a phone': {
+    fixture: 'Menu',
+    width: PHONE,
+    popup: '#os-menu-demo',
+    trigger: '#os-menu-demo-trigger',
+    exit: '--os-dur-pop-exit',
+    scrim: true,
+    causes: {
+      'a press on its scrim': (page) => pressAt(page, [195, 10]),
+      'an item picked': (page) =>
+        press(page, '#os-menu-demo > [role="menuitem"]:not([aria-haspopup])'),
+    },
+    script: (el) => el.hidePopover(),
+  },
+  'Popover on a phone': {
+    fixture: 'Popover',
+    width: PHONE,
+    popup: '#os-popover-demo',
+    trigger: '#os-popover-demo-trigger',
+    exit: '--os-dur-pop-exit',
+    scrim: true,
+    causes: { 'a press on its scrim': (page) => pressAt(page, [195, 10]) },
+    script: (el) => el.hidePopover(),
+  },
 };
 
 let browser;
