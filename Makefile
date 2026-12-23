@@ -20,7 +20,7 @@ build:
 	pnpm build
 
 test: build storybook-build
-	pnpm test
+	node --test $(if $(SHARD),--test-shard=$(SHARD)) "test/*.test.mjs"
 
 MOTION_TESTS = test/rail-moves.test.mjs test/tabs-fill-slides.test.mjs test/fold-moves.test.mjs \
 	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs \
