@@ -1,3 +1,9 @@
+/* After a pointer close slides the drawer out, the app shell animates this from 0 to 1 so the rail fades in. */
+@property --os-rail-in {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
 @layer os.components {
   /* The sidebar sits on the page with no edge: the pane beside it makes the split. Links are ink with
      grey glyphs; hover is the ink overlay and the current link a small raised sheet. The foot is split off by an
@@ -859,6 +865,7 @@
      value applies. */
   @media (640px <= width < 1024px) {
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) {
+      opacity: var(--os-rail-in);
       --os-held-auto: var(--os-drawer-held) auto;
       --os-held-none: var(--os-drawer-held) none;
       --os-held-zero: var(--os-drawer-held) 0;

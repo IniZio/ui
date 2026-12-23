@@ -170,9 +170,9 @@ export function AppShell({
     const was = wasOpen.current;
     wasOpen.current = open;
     if (!root.current || !side.current) return;
-    if (open || instant || !drawer) stopDrawerExit(root.current);
+    if (open || instant || !drawer || narrow) stopDrawerExit(root.current);
     else if (was) slideDrawerOut(root.current, side.current);
-  }, [open, instant, drawer]);
+  }, [open, instant, drawer, narrow]);
 
   useEffect(() => {
     if (open) {
