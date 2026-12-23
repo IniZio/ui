@@ -213,7 +213,8 @@ export const menu: Behaviour = {
   },
   beforetoggle(event) {
     const menu = event.target;
-    if (!(menu instanceof HTMLElement) || !menu.matches(MENU) || event.newState !== 'closed') return;
+    if (!(menu instanceof HTMLElement) || !menu.matches(MENU) || event.newState !== 'closed')
+      return;
     const invoker = invokerOf(menu);
     if (!invoker?.matches(CONTEXT_AREA)) invoker?.setAttribute('aria-expanded', 'false');
   },
