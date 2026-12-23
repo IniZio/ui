@@ -9,6 +9,7 @@ import {
   launchEngine,
   playOn,
   slowLayout,
+  untilRest,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -111,7 +112,7 @@ async function pageFor(form, { timeouts = [0, 0, 0], stackTimeout = 0, ...option
   await page.waitForFunction(
     () => globalThis.document.querySelectorAll('[class~="os-toast"]').length === 3,
   );
-  await page.waitForTimeout(700);
+  await untilRest(page);
   return page;
 }
 
@@ -188,13 +189,12 @@ const frames = (page, act) =>
     read: READ,
     state: STATE,
     act,
-    settleMs: 700 / rate,
     step: true,
   });
 
 /** Frames as painted, for what only real time shows: the state on each frame after a key. */
 const paintedFrames = (page, act) =>
-  layoutFrames(page, { selector: 'body', read: READ, state: STATE, act, settleMs: 700 / rate });
+  layoutFrames(page, { selector: 'body', read: READ, state: STATE, act });
 
 /** The state on the first frame painted after the input. */
 const firstState = (run) => {
@@ -462,7 +462,7 @@ for (const form of FORMS) {
           globalThis.document.getElementById('stack').insertAdjacentHTML('afterbegin', html),
         toastHtml(NAMES[TOP]),
       );
-      await page.waitForTimeout(700);
+      await untilRest(page);
       rate = await slowLayout(page);
       await watchTimings(page);
       // Read as painted: stepped, Firefox stops restyling the toast that stays once the two exits end.
