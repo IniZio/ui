@@ -62,7 +62,7 @@ const edges = () =>
     await Promise.all(
       root
         .getAnimations({ subtree: true })
-        .filter((a) => a.timeline === document.timeline)
+        .filter((a) => a.timeline === root.ownerDocument.timeline)
         .map((a) => a.finished),
     );
     const box = (el) => {
