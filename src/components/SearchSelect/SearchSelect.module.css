@@ -92,15 +92,15 @@
   .popup[data-instant] {
     transition-duration: 0s;
   }
+  /* Plain HTML: os.js plays the entrance and the exit and holds --os-fold at the shown display, so no
+     transition runs: WebKit starts one after the first open of a popover with position-try. */
+  .popup[popover] {
+    transition: none;
+  }
   .popup[data-starting-style],
   .popup[data-ending-style],
   .popup[popover]:not(:popover-open) {
     opacity: 0;
-  }
-  @starting-style {
-    .popup:popover-open {
-      opacity: 0;
-    }
   }
   @media (prefers-reduced-motion: no-preference) and (width >= 640px) {
     .popup {
@@ -111,20 +111,12 @@
     .popup[popover]:not(:popover-open) {
       transform: var(--os-exit-transform);
     }
-    @starting-style {
-      .popup:popover-open {
-        transform: var(--os-exit-transform);
-      }
-    }
   }
-  /* Plain HTML: os.js plays the exit and holds --os-fold at the shown display, so the platform's exit
-     transitions, which only Chrome runs, are off. */
   .popup[popover]:not(:popover-open) {
     --os-fold: none;
     display: var(--os-fold);
     z-index: var(--os-z-pop);
     pointer-events: none;
-    transition: none;
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, and flips on both
      axes in a corner of the window, as a menu does. */
@@ -332,11 +324,6 @@
       .popup[data-ending-style],
       .popup[popover]:not(:popover-open) {
         transform: var(--os-exit-transform);
-      }
-      @starting-style {
-        .popup:popover-open {
-          transform: var(--os-exit-transform);
-        }
       }
     }
   }
