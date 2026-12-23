@@ -167,7 +167,11 @@
       border-radius: var(--os-radius-modal) var(--os-radius-modal) 0 0;
       box-shadow: var(--os-shadow-float);
       transform-origin: bottom center;
-      --os-exit-transform: translateY(var(--os-sheet-rise));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .popup {
+        --os-exit-transform: translateY(var(--os-sheet-rise));
+      }
     }
     .popup::before {
       inset: 16px 4px calc(22px + var(--os-h-control) + var(--os-safe-bottom));

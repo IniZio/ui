@@ -144,10 +144,11 @@ export async function restProblems(page, part, attributes, run) {
 }
 
 /**
- * Problems with an exit: fades on the token, holds its box, flips its state first, leaves nothing.
- * inputs names more events that count as the input.
+ * Problems with an exit: fades on the token, holds its box, flips its state first, leaves nothing. Under
+ * reduced motion every part fades and nothing moves. inputs names more events that count as the input.
  */
-export async function exitProblems(page, part, act, { inputs } = {}) {
+export async function exitProblems(page, part, act, { inputs, reduced = false } = {}) {
+  if (reduced) part = { ...part, fades: true };
   const tokens = await tokensOf(page, part.popup, [part.exit, '--os-ease-out']);
   const attributes = await attributesOf(page, part.popup);
   const run = await layoutFrames(page, {
@@ -161,6 +162,7 @@ export async function exitProblems(page, part, act, { inputs } = {}) {
   });
   const timing = { end: tokens[part.exit], easing: tokens['--os-ease-out'] };
   return [
+    ...(reduced ? stillProblems(run.plan, { fades: true }) : []),
     ...timingProblems(run.plan, 'popup', part.fades === false ? 'transform' : 'opacity', timing),
     ...(part.scrim ? scrimProblems(run.plan, timing) : []),
     ...placeProblems(run, part),

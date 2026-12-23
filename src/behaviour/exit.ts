@@ -1,5 +1,5 @@
 import type { Behaviour } from './behaviour';
-import { ms, still } from './fold';
+import { ms } from './fold';
 import { isNarrow } from './sheet';
 
 const POP =
@@ -70,12 +70,12 @@ function scrimOf(style: CSSStyleDeclaration, tint: string) {
   return { boxShadow: `${own}0 0 0 100vmax ${tint}` };
 }
 
-/** Fades a popup a pointer press closed to its closed pose, where it sat. Anything else closes at once. */
+/** Fades a popup a pointer press closed to its closed pose, where it sat, under reduced motion too. Anything else closes at once. */
 function leave(el: HTMLElement) {
   const modal = el.matches(MODAL);
   const box = pressed.get(el);
   pressed.delete(el);
-  if (!box || el.hasAttribute('data-instant') || still() || !homeIsWindow(el)) return;
+  if (!box || el.hasAttribute('data-instant') || !homeIsWindow(el)) return;
   // A submenu on a phone is a second sheet over the first one's scrim.
   const scrimmed = modal || (isNarrow() && !el.hasAttribute('data-submenu'));
   const style = getComputedStyle(el);

@@ -94,11 +94,11 @@ for (const [name, causes] of Object.entries(CAUSES)) {
     assert.deepEqual(await atOnceProblems(page, name, () => page.keyboard.press('Escape')), []);
     await page.context().close();
   });
-  test('plain HTML: ' + name + ' under reduced motion leaves at once', async () => {
+  test('plain HTML: ' + name + ' under reduced motion fades where it sat, not moving', async () => {
     const page = await pageWith([name], { reducedMotion: 'reduce' });
     await opened(page, part);
     const [cause] = Object.values(causes);
-    assert.deepEqual(await atOnceProblems(page, name, cause(page)), []);
+    assert.deepEqual(await exitProblems(page, name, cause(page), { reduced: true }), []);
     await page.context().close();
   });
   test('plain HTML: ' + name + ' closed by its own script leaves at once', async () => {
