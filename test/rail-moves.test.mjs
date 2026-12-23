@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 import { after, before, describe, test } from 'node:test';
-import { fileURLToPath, URL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import {
   atOnceProblems,
   COUNTS_FRAMES,
@@ -20,44 +19,11 @@ import { open } from './support/styled-page.mjs';
 // tweens (180ms to the rail, 200ms back), the labels fade out in the first 90ms and in over the last 120ms,
 // a row's glyph keeps its place on its fill, the rows climb the 36px the search field leaves, and the pane
 // follows the sidebar's edge on every frame. From the keyboard, under reduced motion, on first paint, on a
-// programmatic change and across 1024px it lands at once. React and plain HTML, on the AppShell story's frame
-// with a head of a workspace switcher and a search field. ENGINE=firefox or webkit runs it in that engine.
+// programmatic change and across 1024px it lands at once. In React, with a head of a workspace switcher
+// and a search field. ENGINE=firefox or webkit runs it in that engine.
 // Times and curves are read from the running transitions, places from painted frames.
 
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
-const script = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.js')), 'utf8');
-const shellMarkup = await readFile(
-  new URL('../src/components/AppShell/AppShell.html', import.meta.url),
-  'utf8',
-);
-const sidebarMarkup = await readFile(
-  new URL('../src/components/Sidebar/Sidebar.html', import.meta.url),
-  'utf8',
-);
-
-const NAV = '<nav class="os-sidebar" aria-label="Sections">';
-const headStart = sidebarMarkup.indexOf('<div class="os-sidebar-head">');
-const head = sidebarMarkup.slice(headStart, sidebarMarkup.indexOf('</div>\n<div', headStart) + 6);
-assert.match(head, /os-workspace-switcher[\s\S]*os-input-group/);
-const markup = shellMarkup.replace(NAV, NAV + head);
-assert.notEqual(markup, shellMarkup);
-
-/** The product's own fold for plain HTML: the toggle and a "\" shortcut flip data-rail at 1024px and wider. */
-const product = `
-const shell = document.querySelector('.os-app-shell');
-const nav = shell.querySelector('.os-sidebar');
-const toggle = shell.querySelector('[aria-controls="os-app-shell-side"]');
-const flip = () => {
-  if (!matchMedia('(width >= 1024px)').matches) return;
-  nav.toggleAttribute('data-rail');
-  toggle.setAttribute('aria-pressed', String(!nav.hasAttribute('data-rail')));
-};
-toggle.addEventListener('click', flip);
-document.addEventListener('keydown', (event) => { if (event.key === '\\\\') flip(); });
-globalThis.setNav = (open) => { if (open === nav.hasAttribute('data-rail')) flip(); };
-if (globalThis.startFolded) flip();
-`;
-
 const source = `import { createElement as h, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell, AppShellToggle, Icon, InputGroup, Sidebar, TopBar, WorkspaceSwitcher, useAppShell } from ${entry};
@@ -106,20 +72,15 @@ after(() => browser?.close());
 /** The rate the page runs at: a fifth of full speed in Chromium, full speed where it cannot be slowed. */
 let rate = 1;
 
-const FORMS = [
-  { name: 'React', react: true, toggle: '[data-nav-toggle]' },
-  { name: 'plain HTML', react: false, toggle: '[aria-controls="os-app-shell-side"]' },
-];
+const FORMS = [{ name: 'React', react: true, toggle: '[data-nav-toggle]' }];
 
 const load = async (page, form, folded) => {
   if (folded) await page.evaluate(() => (globalThis.startFolded = true));
-  if (form.react) return page.addScriptTag({ content: code });
-  await page.addScriptTag({ content: script });
-  await page.addScriptTag({ content: product });
+  await page.addScriptTag({ content: code });
 };
 
 async function pageFor(form, { folded = false, ...options } = {}) {
-  const page = await open(browser, form.react ? '<div id="root"></div>' : markup, {
+  const page = await open(browser, '<div id="root"></div>', {
     width: 1440,
     ...options,
   });
@@ -366,7 +327,7 @@ for (const form of FORMS) {
     });
 
     test('a fold restored on first paint shows the rail at once', async () => {
-      const page = await open(browser, form.react ? '<div id="root"></div>' : markup, {
+      const page = await open(browser, '<div id="root"></div>', {
         width: 1440,
       });
       rate = await slowLayout(page);

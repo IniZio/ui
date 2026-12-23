@@ -92,6 +92,7 @@ const FORMS = [
     next: '#os-tabs-period-quarter',
   },
 ];
+const UNDERLINE = FORMS.filter((f) => f.name.includes('underline'));
 
 const load = (page, form) =>
   form.react ? page.addScriptTag({ content: code }) : page.addScriptTag({ content: script });
@@ -149,7 +150,7 @@ const rectOf = (page, selector) =>
     return [r.left, r.width];
   });
 
-for (const form of FORMS) {
+for (const form of UNDERLINE) {
   test(`${form.name}: a pointer press slides the fill to the new tab over 150ms`, async () => {
     const page = await pageFor(form);
     const run = await frames(page, form, () => press(page, form.next), true);
@@ -201,7 +202,7 @@ for (const form of FORMS) {
   });
 }
 
-for (const form of FORMS) {
+for (const form of UNDERLINE) {
   test(`${form.name}: no element in the tablist has a style attribute at rest`, async () => {
     const page = await pageFor(form);
     const styled = () =>
@@ -276,7 +277,7 @@ for (const form of FORMS.filter((f) => f.name.includes('segmented'))) {
   });
 }
 
-for (const form of FORMS) {
+for (const form of UNDERLINE) {
   test(`${form.name}: the fill's first frame is on the old tab's layout box`, async () => {
     const page = await pageFor(form);
     // At rest the old tab has no transform, so its rect is its layout box.

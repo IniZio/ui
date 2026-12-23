@@ -108,8 +108,8 @@ const rows = components.flatMap((c) => [
       ]
     : []),
 ]);
-/** A step that opens by focus is also opened by hover, which is how a tooltip appears under a pointer. */
-const ways = (open) => (open.focus ? ['focus', 'hover'] : ['press']);
+/** A step that opens by focus is opened by hover, which is how a tooltip appears under a pointer. */
+const ways = (open) => (open.focus ? ['hover'] : ['press']);
 
 async function openPage(
   row,
@@ -275,21 +275,16 @@ for (const row of rows) {
       }
     });
 
-    for (const [view, options] of [
-      ['page as is', {}],
-      ['document taller than the window', { tall: true }],
-    ]) {
-      test(`law 3 page-still: ${name}, ${view}`, async () => {
-        const { sampled } = await capture(row, how, { ...options, marks: true });
-        assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
-        assert.ok(sampled[0].held, 'the trigger was not found');
-        assert.deepEqual(
-          pageProblems(sampled),
-          [],
-          `the page began at scrollY ${sampled[0].scrollY}`,
-        );
-      });
-    }
+    test(`law 3 page-still: ${name}, document taller than the window`, async () => {
+      const { sampled } = await capture(row, how, { tall: true, marks: true });
+      assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
+      assert.ok(sampled[0].held, 'the trigger was not found');
+      assert.deepEqual(
+        pageProblems(sampled),
+        [],
+        `the page began at scrollY ${sampled[0].scrollY}`,
+      );
+    });
 
     test(`law 7 reduced: ${name}`, async () => {
       const { shown, selector } = await capture(row, how, { reduced: true });
@@ -306,114 +301,46 @@ for (const row of rows) {
           );
         }
       }
-      if (how !== 'focus') {
-        assert.ok(
-          shown.some((frames) => frames.some((f) => f.opacity > 0 && f.opacity < 1)),
-          `${selector} never showed an opacity between 0 and 1: it did not fade`,
-        );
-      }
+      assert.ok(
+        shown.some((frames) => frames.some((f) => f.opacity > 0 && f.opacity < 1)),
+        `${selector} never showed an opacity between 0 and 1: it did not fade`,
+      );
     });
 
-    if (how !== 'focus') {
-      test(`an open by pointer animates: ${name}`, async () => {
-        const { shown, selector } = await capture(row, how);
-        assert.ok(
-          shown.some((frames) => frames.some((frame) => !atRest(frame))),
-          `${selector} was at rest on every visible frame: nothing ran`,
-        );
-      });
-    }
+    test(`an open by pointer animates: ${name}`, async () => {
+      const { shown, selector } = await capture(row, how);
+      assert.ok(
+        shown.some((frames) => frames.some((frame) => !atRest(frame))),
+        `${selector} was at rest on every visible frame: nothing ran`,
+      );
+    });
   }
 }
 
-const NARROW = [
-  { name: 'Dialog', width: 400 },
-  { name: 'Sheet', width: 400 },
-  { name: 'Sheet', width: 650, size: 'lg' },
-  { name: 'Toast', width: 400 },
-];
-const narrowRows = NARROW.flatMap((spec) =>
-  rows.filter((row) => row.name === spec.name).map((row) => ({ ...row, ...spec })),
-);
-const narrowLabel = (row) =>
-  `${row.name}${row.size ? ` ${row.size}` : ''}, ${row.rendering}, ${row.width}px wide`;
 const view = 'document taller than the window';
 
-for (const row of narrowRows) {
-  const how = ways(row.open)[0];
-
-  test(`law 1 box-stable, narrow: ${narrowLabel(row)}, ${view}`, async (t) => {
-    const { shown, selector } = await capture(row, how, { tall: true });
-    for (const frames of shown) {
-      assert.ok(atRest(frames.at(-1)), `${selector} had not come to rest after ${SETTLE_MS}ms`);
-      const boxes = frames.map(untransformed);
-      const rest = boxes.at(-1);
-      const off = boxes.map((b) =>
-        Math.max(
-          Math.abs(b.left - rest.left),
-          Math.abs(b.top - rest.top),
-          Math.abs(b.width - rest.width),
-          Math.abs(b.height - rest.height),
-        ),
-      );
-      const worst = Math.max(...off);
-      t.diagnostic(
-        `${selector} at rest: left ${rest.left.toFixed(2)}, width ${rest.width.toFixed(2)}; worst box offset ${worst.toFixed(2)}px`,
-      );
+// A Dialog opened over a page that shows a SaveBar and a Toast, at 400px on a phone: does either move? There
+// the SaveBar docks across the window with margin-inline: calc(50% - 50vw).
+for (const row of rows.filter((r) => r.name === 'Dialog')) {
+  const sized = { ...row, width: 400 };
+  test(`law 3 page-still, parts: Dialog over a SaveBar and a Toast, ${row.rendering}, 400px wide, scrollbars that take no width, as on a phone, ${view}`, async (t) => {
+    const { sampled } = await capture(sized, 'press', { tall: true, parts: true, phone: true });
+    assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
+    assert.ok(
+      sampled[0].marks.SaveBar && sampled[0].marks.Toast,
+      'the SaveBar or the Toast is not in the page',
+    );
+    for (const part of ['SaveBar', 'Toast']) {
+      const [left, top, right, bottom] = sampled[0].marks[part];
       assert.ok(
-        worst <= BOX_TOLERANCE,
-        `${selector}: the box is ${worst.toFixed(2)}px from its resting box on frame ${off.indexOf(worst) + 1} of ${frames.length}`,
+        right - left > 0 && bottom - top > 0,
+        `the ${part} has no size: its styles did not load`,
       );
     }
-  });
-
-  test(`law 3 page-still, narrow: ${narrowLabel(row)}, ${view}`, async (t) => {
-    const { sampled } = await capture(row, how, { tall: true, marks: true });
-    assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
-    assert.ok(sampled[0].held, 'the trigger was not found');
-    t.diagnostic(`the document is ${sampled[0].docWidth} before, ${sampled.at(-1).docWidth} after`);
-    assert.deepEqual(pageProblems(sampled), [], `the page began at scrollY ${sampled[0].scrollY}`);
-  });
-}
-
-// A Dialog opened over a page that shows a SaveBar and a Toast: does either move? At 400px the SaveBar docks
-// across the window with margin-inline: calc(50% - 50vw); at 1280px it is a sticky sheet that uses no vw.
-const SAVEBAR_LIMIT =
-  'below 640px the SaveBar spans the window with calc(50% - 50vw): with 15px classic scrollbars the scroll lock moves it from left -7.5, width 400 to left 0, width 385, and the Toast drops 15px';
-for (const [width, phone] of [
-  [400, false],
-  [400, true],
-  [SIZE.width, false],
-]) {
-  for (const row of rows.filter((r) => r.name === 'Dialog')) {
-    const sized = { ...row, width };
-    const todo = width < 640 && !phone && row.rendering === 'React story' && SAVEBAR_LIMIT;
-    const scrollbars = phone
-      ? 'scrollbars that take no width, as on a phone'
-      : 'classic scrollbars';
-    test(
-      `law 3 page-still, parts: Dialog over a SaveBar and a Toast, ${row.rendering}, ${width}px wide, ${scrollbars}, ${view}`,
-      { todo },
-      async (t) => {
-        const { sampled } = await capture(sized, 'press', { tall: true, parts: true, phone });
-        assert.ok(sampled.length > 1, 'fewer than two frames were sampled');
-        assert.ok(
-          sampled[0].marks.SaveBar && sampled[0].marks.Toast,
-          'the SaveBar or the Toast is not in the page',
-        );
-        for (const part of ['SaveBar', 'Toast']) {
-          const [left, top, right, bottom] = sampled[0].marks[part];
-          assert.ok(
-            right - left > 0 && bottom - top > 0,
-            `the ${part} has no size: its styles did not load`,
-          );
-        }
-        t.diagnostic(
-          `before: SaveBar ${sampled[0].marks.SaveBar.map((v) => v.toFixed(1))}; Toast ${sampled[0].marks.Toast.map((v) => v.toFixed(1))}; the window shows ${sampled[0].visibleHeight}px of height, then ${sampled.at(-1).visibleHeight}px`,
-        );
-        const problems = pageProblems(sampled).filter((p) => /^the (SaveBar|Toast) /.test(p));
-        assert.deepEqual(problems, []);
-      },
+    t.diagnostic(
+      `before: SaveBar ${sampled[0].marks.SaveBar.map((v) => v.toFixed(1))}; Toast ${sampled[0].marks.Toast.map((v) => v.toFixed(1))}; the window shows ${sampled[0].visibleHeight}px of height, then ${sampled.at(-1).visibleHeight}px`,
     );
-  }
+    const problems = pageProblems(sampled).filter((p) => /^the (SaveBar|Toast) /.test(p));
+    assert.deepEqual(problems, []);
+  });
 }

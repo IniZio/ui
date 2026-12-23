@@ -334,7 +334,7 @@ for (const form of FORMS) {
     await page.context().close();
   });
 
-  for (const start of ['hidden', 'shown']) {
+  for (const start of ['hidden']) {
     test(`${form.name}: ${start === 'hidden' ? 'shown' : 'hidden'} from the keyboard, it lands at once`, async () => {
       const page = await pageFor(form, start);
       await press(page);

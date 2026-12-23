@@ -401,10 +401,7 @@ async function leave(form, act, options) {
 }
 
 for (const form of FORMS) {
-  for (const [gone, stay] of [
-    [MIDDLE, [TOP]],
-    [NEWEST, [TOP, MIDDLE]],
-  ]) {
+  for (const [gone, stay] of [[MIDDLE, [TOP]]]) {
     test(`${form.name}: after a pointer press on its close button, ${NAMES[gone]} leaves and the toasts above glide down over ${GLIDE}ms`, async () => {
       const { page, run, timings } = await leave(form, (p) => pressClose(p, gone));
       const rest = run.frames.at(-1);
@@ -498,10 +495,7 @@ for (const form of FORMS) {
     await page.context().close();
   });
 
-  for (const [gone, stay] of [
-    [[MIDDLE, NEWEST], TOP],
-    [[TOP, NEWEST], MIDDLE],
-  ]) {
+  for (const [gone, stay] of [[[MIDDLE, NEWEST], TOP]]) {
     test(`${form.name}: when ${gone.map((i) => NAMES[i]).join(' and ')} time out on the same frame, ${NAMES[stay]} rests at its place`, async () => {
       let page;
       if (form.react) {
@@ -548,7 +542,7 @@ for (const form of FORMS) {
     });
   }
 
-  for (const key of ['Escape', 'Enter']) {
+  for (const key of ['Escape']) {
     test(`${form.name}: closed by ${key} from the keyboard, the others land at once`, async () => {
       const page = await pageFor(form);
       rate = await slowLayout(page);

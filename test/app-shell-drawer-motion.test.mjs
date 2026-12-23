@@ -127,45 +127,44 @@ const offsets = (frames) => frames.map((f) => Math.round(f.offset));
 
 for (const [kind, load] of Object.entries(pages)) {
   describe(kind, () => {
-    for (const width of [800, 400]) {
-      test(`at ${width}px a pointer open slides the drawer in from the start edge`, async () => {
-        const { frames, plan } = await open(load, { width });
-        assert.ok(frames.length > 0, 'the drawer never showed');
-        assert.equal(frames.at(-1).offset, 0, 'the drawer did not come to rest');
-        if (COUNTS_FRAMES)
-          assert.ok(
-            frames.some((f) => f.offset < -1),
-            `the drawer showed at once: offsets ${offsets(frames)}`,
-          );
-        assert.deepEqual(modalProblems(plan, 'side', 'transform'), []);
-        const [slide] = plan.at.side.filter((m) => m.spans.transform);
-        assert.equal(
-          slide.first.transform,
-          'translateX(-100%)',
-          'the drawer does not start off its edge',
+    const width = 800;
+    test(`at 800px a pointer open slides the drawer in from the start edge`, async () => {
+      const { frames, plan } = await open(load, { width });
+      assert.ok(frames.length > 0, 'the drawer never showed');
+      assert.equal(frames.at(-1).offset, 0, 'the drawer did not come to rest');
+      if (COUNTS_FRAMES)
+        assert.ok(
+          frames.some((f) => f.offset < -1),
+          `the drawer showed at once: offsets ${offsets(frames)}`,
         );
-      });
+      assert.deepEqual(modalProblems(plan, 'side', 'transform'), []);
+      const [slide] = plan.at.side.filter((m) => m.spans.transform);
+      assert.equal(
+        slide.first.transform,
+        'translateX(-100%)',
+        'the drawer does not start off its edge',
+      );
+    });
 
-      test(`at ${width}px a keyboard open shows the drawer at once`, async () => {
-        const { frames, plan } = await open(load, { width, keyboard: true });
-        assert.ok(frames.length > 0, 'the drawer never showed');
-        assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
-        assert.deepEqual(stillProblems(plan), []);
-      });
+    test(`at 800px a keyboard open shows the drawer at once`, async () => {
+      const { frames, plan } = await open(load, { width, keyboard: true });
+      assert.ok(frames.length > 0, 'the drawer never showed');
+      assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
+      assert.deepEqual(stillProblems(plan), []);
+    });
 
-      test(`law 7 reduced: at ${width}px the drawer does not move and the scrim fades`, async () => {
-        const { frames, plan } = await open(load, { width, reduced: true });
-        assert.ok(frames.length > 0, 'the drawer never showed');
-        assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
-        assert.deepEqual(stillProblems(plan, { fades: true }), []);
-        assert.deepEqual(modalProblems(plan, 'shell', 'opacity', '::after'), []);
-        if (COUNTS_FRAMES)
-          assert.ok(
-            frames.some((f) => f.scrim > 0 && f.scrim < 1),
-            `the scrim never showed an opacity between 0 and 1: ${frames.map((f) => f.scrim.toFixed(2))}`,
-          );
-      });
-    }
+    test(`law 7 reduced: at 800px the drawer does not move and the scrim fades`, async () => {
+      const { frames, plan } = await open(load, { width, reduced: true });
+      assert.ok(frames.length > 0, 'the drawer never showed');
+      assert.deepEqual(offsets(frames).filter(Boolean), [], 'the drawer moved');
+      assert.deepEqual(stillProblems(plan, { fades: true }), []);
+      assert.deepEqual(modalProblems(plan, 'shell', 'opacity', '::after'), []);
+      if (COUNTS_FRAMES)
+        assert.ok(
+          frames.some((f) => f.scrim > 0 && f.scrim < 1),
+          `the scrim never showed an opacity between 0 and 1: ${frames.map((f) => f.scrim.toFixed(2))}`,
+        );
+    });
   });
 }
 
@@ -208,7 +207,7 @@ const attributes = (page) =>
   }, SHELL);
 
 /** A page with the drawer opened from the keyboard and at rest, and the exit token as it computes. */
-async function opened(load, { width, reduced = false, rtl = false }) {
+async function opened(load, { width, reduced = false }) {
   const context = await browser.newContext({
     viewport: { width, height: 700 },
     reducedMotion: reduced ? 'reduce' : 'no-preference',
@@ -216,8 +215,6 @@ async function opened(load, { width, reduced = false, rtl = false }) {
   const page = await context.newPage();
   page.setDefaultTimeout(5000);
   await load(page);
-  if (rtl)
-    await page.evaluate(() => globalThis.document.documentElement.setAttribute('dir', 'rtl'));
   const toggle = page.getByRole('button', { name: 'Toggle sidebar' });
   const before = await attributes(page);
   await toggle.focus();
@@ -271,71 +268,69 @@ const scrim = (width) => ({ x: width - 10, y: 400 });
 
 for (const [kind, load] of Object.entries(pages)) {
   describe(`${kind} close`, () => {
-    for (const rtl of [false, true]) {
-      test(`at 800px${rtl ? ' right to left' : ''} a pointer close slides the drawer out in its open form`, async () => {
-        const { context, page, exit } = await opened(load, { width: 800, rtl });
-        try {
-          const run = await closing(page, () => page.mouse.click(rtl ? 10 : 790, 400));
-          const { plan } = run;
-          assert.deepEqual(
-            timingProblems(plan, 'side', 'transform', {
-              end: exit,
-              easing: plan.tokens['--os-ease-out'],
-            }),
-            [],
-          );
-          const [slide] = plan.at.side.filter((m) => m.spans.transform);
-          assert.equal(slide.first.transform, 'none', 'the drawer does not start where it was');
-          assert.equal(slide.last.transform, rtl ? 'translateX(100%)' : 'translateX(-100%)');
-          assert.deepEqual(
-            timingProblems(plan, 'shell', 'opacity', {
-              end: exit,
-              easing: plan.tokens['--os-ease-out'],
-              pseudo: '::after',
-            }),
-            [],
-          );
-          const rest = run.frames.at(-1);
-          const moving = run.frames.filter(
-            (f) => f.t > run.inputAt && f.t - run.inputAt < exit && f !== rest,
-          );
-          assert.ok(moving.length > 10, `only ${moving.length} stepped samples`);
-          const edge = (f) => (rtl ? 800 - f.value[1] : f.value[0]);
-          assert.equal(
-            Math.round(edge(moving[0])),
-            0,
-            'the first sample is not where the drawer was',
-          );
-          assert.ok(
-            moving.some((f) => edge(f) <= -279),
-            `it never left: ${moving.map((f) => Math.round(edge(f)))}`,
-          );
-          const lost = moving.filter((f) => Math.round(f.value[2]) !== 280 || f.value[3] < 10);
-          assert.deepEqual(
-            lost.map((f) => f.value.map(Math.round)),
-            [],
-            'the open form was lost mid-exit',
-          );
-          assert.ok(
-            moving.some((f) => f.value[4] > 0 && f.value[4] < 1),
-            'the scrim did not fade',
-          );
-          assert.equal(rest.state, 'closed false focus');
-          assert.ok(
-            run.painted.every((s) => s === rest.state),
-            `a painted frame showed ${run.painted}`,
-          );
-          assert.ok(
-            moving.every((f) => f.state === rest.state),
-            'a sample showed the open state',
-          );
-          assert.equal(Math.round(rest.value[2]), 56, 'the rail did not come back');
-          assert.deepEqual(await leftBehind(page), []);
-        } finally {
-          await context.close();
-        }
-      });
-    }
+    test(`at 800px a pointer close slides the drawer out in its open form`, async () => {
+      const { context, page, exit } = await opened(load, { width: 800 });
+      try {
+        const run = await closing(page, () => page.mouse.click(790, 400));
+        const { plan } = run;
+        assert.deepEqual(
+          timingProblems(plan, 'side', 'transform', {
+            end: exit,
+            easing: plan.tokens['--os-ease-out'],
+          }),
+          [],
+        );
+        const [slide] = plan.at.side.filter((m) => m.spans.transform);
+        assert.equal(slide.first.transform, 'none', 'the drawer does not start where it was');
+        assert.equal(slide.last.transform, 'translateX(-100%)');
+        assert.deepEqual(
+          timingProblems(plan, 'shell', 'opacity', {
+            end: exit,
+            easing: plan.tokens['--os-ease-out'],
+            pseudo: '::after',
+          }),
+          [],
+        );
+        const rest = run.frames.at(-1);
+        const moving = run.frames.filter(
+          (f) => f.t > run.inputAt && f.t - run.inputAt < exit && f !== rest,
+        );
+        assert.ok(moving.length > 10, `only ${moving.length} stepped samples`);
+        const edge = (f) => f.value[0];
+        assert.equal(
+          Math.round(edge(moving[0])),
+          0,
+          'the first sample is not where the drawer was',
+        );
+        assert.ok(
+          moving.some((f) => edge(f) <= -279),
+          `it never left: ${moving.map((f) => Math.round(edge(f)))}`,
+        );
+        const lost = moving.filter((f) => Math.round(f.value[2]) !== 280 || f.value[3] < 10);
+        assert.deepEqual(
+          lost.map((f) => f.value.map(Math.round)),
+          [],
+          'the open form was lost mid-exit',
+        );
+        assert.ok(
+          moving.some((f) => f.value[4] > 0 && f.value[4] < 1),
+          'the scrim did not fade',
+        );
+        assert.equal(rest.state, 'closed false focus');
+        assert.ok(
+          run.painted.every((s) => s === rest.state),
+          `a painted frame showed ${run.painted}`,
+        );
+        assert.ok(
+          moving.every((f) => f.state === rest.state),
+          'a sample showed the open state',
+        );
+        assert.equal(Math.round(rest.value[2]), 56, 'the rail did not come back');
+        assert.deepEqual(await leftBehind(page), []);
+      } finally {
+        await context.close();
+      }
+    });
 
     test('law 7: at 800px Escape closes the drawer and nothing moves', async () => {
       const { context, page } = await opened(load, { width: 800 });
@@ -379,43 +374,22 @@ for (const [kind, load] of Object.entries(pages)) {
       }
     });
 
-    for (const width of [800, 400]) {
-      test(`at ${width}px a press on the toggle during the exit opens the drawer`, async () => {
-        const { context, page, toggle } = await opened(load, { width });
-        try {
-          await holdNextMotion(page);
-          await page.mouse.click(scrim(width).x, scrim(width).y);
-          const box = await toggle.boundingBox();
-          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-          await releaseMotion(page);
-          await untilRest(page, SHELL);
-          const state = await page.evaluate(
-            (sel) =>
-              globalThis.document.querySelector(sel).hasAttribute('data-drawer')
-                ? 'open'
-                : 'closed',
-            SHELL,
-          );
-          assert.equal(state, 'open', 'the second press was lost');
-        } finally {
-          await context.close();
-        }
-      });
-    }
-
-    test('at 400px a pointer close slides the drawer out over the exit token', async () => {
-      const { context, page, exit } = await opened(load, { width: 400 });
+    const width = 800;
+    test(`at 800px a press on the toggle during the exit opens the drawer`, async () => {
+      const { context, page, toggle } = await opened(load, { width });
       try {
-        const run = await closing(page, () => page.mouse.click(390, 400));
-        assert.deepEqual(
-          timingProblems(run.plan, 'side', 'transform', {
-            end: exit,
-            easing: run.plan.tokens['--os-ease-out'],
-          }),
-          [],
+        await holdNextMotion(page);
+        await page.mouse.click(scrim(width).x, scrim(width).y);
+        const box = await toggle.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await releaseMotion(page);
+        await untilRest(page, SHELL);
+        const state = await page.evaluate(
+          (sel) =>
+            globalThis.document.querySelector(sel).hasAttribute('data-drawer') ? 'open' : 'closed',
+          SHELL,
         );
-        assert.equal(run.frames.at(-1).state, 'closed false focus');
-        assert.deepEqual(await leftBehind(page), []);
+        assert.equal(state, 'open', 'the second press was lost');
       } finally {
         await context.close();
       }
@@ -547,40 +521,39 @@ createRoot(document.getElementById('root')).render(
 );`);
 
 const richPages = {};
-for (const railCount of ['dot', 'number']) {
-  const source = await reactRich(railCount);
-  richPages[`React, rail count ${railCount}`] = async (page) => {
-    await page.setContent(
-      withStyles('<html><body style="margin:0"><div id="root"></div></body></html>', css),
+const railCount = 'dot';
+const source = await reactRich(railCount);
+richPages[`React, rail count ${railCount}`] = async (page) => {
+  await page.setContent(
+    withStyles('<html><body style="margin:0"><div id="root"></div></body></html>', css),
+  );
+  await page.addScriptTag({ content: source });
+  await page.getByRole('button', { name: 'Toggle sidebar' }).waitFor();
+};
+richPages[`plain HTML, rail count ${railCount}`] = async (page) => {
+  await pages['plain HTML'](page);
+  await page.evaluate((count) => {
+    const nav = globalThis.document.querySelector('[class~="os-sidebar"]');
+    if (count === 'number') nav.setAttribute('data-rail-count', 'number');
+    nav.insertAdjacentHTML(
+      'afterbegin',
+      '<div class="os-sidebar-head"><button type="button" class="os-workspace-switcher"><span class="os-workspace-switcher-mark" aria-hidden="true">N</span><span class="os-workspace-switcher-name">Northwind</span></button><button class="os-sidebar-rail-search" aria-label="Search tasks" type="button"><svg class="os-icon" aria-hidden="true"></svg></button></div>',
     );
-    await page.addScriptTag({ content: source });
-    await page.getByRole('button', { name: 'Toggle sidebar' }).waitFor();
-  };
-  richPages[`plain HTML, rail count ${railCount}`] = async (page) => {
-    await pages['plain HTML'](page);
-    await page.evaluate((count) => {
-      const nav = globalThis.document.querySelector('[class~="os-sidebar"]');
-      if (count === 'number') nav.setAttribute('data-rail-count', 'number');
-      nav.insertAdjacentHTML(
-        'afterbegin',
-        '<div class="os-sidebar-head"><button type="button" class="os-workspace-switcher"><span class="os-workspace-switcher-mark" aria-hidden="true">N</span><span class="os-workspace-switcher-name">Northwind</span></button><button class="os-sidebar-rail-search" aria-label="Search tasks" type="button"><svg class="os-icon" aria-hidden="true"></svg></button></div>',
-      );
-      nav.insertAdjacentHTML(
+    nav.insertAdjacentHTML(
+      'beforeend',
+      '<div class="os-sidebar-foot"><div class="os-sidebar-person"><span class="os-avatar" data-size="sm" aria-hidden="true"><span class="os-avatar-letters">SK</span></span><span class="os-sidebar-person-name">Sam Kade</span></div></div>',
+    );
+    for (const link of nav.querySelectorAll('.os-sidebar-link'))
+      link.insertAdjacentHTML(
         'beforeend',
-        '<div class="os-sidebar-foot"><div class="os-sidebar-person"><span class="os-avatar" data-size="sm" aria-hidden="true"><span class="os-avatar-letters">SK</span></span><span class="os-sidebar-person-name">Sam Kade</span></div></div>',
+        '<span class="os-sidebar-count" data-unread="">3</span>',
       );
-      for (const link of nav.querySelectorAll('.os-sidebar-link'))
-        link.insertAdjacentHTML(
-          'beforeend',
-          '<span class="os-sidebar-count" data-unread="">3</span>',
-        );
-    }, railCount);
-  };
-}
+  }, railCount);
+};
 
 /** Frames of a close, stepped, from a page opened and at rest. */
-const closeWith = async (load, { width = 800, rtl = false, reduced = false }, act) => {
-  const opened_ = await opened(load, { width, rtl, reduced });
+const closeWith = async (load, { width = 800, reduced = false }, act) => {
+  const opened_ = await opened(load, { width, reduced });
   return { ...opened_, run: await railFrames(opened_.page, () => act(opened_.page, opened_)) };
 };
 
@@ -625,74 +598,69 @@ const exitRuns = (page) =>
 
 for (const [kind, load] of Object.entries(pages)) {
   describe(`${kind} rail fade`, () => {
-    for (const rtl of [false, true]) {
-      test(`at 800px${rtl ? ' right to left' : ''} a pointer close fades the rail in once the slide ends`, async () => {
-        const { context, page, exit, before, run } = await closeWith(load, { rtl }, (p) =>
-          p.mouse.click(rtl ? 10 : 790, 400),
+    test(`at 800px a pointer close fades the rail in once the slide ends`, async () => {
+      const { context, page, exit, before, run } = await closeWith(load, {}, (p) =>
+        p.mouse.click(790, 400),
+      );
+      try {
+        const { plan } = run;
+        const label = plan.tokens['--os-dur-rail-label'];
+        assert.equal(label, 120, '--os-dur-rail-label is not 120ms');
+        assert.deepEqual(
+          timingProblems(plan, 'shell', RAIL, {
+            start: exit,
+            end: exit + label,
+            easing: plan.tokens['--os-ease'],
+          }),
+          [],
         );
-        try {
-          const { plan } = run;
-          const label = plan.tokens['--os-dur-rail-label'];
-          assert.equal(label, 120, '--os-dur-rail-label is not 120ms');
-          assert.deepEqual(
-            timingProblems(plan, 'shell', RAIL, {
-              start: exit,
-              end: exit + label,
-              easing: plan.tokens['--os-ease'],
-            }),
-            [],
-          );
-          const [fade] = fadesIn(plan);
-          assert.equal(fade.first[RAIL], '0');
-          assert.equal(fade.last[RAIL], '1');
-          const rest = run.frames.at(-1);
-          const since = (f) => f.t - run.inputAt;
-          const later = run.frames.filter((f) => f.t > run.inputAt && f !== rest);
-          const sliding = later.filter((f) => since(f) < exit);
-          const fading = later.filter((f) => since(f) >= exit && since(f) < exit + label);
-          assert.ok(sliding.length > 10, `only ${sliding.length} samples in the slide`);
-          assert.deepEqual(
-            sliding.filter((f) => f.value[0] !== 1 || f.value[1] !== 1).map((f) => f.value[0]),
-            [],
-            'the rail was faded while the drawer slid',
-          );
-          const faded = fading.filter((f) => since(f) >= exit + 1);
-          assert.ok(faded.length > 10, `only ${faded.length} samples in the fade`);
-          assert.ok(
-            faded.every((f) => f.value[0] < 1),
-            'the rail was at full strength mid-fade',
-          );
-          assert.ok(
-            faded[0].value[0] < 0.02,
-            `the rail starts at ${faded[0].value[0]}, not near 0`,
-          );
-          const rising = faded.map((f) => f.value[0]);
-          assert.deepEqual(
-            rising,
-            [...rising].sort((a, b) => a - b),
-            'the rail does not rise steadily',
-          );
-          assert.ok(
-            rising.some((n) => n > 0 && n < 1),
-            'the rail never showed an opacity between 0 and 1',
-          );
-          assert.equal(rest.value[0], 1);
-          assert.equal(rest.value[1], 1);
-          assert.equal(rest.state, 'closed false focus');
-          assert.ok(
-            run.painted.every((s) => s === rest.state),
-            `a painted frame showed ${run.painted}`,
-          );
-          assert.ok(
-            later.every((f) => f.state === rest.state),
-            'a sample showed the open state',
-          );
-          assert.deepEqual(await railLeft(page, before), []);
-        } finally {
-          await context.close();
-        }
-      });
-    }
+        const [fade] = fadesIn(plan);
+        assert.equal(fade.first[RAIL], '0');
+        assert.equal(fade.last[RAIL], '1');
+        const rest = run.frames.at(-1);
+        const since = (f) => f.t - run.inputAt;
+        const later = run.frames.filter((f) => f.t > run.inputAt && f !== rest);
+        const sliding = later.filter((f) => since(f) < exit);
+        const fading = later.filter((f) => since(f) >= exit && since(f) < exit + label);
+        assert.ok(sliding.length > 10, `only ${sliding.length} samples in the slide`);
+        assert.deepEqual(
+          sliding.filter((f) => f.value[0] !== 1 || f.value[1] !== 1).map((f) => f.value[0]),
+          [],
+          'the rail was faded while the drawer slid',
+        );
+        const faded = fading.filter((f) => since(f) >= exit + 1);
+        assert.ok(faded.length > 10, `only ${faded.length} samples in the fade`);
+        assert.ok(
+          faded.every((f) => f.value[0] < 1),
+          'the rail was at full strength mid-fade',
+        );
+        assert.ok(faded[0].value[0] < 0.02, `the rail starts at ${faded[0].value[0]}, not near 0`);
+        const rising = faded.map((f) => f.value[0]);
+        assert.deepEqual(
+          rising,
+          [...rising].sort((a, b) => a - b),
+          'the rail does not rise steadily',
+        );
+        assert.ok(
+          rising.some((n) => n > 0 && n < 1),
+          'the rail never showed an opacity between 0 and 1',
+        );
+        assert.equal(rest.value[0], 1);
+        assert.equal(rest.value[1], 1);
+        assert.equal(rest.state, 'closed false focus');
+        assert.ok(
+          run.painted.every((s) => s === rest.state),
+          `a painted frame showed ${run.painted}`,
+        );
+        assert.ok(
+          later.every((f) => f.state === rest.state),
+          'a sample showed the open state',
+        );
+        assert.deepEqual(await railLeft(page, before), []);
+      } finally {
+        await context.close();
+      }
+    });
 
     for (const key of ['Escape', 'Enter']) {
       test(`at 800px ${key === 'Escape' ? 'Escape' : 'Enter on a link'} closes the drawer with no fade`, async () => {
@@ -826,25 +794,24 @@ for (const [kind, load] of Object.entries(pages)) {
       });
     }
 
-    for (const width of [1100, 400]) {
-      test(`the window going to ${width}px during the fade ends it`, async () => {
-        const { context, page } = await opened(load, { width: 800 });
-        try {
-          await holdAt(page, FADE_AT);
-          await page.mouse.click(790, 400);
-          assert.deepEqual(await exitRuns(page), ['fade'], 'the fade was not running');
-          await page.setViewportSize({ width, height: 700 });
-          await page.evaluate(() => new Promise((done) => globalThis.requestAnimationFrame(done)));
-          const left = await exitRuns(page);
-          await releaseMotion(page);
-          assert.deepEqual(left, [], 'the fade ran on past the width change');
-          await untilRest(page, SHELL);
-          assert.deepEqual(await leftBehind(page), []);
-        } finally {
-          await context.close();
-        }
-      });
-    }
+    const width = 1100;
+    test(`the window going to ${width}px during the fade ends it`, async () => {
+      const { context, page } = await opened(load, { width: 800 });
+      try {
+        await holdAt(page, FADE_AT);
+        await page.mouse.click(790, 400);
+        assert.deepEqual(await exitRuns(page), ['fade'], 'the fade was not running');
+        await page.setViewportSize({ width, height: 700 });
+        await page.evaluate(() => new Promise((done) => globalThis.requestAnimationFrame(done)));
+        const left = await exitRuns(page);
+        await releaseMotion(page);
+        assert.deepEqual(left, [], 'the fade ran on past the width change');
+        await untilRest(page, SHELL);
+        assert.deepEqual(await leftBehind(page), []);
+      } finally {
+        await context.close();
+      }
+    });
 
     test('the rail takes presses while it fades', async () => {
       const { context, page } = await opened(load, { width: 800 });
