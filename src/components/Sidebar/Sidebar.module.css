@@ -642,9 +642,12 @@
     }
   }
 
-  /* The rail keeps the groups of glyph links. A group with a heading gives way with its heading. */
+  /* The rail keeps the groups of glyph links. A group with a heading gives way with its heading, and
+     its view timeline with it: Firefox keeps the geometry a timeline had while its subject was hidden,
+     so the stuck fade reads a fresh one once the group shows. */
   .root[data-rail] .group:has(> .label, > .toggle) {
     display: none;
+    view-timeline-name: none;
   }
   /* A link's label as a tooltip belongs to the rail only. React renders the tooltip only while the rail shows. */
   .root[data-full] .list [class~='os-tooltip-popup'] {
@@ -890,11 +893,13 @@
       --os-held-thin: var(--os-drawer-held) thin;
       --os-held-pad: var(--os-drawer-held) 6px;
       --os-held-link-start: var(--os-drawer-held) 6px;
+      --os-held-group: var(--os-drawer-held) --group;
       width: var(--os-held-auto, 56px);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .group:has(> .label, > .toggle) {
       display: var(--os-held-block, none);
+      view-timeline-name: var(--os-held-group, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head

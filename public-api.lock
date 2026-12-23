@@ -518,6 +518,7 @@ os-workspace-switcher-name
 --os-held-gap
 --os-held-glyph
 --os-held-grid
+--os-held-group
 --os-held-groups-margin
 --os-held-groups-pad
 --os-held-height
