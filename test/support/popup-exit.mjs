@@ -189,6 +189,13 @@ const before = (el, kind) => {
 
 /** Problems with the pose an exit ends at, read from the exit animation set to its last instant. */
 export async function poseProblems(page, part, act) {
+  // The exit is paused as it starts: read later, a 120ms exit can have ended and gone.
+  await page.locator(part.popup).evaluate((el) => {
+    el.addEventListener('beforetoggle', (event) => {
+      if (event.newState !== 'closed') return;
+      for (const run of el.getAnimations()) if (run.id === 'os-exit') run.pause();
+    });
+  });
   await act();
   const read = await page.locator(part.popup).evaluate(
     (el, [kind, source]) => {

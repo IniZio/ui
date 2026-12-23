@@ -106,7 +106,7 @@ function leave(el: HTMLElement) {
   );
 }
 
-/** Ends a press: light dismiss, the click and an item's close all run in the pointerup's task. */
+/** Ends a press: light dismiss, the click and an item's close have run before a timer set at pointerup fires. */
 function endPress() {
   document.removeEventListener('pointerup', endPress);
   document.removeEventListener('pointercancel', endPress);
