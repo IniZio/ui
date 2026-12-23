@@ -103,16 +103,28 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) and (width >= 640px) {
+    .popup {
+      --os-exit-transform: translate(var(--os-slide-x), var(--os-slide-y));
+    }
     .popup[data-starting-style],
     .popup[data-ending-style],
     .popup[popover]:not(:popover-open) {
-      transform: translate(var(--os-slide-x), var(--os-slide-y));
+      transform: var(--os-exit-transform);
     }
     @starting-style {
       .popup:popover-open {
-        transform: translate(var(--os-slide-x), var(--os-slide-y));
+        transform: var(--os-exit-transform);
       }
     }
+  }
+  /* Plain HTML: os.js plays the exit and holds --os-fold at the shown display, so the platform's exit
+     transitions, which only Chrome runs, are off. */
+  .popup[popover]:not(:popover-open) {
+    --os-fold: none;
+    display: var(--os-fold);
+    z-index: var(--os-z-pop);
+    pointer-events: none;
+    transition: none;
   }
   /* Plain HTML: the popover sits under its invoker through CSS anchor positioning, and flips on both
      axes in a corner of the window, as a menu does. */
@@ -313,14 +325,17 @@
       pointer-events: none;
     }
     @media (prefers-reduced-motion: no-preference) {
+      .popup {
+        --os-exit-transform: translateY(var(--os-sheet-rise));
+      }
       .popup[data-starting-style],
       .popup[data-ending-style],
       .popup[popover]:not(:popover-open) {
-        transform: translateY(var(--os-sheet-rise));
+        transform: var(--os-exit-transform);
       }
       @starting-style {
         .popup:popover-open {
-          transform: translateY(var(--os-sheet-rise));
+          transform: var(--os-exit-transform);
         }
       }
     }

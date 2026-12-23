@@ -97,6 +97,32 @@ const PARTS = {
     causes: { 'a press on the scrim': (page) => pressAt(page, [195, 10]) },
     script: (el) => el.hidePopover(),
   },
+  SearchSelect: {
+    fixture: 'SearchSelect',
+    popup: '#repo-popup',
+    trigger: '#repo-trigger',
+    exit: '--os-dur-pop-exit',
+    causes: {
+      'a press outside': (page) => pressAt(page, OUTSIDE),
+      'a row picked': (page) =>
+        press(page, '#repo-popup [role="option"]:not([aria-selected="true"])'),
+    },
+    script: (el) => el.hidePopover(),
+  },
+  'SearchSelect on a phone': {
+    fixture: 'SearchSelect',
+    width: PHONE,
+    popup: '#repo-popup',
+    trigger: '#repo-trigger',
+    exit: '--os-dur-pop-exit',
+    scrim: true,
+    causes: {
+      'a press on its scrim': (page) => pressAt(page, [195, 10]),
+      'a row picked': (page) =>
+        press(page, '#repo-popup [role="option"]:not([aria-selected="true"])'),
+    },
+    script: (el) => el.hidePopover(),
+  },
 };
 
 /** Causes with no press or key, which layout-frames does not mark as the input. */

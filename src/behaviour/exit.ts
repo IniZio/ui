@@ -2,7 +2,7 @@ import type { Behaviour } from './behaviour';
 import { ms, still } from './fold';
 import { isNarrow } from './sheet';
 
-const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]';
+const POP = ':is(.os-menu-popup, .os-popover-popup, .os-search-select-popup)[popover]';
 const MODAL = 'dialog:is(.os-dialog-popup, .os-sheet-popup)';
 const EXIT = 'os-exit';
 
