@@ -467,6 +467,7 @@ os-workspace-switcher-name
 --os-ease-toast
 --os-etch-bottom
 --os-etch-top
+--os-exit-transform
 --os-faint
 --os-field
 --os-float

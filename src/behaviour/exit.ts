@@ -1,0 +1,106 @@
+import type { Behaviour } from './behaviour';
+import { ms, still } from './fold';
+import { isNarrow } from './sheet';
+
+const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]:not([data-submenu])';
+const MODAL = 'dialog.os-dialog-popup';
+const EXIT = 'os-exit';
+
+/** Where each open popup sat at the last pointer press: WebKit has dropped a popover's anchor by beforetoggle. */
+let pressed = new Map<HTMLElement, DOMRect>();
+
+/** A closed popup lays out against its containing block, which any of these on an ancestor makes other than the window. */
+const capturesFixed = (s: CSSStyleDeclaration) =>
+  s.transform !== 'none' ||
+  s.translate !== 'none' ||
+  s.scale !== 'none' ||
+  s.rotate !== 'none' ||
+  s.perspective !== 'none' ||
+  s.filter !== 'none' ||
+  (s.backdropFilter || 'none') !== 'none' ||
+  /paint|layout|strict|content/.test(s.contain) ||
+  /transform|filter|perspective/.test(s.willChange) ||
+  s.containerType !== 'normal';
+
+const readClosedStyle = (el: HTMLElement) => el.getBoundingClientRect();
+
+const homeIsWindow = (el: HTMLElement) => {
+  for (let at = el.parentElement; at; at = at.parentElement) {
+    if (capturesFixed(getComputedStyle(at))) return false;
+  }
+  return true;
+};
+
+/** Holds --os-fold, which the closed rule's display reads, and a popover's box, lost with its anchor. */
+function holdOf(style: CSSStyleDeclaration, box: DOMRect | undefined) {
+  const hold = { '--os-fold': style.display };
+  if (!box) return hold;
+  return {
+    ...hold,
+    position: 'fixed',
+    inset: 'auto',
+    top: `${box.top}px`,
+    left: `${box.left}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    margin: '0px',
+    boxSizing: 'border-box',
+  };
+}
+
+/** A dialog's ::backdrop goes as it closes, so the dialog draws the scrim as a spread shadow and fades that. */
+function scrimOf(style: CSSStyleDeclaration, tint: string) {
+  const own = style.boxShadow === 'none' ? '' : `${style.boxShadow}, `;
+  return { boxShadow: `${own}0 0 0 100vmax ${tint}` };
+}
+
+/** Fades a popup a pointer press closed to its closed pose, where it sat. Anything else closes at once. */
+function leave(el: HTMLElement) {
+  const modal = el.matches(MODAL);
+  const box = pressed.get(el);
+  pressed.delete(el);
+  if (!box || el.hasAttribute('data-instant') || still() || !homeIsWindow(el)) return;
+  if (!modal && isNarrow()) return;
+  const style = getComputedStyle(el);
+  const hold = holdOf(style, modal ? undefined : box);
+  const from = { ...hold, opacity: style.opacity, transform: style.transform };
+  const to = {
+    ...hold,
+    opacity: 0,
+    transform: style.getPropertyValue('--os-exit-transform') || 'none',
+  };
+  const scrim = style.getPropertyValue('--os-scrim');
+  const frames = modal
+    ? [
+        { ...from, ...scrimOf(style, scrim) },
+        { ...to, ...scrimOf(style, 'transparent') },
+      ]
+    : [from, to];
+  const duration = ms(style.getPropertyValue(modal ? '--os-dur-modal-exit' : '--os-dur-pop-exit'));
+  const easing = style.getPropertyValue('--os-ease-out').trim() || 'ease-out';
+  el.animate(
+    frames.map((frame) => ({ ...frame, easing })),
+    { id: EXIT, duration },
+  );
+}
+
+export const exit: Behaviour = {
+  pointerdown() {
+    pressed = new Map(
+      [...document.querySelectorAll<HTMLElement>(`${POP}:popover-open, ${MODAL}[open]`)].map(
+        (el) => [el, el.getBoundingClientRect()],
+      ),
+    );
+  },
+  keydown() {
+    pressed.clear();
+  },
+  beforetoggle(event) {
+    const el = event.target;
+    if (!(el instanceof HTMLElement) || !el.matches(`${POP}, ${MODAL}`)) return;
+    const running = el.getAnimations().filter((run) => run.id === EXIT);
+    for (const run of running) run.cancel();
+    if (running.length) readClosedStyle(el);
+    if (event.newState === 'closed') leave(el);
+  },
+};

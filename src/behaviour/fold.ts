@@ -12,8 +12,8 @@ const DROP = 8;
 /** The display a bar holds while it leaves. Every bar lays out as a flex row. */
 const BAR_SHOWN = 'flex';
 
-const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000) || 0;
-const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+export const ms = (time: string) => parseFloat(time) * (time.trim().endsWith('ms') ? 1 : 1000) || 0;
+export const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** One keyframe of a fold or a bar. A field left out keeps the part's own value. */
 export type Pose = {
