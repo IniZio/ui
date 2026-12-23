@@ -36,6 +36,7 @@ jobs:
   tests:
     name: tests (${{ matrix.shard }}/3)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -56,6 +57,7 @@ jobs:
   engines:
     name: motion in ${{ matrix.engine }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
