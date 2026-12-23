@@ -121,13 +121,15 @@ async function pageFor(form, start, options = {}) {
   return page;
 }
 
-const frames = (page, act) =>
+/** Frames read by time, not by paint, so the same in every engine at any load. */
+const frames = (page, act, step = true) =>
   layoutFrames(page, {
     selector: '#bar-root',
     read: READ,
     state: STATE,
     act,
     plan: { bar: '#bar' },
+    step,
   });
 
 const press = async (page) => {
@@ -314,11 +316,15 @@ for (const form of FORMS) {
 
   test(`${form.name}: shown again while it leaves, it ends shown`, async () => {
     const page = await pageFor(form, 'shown');
-    const run = await frames(page, async () => {
-      await press(page);
-      await page.waitForTimeout(EXIT / 2 / rate);
-      await press(page);
-    });
+    const run = await frames(
+      page,
+      async () => {
+        await press(page);
+        await page.waitForTimeout(EXIT / 2 / rate);
+        await press(page);
+      },
+      false,
+    );
     const [first, rest] = [run.frames[0], run.frames.at(-1)];
     assert.equal(rest.state, 'false', 'two presses did not end shown');
     assert.deepEqual(rest.value, first.value);

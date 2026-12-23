@@ -177,9 +177,13 @@ export async function layoutFrames(
         if (!run.armed) return;
         for (const a of globalThis.document.getAnimations()) {
           if (run.paused.has(a) || a.playState !== 'running') continue;
+          // A scroll-driven animation runs on scroll, not on the clock stepping reads.
+          if (a.timeline !== globalThis.document.timeline) continue;
           const at = a.currentTime ?? 0;
           run.paused.set(a, { at, born: clock() - at });
           a.pause();
+          // Seeking completes the pause at once: a pause left pending is painted at another time in WebKit.
+          a.currentTime = at;
         }
       };
       // Plays every paused animation on from where it was paused.
@@ -213,6 +217,7 @@ export async function layoutFrames(
           attributes: true,
         });
       const channel = new globalThis.MessageChannel();
+      run.channel = channel;
       // While stepping holds the page, a painted frame shows paused motion: only its state is kept.
       channel.port1.onmessage = () => {
         if (run.stepped) return;
@@ -302,9 +307,21 @@ async function stepThrough(shares) {
   ].sort((a, b) => a - b);
   if (!points.length) points.push(0);
   const base = run.inputAt || globalThis.performance.now();
-  // A frame at the origin first, for what the page itself reads on its next frame.
+  // A frame at the origin first, for what the page itself reads on its next frame. A message posted after
+  // that frame's own arrives after it, so the painted frames are all in by then.
   for (const [a, { born }] of paused) a.currentTime = Math.max(0, from - born);
-  await new Promise((done) => globalThis.requestAnimationFrame(() => globalThis.setTimeout(done)));
+  await new Promise((done) =>
+    globalThis.requestAnimationFrame(() => {
+      const { port1, port2 } = run.channel;
+      const read = port1.onmessage;
+      port1.onmessage = (event) => {
+        if (event.data !== 'step') return read(event);
+        port1.onmessage = read;
+        done();
+      };
+      port2.postMessage('step');
+    }),
+  );
   run.painted = run.held.flatMap((f) => (f.t > base ? [f.state] : []));
   run.stepped = [];
   let live = paused;
