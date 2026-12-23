@@ -32,7 +32,26 @@ jobs:
       - run: make check-public-api
       - run: make check-themes
       - run: make check-glyphs
-      - run: make test
+
+  tests:
+    name: tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: make setup
+      - run: make test SHARD=${{ matrix.shard }}/3
 
   engines:
     name: motion in ${{ matrix.engine }}
@@ -86,7 +105,7 @@ jobs:
   storybook:
     name: storybook pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [checks, gates]
+    needs: [checks, tests, gates]
     runs-on: ubuntu-latest
     permissions:
       contents: read
