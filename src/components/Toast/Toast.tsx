@@ -97,6 +97,13 @@ class CloseUp extends Component<CloseUpProps> {
   }
 }
 
+/** Base UI moves focus on a close only from :focus-visible, which a key turns on in Chrome but not in Firefox. */
+function showFocus(el: Element | null) {
+  if (!(el instanceof HTMLElement) || el.matches(':focus-visible')) return;
+  el.blur();
+  el.focus({ focusVisible: true });
+}
+
 function ToastStack({ label }: { label: string }) {
   const { toasts, close } = BaseToast.useToastManager();
   const viewport = useRef<HTMLDivElement>(null);
@@ -116,7 +123,9 @@ function ToastStack({ label }: { label: string }) {
                   className={s.root}
                   data-tone={tone}
                   onKeyDown={(event) => {
-                    if (event.key === 'Escape') keyed.current = true;
+                    if (event.key !== 'Escape') return;
+                    keyed.current = true;
+                    showFocus(event.currentTarget.ownerDocument.activeElement);
                   }}
                 >
                   <Icon name={GLYPH[tone]} />
