@@ -122,17 +122,18 @@ export function placeProblems(run) {
   ];
 }
 
-/** The state is closed on every sample after the input, and at rest it keeps no style, motion or attribute. */
+/** The state is closed on every sample after the input, and at rest it keeps no style, motion or attribute it did not have open. */
 export async function restProblems(page, part, attributes, run) {
   const closed = await page.locator(part.popup).evaluate(STATE);
   const flipped = [...(run.painted ?? []), ...stepped(run).map((f) => f.state)];
   const other = flipped.find((s) => s !== closed);
   const rest = await restOf(page, part.popup);
   const kept = rest.attributes.filter((a) => !attributes.includes(a));
+  const style = attributes.find((a) => a.startsWith('style='))?.slice(6) ?? null;
   return [
     ...(closed.startsWith('closed') ? [] : ['it rests in state ' + closed]),
     ...(other ? ['a sample after the input shows state ' + other] : []),
-    ...(rest.style === null ? [] : ['it keeps style="' + rest.style + '"']),
+    ...(rest.style === style ? [] : ['it keeps style="' + rest.style + '"']),
     ...(rest.animations ? [rest.animations + ' animations still run'] : []),
     ...(kept.length ? ['it keeps ' + kept.join(' ')] : []),
   ];

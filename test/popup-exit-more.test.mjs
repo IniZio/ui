@@ -131,7 +131,31 @@ const PARTS = {
     causes: { 'the pointer leaving its control': (page) => () => page.mouse.move(600, 600) },
     script: (el) => el.hidePopover(),
   },
+  'Context menu': {
+    fixture: 'Menu',
+    popup: '#os-menu-context',
+    open: openContext,
+    exit: '--os-dur-pop-exit',
+    causes: {
+      'a press outside': (page) => pressAt(page, OUTSIDE),
+      'an item picked': (page) => press(page, '#os-menu-context > [role="menuitem"]'),
+    },
+    script: (el) => el.hidePopover(),
+  },
 };
+
+/** Opens the context menu at the middle of its area, and lets its entrance finish. Not with a right press:
+    on Linux, Firefox and WebKit light-dismiss it on the press's own pointerup. */
+async function openContext(page) {
+  const area = page.locator('[data-context-menu="os-menu-context"]');
+  const box = await area.boundingBox();
+  const at = { clientX: box.x + box.width / 2, clientY: box.y + box.height / 2 };
+  await area.dispatchEvent('contextmenu', { bubbles: true, cancelable: true, ...at });
+  await page.locator('#os-menu-context').waitFor();
+  await page.waitForFunction(
+    () => globalThis.document.querySelector('#os-menu-context').getAnimations().length === 0,
+  );
+}
 
 test('plain HTML: Tooltip shown by focus leaves at once as Tab moves on', async () => {
   const part = PARTS.Tooltip;
