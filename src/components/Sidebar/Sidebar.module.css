@@ -109,7 +109,7 @@
     padding: 2px var(--os-pad-side);
     overflow-y: auto;
     overscroll-behavior: contain;
-    container-type: scroll-state;
+    scroll-timeline: --groups block;
     scroll-padding-top: var(--os-h-nav);
     scrollbar-width: thin;
   }
@@ -122,6 +122,9 @@
     z-index: 2;
     flex: none;
     pointer-events: none;
+    animation: top-line step-end both;
+    animation-timeline: --groups;
+    animation-range: 0 1px;
   }
   .groups::before {
     top: -2px;
@@ -134,16 +137,24 @@
     bottom: -2px;
     height: 2px;
     margin-top: -2px;
+    animation-name: bottom-line;
+    animation-range: normal;
   }
-  @container scroll-state(scrollable: top) {
-    .groups::before {
+  /* Both lines follow the groups' scroll position, as the pane header's does, but switch at once: the
+     top one from the first pixel scrolled, the bottom one off at the last. */
+  @keyframes top-line {
+    to {
       background-color: var(--os-line);
     }
   }
-  @container scroll-state(scrollable: bottom) {
-    .groups::after {
+  @keyframes bottom-line {
+    from {
       box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-line);
     }
+  }
+  .groups > .group {
+    view-timeline: --group block;
+    view-timeline-inset: 0;
   }
   .group:not(:first-child) {
     margin-top: var(--os-gap-section);
@@ -631,9 +642,12 @@
     }
   }
 
-  /* The rail keeps the groups of glyph links. A group with a heading gives way with its heading. */
+  /* The rail keeps the groups of glyph links. A group with a heading gives way with its heading, and
+     its view timeline with it: Firefox keeps the geometry a timeline had while its subject was hidden,
+     so the stuck fade reads a fresh one once the group shows. */
   .root[data-rail] .group:has(> .label, > .toggle) {
     display: none;
+    view-timeline-name: none;
   }
   /* A link's label as a tooltip belongs to the rail only. React renders the tooltip only while the rail shows. */
   .root[data-full] .list [class~='os-tooltip-popup'] {
@@ -879,11 +893,13 @@
       --os-held-thin: var(--os-drawer-held) thin;
       --os-held-pad: var(--os-drawer-held) 6px;
       --os-held-link-start: var(--os-drawer-held) 6px;
+      --os-held-group: var(--os-drawer-held) --group;
       width: var(--os-held-auto, 56px);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .group:has(> .label, > .toggle) {
       display: var(--os-held-block, none);
+      view-timeline-name: var(--os-held-group, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head
@@ -1502,7 +1518,6 @@
     position: sticky;
     top: -2px;
     z-index: 1;
-    container-type: scroll-state;
     background-color: var(--os-bg);
     box-shadow:
       calc(var(--os-pad-side) * -1) 0 0 var(--os-bg),
@@ -1518,9 +1533,12 @@
     inset-inline: 0;
     height: 6px;
     pointer-events: none;
+    animation: stuck-fade step-end both;
+    animation-timeline: --group;
+    animation-range: exit-crossing 0 exit-crossing 1px;
   }
-  @container scroll-state(stuck: top) {
-    .groups > .group > :is(.label, .toggle)::after {
+  @keyframes stuck-fade {
+    to {
       background-image: linear-gradient(var(--os-bg), transparent);
     }
   }
