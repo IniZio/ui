@@ -97,7 +97,10 @@ class CloseUp extends Component<CloseUpProps> {
   }
 }
 
-/** Base UI moves focus on a close only from :focus-visible, which a key turns on in Chrome but not in Firefox. */
+/**
+ * Base UI moves focus on a close only from :focus-visible, and the toast it moves to must match it too for
+ * the ring to draw. A key turns that on in Chrome and WebKit but not in Firefox.
+ */
 function showFocus(el: Element | null) {
   if (!(el instanceof HTMLElement) || el.matches(':focus-visible')) return;
   el.blur();
@@ -125,7 +128,9 @@ function ToastStack({ label }: { label: string }) {
                   onKeyDown={(event) => {
                     if (event.key !== 'Escape') return;
                     keyed.current = true;
-                    showFocus(event.currentTarget.ownerDocument.activeElement);
+                    const doc = event.currentTarget.ownerDocument;
+                    showFocus(doc.activeElement);
+                    queueMicrotask(() => showFocus(doc.activeElement));
                   }}
                 >
                   <Icon name={GLYPH[tone]} />
