@@ -296,7 +296,7 @@ Components read only these. A theme never sets one.
 |           | `--os-dur-toast`, `--os-dur-toast-exit`                                                                                                          | Toast in 400ms, out 200ms. Reduced motion drops movement.                                                                                |
 |           | `--os-exit-transform`                                                                                                                            | A popup's closed pose, set by each part. None under reduced motion.                                                                      |
 |           | `--os-exit-opacity`                                                                                                                              | A popup's closed opacity, 0 unless a part sets it. A side sheet sets 1 outside reduced motion, so it slides out unfaded.                 |
-| Layers    | `--os-z-sticky`, `--os-z-pop`, `--os-z-modal`, `--os-z-toast`                                                                                    | 10, 50, 100, 200.                                                                                                                        |
+| Layers    | `--os-z-sticky`, `--os-z-modal`, `--os-z-pop`, `--os-z-toast`                                                                                    | 10, 100, 150, 200.                                                                                                                       |
 
 ## Knobs
 
