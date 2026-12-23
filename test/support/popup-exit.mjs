@@ -106,19 +106,23 @@ export function scrimProblems(plan, timing) {
     : [];
 }
 
-/** Every stepped sample shows the popup where it sat open, fading from 1 down to 0. */
-export function placeProblems(run) {
+/** Every stepped sample shows the popup where it sat open, fading from 1 down to 0, or holding 1 when it only slides. */
+export function placeProblems(run, { fades = true } = {}) {
   const openAt = run.frames[0].value.slice(0, 4);
   const shown = stepped(run).filter((f) => f.value);
   if (shown.length < 10) return ['only ' + shown.length + ' stepped samples show the popup'];
   const off = shown.find((f) => f.value.some((v, i) => i < 4 && Math.abs(v - openAt[i]) > NEAR));
-  const fades = shown.map((f) => f.value[4]);
-  const rises = fades.some((o, i) => i && o > fades[i - 1] + 0.001);
+  const opacities = shown.map((f) => f.value[4]);
+  const rises = opacities.some((o, i) => i && o > opacities[i - 1] + 0.001);
   return [
     ...(off ? ['a sample sits at ' + fmt(off.value.slice(0, 4)) + ', not ' + fmt(openAt)] : []),
-    ...(fades[0] < 0.9 || fades.at(-1) > 0.1 || rises
-      ? ['the opacity runs ' + fmt(fades) + ', not from 1 down to 0']
-      : []),
+    ...(fades
+      ? opacities[0] < 0.9 || opacities.at(-1) > 0.1 || rises
+        ? ['the opacity runs ' + fmt(opacities) + ', not from 1 down to 0']
+        : []
+      : opacities.some((o) => o < 0.99)
+        ? ['the opacity runs ' + fmt(opacities) + ', not held at 1 while it slides']
+        : []),
   ];
 }
 
@@ -153,11 +157,60 @@ export async function exitProblems(page, part, act) {
   });
   const timing = { end: tokens[part.exit], easing: tokens['--os-ease-out'] };
   return [
-    ...timingProblems(run.plan, 'popup', 'opacity', timing),
+    ...timingProblems(run.plan, 'popup', part.fades === false ? 'transform' : 'opacity', timing),
     ...(part.scrim ? scrimProblems(run.plan, timing) : []),
-    ...placeProblems(run),
+    ...placeProblems(run, part),
     ...(await restProblems(page, part, attributes, run)),
   ];
+}
+
+/**
+ * What a part's CSS exit ended at in Chrome before os.js ran it: opacity, then the transform's x scale, y
+ * scale, x shift and y shift. A side sheet only slides; a card, a tooltip and a menu fade as well.
+ */
+const before = (el, kind) => {
+  const cs = globalThis.getComputedStyle(el);
+  const token = (name) => parseFloat(cs.getPropertyValue(name));
+  const dir = cs.direction === 'rtl' ? -1 : 1;
+  return {
+    'slides off its edge': [1, 1, 1, dir * el.offsetWidth, 0],
+    'shrinks to 0.96': [0, 0.96, 0.96, 0, 0],
+    'shrinks to 0.97': [0, 0.97, 0.97, 0, 0],
+    'slides 4px off its trigger': [0, 1, 1, token('--os-slide-x'), token('--os-slide-y')],
+    'rises the sheet distance': [0, 1, 1, 0, token('--os-sheet-rise')],
+  }[kind];
+};
+
+/** Problems with the pose an exit ends at, read from the exit animation set to its last instant. */
+export async function poseProblems(page, part, act) {
+  await act();
+  const read = await page.locator(part.popup).evaluate(
+    (el, [kind, source]) => {
+      const run = el.getAnimations().find((r) => r.id === 'os-exit');
+      if (!run) return null;
+      run.pause();
+      run.currentTime = run.effect.getComputedTiming().duration - 0.001;
+      const cs = globalThis.getComputedStyle(el);
+      const m = new globalThis.DOMMatrix(cs.transform === 'none' ? undefined : cs.transform);
+      const want = (0, eval)('(' + source + ')')(el, kind);
+      return { got: [Number(cs.opacity), m.a, m.d, m.e, m.f], want };
+    },
+    [part.pose, before.toString()],
+  );
+  if (!read) return ['no exit runs after the input'];
+  const off = read.got.some((v, i) => Math.abs(v - read.want[i]) > (i < 3 ? 0.01 : 0.5));
+  return off
+    ? [
+        'it ends at opacity ' +
+          fmt(read.got.slice(0, 1)) +
+          ' and scale x, y, shift x, y ' +
+          fmt(read.got.slice(1)) +
+          '; before, it ' +
+          part.pose +
+          ': ' +
+          fmt(read.want),
+      ]
+    : [];
 }
 
 /** Problems with a close that must land at once: no sample shows it, nothing runs on it. */

@@ -83,7 +83,7 @@ function leave(el: HTMLElement) {
   const from = { ...hold, opacity: style.opacity, transform: style.transform };
   const to = {
     ...hold,
-    opacity: 0,
+    opacity: style.getPropertyValue('--os-exit-opacity').trim() || 0,
     transform: style.getPropertyValue('--os-exit-transform') || 'none',
   };
   const scrim = style.getPropertyValue('--os-scrim');

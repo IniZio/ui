@@ -11,6 +11,7 @@ import {
   opened,
   pageWith as pageOf,
   placeProblems,
+  poseProblems,
   press,
   pressAt,
   stepped,
@@ -22,13 +23,20 @@ import {
 // by time from paused animations, never from wall time. ENGINE=firefox or webkit runs it in that engine.
 
 const PARTS = {
-  Menu: { popup: '#os-menu-demo', trigger: '#os-menu-demo-trigger', exit: '--os-dur-pop-exit' },
+  Menu: {
+    popup: '#os-menu-demo',
+    trigger: '#os-menu-demo-trigger',
+    exit: '--os-dur-pop-exit',
+    pose: 'slides 4px off its trigger',
+  },
   Popover: {
+    pose: 'slides 4px off its trigger',
     popup: '#os-popover-demo',
     trigger: '#os-popover-demo-trigger',
     exit: '--os-dur-pop-exit',
   },
   Dialog: {
+    pose: 'shrinks to 0.96',
     popup: '#os-dialog-demo',
     trigger: '[command="show-modal"]',
     exit: '--os-dur-modal-exit',
@@ -73,6 +81,13 @@ for (const [name, causes] of Object.entries(CAUSES)) {
       await page.context().close();
     });
   }
+  test('plain HTML: ' + name + ' ends its exit at the pose the CSS exit had', async () => {
+    const page = await pageWith([name]);
+    await opened(page, part);
+    const [cause] = Object.values(causes);
+    assert.deepEqual(await poseProblems(page, part, cause(page)), []);
+    await page.context().close();
+  });
   test('plain HTML: ' + name + ' closed with Escape leaves at once', async () => {
     const page = await pageWith([name]);
     await opened(page, part);

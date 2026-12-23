@@ -7,6 +7,7 @@ import {
   exitProblems,
   opened,
   pageWith,
+  poseProblems,
   press,
   pressAt,
 } from './support/popup-exit.mjs';
@@ -19,6 +20,8 @@ const PHONE = 390;
 
 const PARTS = {
   Sheet: {
+    fades: false,
+    pose: 'slides off its edge',
     fixture: 'Sheet',
     popup: '#os-sheet-demo',
     trigger: '[command="show-modal"]',
@@ -31,6 +34,8 @@ const PARTS = {
     script: (el) => el.close(),
   },
   'Sheet on a phone': {
+    fades: false,
+    pose: 'slides off its edge',
     fixture: 'Sheet',
     width: PHONE,
     popup: '#os-sheet-demo',
@@ -41,6 +46,7 @@ const PARTS = {
     script: (el) => el.close(),
   },
   'Dialog on a phone': {
+    pose: 'rises the sheet distance',
     fixture: 'Dialog',
     width: PHONE,
     popup: '#os-dialog-demo',
@@ -54,6 +60,7 @@ const PARTS = {
     script: (el) => el.close(),
   },
   'Menu on a phone': {
+    pose: 'rises the sheet distance',
     fixture: 'Menu',
     width: PHONE,
     popup: '#os-menu-demo',
@@ -68,6 +75,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   'Popover on a phone': {
+    pose: 'rises the sheet distance',
     fixture: 'Popover',
     width: PHONE,
     popup: '#os-popover-demo',
@@ -78,6 +86,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   Submenu: {
+    pose: 'slides 4px off its trigger',
     fixture: 'Menu',
     popup: '#os-menu-demo-assign-menu',
     open: openSubmenu,
@@ -89,6 +98,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   'Submenu on a phone': {
+    pose: 'rises the sheet distance',
     fixture: 'Menu',
     width: PHONE,
     popup: '#os-menu-demo-assign-menu',
@@ -98,6 +108,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   SearchSelect: {
+    pose: 'slides 4px off its trigger',
     fixture: 'SearchSelect',
     popup: '#repo-popup',
     trigger: '#repo-trigger',
@@ -110,6 +121,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   'SearchSelect on a phone': {
+    pose: 'rises the sheet distance',
     fixture: 'SearchSelect',
     width: PHONE,
     popup: '#repo-popup',
@@ -124,6 +136,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   Tooltip: {
+    pose: 'shrinks to 0.97',
     fixture: 'Tooltip',
     popup: '#os-tooltip-rerun',
     open: openTip,
@@ -132,6 +145,7 @@ const PARTS = {
     script: (el) => el.hidePopover(),
   },
   'Context menu': {
+    pose: 'slides 4px off its trigger',
     fixture: 'Menu',
     popup: '#os-menu-context',
     open: openContext,
@@ -213,6 +227,12 @@ for (const [name, part] of Object.entries(PARTS)) {
       },
     );
   }
+  test('plain HTML: ' + name + ' ends its exit at the pose the CSS exit had', async () => {
+    const page = await pageFor();
+    await (part.open ?? opened)(page, part);
+    assert.deepEqual(await poseProblems(page, part, Object.values(part.causes)[0](page)), []);
+    await page.context().close();
+  });
   test('plain HTML: ' + name + ' closed with Escape leaves at once', async () => {
     const page = await pageFor();
     await (part.open ?? opened)(page, part);

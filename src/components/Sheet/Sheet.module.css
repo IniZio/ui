@@ -90,6 +90,7 @@
   }
   @media (prefers-reduced-motion: no-preference) {
     .popup {
+      --os-exit-opacity: 1;
       --os-exit-transform: translateX(100%);
     }
     .popup:dir(rtl),
@@ -242,15 +243,16 @@
   /* It rises 16px as it fades, on the sheet's timing. Under reduced motion it only fades. */
   @media (prefers-reduced-motion: no-preference) {
     .popup[data-side='bottom'] {
+      --os-exit-opacity: 0;
       --os-exit-transform: translateY(var(--os-sheet-rise));
     }
     .popup[data-side='bottom']:is([data-starting-style], [data-ending-style]),
     dialog.popup[data-side='bottom']:not([open]) {
-      opacity: 0;
+      opacity: var(--os-exit-opacity);
     }
     @starting-style {
       dialog.popup[data-side='bottom'][open] {
-        opacity: 0;
+        opacity: var(--os-exit-opacity);
       }
     }
   }
