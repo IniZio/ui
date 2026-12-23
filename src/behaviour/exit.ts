@@ -3,7 +3,7 @@ import { ms, still } from './fold';
 import { isNarrow } from './sheet';
 
 const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]:not([data-submenu])';
-const MODAL = 'dialog.os-dialog-popup';
+const MODAL = 'dialog:is(.os-dialog-popup, .os-sheet-popup)';
 const EXIT = 'os-exit';
 
 /** Where each open popup rests, read at a pointer press: WebKit has dropped a popover's anchor by beforetoggle. */
