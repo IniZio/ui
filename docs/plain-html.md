@@ -761,6 +761,8 @@ A toast with an action carries its own request. The action closes its toast, and
 
 os.js runs one exit for Menu, submenu, Popover, SearchSelect, Tooltip, Dialog and Sheet, in [behaviour/exit.ts](../src/behaviour/exit.ts). The [Motion](design-language.md#motion) section of the design language gives the tokens.
 
+os.js plays the entrance of a Menu, submenu, context menu, Popover, SearchSelect and Tooltip too, in the same file. Their CSS declares no transition. WebKit replays a CSS entrance on a popover with `position-try-fallbacks` just after its first open, and shows every later open with none. So the entrance runs as a script animation on the CSS's tokens, from the closed pose the CSS names. [popup-entrance-once.test.mjs](../test/popup-entrance-once.test.mjs) holds it in Chrome, Firefox and WebKit.
+
 - A close caused by a pointer press fades the popup where it rests. So does the pointer leaving a Tooltip or a submenu.
 - A dialog, a sheet and a phone sheet fade their scrim with it.
 - A key, or a close from the product's script outside a pointer press, makes the popup leave at once.
@@ -770,7 +772,7 @@ os.js runs one exit for Menu, submenu, Popover, SearchSelect, Tooltip, Dialog an
 
 ## Browser floor
 
-Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker commands and anchor positioning arrived in those versions. Outside-click close needs Safari 27.3. The gates test Chrome only. The Firefox and Safari versions come from documentation, not from tests here. `make test-engines` runs the motion tests, popup exits included, in Firefox and Playwright's WebKit. Real Safari is not tested. React rendering has no floor.
+Plain-HTML overlays need Chrome 135, Firefox 147 or Safari 26.2. Invoker commands and anchor positioning arrived in those versions. Outside-click close needs Safari 27.3. The gates test Chrome only. The Firefox and Safari versions come from documentation, not from tests here. `make test-engines` runs the motion tests, popup entrances and exits included, in Firefox and Playwright's WebKit. In plain HTML os.js plays a popup's entrance as well as its exit, because WebKit replays a CSS entrance on a popover with `position-try-fallbacks`. Real Safari is not tested. React rendering has no floor.
 
 ## Unsolved
 

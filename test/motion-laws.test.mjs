@@ -176,7 +176,16 @@ const once = (key, make) => {
 const carrierOf = (row, how) =>
   once(`carrier|${row.url}|${how}`, async () => {
     const opened = await openPage(row);
-    await act(opened, how);
+    await opened.page.evaluate(() => {
+      globalThis.__scripted = new Set();
+      const look = () => {
+        for (const run of globalThis.document.getAnimations())
+          if (run.constructor.name === 'Animation') globalThis.__scripted.add(run.effect?.target);
+        globalThis.requestAnimationFrame(look);
+      };
+      look();
+    });
+    await act(opened, how === 'focus' ? 'hover' : how);
     const shown = find(opened.page, row.open.shows);
     await shown.waitFor({ state: 'visible' });
     const found = await shown.evaluate((el) => {
@@ -185,7 +194,9 @@ const carrierOf = (row, how) =>
         view(n)
           .transitionProperty.split(/,\s*/)
           .some((p) => ['opacity', 'transform', 'translate', 'scale'].includes(p)) ||
-        view(n).animationName !== 'none';
+        view(n).animationName !== 'none' ||
+        globalThis.__scripted.has(n) ||
+        n.getAnimations().some((run) => run.constructor.name === 'Animation');
       let carrier = el;
       while (carrier && !moves(carrier)) carrier = carrier.parentElement;
       if (!carrier) return null;

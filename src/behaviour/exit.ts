@@ -7,6 +7,7 @@ const POP =
 const TIP = '.os-tooltip-popup';
 const MODAL = 'dialog:is(.os-dialog-popup, .os-sheet-popup)';
 const EXIT = 'os-exit';
+const ENTER = 'os-enter';
 
 /** Where each open popup rests, read at a pointer press: WebKit has dropped a popover's anchor by beforetoggle. */
 let pressed = new Map<HTMLElement, DOMRect>();
@@ -106,6 +107,24 @@ function leave(el: HTMLElement) {
   );
 }
 
+/**
+ * Fades a popup a pointer opened in from its closed pose, through var() so it follows the side os.js marks. Not
+ * @starting-style, which WebKit replays on a position-try popover; a microtask on, as Firefox freezes it inside showPopover.
+ */
+function enter(el: HTMLElement) {
+  if (el.hasAttribute('data-instant')) return;
+  const style = getComputedStyle(el);
+  const duration = ms(style.getPropertyValue(el.matches(TIP) ? '--os-dur-tip' : '--os-dur-pop'));
+  const easing = style.getPropertyValue('--os-ease-out').trim() || 'ease-out';
+  el.animate(
+    [
+      { opacity: 'var(--os-exit-opacity, 0)', transform: 'var(--os-exit-transform, none)' },
+      { opacity: '1', transform: 'none' },
+    ],
+    { id: ENTER, duration, easing },
+  );
+}
+
 /** Ends a press: light dismiss, the click and an item's close have run before a timer set at pointerup fires. */
 function endPress() {
   document.removeEventListener('pointerup', endPress);
@@ -138,6 +157,11 @@ export const exit: Behaviour = {
     const running = el.getAnimations().filter((run) => run.id === EXIT);
     for (const run of running) run.cancel();
     if (running.length) readClosedStyle(el);
-    if (event.newState === 'closed') leave(el);
+    if (event.newState === 'open') {
+      if (el.matches(POP)) queueMicrotask(() => enter(el));
+      return;
+    }
+    leave(el);
+    for (const run of el.getAnimations()) if (run.id === ENTER) run.cancel();
   },
 };
