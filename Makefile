@@ -24,7 +24,8 @@ test: build storybook-build
 
 MOTION_TESTS = test/rail-moves.test.mjs test/tabs-fill-slides.test.mjs test/fold-moves.test.mjs \
 	test/bar-moves.test.mjs test/sidebar-fold-moves.test.mjs test/app-shell-drawer-motion.test.mjs \
-	test/toast-stack-moves.test.mjs test/popup-exit.test.mjs test/popup-exit-more.test.mjs
+	test/toast-stack-moves.test.mjs test/popup-exit.test.mjs test/popup-exit-more.test.mjs \
+	test/popup-entrance-once.test.mjs
 ENGINES ?= firefox webkit
 
 test-engines: build
