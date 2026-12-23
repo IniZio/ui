@@ -14,6 +14,11 @@ const invokerOf = (panel: HTMLElement) =>
  * when it opens. The platform closes it on Escape or an outside click and returns focus.
  */
 export const popover: Behaviour = {
+  beforetoggle(event) {
+    const panel = event.target;
+    if (panel instanceof HTMLElement && panel.matches(PANEL) && event.newState === 'closed')
+      invokerOf(panel)?.setAttribute('aria-expanded', 'false');
+  },
   toggle(event) {
     const panel = event.target;
     if (!(panel instanceof HTMLElement) || !panel.matches(PANEL)) return;

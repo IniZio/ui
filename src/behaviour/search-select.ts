@@ -151,6 +151,11 @@ export const searchSelect: Behaviour = {
     if (popup) onPopupKey(event, popup);
     else if (event.target instanceof HTMLButtonElement) onTrigger(event, event.target);
   },
+  beforetoggle(event) {
+    const popup = event.target;
+    if (popup instanceof HTMLElement && popup.matches(POPUP) && event.newState === 'closed')
+      invokerOf(popup)?.setAttribute('aria-expanded', 'false');
+  },
   toggle(event) {
     const popup = event.target;
     if (!(popup instanceof HTMLElement) || !popup.matches(POPUP)) return;
