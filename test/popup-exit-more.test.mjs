@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { launchEngine } from './support/layout-frames.mjs';
 import {
+  OUTSIDE,
   atOnceProblems,
   exitProblems,
   opened,
@@ -76,7 +77,43 @@ const PARTS = {
     causes: { 'a press on its scrim': (page) => pressAt(page, [195, 10]) },
     script: (el) => el.hidePopover(),
   },
+  Submenu: {
+    fixture: 'Menu',
+    popup: '#os-menu-demo-assign-menu',
+    open: openSubmenu,
+    exit: '--os-dur-pop-exit',
+    causes: {
+      'the pointer moving onto another item': (page) => () => hover(page, RERUN),
+      'a press outside': (page) => pressAt(page, OUTSIDE),
+    },
+    script: (el) => el.hidePopover(),
+  },
+  'Submenu on a phone': {
+    fixture: 'Menu',
+    width: PHONE,
+    popup: '#os-menu-demo-assign-menu',
+    open: openSubmenu,
+    exit: '--os-dur-pop-exit',
+    causes: { 'a press on the scrim': (page) => pressAt(page, [195, 10]) },
+    script: (el) => el.hidePopover(),
+  },
 };
+
+/** Causes with no press or key, which layout-frames does not mark as the input. */
+const HOVERS = new Set(['the pointer moving onto another item']);
+
+const RERUN = '#os-menu-demo > [role="menuitem"]:not([aria-haspopup])';
+
+const hover = async (page, selector) => {
+  const box = await page.locator(selector).first().boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+};
+
+/** Opens the demo menu, then its Assign to submenu, each with a press. */
+async function openSubmenu(page) {
+  await opened(page, { trigger: '#os-menu-demo-trigger', popup: '#os-menu-demo' });
+  await opened(page, { trigger: '#os-menu-demo-assign', popup: '#os-menu-demo-assign-menu' });
+}
 
 let browser;
 before(async () => {
@@ -88,29 +125,34 @@ for (const [name, part] of Object.entries(PARTS)) {
   const pageFor = (options = {}) =>
     pageWith(browser, [part.fixture], { width: part.width, ...options });
   for (const [cause, act] of Object.entries(part.causes)) {
-    test('plain HTML: ' + name + ' closed by ' + cause + ' fades where it sat', async () => {
-      const page = await pageFor();
-      await opened(page, part);
-      assert.deepEqual(await exitProblems(page, part, act(page)), []);
-      await page.context().close();
-    });
+    const todo = HOVERS.has(cause) && 'layout-frames counts no pointer move as an input';
+    test(
+      'plain HTML: ' + name + ' closed by ' + cause + ' fades where it sat',
+      { todo },
+      async () => {
+        const page = await pageFor();
+        await (part.open ?? opened)(page, part);
+        assert.deepEqual(await exitProblems(page, part, act(page)), []);
+        await page.context().close();
+      },
+    );
   }
   test('plain HTML: ' + name + ' closed with Escape leaves at once', async () => {
     const page = await pageFor();
-    await opened(page, part);
+    await (part.open ?? opened)(page, part);
     assert.deepEqual(await atOnceProblems(page, part, () => page.keyboard.press('Escape')), []);
     await page.context().close();
   });
   test('plain HTML: ' + name + ' under reduced motion leaves at once', async () => {
     const page = await pageFor({ reducedMotion: 'reduce' });
-    await opened(page, part);
+    await (part.open ?? opened)(page, part);
     const [cause] = Object.values(part.causes);
     assert.deepEqual(await atOnceProblems(page, part, cause(page)), []);
     await page.context().close();
   });
   test('plain HTML: ' + name + ' closed by its own script leaves at once', async () => {
     const page = await pageFor();
-    await opened(page, part);
+    await (part.open ?? opened)(page, part);
     const close = () => page.locator(part.popup).evaluate(part.script);
     assert.deepEqual(await atOnceProblems(page, part, close), []);
     await page.context().close();

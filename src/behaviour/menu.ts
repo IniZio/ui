@@ -1,4 +1,5 @@
 import type { Behaviour } from './behaviour';
+import { closingByPointer } from './exit';
 import { isNarrow } from './sheet';
 
 const MENU = '[role="menu"][popover]';
@@ -47,10 +48,13 @@ function openSubmenu(trigger: HTMLElement, focusFirst: boolean) {
   if (focusFirst) itemsOf(sub)[0]?.focus();
 }
 
-/** Hides the submenus of this menu's items, except the one item named. */
+/** Hides the submenus of this menu's items, except the one item named, as the pointer leaves them. */
 function closeSubmenus(menu: HTMLElement, except?: Element) {
   for (const trigger of menu.querySelectorAll<HTMLElement>(SUBMENU_TRIGGER)) {
-    if (trigger !== except) submenuOf(trigger)?.hidePopover();
+    const sub = trigger === except ? null : submenuOf(trigger);
+    if (!sub) continue;
+    closingByPointer(sub);
+    sub.hidePopover();
   }
 }
 

@@ -2,7 +2,7 @@ import type { Behaviour } from './behaviour';
 import { ms, still } from './fold';
 import { isNarrow } from './sheet';
 
-const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]:not([data-submenu])';
+const POP = ':is(.os-menu-popup, .os-popover-popup)[popover]';
 const MODAL = 'dialog:is(.os-dialog-popup, .os-sheet-popup)';
 const EXIT = 'os-exit';
 
@@ -74,7 +74,8 @@ function leave(el: HTMLElement) {
   const box = pressed.get(el);
   pressed.delete(el);
   if (!box || el.hasAttribute('data-instant') || still() || !homeIsWindow(el)) return;
-  const scrimmed = modal || isNarrow();
+  // A submenu on a phone is a second sheet over the first one's scrim.
+  const scrimmed = modal || (isNarrow() && !el.hasAttribute('data-submenu'));
   const style = getComputedStyle(el);
   const hold = holdOf(style, modal ? undefined : box);
   const from = { ...hold, opacity: style.opacity, transform: style.transform };
@@ -96,6 +97,11 @@ function leave(el: HTMLElement) {
     frames.map((frame) => ({ ...frame, easing })),
     { id: EXIT, duration },
   );
+}
+
+/** Keeps where an open popup rests for the close a script makes next, as a pointer press does. */
+export function closingByPointer(el: HTMLElement) {
+  if (el.matches(':popover-open')) pressed.set(el, restingBox(el));
 }
 
 export const exit: Behaviour = {
