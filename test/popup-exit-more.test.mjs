@@ -218,7 +218,6 @@ for (const [name, part] of Object.entries(PARTS)) {
     assert.deepEqual(await poseProblems(page, part, Object.values(part.causes)[0](page)), []);
     await page.context().close();
   });
-  // On a phone only the exit pose differs, so the key, reduced motion and script rows run wide.
   if (part.width) continue;
   test('plain HTML: ' + name + ' closed with Escape leaves at once', async () => {
     const page = await pageFor();
