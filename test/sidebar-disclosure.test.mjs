@@ -59,7 +59,12 @@ test('the chevron folds the links under it in plain HTML, without following the 
  */
 const edges = () =>
   nav().evaluate(async (root) => {
-    await Promise.all(root.getAnimations({ subtree: true }).map((a) => a.finished));
+    await Promise.all(
+      root
+        .getAnimations({ subtree: true })
+        .filter((a) => a.timeline === document.timeline)
+        .map((a) => a.finished),
+    );
     const box = (el) => {
       const r = el.getBoundingClientRect();
       return { left: r.left, right: r.right, width: r.width };

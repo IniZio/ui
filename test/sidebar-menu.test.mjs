@@ -61,7 +61,14 @@ const more = (name) => full().getByRole('button', { name: 'Actions for ' + name,
 const row = (name) => full().getByRole('link', { name: new RegExp('^' + name) });
 const opacity = (locator) => locator.evaluate((el) => Number(getComputedStyle(el).opacity));
 const settle = () =>
-  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+  page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.timeline === document.timeline)
+        .map((a) => a.finished),
+    ),
+  );
 const menuItems = () => page.getByRole('menuitem').allTextContents();
 const runsMore = () => full().getByRole('button', { name: 'More for Runs', exact: true });
 
