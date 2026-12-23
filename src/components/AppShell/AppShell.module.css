@@ -73,10 +73,12 @@
       transition:
         opacity var(--os-dur-modal-exit) var(--os-ease-out),
         visibility 0s linear var(--os-dur-modal-exit);
+      pointer-events: none;
     }
     .root[data-drawer]::after {
       opacity: 1;
       visibility: visible;
+      pointer-events: auto;
       transition-duration: var(--os-dur-modal), 0s;
       transition-delay: 0s;
     }
@@ -107,6 +109,46 @@
     }
     .root[data-drawer] .main {
       grid-column: 2;
+    }
+  }
+  /* While a pointer close slides the drawer out, the shell holds --os-drawer-held, and the closed frame
+     reads the drawer's open form from it: each --os-held-* is the open value then, else nothing, so each
+     property falls back to its closed value. */
+  @media (640px <= width < 1024px) {
+    .root[data-sidebar]:not([data-drawer]) {
+      --os-held-fixed: var(--os-drawer-held) fixed;
+      --os-held-zero: var(--os-drawer-held) 0;
+      --os-held-z: var(--os-drawer-held) calc(var(--os-z-modal) + 1);
+      --os-held-width: var(--os-drawer-held) 280px;
+      --os-held-pad: var(--os-drawer-held) var(--os-safe-top) var(--os-safe-bottom);
+      --os-held-radius: var(--os-drawer-held) var(--os-radius-modal);
+      --os-held-bg: var(--os-drawer-held) var(--os-bg);
+      --os-held-shadow: var(--os-drawer-held) var(--os-shadow-float);
+      --os-held-cols: var(--os-drawer-held) 56px minmax(0, 1fr);
+      --os-held-col: var(--os-drawer-held) 2;
+      --os-held-pointer: var(--os-drawer-held) none;
+    }
+    .root[data-sidebar]:not([data-drawer]):has([class~='os-sidebar'][data-rail-size='lg']) {
+      --os-held-cols: var(--os-drawer-held) 60px minmax(0, 1fr);
+    }
+    .root[data-sidebar]:not([data-drawer]) .body {
+      grid-template-columns: var(--os-held-cols, auto minmax(0, 1fr));
+    }
+    .root[data-sidebar]:not([data-drawer]) .main {
+      grid-column: var(--os-held-col, auto);
+    }
+    .root[data-sidebar]:not([data-drawer]) .side {
+      position: var(--os-held-fixed, static);
+      inset-block: var(--os-held-zero, auto);
+      inset-inline-start: var(--os-held-zero, auto);
+      z-index: var(--os-held-z, auto);
+      width: var(--os-held-width, auto);
+      padding-block: var(--os-held-pad, 0);
+      border-start-end-radius: var(--os-held-radius, 0);
+      border-end-end-radius: var(--os-held-radius, 0);
+      background: var(--os-held-bg, none);
+      box-shadow: var(--os-held-shadow, none);
+      pointer-events: var(--os-held-pointer, auto);
     }
   }
   @media (640px <= width < 1024px) and (prefers-reduced-motion: no-preference) {

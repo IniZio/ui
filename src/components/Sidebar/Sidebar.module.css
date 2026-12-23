@@ -68,7 +68,7 @@
   @media (640px <= width < 1024px) {
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .railSearch {
-      display: inline-flex;
+      display: var(--os-held-none, inline-flex);
     }
   }
   @media (pointer: coarse) {
@@ -854,31 +854,50 @@
   }
 
   /* From 640 to 1023px wide a sidebar the product did not fix to a form is the rail, by the rules above.
-     Out as the app shell's drawer it keeps its full form. */
+     Out as the app shell's drawer it keeps its full form. While the drawer slides out, the shell holds
+     --os-drawer-held, and each --os-held-* is the full form's value; else it is unset and the rail's
+     value applies. */
   @media (640px <= width < 1024px) {
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) {
-      width: 56px;
+      --os-held-auto: var(--os-drawer-held) auto;
+      --os-held-none: var(--os-drawer-held) none;
+      --os-held-zero: var(--os-drawer-held) 0;
+      --os-held-block: var(--os-drawer-held) block;
+      --os-held-flex: var(--os-drawer-held) flex;
+      --os-held-grid: var(--os-drawer-held) grid;
+      --os-held-static: var(--os-drawer-held) static;
+      --os-held-visible: var(--os-drawer-held) visible;
+      --os-held-normal: var(--os-drawer-held) normal;
+      --os-held-nowrap: var(--os-drawer-held) nowrap;
+      --os-held-thin: var(--os-drawer-held) thin;
+      --os-held-pad: var(--os-drawer-held) 6px;
+      --os-held-link-start: var(--os-drawer-held) 6px;
+      width: var(--os-held-auto, 56px);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
-      .group:has(> .label, > .toggle),
+      .group:has(> .label, > .toggle) {
+      display: var(--os-held-block, none);
+    }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head
       [class~='os-input-group'],
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .personActions {
-      display: none;
+      display: var(--os-held-flex, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head
       [class~='os-workspace-switcher'] {
-      justify-content: center;
-      padding: 0;
+      justify-content: var(--os-held-normal, center);
+      padding-block: 0;
+      padding-inline: var(--os-held-switcher-pad, 0);
+      --os-held-switcher-pad: var(--os-drawer-held) 4px 6px;
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head
       [class~='os-workspace-switcher']
       > svg {
-      display: none;
+      display: var(--os-held-block, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .head
@@ -887,58 +906,93 @@
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .count,
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .personName {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      white-space: nowrap;
-      clip-path: inset(50%);
+      position: var(--os-held-static, absolute);
+      width: var(--os-held-auto, 1px);
+      height: var(--os-held-height, 1px);
+      overflow: var(--os-held-overflow, hidden);
+      white-space: var(--os-held-nowrap, nowrap);
+      clip-path: var(--os-held-none, inset(50%));
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .link {
-      align-items: center;
-      justify-content: center;
-      padding: 0;
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      :is(.text, .personName, [class~='os-workspace-switcher-name']) {
+      --os-held-height: var(--os-drawer-held) auto;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .count {
+      --os-held-height: var(--os-drawer-held) var(--os-h-badge);
+      --os-held-nowrap: var(--os-drawer-held) normal;
+      --os-held-overflow: var(--os-drawer-held) visible;
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .link:has(> [class~='os-status-dot']) {
+      --os-held-align: var(--os-drawer-held) flex-start;
+      --os-held-pad-block: var(--os-drawer-held) calc((var(--os-h-nav) - var(--os-lh-row)) / 2);
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .list
+      > li
+      > .link {
+      align-items: var(--os-held-align, center);
+      justify-content: var(--os-held-normal, center);
+      padding-block: var(--os-held-pad-block, 0);
+      padding-inline: var(--os-held-link-start, 0) var(--os-held-pad, 0);
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .list:has(> .branch) {
+      --os-held-link-start: var(--os-drawer-held) calc(6px + var(--os-glyph));
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       li[data-menu]
       > .link {
       padding-inline-end: 0;
     }
-    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .nest,
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .list
+      > li[data-menu]
+      > .link {
+      padding-inline-end: var(--os-held-pad, 0);
+    }
+    .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
+      .nest:not([hidden]),
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .disclosure {
-      display: none;
+      display: var(--os-held-grid, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .count[data-unread] {
-      top: 5px;
-      inset-inline-end: 9px;
-      width: 6px;
-      height: 6px;
-      min-width: 0;
-      padding: 0;
+      --os-held-height: var(--os-drawer-held) calc(var(--os-h-badge) - 2px);
+      top: var(--os-held-auto, 5px);
+      inset-inline-end: var(--os-held-auto, 9px);
+      width: var(--os-held-auto, 6px);
+      height: var(--os-held-height, 6px);
+      min-width: var(--os-held-height, 0);
+      padding: var(--os-held-badge-pad, 0);
       border-radius: var(--os-radius-full);
-      background: var(--os-text);
-      box-shadow: 0 0 0 2px var(--os-bg);
+      background-color: var(--os-held-badge-fill, var(--os-text));
+      box-shadow: var(--os-held-none, 0 0 0 2px var(--os-bg));
       clip-path: none;
       overflow: visible;
-      color: transparent;
-      font-size: 0;
+      color: var(--os-held-badge-ink, transparent);
+      font-size: var(--os-held-badge-size, 0);
+      --os-held-badge-pad: var(--os-drawer-held) 0 5px;
+      --os-held-badge-fill: var(--os-drawer-held) var(--os-accent-fill);
+      --os-held-badge-ink: var(--os-drawer-held) var(--os-on-accent);
+      --os-held-badge-size: var(--os-drawer-held) var(--os-text-small);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *)
       .link[aria-current='page']
       .count[data-unread] {
-      box-shadow: 0 0 0 2px var(--os-nav-current);
+      box-shadow: var(--os-held-none, 0 0 0 2px var(--os-nav-current));
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .foot {
-      padding-inline: 0;
+      padding-inline: var(--os-held-pad, 0);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .groups {
-      scrollbar-width: none;
+      scrollbar-width: var(--os-held-thin, none);
     }
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) .person {
-      justify-content: center;
-      margin-inline-end: 0;
+      justify-content: var(--os-held-normal, center);
+      margin-inline-end: var(--os-held-person-end, 0);
+      --os-held-person-end: var(--os-drawer-held) -6px;
     }
     :where([class~='os-app-shell'][data-drawer])
       .root:not([data-rail])
@@ -955,25 +1009,28 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .count[data-unread] {
-      top: calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px);
-      inset-inline-start: calc(50% + 4px);
+      top: var(--os-held-auto, calc((var(--os-h-nav) - var(--os-glyph)) / 2 - 6px));
+      inset-inline-start: var(--os-held-auto, calc(50% + 4px));
       inset-inline-end: auto;
       width: auto;
-      min-width: 15px;
-      height: 15px;
-      margin: 0;
-      padding: 0 3px;
+      min-width: var(--os-held-height, 15px);
+      height: var(--os-held-height, 15px);
+      margin: var(--os-held-badge-margin, 0);
+      padding: var(--os-held-badge-pad, 0 3px);
       box-sizing: border-box;
       border-radius: var(--os-radius-full);
       background: var(--os-accent-fill);
-      box-shadow: 0 0 0 2px var(--os-bg);
+      box-shadow: var(--os-held-none, 0 0 0 2px var(--os-bg));
       clip-path: none;
       overflow: visible;
       color: var(--os-on-accent);
-      font-size: 10px;
-      line-height: 15px;
+      font-size: var(--os-held-badge-size, 10px);
+      line-height: var(--os-held-badge-line, 15px);
       font-weight: var(--os-weight-strong);
-      text-align: center;
+      text-align: var(--os-held-start, center);
+      --os-held-badge-margin: var(--os-drawer-held) 0 0 0 auto;
+      --os-held-badge-line: var(--os-drawer-held) var(--os-lh-small);
+      --os-held-start: var(--os-drawer-held) start;
     }
     .root[data-rail-count='number']:not(
         [data-rail],
@@ -981,7 +1038,7 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .count[data-unread][data-over] {
-      font-size: 0;
+      font-size: var(--os-held-badge-size, 0);
     }
     .root[data-rail-count='number']:not(
         [data-rail],
@@ -989,7 +1046,7 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .count[data-unread][data-over]::before {
-      content: '99+' / '';
+      content: var(--os-held-none, '99+' / '');
       font-size: 10px;
     }
   }
@@ -1163,7 +1220,11 @@
         [data-full],
         :where([class~='os-app-shell'][data-drawer]) *
       ) {
-      width: 60px;
+      --os-held-nav: var(--os-drawer-held) var(--os-h-nav);
+      --os-held-glyph: var(--os-drawer-held) var(--os-glyph);
+      --os-held-icon: var(--os-drawer-held) var(--os-icon);
+      --os-held-gap: var(--os-drawer-held) 0;
+      width: var(--os-held-auto, 60px);
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1171,7 +1232,7 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .list {
-      gap: 4px;
+      gap: var(--os-held-gap, 4px);
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1179,8 +1240,10 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .groups {
-      margin-block: -4px;
-      padding-block: 4px;
+      margin-block: var(--os-held-groups-margin, -4px);
+      padding-block: var(--os-held-groups-pad, 4px);
+      --os-held-groups-margin: var(--os-drawer-held) -2px;
+      --os-held-groups-pad: var(--os-drawer-held) 2px;
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1188,9 +1251,9 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )
       .link {
-      width: 36px;
-      height: 36px;
-      margin-inline: auto;
+      width: var(--os-held-auto, 36px);
+      height: var(--os-held-nav, 36px);
+      margin-inline: var(--os-held-zero, auto);
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1206,8 +1269,8 @@
       )
       .railSearch
       > svg {
-      width: 18px;
-      height: 18px;
+      width: var(--os-held-glyph, 18px);
+      height: var(--os-held-glyph, 18px);
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1216,7 +1279,15 @@
       )
       .link
       > svg {
-      color: var(--os-text);
+      color: var(--os-held-icon, var(--os-text));
+    }
+    .root[data-rail-size='lg']:not(
+        [data-rail],
+        [data-full],
+        :where([class~='os-app-shell'][data-drawer]) *
+      )
+      .link[aria-current='page'] {
+      --os-held-icon: var(--os-drawer-held) var(--os-text);
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1224,7 +1295,7 @@
         :where([class~='os-app-shell'][data-drawer]) *
       )[data-rail-count='number']
       .count[data-unread] {
-      top: calc((36px - 18px) / 2 - 6px);
+      top: var(--os-held-auto, calc((36px - 18px) / 2 - 6px));
     }
     .root[data-rail-size='lg']:not(
         [data-rail],
@@ -1233,7 +1304,7 @@
       )[data-rail-count='number']
       .count[data-unread][data-over] {
       inset-inline-start: auto;
-      inset-inline-end: -6px;
+      inset-inline-end: var(--os-held-auto, -6px);
     }
     @media (pointer: coarse) {
       .root[data-rail-size='lg']:not(
@@ -1242,7 +1313,8 @@
           :where([class~='os-app-shell'][data-drawer]) *
         )
         .list {
-        gap: 8px;
+        --os-held-gap: var(--os-drawer-held) calc(var(--os-hit) - var(--os-h-nav));
+        gap: var(--os-held-gap, 8px);
       }
     }
   }
@@ -1406,7 +1478,7 @@
   }
   @media (640px <= width < 1024px) {
     .root:not([data-rail], [data-full], :where([class~='os-app-shell'][data-drawer]) *) li > .more {
-      display: none;
+      display: var(--os-held-grid, none);
     }
   }
   @media (width < 640px) {
