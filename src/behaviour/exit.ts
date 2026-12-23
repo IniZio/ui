@@ -106,6 +106,13 @@ function leave(el: HTMLElement) {
   );
 }
 
+/** Ends a press: light dismiss, the click and an item's close all run in the pointerup's task. */
+function endPress() {
+  document.removeEventListener('pointerup', endPress);
+  document.removeEventListener('pointercancel', endPress);
+  forget = setTimeout(() => pressed.clear());
+}
+
 /** Keeps where an open popup rests for the close a script makes next, as a pointer press does. */
 export function closingByPointer(el: HTMLElement) {
   if (el.matches(':popover-open')) pressed.set(el, restingBox(el));
@@ -114,18 +121,13 @@ export function closingByPointer(el: HTMLElement) {
 export const exit: Behaviour = {
   pointerdown() {
     clearTimeout(forget);
+    document.addEventListener('pointerup', endPress);
+    document.addEventListener('pointercancel', endPress);
     pressed = new Map(
       [...document.querySelectorAll<HTMLElement>(`${POP}:popover-open, ${MODAL}[open]`)].map(
         (el) => [el, restingBox(el)],
       ),
     );
-  },
-  pointerup() {
-    // Light dismiss, the click and an item's close all run in the pointerup's task.
-    forget = setTimeout(() => pressed.clear());
-  },
-  pointercancel() {
-    pressed.clear();
   },
   keydown() {
     pressed.clear();
