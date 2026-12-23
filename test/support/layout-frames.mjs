@@ -140,11 +140,12 @@ const readPlan = (root, targets, tokens) => {
  * every 2.5 percent of each animation's span (0, 25, 50, 75 and 100 among them), and 1ms before its end,
  * its last moment.
  * An animation not yet started at a point shows its first keyframe. Then all play on, and the last frame
- * is the rest painted after settleMs. painted holds the states of the frames painted after the input.
+ * is the rest, read once untilRest finds the page at rest. painted holds the states of the frames painted
+ * after the input.
  */
 export async function layoutFrames(
   page,
-  { selector, read, state = () => '', act, plan = {}, settleMs = 1500, step = false },
+  { selector, read, state = () => '', act, plan = {}, step = false },
 ) {
   await page.evaluate(
     ([sel, readSource, stateSource, inputs, planSource, targets, tokens, stepping]) => {
@@ -260,20 +261,63 @@ export async function layoutFrames(
       ),
   );
   if (step) await page.evaluate(stepThrough, SHARES);
-  await page.waitForTimeout(settleMs);
+  await untilRest(page, selector);
   return page.evaluate((stepping) => {
     const run = globalThis.__layoutFrames;
     run.stop = true;
-    const frames = run.frames.filter((f) => f.value);
-    if (!stepping) return { frames, inputAt: run.inputAt, plan: run.plan };
     const rest = run.frame(globalThis.performance.now());
-    return {
-      frames: [...frames, ...(rest.value ? [rest] : [])],
-      inputAt: run.inputAt,
-      plan: run.plan,
-      painted: run.painted,
-    };
+    const frames = [...run.frames, rest].filter((f) => f.value);
+    if (!stepping) return { frames, inputAt: run.inputAt, plan: run.plan };
+    return { frames, inputAt: run.inputAt, plan: run.plan, painted: run.painted };
   }, step);
+}
+
+/** How long untilRest waits before it fails: it decides failure only, never what a row reads. */
+const REST_BOUND = 20000;
+
+/**
+ * Waits until the page rests by its own clock: on two frames in a row no animation with an end runs or
+ * waits to start on the first element the selector matches or inside it, and nothing in the document
+ * changed between them. Throws when that takes longer than REST_BOUND.
+ */
+export async function untilRest(page, selector = 'body') {
+  const rested = await page.evaluate(
+    ([sel, bound]) =>
+      new Promise((done) => {
+        let changed = true;
+        const seen = new globalThis.MutationObserver(() => (changed = true));
+        seen.observe(globalThis.document, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          characterData: true,
+        });
+        const moving = () => {
+          const el = globalThis.document.querySelector(sel);
+          return globalThis.document.getAnimations().some((a) => {
+            const target = a.effect?.target;
+            if (!el || !target || !el.contains(target)) return false;
+            if (a.timeline !== globalThis.document.timeline) return false;
+            if (!Number.isFinite(a.effect.getComputedTiming().endTime)) return false;
+            return a.playState === 'running' || a.pending;
+          });
+        };
+        const start = globalThis.performance.now();
+        let quiet = 0;
+        const check = () => {
+          quiet = !changed && !moving() ? quiet + 1 : 0;
+          changed = false;
+          const over = globalThis.performance.now() - start > bound;
+          if (quiet >= 2 || over) {
+            seen.disconnect();
+            done(quiet >= 2);
+          } else globalThis.requestAnimationFrame(check);
+        };
+        globalThis.requestAnimationFrame(check);
+      }),
+    [selector, REST_BOUND],
+  );
+  if (!rested) throw new Error(`the page did not come to rest within ${REST_BOUND}ms`);
 }
 
 /** Where in each animation's span a stepped run reads a frame: every 2.5%, so 0, 25, 50, 75 and 100 among them. */

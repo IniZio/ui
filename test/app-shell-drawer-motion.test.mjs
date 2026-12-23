@@ -88,7 +88,6 @@ async function open(load, { width, reduced = false, keyboard = false }) {
     const run = await layoutFrames(page, {
       selector: '.os-app-shell, [class~="os-app-shell"]',
       read,
-      settleMs: 800,
       step: true,
       plan: { shell: '[class~="os-app-shell"]', side: '[class~="os-app-shell-side"]' },
       act: async () => {

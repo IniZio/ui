@@ -10,6 +10,7 @@ import {
   slowLayout,
   stillProblems,
   timingProblems,
+  untilRest,
 } from './support/layout-frames.mjs';
 import { bundle } from './support/react-page.mjs';
 import { open } from './support/styled-page.mjs';
@@ -117,7 +118,7 @@ async function pageFor(form, start, options = {}) {
     await page.addScriptTag({ content: wiring });
   }
   await page.locator('#bar-root').waitFor();
-  await page.waitForTimeout(400);
+  await untilRest(page, '#bar-root');
   return page;
 }
 
@@ -338,7 +339,7 @@ for (const form of FORMS) {
       const page = await pageFor(form, start);
       await press(page);
       await press(page);
-      await page.waitForTimeout(1500);
+      await untilRest(page, '#bar-root');
       const run = await frames(page, () => key(page));
       assert.notEqual(run.frames.at(-1).state, run.frames[0].state, 'the key did not change it');
       assert.deepEqual(atOnceProblems(run), []);
