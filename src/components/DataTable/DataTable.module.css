@@ -1,0 +1,691 @@
+@layer os.components {
+  /* The table looks like Table with lined rows: small muted heads over one hairline, 36px rows, soft
+     ink fills. Its rows and columns scroll in a box of their own, under the heads and beside pinned
+     columns, so every cell that sticks paints the paper first and the row's fill over it. */
+  .root {
+    --os-data-table-row: var(--os-h-row);
+    --os-data-table-group: var(--os-h-row);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    background: var(--os-raised);
+    color: var(--os-text);
+    font-family: var(--os-font-text);
+    font-size: var(--os-text-body);
+    line-height: var(--os-lh-row);
+  }
+  .root[data-fill] {
+    height: 100%;
+    min-height: 0;
+  }
+  .tools {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--os-space-1) var(--os-space-2);
+    min-height: var(--os-h-toolbar);
+    padding-inline: var(--os-space-2);
+  }
+  .search {
+    flex: 0 1 220px;
+    min-width: 120px;
+  }
+  .root .filters {
+    padding: 0;
+    box-shadow: none;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .toolsEnd {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--os-space-1);
+    margin-inline-start: auto;
+  }
+  .toolsEnd:empty {
+    display: none;
+  }
+
+  .scroller {
+    position: relative;
+    isolation: isolate;
+    flex: 0 1 auto;
+    min-height: 0;
+    max-height: 100dvh;
+    overflow: auto;
+    overflow-anchor: none;
+    overscroll-behavior-x: contain;
+    background: var(--os-raised);
+    box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-line-row);
+  }
+  .root[data-fill] .scroller {
+    flex: 1 1 0;
+    max-height: none;
+  }
+  .scroller[data-list] {
+    --os-data-table-row: 52px;
+  }
+  /* Its height is a row's and its width a head's height, so the script reads both from the tokens. */
+  .probe {
+    position: absolute;
+    visibility: hidden;
+    width: var(--os-h-head);
+    height: var(--os-data-table-row);
+    pointer-events: none;
+  }
+  .probe > div {
+    height: var(--os-data-table-group);
+  }
+
+  .table {
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    text-align: start;
+  }
+  .table tr {
+    --os-data-table-tint: transparent;
+  }
+  .table > * > tr > :is(td, th) {
+    box-sizing: border-box;
+    height: var(--os-data-table-row);
+    padding: 0;
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .table > tbody > tr > td {
+    background: var(--os-data-table-tint);
+    box-shadow: inset 0 calc(var(--os-hair) * -1) 0 var(--os-line-row);
+  }
+  .table > tbody > .gap > :first-child {
+    height: auto;
+    box-shadow: none;
+  }
+  .table > * > tr > :is(td, th)[data-align='end'] {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .table td[data-tone='muted'] {
+    color: var(--os-muted);
+  }
+  .table :is(td, th):focus-visible {
+    outline: 2px solid var(--os-focus);
+    outline-offset: -2px;
+  }
+  .cell {
+    overflow: hidden;
+    padding-inline: 12px;
+    text-overflow: ellipsis;
+  }
+  .part {
+    display: grid;
+    place-items: center;
+  }
+  .table [data-part='select'] > .part {
+    padding-inline: var(--os-pad-pane) 4px;
+  }
+  .table [data-part='select'] > .part > :where([class^='os-'], [class*=' os-']) {
+    display: flex;
+    margin-block: 0;
+  }
+
+  /* Hover, selection and the row that waits for focus to leave it. */
+  .table > tbody > tr:is([data-kind='row'], [data-kind='group']):hover {
+    --os-data-table-tint: var(--os-hover);
+  }
+  .table > tbody > tr[data-selected] {
+    --os-data-table-tint: var(--os-selected);
+  }
+  .table > tbody > tr[data-selected]:hover {
+    --os-data-table-tint: var(--os-selected-hover);
+  }
+  .table > tbody > tr[data-held] > :first-child {
+    box-shadow:
+      inset 2px 0 0 var(--os-info),
+      inset 0 calc(var(--os-hair) * -1) 0 var(--os-line-row);
+  }
+
+  .menu {
+    position: relative;
+    display: grid;
+  }
+  .menuAnchor {
+    position: absolute;
+    inset: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    outline: none;
+  }
+  /* Heads. */
+  .table > thead > tr > * {
+    position: sticky;
+    z-index: 4;
+    inset-block-start: 0;
+    height: var(--os-h-head);
+    background: var(--os-raised);
+    box-shadow: inset 0 -1px 0 var(--os-line);
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-weight: var(--os-weight-strong);
+    line-height: var(--os-lh-small);
+    user-select: none;
+  }
+  .table > thead > tr > [data-sortable]:hover {
+    color: var(--os-text);
+  }
+  .table > thead > tr > [aria-sort] {
+    color: var(--os-text);
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 12px;
+  }
+  .table [data-align='end'] > .head {
+    justify-content: flex-end;
+  }
+  .headText {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .sorted {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 1px;
+    font-variant-numeric: tabular-nums;
+  }
+  .sorted > svg {
+    width: 12px;
+    height: 12px;
+  }
+  .sortPlace {
+    font-weight: var(--os-weight-ui);
+  }
+  /* The menu button lies over the end of the head, so a head keeps its whole width for its name. */
+  .head > .menu {
+    position: absolute;
+    inset-block: 0 1px;
+    inset-inline-end: 7px;
+    display: grid;
+    align-items: center;
+    padding-inline-start: 4px;
+    background: var(--os-raised);
+    opacity: 0;
+  }
+  .table [data-align='end'] > .head > .menu {
+    inset-inline: 2px auto;
+    padding-inline: 0 4px;
+  }
+  .scroller[data-list] .head > .menu {
+    position: relative;
+    inset: auto;
+    padding: 0;
+    opacity: 1;
+  }
+  .table th:is(:hover, :focus-within) > .head > .menu,
+  .head > .menu[data-open] {
+    opacity: 1;
+  }
+  .scroller[data-list] .head {
+    gap: 6px;
+    padding-inline: 8px;
+  }
+  .table > thead > tr > [data-dragging] > .head {
+    opacity: 0.4;
+  }
+  .handle {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: 7px;
+    cursor: col-resize;
+    touch-action: none;
+  }
+  .table [data-pin='end'] > .handle {
+    inset-inline: 0 auto;
+  }
+  .handle::after {
+    content: '';
+    position: absolute;
+    inset-block: 6px;
+    inset-inline-end: 0;
+    width: 1px;
+    background: transparent;
+  }
+  .table [data-pin='end'] > .handle::after {
+    inset-inline: 0 auto;
+  }
+  .table > thead:hover .handle::after {
+    background: var(--os-line);
+  }
+  .table > thead .handle:is(:hover, [data-active])::after {
+    inset-block: 0;
+    width: 2px;
+    background: var(--os-focus);
+  }
+
+  /* Totals. */
+  .table > tfoot > tr > td {
+    height: var(--os-data-table-group);
+    position: sticky;
+    z-index: 4;
+    inset-block-end: 0;
+    background: var(--os-raised);
+    box-shadow: inset 0 1px 0 var(--os-line);
+    font-weight: var(--os-weight-strong);
+  }
+  /* The row menu shows on the row under the pointer or with focus in it. */
+  .rowMenu {
+    display: grid;
+    opacity: 0;
+  }
+  .table > tbody > tr:is(:hover, :focus-within) .rowMenu,
+  .table > tbody > tr[data-menu] .rowMenu {
+    opacity: 1;
+  }
+
+  /* Pinned cells. The edge shows only while something is under it. */
+  .table > * > tr > [data-pin] {
+    position: sticky;
+    z-index: 1;
+    background:
+      linear-gradient(var(--os-data-table-tint), var(--os-data-table-tint)), var(--os-raised);
+  }
+  .table > thead > tr > [data-pin] {
+    z-index: 5;
+  }
+  .table > tfoot > tr > [data-pin] {
+    z-index: 5;
+  }
+
+  .table [data-pin-edge]::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    width: 8px;
+    border-inline-start: 1px solid var(--os-line);
+    background: linear-gradient(to right, var(--os-line-row), transparent);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .table [data-pin='start'][data-pin-edge]::before {
+    inset-inline-start: 100%;
+  }
+  .table [data-pin='end'][data-pin-edge]::before {
+    inset-inline-end: 100%;
+    border-inline: 0 solid var(--os-line);
+    border-inline-end-width: 1px;
+    background: linear-gradient(to left, var(--os-line-row), transparent);
+  }
+  .scroller[data-rtl] [data-pin='start'][data-pin-edge]::before {
+    background: linear-gradient(to left, var(--os-line-row), transparent);
+  }
+  .scroller[data-rtl] [data-pin='end'][data-pin-edge]::before {
+    background: linear-gradient(to right, var(--os-line-row), transparent);
+  }
+  .scroller[data-under-start] [data-pin='start'][data-pin-edge]::before,
+  .scroller[data-under-end] [data-pin='end'][data-pin-edge]::before {
+    visibility: visible;
+  }
+
+  .across {
+    position: sticky;
+    inset-inline-start: 0;
+    display: flex;
+    align-items: center;
+    gap: var(--os-space-2);
+    width: max-content;
+    max-width: 100%;
+    padding-inline: 12px;
+  }
+  .across > svg {
+    flex: none;
+    color: var(--os-bad);
+  }
+  .across > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Groups and trees. A group's row stays under the heads while its rows are in view. */
+  .table > tbody > tr[data-kind='group'] > td {
+    height: var(--os-data-table-group);
+    background:
+      linear-gradient(var(--os-data-table-tint), var(--os-data-table-tint)),
+      linear-gradient(var(--os-band), var(--os-band)), var(--os-raised);
+  }
+  .table > tbody > tr[data-stuck] > td {
+    position: sticky;
+    z-index: 2;
+    inset-block-start: var(--os-h-head);
+  }
+  .table > tbody > tr[data-stuck='1'] > td {
+    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group));
+  }
+  .table > tbody > tr[data-stuck='2'] > td {
+    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group) * 2);
+  }
+  .table > tbody > tr[data-stuck='3'] > td {
+    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group) * 3);
+  }
+  .table > tbody > tr[data-stuck] > [data-pin] {
+    z-index: 3;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-inline-start: -4px;
+  }
+  .groupName {
+    overflow: hidden;
+    font-weight: var(--os-weight-strong);
+    text-overflow: ellipsis;
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .count {
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-variant-numeric: tabular-nums;
+  }
+  .open,
+  .leaf {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+  .open {
+    display: grid;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    border-radius: var(--os-radius-mark);
+    background: transparent;
+    color: var(--os-icon);
+    cursor: default;
+  }
+  .open:hover {
+    background: var(--os-hover);
+  }
+  .open > svg,
+  .detailButton > svg {
+    transition: transform var(--os-dur-state) var(--os-ease-out);
+  }
+  .open:not([data-open]) > svg,
+  .detailButton[aria-expanded='false'] > svg {
+    transform: rotate(-90deg);
+  }
+  .table td[data-level='2'] > .cell {
+    padding-inline-start: 32px;
+  }
+  .table td[data-level='3'] > .cell {
+    padding-inline-start: 52px;
+  }
+  .table td[data-level='4'] > .cell {
+    padding-inline-start: 72px;
+  }
+  .table td[data-level='5'] > .cell {
+    padding-inline-start: 92px;
+  }
+  .table td[data-level='6'] > .cell {
+    padding-inline-start: 112px;
+  }
+  .table td[data-level='7'] > .cell {
+    padding-inline-start: 132px;
+  }
+  .table td[data-level='8'] > .cell {
+    padding-inline-start: 152px;
+  }
+
+  /* A detail is as wide as the view and stays in it while the columns scroll. */
+  .table > tbody > tr[data-kind='detail'] > td {
+    height: auto;
+    background: var(--os-band);
+    white-space: normal;
+  }
+  .detail {
+    position: sticky;
+    inset-inline-start: 0;
+    box-sizing: border-box;
+    padding: var(--os-space-2) var(--os-pad-pane);
+    overflow: auto;
+  }
+
+  /* An open editor takes the whole cell, and what is wrong with the value hangs under it. */
+  .table > tbody > tr > td[data-editing] {
+    position: relative;
+    z-index: 3;
+  }
+  .table > tbody > tr > td[data-editing][data-pin] {
+    position: sticky;
+  }
+  .table td[data-editing] > .cell {
+    overflow: visible;
+    padding-inline: 4px;
+  }
+  .editor {
+    display: grid;
+  }
+  .editor :where([data-align='end']) {
+    text-align: end;
+  }
+  .editor[data-checking] {
+    cursor: progress;
+    opacity: 0.6;
+  }
+  .editorError {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: calc(100% + 2px);
+    inset-inline-start: 4px;
+    box-sizing: border-box;
+    width: max-content;
+    max-width: 280px;
+    margin: 0;
+    padding: 4px 8px;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-framed);
+    color: var(--os-bad);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+    text-align: start;
+    white-space: normal;
+    scroll-margin-block-end: calc(var(--os-h-row) + var(--os-space-2));
+  }
+
+  /* Rows on their way show nothing at first, so a quick answer does not flash. */
+  .table > tbody > tr[data-kind='loading'] {
+    animation: os-data-table-appear var(--os-dur-state) var(--os-ease) 200ms backwards;
+  }
+  .table > tbody > tr[data-kind='loading'] .cell > :where([class^='os-']) {
+    animation: none;
+  }
+  @keyframes os-data-table-appear {
+    from {
+      opacity: 0;
+    }
+  }
+  .table > tbody {
+    transition: opacity var(--os-dur-state) var(--os-ease);
+  }
+  .scroller[data-busy] > .table > tbody {
+    opacity: 0.55;
+    transition-delay: 200ms;
+  }
+  .instead {
+    position: sticky;
+    inset-inline-start: 0;
+    padding: 24px var(--os-pad-pane);
+  }
+  .root .foot {
+    box-shadow: none;
+    box-sizing: border-box;
+    display: flex;
+    flex: none;
+    align-items: center;
+    min-height: var(--os-h-toolbar);
+    padding-inline: 12px;
+  }
+  .pager {
+    flex: 1;
+  }
+
+  /* A column on the move: its name under the pointer, and a line where it would go. */
+  .ghost {
+    position: fixed;
+    z-index: var(--os-z-sticky);
+    inset: 0 auto auto 0;
+    max-width: 240px;
+    padding: 4px 8px;
+    overflow: hidden;
+    border-radius: var(--os-radius-mark);
+    background: var(--os-float);
+    box-shadow: var(--os-shadow-framed);
+    font-size: var(--os-text-small);
+    font-weight: var(--os-weight-strong);
+    line-height: var(--os-lh-small);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .dropLine {
+    position: absolute;
+    z-index: 1;
+    width: 2px;
+    background: var(--os-focus);
+    pointer-events: none;
+  }
+
+  /* The forms in the popovers. */
+  .filterForm {
+    display: grid;
+    gap: var(--os-space-2);
+    min-width: 220px;
+  }
+  .between {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--os-space-2);
+  }
+  .picks,
+  .columnList {
+    display: grid;
+    gap: 6px;
+    padding: 4px 2px;
+    max-height: 280px;
+    overflow: auto;
+  }
+  .columnList {
+    min-width: 200px;
+  }
+
+  /* Below 640px a row can be two lines in place of cells. */
+  .listRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--os-space-2);
+  }
+  .listTitle {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .listEnd {
+    font-variant-numeric: tabular-nums;
+  }
+  .listMeta {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    overflow: hidden;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    line-height: var(--os-lh-small);
+  }
+  .listMeta > span > :where([class^='os-'], [class*=' os-']) {
+    color: inherit;
+    font: inherit;
+  }
+  .listMeta > span + span::before {
+    content: '\00b7';
+    margin-inline: 6px;
+  }
+  .listGroup {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--os-space-2);
+  }
+  .listGroup > :last-child {
+    overflow: hidden;
+    font-weight: var(--os-weight-ui);
+    text-overflow: ellipsis;
+  }
+
+  @media (width < 640px) {
+    .root .filters {
+      flex: none;
+    }
+    .filterForm {
+      flex: 1 0 100%;
+    }
+    .search {
+      flex-grow: 1;
+    }
+  }
+  @media (pointer: coarse) {
+    .open,
+    .leaf {
+      width: 32px;
+      height: var(--os-hit);
+    }
+    .open {
+      position: relative;
+    }
+    /* The tap area takes the cell's padding before the glyph and the gap after it. */
+    .open::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline: -8px -4px;
+    }
+    .table [data-part='select'] > .part {
+      padding-inline: 4px;
+    }
+    .handle {
+      width: 16px;
+    }
+    .head > .menu {
+      inset-inline-end: 12px;
+      background: transparent;
+      opacity: 1;
+    }
+    .rowMenu {
+      opacity: 1;
+    }
+    .headText {
+      padding-inline-end: 28px;
+    }
+    .table [data-align='end'] > .head > .headText {
+      padding-inline: 20px 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .open > svg,
+    .detailButton > svg {
+      transition: none;
+    }
+  }
+}
