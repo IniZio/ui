@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { Table, TableCell, TableRow } from '../components/Table';
 
 type Props = {
   /** Custom property names, such as --os-text. */
@@ -21,27 +22,33 @@ export function TokenTable({ tokens, sample }: Props) {
     return () => observer.disconnect();
   }, [tokens]);
   return (
-    <table className="token-table">
-      <thead>
-        <tr>
-          <th scope="col">Token</th>
-          <th scope="col">Value now</th>
-          {sample && <th scope="col">Sample</th>}
-        </tr>
-      </thead>
-      <tbody>
-        {tokens.map((t) => (
-          <tr key={t}>
-            <td>
-              <code>{t}</code>
-            </td>
-            <td>
-              <code>{values[t] || 'not set'}</code>
-            </td>
-            {sample && <td>{sample(t)}</td>}
+    <div className="sb-unstyled token-table">
+      <Table
+        rows="lined"
+        phone="list"
+        columns={[{ width: 240 }, ...(sample ? [{ width: 240 }] : []), {}]}
+      >
+        <thead>
+          <tr>
+            <TableCell header>Token</TableCell>
+            {sample && <TableCell header>Sample</TableCell>}
+            <TableCell header>Value now</TableCell>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {tokens.map((t) => (
+            <TableRow key={t}>
+              <TableCell part="title">
+                <code>{t}</code>
+              </TableCell>
+              {sample && <TableCell part="line">{sample(t)}</TableCell>}
+              <TableCell kind="muted" part="line">
+                <code className="token-value">{values[t] || 'not set'}</code>
+              </TableCell>
+            </TableRow>
+          ))}
+        </tbody>
+      </Table>
+    </div>
   );
 }

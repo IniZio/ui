@@ -17,11 +17,23 @@ Size and weight carry rank. Inter for text and headings at light weights (400 fo
 
 ## Roles
 
+<div className="sb-unstyled type-roles">
+  <p className="type-title">Page title</p>
+  <p className="type-heading">Heading</p>
+  <p className="type-section">Section head</p>
+  <p className="type-body">Body text for everything else.</p>
+  <p className="type-strong">Strong, for labels and buttons.</p>
+  <p className="type-number">248</p>
+  <p className="type-small">Small, for help and errors.</p>
+</div>
+
 <TokenTable
   tokens={[
     '--os-text-title',
     '--os-lh-title',
     '--os-tracking-title',
+    '--os-text-heading',
+    '--os-lh-heading',
     '--os-text-section',
     '--os-lh-section',
     '--os-text-body',
@@ -42,49 +54,3 @@ Size and weight carry rank. Inter for text and headings at light weights (400 fo
     '--os-title-shift',
   ]}
 />
-
-<p
-  style={{
-    fontFamily: 'var(--os-font-title)',
-    fontSize: 'var(--os-text-title)',
-    lineHeight: 'var(--os-lh-title)',
-    fontWeight: 'var(--os-weight-title)',
-    letterSpacing: 'var(--os-tracking-title)',
-  }}
->
-  Page title
-</p>
-<p
-  style={{
-    fontSize: 'var(--os-text-section)',
-    lineHeight: 'var(--os-lh-section)',
-    fontWeight: 'var(--os-weight-strong)',
-  }}
->
-  Section head
-</p>
-<p style={{ fontSize: 'var(--os-text-body)', lineHeight: 'var(--os-lh-body)' }}>
-  Body text for everything else.
-</p>
-<p
-  style={{
-    fontSize: 'var(--os-text-body)',
-    lineHeight: 'var(--os-lh-body)',
-    fontWeight: 'var(--os-weight-strong)',
-  }}
->
-  Strong, for labels and buttons.
-</p>
-<p
-  style={{
-    fontSize: 'var(--os-text-number)',
-    lineHeight: 'var(--os-lh-number)',
-    fontWeight: 'var(--os-weight-title)',
-    fontVariantNumeric: 'tabular-nums',
-  }}
->
-  248
-</p>
-<p style={{ fontSize: 'var(--os-text-small)', lineHeight: 'var(--os-lh-small)' }}>
-  Small, for help and errors.
-</p>

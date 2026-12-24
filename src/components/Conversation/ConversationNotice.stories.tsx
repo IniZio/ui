@@ -18,7 +18,10 @@ const meta = {
     tone: { control: 'inline-radio', options: ['plain', 'bad'] },
     title: { control: 'text' },
     text: { control: 'text' },
-    children: { control: false },
+    children: {
+      control: false,
+      description: 'Your own content after the text, in the same column.',
+    },
     detail: { control: 'text' },
     mark: { control: false },
     action: { control: false },

@@ -34,7 +34,7 @@ const meta = {
     meta: { control: 'text' },
     mark: { control: false },
     actions: { control: false },
-    children: { control: false },
+    children: { control: false, description: 'Your own content between the meta and the actions.' },
   },
   parameters: { layout: 'padded' },
 } satisfies Meta<typeof ConversationCard>;

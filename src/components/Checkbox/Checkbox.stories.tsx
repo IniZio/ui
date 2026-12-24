@@ -23,7 +23,10 @@ const meta = {
   },
   argTypes: {
     children: { description: 'Label text.' },
-    defaultChecked: { control: 'boolean' },
+    defaultChecked: {
+      control: 'boolean',
+      description: 'Whether the box starts checked, when React does not hold the state.',
+    },
     indeterminate: { control: 'boolean' },
     invalid: { control: 'boolean' },
     disabled: { control: 'boolean', description: 'Blocks interaction and drops the fill.' },

@@ -15,7 +15,7 @@ const meta = {
   args: { 'aria-label': 'Recent runs' },
   argTypes: {
     'aria-label': { control: 'text', description: 'Accessible name of the list.' },
-    children: { control: false },
+    children: { control: false, description: 'The ListItem rows.' },
   },
 } satisfies Meta<typeof List>;
 

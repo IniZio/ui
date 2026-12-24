@@ -11,7 +11,8 @@ const meta = {
   argTypes: {
     density: { control: 'inline-radio', options: ['default', 'compact'] },
     timePlacement: { control: 'inline-radio', options: ['end', 'start'] },
-    children: { control: false },
+    'aria-label': { control: 'text', description: 'Accessible name of the list.' },
+    children: { control: false, description: 'The TimelineItem events, oldest first.' },
   },
 } satisfies Meta<typeof Timeline>;
 

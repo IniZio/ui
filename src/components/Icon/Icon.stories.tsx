@@ -8,7 +8,7 @@ const meta = {
   component: Icon,
   args: { name: 'bell' },
   argTypes: {
-    name: { control: 'select', options: GLYPH_NAMES },
+    name: { control: 'select', options: GLYPH_NAMES, description: 'Which glyph to draw.' },
     label: { control: 'text' },
   },
 } satisfies Meta<typeof Icon>;

@@ -9,7 +9,7 @@ const meta = {
   component: LinkChip,
   args: { href: '#saved', label: 'Weekly review', glyph: 'history', meta: '2d ago' },
   argTypes: {
-    href: { control: 'text' },
+    href: { control: 'text', description: 'Where the link goes.' },
     label: { control: 'text' },
     meta: { control: 'text' },
     count: { control: 'text' },

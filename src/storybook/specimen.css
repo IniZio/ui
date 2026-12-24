@@ -16,16 +16,32 @@
   display: contents;
 }
 
+/* Token names and values on the Foundations pages. Values run long, so they wrap in the mono face. */
 .token-table {
-  border-collapse: collapse;
-  width: 100%;
+  overflow-x: auto;
+  margin: var(--os-space-2) 0 var(--os-space-6);
 }
-.token-table th,
-.token-table td {
-  padding: 6px 12px 6px 0;
-  border-bottom: 1px solid var(--os-line);
-  text-align: left;
-  vertical-align: middle;
+.token-table code {
+  font-family: var(--os-font-mono);
+  font-size: var(--os-text-small);
+  line-height: var(--os-lh-small);
+}
+/* The values take the width the token names and samples leave, so the columns line up from table to table. */
+.token-table table {
+  min-width: 640px;
+}
+.token-swatch {
+  display: block;
+  width: 96px;
+  height: 24px;
+  border-radius: var(--os-radius-mark);
+  box-shadow: inset 0 0 0 1px var(--os-line);
+}
+.token-table .token-value {
+  display: block;
+  padding: var(--os-space-2) 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .specimen-fields {
@@ -154,6 +170,26 @@
 
 .specimen-stage-fill {
   height: 200px;
+}
+
+/* A DataTable story takes the window, up to a pane's width. */
+.specimen-data-table {
+  max-width: 1248px;
+  padding: 16px;
+}
+
+.specimen-grid.specimen-data-tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 660px), 1fr));
+  gap: 24px;
+  align-items: start;
+  padding: 16px;
+}
+
+@media (width < 640px) {
+  .specimen-data-table {
+    padding-inline: 0;
+  }
 }
 
 /* Fits a phone, in any host: the viewport less a 16px margin each side, as .specimen-tabs does. */
@@ -469,4 +505,61 @@
   align-items: center;
   gap: 12px;
   padding: 0 16px;
+}
+
+/* One line per text role on the Typography page. */
+.type-roles {
+  display: grid;
+  gap: var(--os-space-3);
+  margin: var(--os-space-2) 0 var(--os-space-6);
+}
+.type-title {
+  font-family: var(--os-font-title);
+  font-size: var(--os-text-title);
+  font-weight: var(--os-weight-title);
+  line-height: var(--os-lh-title);
+  letter-spacing: var(--os-tracking-title);
+}
+.type-heading {
+  font-size: var(--os-text-heading);
+  font-weight: var(--os-weight-head);
+  line-height: var(--os-lh-heading);
+}
+.type-section {
+  font-size: var(--os-text-section);
+  font-weight: var(--os-weight-head);
+  line-height: var(--os-lh-section);
+}
+.type-body {
+  font-size: var(--os-text-body);
+  line-height: var(--os-lh-body);
+}
+.type-strong {
+  font-size: var(--os-text-body);
+  font-weight: var(--os-weight-strong);
+  line-height: var(--os-lh-body);
+}
+.type-number {
+  font-size: var(--os-text-number);
+  font-weight: var(--os-weight-title);
+  line-height: var(--os-lh-number);
+  font-variant-numeric: tabular-nums;
+}
+.type-small {
+  font-size: var(--os-text-small);
+  line-height: var(--os-lh-small);
+}
+
+/* On a phone the specimens of parts with a phone layout narrow to the viewport less a 16px margin each
+   side, and a label sits above its specimen. */
+@media (width < 640px) {
+  .specimen-stack:has(> [class~='os-page-head']),
+  .specimen-surfaces,
+  .specimen-section,
+  .specimen-rows {
+    width: calc(100vw - 32px);
+  }
+  .specimen-surfaces {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

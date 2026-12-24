@@ -67,7 +67,7 @@ Sizes are fixed per role. A component keeps one height in every product. Every v
       style={{
         display: 'inline-block',
         width: `var(${t})`,
-        height: `var(${t})`,
+        height: t.startsWith('--os-w-') ? 12 : `var(${t})`,
         background: 'var(--os-line-strong)',
       }}
     />

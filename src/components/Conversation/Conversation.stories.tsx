@@ -21,7 +21,10 @@ const meta = {
   args: { 'aria-label': 'Upgrade Node in the CI images' },
   argTypes: {
     'aria-label': { control: 'text', description: 'Names the log.' },
-    children: { control: false },
+    children: {
+      control: false,
+      description: 'The messages, activities, cards and notices, in order.',
+    },
   },
 } satisfies Meta<typeof Conversation>;
 

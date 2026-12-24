@@ -27,6 +27,10 @@ const meta = {
     max: { control: 'number', description: 'Top of the range. Defaults to 100 for a measurement.' },
     tone: { control: 'inline-radio', options: ['default', 'ok', 'warn', 'bad'] },
     label: { control: 'text', description: 'Accessible name. Or pass aria-labelledby.' },
+    'aria-labelledby': {
+      control: 'text',
+      description: 'Id of the element that names the meter, in place of label.',
+    },
     valueText: {
       control: 'text',
       description: 'The value in your words, read by assistive technology.',

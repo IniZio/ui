@@ -33,6 +33,11 @@ const meta = {
     size: { control: 'inline-radio', options: ['sm', 'md'] },
     invalid: { control: 'boolean', description: 'Marks the value as wrong.' },
     disabled: { control: 'boolean', description: 'Blocks interaction and dims the field.' },
+    placeholder: { control: 'text', description: 'Hint text the input shows while it is empty.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name of the input, when no label names it.',
+    },
     start: { control: false },
     end: { control: false },
   },

@@ -36,10 +36,22 @@ const meta = {
   component: ToastDemo,
   args: { text: 'Run queued', tone: 'ok', action: 'Undo', timeout: 5000 },
   argTypes: {
-    text: { control: 'text' },
-    tone: { control: 'inline-radio', options: TONES },
-    action: { control: 'text' },
-    timeout: { control: 'number' },
+    text: { control: 'text', description: 'The message, in one short sentence.' },
+    tone: {
+      control: 'inline-radio',
+      options: TONES,
+      description: 'What the toast reports. Sets the glyph shape and colour.',
+      table: { type: { summary: TONES.join(' | ') } },
+    },
+    action: {
+      control: 'text',
+      description: 'Label of the action button in this demo. Empty for no action.',
+    },
+    timeout: {
+      control: 'number',
+      description:
+        'Milliseconds before the toast dismisses itself. 0 keeps it until it is dismissed.',
+    },
   },
   decorators: [
     (Story) => (
@@ -48,7 +60,15 @@ const meta = {
       </ToastProvider>
     ),
   ],
-  parameters: { docs: { story: { inline: false, iframeHeight: 240 } } },
+  parameters: {
+    docs: {
+      story: { inline: false, iframeHeight: 240 },
+      description: {
+        component:
+          'A short message in the corner that reports what just happened, with an optional action. Mount `ToastProvider` once, near the root, and call `useToast` to show one.',
+      },
+    },
+  },
 } satisfies Meta<typeof ToastDemo>;
 
 export default meta;
