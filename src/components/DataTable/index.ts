@@ -13,7 +13,9 @@ export {
   type DataColumnOptions,
   type DataEditorContext,
 } from './column.ts';
+export { toCsv } from './engine/csv.ts';
 export { formatTableState, parseTableState } from './engine/state.ts';
+export { toXlsx } from './engine/xlsx.ts';
 export type {
   AggregateRule,
   Aggregates,
@@ -25,6 +27,10 @@ export type {
   DataResult,
   DataSource,
   DataTableState,
+  ExportCell,
+  ExportColumn,
+  ExportProgress,
+  ExportTable,
   FilterGroup,
   FilterOperator,
   FilterRule,
@@ -36,3 +42,4 @@ export type {
   SortRule,
 } from './engine/types.ts';
 export type { DataCellEdit, OnEdit } from './use-editing.ts';
+export type { ExportOptions, ExportRows } from './use-export.ts';

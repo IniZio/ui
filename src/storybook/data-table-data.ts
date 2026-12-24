@@ -218,6 +218,39 @@ export const planOf = (lines: number, figures: number): PlanLine[] =>
     ),
   }));
 
+/** One branch of a shop's year: what it planned and what it sold in each quarter, with the same two measures in all four. */
+export type Branch = {
+  id: string;
+  name: string;
+  region: string;
+  opened: string;
+  open: boolean;
+  staff: number;
+  planned: readonly number[];
+  sold: readonly number[];
+};
+
+export const branchesOf = (count: number): Branch[] =>
+  Array.from({ length: count }, (_, row) => {
+    const planned = [0, 1, 2, 3].map((quarter) =>
+      Math.round(chance(row, 60 + quarter) * 90_000 + 8000),
+    );
+    return {
+      id: `BR-${String(row + 1).padStart(6, '0')}`,
+      name: `${pick(FIRST, row, 50)} ${pick(SECOND, row, 51)}`,
+      region: `${pick(LANDS, row, 52)} ${pick(PLACES, row, 53)}`,
+      opened: new Date(Date.UTC(2001, 0, 1) + Math.floor(chance(row, 54) * 9000) * 86_400_000)
+        .toISOString()
+        .slice(0, 10),
+      open: chance(row, 55) > 0.1,
+      staff: 3 + Math.floor(chance(row, 56) * 60),
+      planned,
+      sold: planned.map((plan, quarter) =>
+        Math.round(plan * (0.7 + chance(row, 70 + quarter) * 0.6)),
+      ),
+    };
+  });
+
 export type Folder = {
   id: string;
   name: string;

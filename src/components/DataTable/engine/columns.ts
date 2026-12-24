@@ -214,6 +214,24 @@ export function moveColumn(
   };
 }
 
+/** Moves columns together, in the order given. Each takes the pin of the place it lands in. */
+export function moveColumns(
+  layout: ColumnLayout,
+  ids: readonly string[],
+  target: string,
+  side: 'before' | 'after',
+): ColumnLayout {
+  const [first, ...rest] = ids;
+  if (first === undefined || ids.includes(target)) return layout;
+  let next = moveColumn(layout, first, target, side);
+  let last = first;
+  for (const id of rest) {
+    next = moveColumn(next, id, last, 'after');
+    last = id;
+  }
+  return next;
+}
+
 /** Pins a column at the inner side of an edge, or lets it go. */
 export function pinColumn(
   layout: ColumnLayout,

@@ -3,8 +3,10 @@ import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import { VisuallyHidden } from '../VisuallyHidden';
 import { MenuItem, MenuSeparator } from '../Menu';
+import { BandHead } from './BandHead';
 import { CellMenu } from './CellMenu';
 import type { Column } from './column.ts';
+import { headRows, type Band, type Bands } from './engine/bands.ts';
 import type { ColumnLayout, SortDirection, SortRule } from './engine/types.ts';
 import type { Slot } from './slots.ts';
 import type { Mark } from './use-selection.ts';
@@ -27,14 +29,18 @@ export type HeadCalls = {
   /** A press on the edge of a head, and on the head itself. */
   resizeFrom: (event: ReactPointerEvent<HTMLElement>, column: string) => void;
   dragFrom: (event: ReactPointerEvent<HTMLElement>, column: string) => void;
+  dragBand: (event: ReactPointerEvent<HTMLElement>, band: Band) => void;
 };
 
 export type HeadProps<R> = {
   slots: readonly Slot<R>[];
+  bands: Bands;
   sort: readonly SortRule[];
   groupBy: readonly string[];
   layout: ColumnLayout;
   active: string | undefined;
+  /** The band that holds focus. */
+  activeBand: Band | undefined;
   menu: string | undefined;
   marked: Mark;
   /** The accessible name of select all, with how many rows it covers. */
@@ -160,15 +166,19 @@ function placeItems<R>({ layout, calls }: HeadProps<R>, column: Column<R>): Reac
   );
 }
 
-function ColumnHead<R>(props: HeadProps<R> & { slot: Slot<R> & { gap: false } }) {
-  const { slot, sort, menu, calls, active } = props;
+/** A column head, and how many head rows it goes down over. */
+type PartProps<R> = HeadProps<R> & { slot: Slot<R> & { gap: false }; rows: number | undefined };
+
+function ColumnHead<R>(props: PartProps<R>) {
+  const { slot, rows, sort, menu, calls, active } = props;
   const { column } = slot;
-  const { id, header } = column;
+  const { id, header, name } = column;
   const rule = sort.find((one) => one.column === id);
   const sortable = column.sortable !== false;
   return (
     <th
       scope="col"
+      rowSpan={rows}
       data-col={id}
       data-head=""
       data-pin={slot.zone === 'centre' ? undefined : slot.zone}
@@ -193,7 +203,7 @@ function ColumnHead<R>(props: HeadProps<R> & { slot: Slot<R> & { gap: false } })
         <span className={s.headText}>{header}</span>
         <SortMark sort={sort} column={id} />
         <CellMenu
-          label={`${header} column menu`}
+          label={`${name} column menu`}
           icon="chevron-down"
           open={menu === id}
           onOpenChange={(open) => calls.openMenu(open ? id : undefined)}
@@ -217,20 +227,14 @@ function ColumnHead<R>(props: HeadProps<R> & { slot: Slot<R> & { gap: false } })
   );
 }
 
-function PartHead<R>({
-  slot,
-  marked,
-  allLabel,
-  multiple,
-  calls,
-  active,
-}: HeadProps<R> & { slot: Slot<R> & { gap: false } }) {
+function PartHead<R>({ slot, rows, marked, allLabel, multiple, calls, active }: PartProps<R>) {
   const { column } = slot;
   const all = column.part === 'select' && multiple;
   const target = active === column.id;
   return (
     <th
       scope="col"
+      rowSpan={rows}
       data-col={column.id}
       data-part={column.part}
       data-pin={slot.zone === 'centre' ? undefined : slot.zone}
@@ -256,16 +260,9 @@ function PartHead<R>({
 }
 
 /** The head of a list below 640px: one menu in place of the heads, since there is one column. */
-function ListHead<R>({
-  slot,
-  sort,
-  menu,
-  calls,
-  columns,
-  active,
-}: HeadProps<R> & { slot: Slot<R> & { gap: false } }) {
+function ListHead<R>({ slot, sort, menu, calls, columns, active }: PartProps<R>) {
   const { id } = slot.column;
-  const now = columns.get(sort[0]?.column ?? '')?.header;
+  const now = columns.get(sort[0]?.column ?? '')?.name;
   const sortable = [...columns.values()].filter((column) => column.sortable !== false);
   return (
     <th scope="col" data-col={id} aria-colindex={slot.index + 1} tabIndex={active === id ? 0 : -1}>
@@ -285,7 +282,7 @@ function ListHead<R>({
                   icon={rule && icon}
                   onClick={() => calls.sort(column.id, false)}
                 >
-                  {column.header}
+                  {column.name}
                 </MenuItem>
               );
             })
@@ -302,17 +299,31 @@ const headFor = <R,>(column: Column<R>) => {
   return column.part ? PartHead : ColumnHead;
 };
 
-/** The column heads. They stay at the top of the table while its rows scroll. */
+/** The column heads, under their bands. They stay at the top of the table while its rows scroll. */
 export function Head<R>(props: HeadProps<R>) {
+  const { slots, bands, activeBand, calls } = props;
   return (
     <thead>
-      <tr aria-rowindex={1}>
-        {props.slots.map((slot) => {
-          if (slot.gap) return <td key={slot.id} aria-hidden="true" />;
-          const Part = headFor(slot.column);
-          return <Part key={slot.column.id} {...props} slot={slot} />;
-        })}
-      </tr>
+      {headRows(bands, slots).map((cells, level) => (
+        <tr key={level} aria-rowindex={level + 1} data-bands={level < bands.depth ? '' : undefined}>
+          {cells.map((cell) => {
+            if (cell.band)
+              return (
+                <BandHead
+                  key={cell.band.id}
+                  {...cell}
+                  active={activeBand === cell.band}
+                  calls={calls}
+                />
+              );
+            const { slot } = cell;
+            const rows = cell.rows > 1 ? cell.rows : undefined;
+            if (slot.gap) return <td key={slot.id} rowSpan={rows} aria-hidden="true" />;
+            const Part = headFor(slot.column);
+            return <Part key={slot.column.id} {...props} slot={slot} rows={rows} />;
+          })}
+        </tr>
+      ))}
     </thead>
   );
 }

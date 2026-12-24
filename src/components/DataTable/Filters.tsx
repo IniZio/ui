@@ -45,7 +45,7 @@ function ValueControl<R>({
 }) {
   if (column.type === 'enum')
     return (
-      <div className={s.picks} role="group" aria-label={column.header}>
+      <div className={s.picks} role="group" aria-label={column.name}>
         {(column.options ?? []).map(({ value, label }) => (
           <Checkbox
             key={label}
@@ -167,7 +167,7 @@ function FilterForm<R>({ columns, first, column: given, id, onDone, children }: 
       >
         {columns.map((one) => (
           <option key={one.id} value={one.id}>
-            {one.header}
+            {one.name}
           </option>
         ))}
       </Select>
@@ -315,7 +315,7 @@ function RuleChip<R>({ rule, columns, onChange, onOpen, menus }: ChipProps<R>) {
   const open = () => onOpen(column.id);
   return (
     <FilterChip
-      property={column.header}
+      property={column.name}
       operator={operatorWord(column.type, rule.operator)}
       value={valueWord(column, rule)}
       onRemove={remove}

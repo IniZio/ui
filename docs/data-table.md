@@ -32,7 +32,25 @@ const COLUMNS: readonly DataColumn<Order>[] = [
 - For a value that is not a key, use `computedColumn({ id: 'margin', header: 'Margin', value: (order: Order) => order.price - order.cost })`.
 - `width` is a number of px or a share such as `'2fr'`. `aggregate` adds the totals row. It uses the column's `format`. Give `formatAggregate(value, aggregate)` where that does not fit, such as an average of whole numbers.
 - A `date` column takes a `Date`, a time in ms or an ISO string. A day alone, such as `'2026-03-01'`, is that day everywhere. A moment falls on its day in the reader's time zone. Cells, filters and groups all use that day.
+- `band` puts names over the column. See [Bands](#bands).
 - The table is as high as its rows, up to the window. `height={480}` sets a limit. `height="fill"` takes the height of the element around it.
+
+## Bands
+
+`band` is the name over a column. Give a list for more than one level, outermost first.
+
+```tsx
+{ id: 'sold1', header: 'Sold', type: 'number', band: ['First half', 'Quarter 1'] },
+{ id: 'plan1', header: 'Planned', type: 'number', band: ['First half', 'Quarter 1'] },
+{ id: 'staff', header: 'Staff', type: 'number', band: 'About' },
+```
+
+- Columns side by side with the same band share one head cell. If someone moves, pins or hides a column between them, the band shows once over each part.
+- A column with fewer bands than the others has a taller head.
+- Dragging a band moves all its columns. They take the pin of the place they land in, as one column does.
+- Bands are not in the state. They come from `columns` each time.
+- When two columns have the same `header`, menus and the filter name them with their band, such as `Quarter 1 / Sold`. The column list always does.
+- A list row below 640px shows no bands.
 
 ## Rows on a server
 
@@ -120,13 +138,47 @@ If an edit changes where the row belongs, the row waits until focus leaves it. T
 
 Ctrl+Z puts the old value back, one edit at a time. It goes through `validate` and `onEdit` like any edit.
 
+## Export
+
+`tools={['export']}` adds an Export menu with CSV and Excel, for all rows and for the selected ones. A long export shows how far it is and can be cancelled.
+
+For your own button, or for another format, use the ref:
+
+```tsx
+const table = await ref.current.exportRows({ rows: 'selected', totals: true });
+const csv = toCsv(table); // a string
+const excel = await toXlsx(table); // a Blob
+```
+
+| Option       | What it does                                                          |
+| ------------ | --------------------------------------------------------------------- |
+| `columns`    | Ids in the order wanted. Without it, the shown columns in their order |
+| `rows`       | `'all'`, or `'selected'`. `'all'` when left out                       |
+| `totals`     | Adds the totals row                                                   |
+| `signal`     | Stops the export                                                      |
+| `onProgress` | Gets `{ done, total }` after each answer. `total` can be `undefined`  |
+
+- `'all'` is every row that matches the filter and the search, in the order of the sort, loaded or not. Groups and pages are left out, and the rows come as one list. A tree gives each row, then the rows under it, open or not.
+- `'selected'` is every selected row, also those the filter hides. A select all keeps the filter and search it was made with. An id that no longer exists is left out.
+- It asks the source for one block at a time, with an empty `groupBy`. A block is `blockSize` rows, or 1,000. The rows on the page do not change. To find a few selected rows of a server table that are not all loaded, it reads the table until it has them.
+- If the source fails, the export rejects with that error. If the source sends no rows before it reaches its `count`, that is an error too. You never get part of the rows.
+- With a `count` of `-1` it reads until an answer is shorter than the block.
+- An abort rejects at once with the signal's reason. So does the table leaving the page.
+- Saved edits are in it. A value still open in an editor is not.
+- Rows that change on the server during an export can be missed or come twice, as with any list read in blocks.
+
+Cells are plain values. A number is the value itself, without the column's `format`. A date is a day such as `'2026-03-01'`. A blank is `null`. Text and `options` are what the cell's `format` or label says. `cell` is not used.
+
+- CSV has one line of heads, with bands as `Quarter 1 / Sold`. Text that starts with `=`, `+`, `-`, `@`, a tab or a carriage return gets a `'` in front. A spreadsheet then does not run it. Numbers never get one.
+- Excel gets real numbers, dates and booleans, bands as merged cells, and heads that stay in view. A sheet holds 1,048,576 rows with its heads, and `toXlsx` rejects above that. Text is cut at 32,767 characters, which is all a cell holds. A day before 1900 is text.
+
 ## More
 
-- `tools={['search', 'filter', 'columns']}` adds the tools over the table. `actions` adds your own.
+- `tools={['search', 'filter', 'columns', 'export']}` adds the tools over the table. `actions` adds your own.
 - `detail={(row) => ...}` opens a panel under a row. `rowMenu={(row) => <MenuItem>Open</MenuItem>}` adds a menu.
 - `tree={{ children: (row) => row.children }}` draws a tree. A tree cannot group.
 - `pageSize={50}` shows pages.
-- `ref` has `refresh()` and `showRow(id)`.
+- `ref` has `refresh()`, `showRow(id)` and `exportRows(options)`.
 
 ## Below 640px
 
@@ -142,6 +194,8 @@ Give columns a `phone` place, which is `'title'`, `'meta'` or `'end'`. Each row 
 | Right, Left on the first column     | Open and close a group or a tree row                                     |
 | Enter on a head                     | Sort. With Shift it adds to the sort                                     |
 | Alt+Left, Alt+Right on a head       | Resize. With Shift they move the column                                  |
+| Up, Down on a head                  | Move to the band over it and back                                        |
+| Alt+Shift+Left, Right on a band     | Move all its columns                                                     |
 | Alt+Down on a head, Shift+F10       | Open the menu                                                            |
 | Ctrl+Z                              | Undo the last edit                                                       |
 | Ctrl+C                              | Copy the selected rows that are loaded, or the cell                      |

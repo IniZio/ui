@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import type { Band } from './engine/bands.ts';
 import type { ViewRow } from './engine/model.ts';
 import {
   controlsIn,
@@ -13,6 +14,8 @@ import {
 type Options<R> = {
   spot: Spot;
   column: string;
+  /** The band with focus, in place of a column head. */
+  band: Band | undefined;
   bounds: () => Bounds;
   view: (row: number) => ViewRow<R> | undefined;
   /** The row a row sits under, in a group or a tree. */
@@ -34,6 +37,7 @@ type Options<R> = {
   sort: (column: string, add: boolean) => void;
   resize: (column: string, by: number) => void;
   nudge: (column: string, by: -1 | 1) => void;
+  nudgeBand: (band: Band, by: -1 | 1) => void;
 };
 
 type Press = KeyboardEvent<HTMLTableElement>;
@@ -57,11 +61,26 @@ const took = (action: () => void) => {
   return true;
 };
 
-function headKeys<R>({ column, bounds, openMenu, sort, resize, nudge }: Options<R>): Step {
+/** The step an arrow across makes: towards the end is 1. */
+const stepOf = <R>(event: Press, { bounds }: Options<R>) =>
+  (event.key === 'ArrowRight') === bounds().rtl ? -1 : 1;
+
+/** A band has no menu, sort or width of its own. It moves. */
+function bandKeys<R>(options: Options<R>, band: Band): Step {
+  return (event) =>
+    event.altKey &&
+    event.shiftKey &&
+    isAcross(event) &&
+    took(() => options.nudgeBand(band, stepOf(event, options)));
+}
+
+function headKeys<R>(options: Options<R>): Step {
+  const { column, band, openMenu, sort, resize, nudge } = options;
+  if (band) return bandKeys(options, band);
   const withAlt: Step = (event) => {
     if (event.key === 'ArrowDown') return took(() => openMenu(column));
     if (!isAcross(event)) return false;
-    const by = (event.key === 'ArrowRight') === bounds().rtl ? -1 : 1;
+    const by = stepOf(event, options);
     return took(() => (event.shiftKey ? nudge(column, by) : resize(column, by * STEP)));
   };
   return (event) => {

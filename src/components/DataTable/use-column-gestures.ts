@@ -1,6 +1,14 @@
 import { useRef, type PointerEvent as ReactPointerEvent, type RefObject } from 'react';
 import type { Column } from './column.ts';
-import { moveColumn, resizeColumn, type Arrangement } from './engine/columns.ts';
+import {
+  bandAt,
+  bandMembers,
+  bandPath,
+  besideBand,
+  type Band,
+  type Bands,
+} from './engine/bands.ts';
+import { moveColumn, moveColumns, resizeColumn, type Arrangement } from './engine/columns.ts';
 import type { Model } from './engine/model.ts';
 import type { ColumnLayout } from './engine/types.ts';
 import s from './DataTable.module.css';
@@ -23,6 +31,7 @@ type Options<R> = {
   columns: ReadonlyMap<string, Column<R>>;
   layout: ColumnLayout;
   arrangement: Arrangement<Column<R>>;
+  bands: Bands;
   model: Model<R>;
   /** Draws a layout at once, without React, while the pointer moves. */
   preview: (layout: ColumnLayout) => void;
@@ -65,46 +74,33 @@ function follow(
   );
 }
 
-/** Where a head dropped at a point goes: beside the head under it that is on top. */
-function dropAt(id: string, x: number, y: number): Drop | undefined {
-  const head = document
-    .elementsFromPoint(x, y)
-    .map((element) => element.closest<HTMLElement>('th[data-head]'))
-    .find((one) => one !== null);
-  const target = head?.dataset.col;
-  if (!head || target === undefined || target === id) return undefined;
-  const box = head.getBoundingClientRect();
-  const right = x > box.left + box.width / 2;
-  return {
-    target,
-    side: right === isRtl(head) ? 'before' : 'after',
-    x: right ? box.right : box.left,
-  };
-}
+/** What a drag moves: its columns that show, and where it looks for the heads to drop beside. */
+type Dragged = { ids: readonly string[]; y: number; move: (drop: Drop) => void };
 
 function ghostOf(head: HTMLElement, root: HTMLElement): HTMLElement {
   const ghost = document.createElement('div');
   ghost.className = s.ghost ?? '';
-  ghost.textContent = head.querySelector(`.${s.headText}`)?.textContent ?? '';
+  ghost.textContent = head.querySelector(`:is(.${s.headText}, .${s.bandName})`)?.textContent ?? '';
   root.append(ghost);
   return ghost;
 }
 
 export function useColumnGestures<R>(options: Options<R>) {
-  const { root, scroller, line, columns, layout, arrangement, model, preview, save, say } = options;
+  const { root, scroller, line, columns, layout, arrangement, bands, model } = options;
+  const { preview, save, say } = options;
   /** A drag ends with a click on the head it began on, which must not sort. */
   const dragged = useRef(false);
 
   const placeOf = (id: string) => arrangement.columns.findIndex((one) => one.column.id === id);
   const headOf = (id: string) =>
-    scroller.current?.querySelector<HTMLElement>(`th[data-col="${CSS.escape(id)}"]`);
+    scroller.current?.querySelector<HTMLElement>(`th[data-head][data-col="${CSS.escape(id)}"]`);
 
   function resizeBy(id: string, by: number) {
     const width = arrangement.columns[placeOf(id)]?.width;
     if (width === undefined) return;
     const next = resizeColumn(layout, arrangement, id, width + by);
     save(next);
-    say(`${columns.get(id)?.header} is ${next.widths[id]} pixels wide`);
+    say(`${columns.get(id)?.name} is ${next.widths[id]} pixels wide`);
   }
 
   function resizeFrom(event: ReactPointerEvent<HTMLElement>, id: string) {
@@ -141,23 +137,62 @@ export function useColumnGestures<R>(options: Options<R>) {
     if (!drop || !view) return;
     mark.style.top = `${view.offsetTop}px`;
     mark.style.height = `${view.offsetHeight}px`;
-    mark.style.left = `${drop.x - box.getBoundingClientRect().left - 1}px`;
+    // A band can go on past the view.
+    const { left, right } = view.getBoundingClientRect();
+    const x = Math.min(Math.max(drop.x, left), right);
+    mark.style.left = `${x - box.getBoundingClientRect().left - 1}px`;
+  }
+
+  const idsIn = ({ from, to }: Pick<Band, 'from' | 'to'>) =>
+    arrangement.columns.slice(from, to).map((one) => one.column.id);
+
+  /** Where heads dropped at a point go: beside the column or the band under it that is on top. */
+  function dropAt(own: readonly string[], x: number, y: number): Drop | undefined {
+    const head = document
+      .elementsFromPoint(x, y)
+      .map((element) => element.closest<HTMLElement>('th:is([data-head], [data-band])'))
+      .find((one) => one !== null);
+    const id = head?.dataset.col;
+    if (!head || id === undefined) return undefined;
+    const { band: level } = head.dataset;
+    const band = level === undefined ? undefined : bandAt(bands, Number(level), placeOf(id));
+    const over = band ? idsIn(band) : [id];
+    if (over.some((one) => own.includes(one))) return undefined;
+    const box = head.getBoundingClientRect();
+    const right = x > box.left + box.width / 2;
+    const side = right === isRtl(head) ? 'before' : 'after';
+    const target = over.at(side === 'before' ? 0 : -1) as string;
+    return { target, side, x: right ? box.right : box.left };
   }
 
   function dragFrom(event: ReactPointerEvent<HTMLElement>, id: string) {
+    // The last head row has every column in it, also those whose bands are not as deep.
+    const bottom = event.currentTarget.getBoundingClientRect().bottom;
+    drag(event, { ids: [id], y: bottom - 6, move: (drop) => move(id, drop.target, drop.side) });
+  }
+
+  function dragBand(event: ReactPointerEvent<HTMLElement>, band: Band) {
+    const box = event.currentTarget.getBoundingClientRect();
+    drag(event, {
+      ids: idsIn(band),
+      y: box.top + box.height / 2,
+      move: (drop) => moveBand(band, drop.target, drop.side),
+    });
+  }
+
+  function drag(event: ReactPointerEvent<HTMLElement>, { ids, y: line, move }: Dragged) {
     dragged.current = false;
     const head = event.currentTarget;
     const [holder, box] = [root.current, scroller.current];
     if (event.button !== 0 || event.pointerType === 'touch' || !holder || !box) return;
     if ((event.target as Element).closest('button')) return;
     const [startX, startY] = [event.clientX, event.clientY];
-    const middle = head.getBoundingClientRect().top + head.offsetHeight / 2;
     let ghost: HTMLElement | undefined;
     let drop: Drop | undefined;
     let at = { x: startX, y: startY };
     let frame = 0;
     const place = () => {
-      drop = dropAt(id, at.x, middle);
+      drop = dropAt(ids, at.x, line);
       showLine(drop);
       if (ghost) ghost.style.transform = `translate(${at.x + 12}px, ${at.y + 8}px)`;
     };
@@ -187,7 +222,7 @@ export function useColumnGestures<R>(options: Options<R>) {
         ghost?.remove();
         delete head.dataset.dragging;
         showLine(undefined);
-        if (kept && drop) move(id, drop.target, drop.side);
+        if (kept && drop) move(drop);
       },
     );
   }
@@ -196,7 +231,24 @@ export function useColumnGestures<R>(options: Options<R>) {
     const next = moveColumn(layout, id, target, side);
     save(next);
     const shown = next.order.filter((one) => !next.hidden.includes(one));
-    say(`${columns.get(id)?.header} moved to place ${shown.indexOf(id) + 1} of ${shown.length}`);
+    say(`${columns.get(id)?.name} moved to place ${shown.indexOf(id) + 1} of ${shown.length}`);
+  }
+
+  /** Moves the columns under a band, and its hidden ones with them. */
+  function moveBand(band: Band, target: string, side: 'before' | 'after') {
+    const zone = arrangement.columns[band.from]?.zone ?? 'centre';
+    const order = zone === 'centre' ? layout.order : layout[zone];
+    const pathOf = (id: string) => bandPath(columns.get(id)?.band);
+    const ids = bandMembers(band, idsIn(band), order, layout.hidden, pathOf);
+    save(moveColumns(layout, ids, target, side));
+    say(`${band.name} moved ${side} ${columns.get(target)?.name}`);
+  }
+
+  function nudgeBand(band: Band, by: -1 | 1) {
+    const next = idsIn(besideBand(bands, band, by));
+    const target = next.at(by < 0 ? 0 : -1);
+    if (target !== undefined && columns.has(target))
+      moveBand(band, target, by < 0 ? 'before' : 'after');
   }
 
   function nudge(id: string, by: -1 | 1) {
@@ -235,5 +287,5 @@ export function useColumnGestures<R>(options: Options<R>) {
     save(resizeColumn(layout, arrangement, id, Math.min(WIDEST_FIT, Math.ceil(width))));
   }
 
-  return { resizeBy, resizeFrom, dragFrom, nudge, fit, dragged };
+  return { resizeBy, resizeFrom, dragFrom, dragBand, nudge, nudgeBand, fit, dragged };
 }

@@ -52,6 +52,13 @@ test('an entry that imports only Button bundles no Menu, Dialog or Toast code', 
   }
 });
 
+test('the export writers bundle no component, and Button bundles no writer', async () => {
+  const { code } = await bundle(['toCsv', 'toXlsx']);
+  assert.match(code, /spreadsheetml/, 'the entry lost toXlsx itself');
+  assert.doesNotMatch(code, /os-(data-table|button|menu)|base-ui/);
+  assert.doesNotMatch((await bundle(['Button'])).code, /spreadsheetml/);
+});
+
 test('the same check finds overlay code when the entry imports it', async () => {
   const { code } = await bundle(['Menu', 'Dialog', 'ToastProvider']);
   for (const { name, pattern } of OVERLAYS) assert.match(code, pattern, `${name} not found`);

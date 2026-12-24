@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { toColumn, type Column, type DataColumn } from './column.ts';
+import { named, toColumn, type Column, type DataColumn } from './column.ts';
 import { localSource } from './engine/local.ts';
 import { createModel, type Model, type ModelConfig } from './engine/model.ts';
 import type { DataSource, DataTableState } from './engine/types.ts';
@@ -21,7 +21,10 @@ export const isLocal = <R>(data: Rows<R>): data is readonly R[] => Array.isArray
 
 /** The columns as the engine and the page use them, by id. */
 export const useColumns = <R>(columns: readonly DataColumn<R>[]): Columns<R> =>
-  useMemo(() => new Map(columns.map((column) => [column.id, toColumn(column)])), [columns]);
+  useMemo(
+    () => new Map(named(columns.map(toColumn)).map((column) => [column.id, column])),
+    [columns],
+  );
 
 /** One source for either kind of data. */
 export function useSource<R>(
@@ -43,7 +46,7 @@ export function useSource<R>(
   }, [data, columns, nested]);
 }
 
-function hasChildrenOf<R>(tree: DataTableTree<R> | undefined) {
+export function hasChildrenOf<R>(tree: DataTableTree<R> | undefined) {
   if (!tree) return undefined;
   return (row: R) => tree.hasChildren?.(row) ?? (tree.children?.(row)?.length ?? 0) > 0;
 }
