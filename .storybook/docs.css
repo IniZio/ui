@@ -1,0 +1,58 @@
+/* Prose on the docs pages, in the package's type. Storybook styles prose with one class, so two win.
+   Anything inside .sb-unstyled is a component and keeps its own look. */
+.sbdocs.sbdocs-wrapper {
+  padding: 32px 40px 64px;
+}
+.sbdocs.sbdocs-content {
+  max-width: 1120px;
+}
+.sbdocs.sbdocs-content .sbdocs-title,
+.sbdocs.sbdocs-content :where(h1:not(.sb-unstyled, .sb-unstyled *)) {
+  margin: 0 0 12px;
+  font-family: var(--os-font-title);
+  font-size: var(--os-text-title);
+  font-weight: var(--os-weight-title);
+  line-height: var(--os-lh-title);
+  letter-spacing: var(--os-tracking-title);
+  color: var(--os-text);
+}
+.sbdocs.sbdocs-content :where(h2, h3):where(:not(.sb-unstyled, .sb-unstyled *)) {
+  margin: 32px 0 8px;
+  padding: 0;
+  border: 0;
+  font-size: var(--os-text-section);
+  font-weight: var(--os-weight-head);
+  line-height: var(--os-lh-section);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--os-text);
+}
+.sbdocs.sbdocs-content :where(h2:not(.sb-unstyled, .sb-unstyled *)) {
+  font-size: var(--os-text-heading);
+  line-height: var(--os-lh-heading);
+}
+.sbdocs.sbdocs-content :where(p, li):where(:not(.sb-unstyled, .sb-unstyled *)) {
+  max-width: 72ch;
+  font-size: var(--os-text-reading);
+  line-height: 1.5;
+  color: var(--os-text);
+}
+.sbdocs.sbdocs-content :where(p:not(.sb-unstyled, .sb-unstyled *)) {
+  margin: 8px 0 16px;
+}
+
+.docs-table {
+  overflow-x: auto;
+  margin: 8px 0 24px;
+}
+.docs-table :is(th, td) {
+  min-width: 120px;
+  padding-block: 8px;
+  white-space: normal;
+}
+
+@media (width < 640px) {
+  .sbdocs.sbdocs-wrapper {
+    padding: 16px 16px 48px;
+  }
+}

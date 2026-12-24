@@ -86,7 +86,7 @@ export function SelectionBar({
       {start && <div className={s.start}>{start}</div>}
       <IconButton icon="close" size="sm" label={clearLabel} onClick={onClear} />
       <Text weight="strong" role="status" className={s.count}>
-        {count} {countLabel}
+        {count.toLocaleString('en')} {countLabel}
       </Text>
       {children !== undefined && <span className={s.actions}>{children}</span>}
     </div>

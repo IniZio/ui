@@ -9,6 +9,7 @@ const meta = {
   title: 'Base Components/Forms/ToggleChips',
   component: ToggleChips,
   args: { 'aria-label': 'Display properties' },
+  argTypes: { 'aria-label': { control: 'text', description: 'Accessible name of the group.' } },
 } satisfies Meta<typeof ToggleChips>;
 
 export default meta;

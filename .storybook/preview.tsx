@@ -7,16 +7,11 @@ import '../fixtures/themes/authgear.css';
 import '../fixtures/themes/workflow.css';
 import '../fixtures/themes/review.css';
 import '../fixtures/themes/moor.css';
+import { DocsFrame, MarkdownTable } from './docs';
+import { applyLook, SCHEMES, THEMES } from './look';
 
-const THEMES = ['default', 'review', 'host', 'moor', 'authgear', 'workflow'] as const;
-const SCHEMES = ['light', 'dark'] as const;
-
-const withThemeAndScheme: Decorator = (Story, context) => {
-  const root = document.documentElement;
-  const theme = String(context.globals.theme);
-  if (theme === 'default') root.removeAttribute('data-theme');
-  else root.setAttribute('data-theme', theme);
-  root.setAttribute('data-scheme', String(context.globals.scheme));
+const withThemeAndScheme: Decorator = (Story, { globals }) => {
+  applyLook({ theme: String(globals.theme), scheme: String(globals.scheme) });
   return <Story />;
 };
 
@@ -36,6 +31,7 @@ const preview: Preview = {
   decorators: [withThemeAndScheme],
   parameters: {
     layout: 'centered',
+    docs: { container: DocsFrame, components: { table: MarkdownTable } },
     controls: {
       matchers: { color: /(background|color)$/i, date: /Date$/i },
     },

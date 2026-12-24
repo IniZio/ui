@@ -1,4 +1,10 @@
-import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
+import { Meta } from '@storybook/addon-docs/blocks';
+import { TokenTable } from './TokenTable';
+import './specimen.css';
+
+export const swatch = (token) => (
+  <span className="token-swatch" style={{ backgroundColor: `var(${token})` }} />
+);
 
 <Meta title="Foundations/Colors" />
 
@@ -6,105 +12,82 @@ import { ColorItem, ColorPalette, Meta } from '@storybook/addon-docs/blocks';
 
 Every swatch reads a semantic token from `src/styles/tokens.css`. Switch theme and scheme in the toolbar to see the values change. Neutrals are ink mixed into paper and lean toward the neutral hue. The ink is the primary fill, a checked box and the switch on. Text and secondary text sit softer than the ink. Accent is links and focus.
 
-<ColorPalette>
-  <ColorItem
-    title="Surface"
-    subtitle="--os-bg, --os-raised, --os-float, --os-sunken, --os-hover, --os-pressed"
-    colors={{
-      bg: 'var(--os-bg)',
-      sunken: 'var(--os-sunken)',
-      raised: 'var(--os-raised)',
-      float: 'var(--os-float)',
-      hover: 'var(--os-hover)',
-      pressed: 'var(--os-pressed)',
-    }}
-  />
-  <ColorItem
-    title="Ink and text"
-    subtitle="--os-ink, --os-text, --os-muted, --os-faint, --os-disabled"
-    colors={{
-      ink: 'var(--os-ink)',
-      text: 'var(--os-text)',
-      muted: 'var(--os-muted)',
-      faint: 'var(--os-faint)',
-      disabled: 'var(--os-disabled)',
-    }}
-  />
-  <ColorItem
-    title="Raised and recessed grounds"
-    subtitle="--os-control, --os-chip, --os-field, --os-well, --os-frame, --os-nav-current, --os-badge, --os-tip"
-    colors={{
-      control: 'var(--os-control)',
-      chip: 'var(--os-chip)',
-      field: 'var(--os-field)',
-      well: 'var(--os-well)',
-      frame: 'var(--os-frame)',
-      'nav-current': 'var(--os-nav-current)',
-      badge: 'var(--os-badge)',
-      tip: 'var(--os-tip)',
-    }}
-  />
-  <ColorItem
-    title="Line"
-    subtitle="--os-line, --os-line-field, --os-line-strong"
-    colors={{
-      line: 'var(--os-line)',
-      'line-field': 'var(--os-line-field)',
-      'line-strong': 'var(--os-line-strong)',
-    }}
-  />
-  <ColorItem
-    title="Accent"
-    subtitle="--os-accent, --os-accent-fill, --os-selected, --os-selected-hover, --os-selected-pressed, --os-selected-line, --os-primary"
-    colors={{
-      accent: 'var(--os-accent)',
-      'accent-fill': 'var(--os-accent-fill)',
-      selected: 'var(--os-selected)',
-      'selected-hover': 'var(--os-selected-hover)',
-      'selected-pressed': 'var(--os-selected-pressed)',
-      'selected-line': 'var(--os-selected-line)',
-      primary: 'var(--os-primary)',
-    }}
-  />
-  <ColorItem
-    title="On fills"
-    subtitle="--os-on-accent, --os-on-selected, --os-on-primary, --os-on-bad"
-    colors={{
-      'on-accent': 'var(--os-on-accent)',
-      'on-selected': 'var(--os-on-selected)',
-      'on-primary': 'var(--os-on-primary)',
-      'on-bad': 'var(--os-on-bad)',
-    }}
-  />
-  <ColorItem
-    title="Navigation on the canvas"
-    subtitle="--os-chrome, --os-chrome-hover, --os-chrome-current, --os-on-chrome"
-    colors={{
-      chrome: 'var(--os-chrome)',
-      'chrome-hover': 'var(--os-chrome-hover)',
-      'chrome-current': 'var(--os-chrome-current)',
-      'on-chrome': 'var(--os-on-chrome)',
-    }}
-  />
-  <ColorItem
-    title="Status"
-    subtitle="--os-ok, --os-warn, --os-bad, --os-info"
-    colors={{
-      ok: 'var(--os-ok)',
-      warn: 'var(--os-warn)',
-      bad: 'var(--os-bad)',
-      info: 'var(--os-info)',
-    }}
-  />
-  <ColorItem
-    title="Tone tints and danger fill"
-    subtitle="--os-ok-surface, --os-warn-surface, --os-bad-surface, --os-info-surface, --os-bad-fill"
-    colors={{
-      'ok-surface': 'var(--os-ok-surface)',
-      'warn-surface': 'var(--os-warn-surface)',
-      'bad-surface': 'var(--os-bad-surface)',
-      'info-surface': 'var(--os-info-surface)',
-      'bad-fill': 'var(--os-bad-fill)',
-    }}
-  />
-</ColorPalette>
+## Surface
+
+<TokenTable
+  tokens={['--os-bg', '--os-raised', '--os-float', '--os-sunken', '--os-hover', '--os-pressed']}
+  sample={swatch}
+/>
+
+## Ink and text
+
+<TokenTable
+  tokens={['--os-ink', '--os-text', '--os-muted', '--os-faint', '--os-disabled']}
+  sample={swatch}
+/>
+
+## Raised and recessed grounds
+
+<TokenTable
+  tokens={[
+    '--os-control',
+    '--os-chip',
+    '--os-field',
+    '--os-well',
+    '--os-frame',
+    '--os-nav-current',
+    '--os-badge',
+    '--os-tip',
+  ]}
+  sample={swatch}
+/>
+
+## Line
+
+<TokenTable tokens={['--os-line', '--os-line-field', '--os-line-strong']} sample={swatch} />
+
+## Accent
+
+<TokenTable
+  tokens={[
+    '--os-accent',
+    '--os-accent-fill',
+    '--os-selected',
+    '--os-selected-hover',
+    '--os-selected-pressed',
+    '--os-selected-line',
+    '--os-primary',
+  ]}
+  sample={swatch}
+/>
+
+## On fills
+
+<TokenTable
+  tokens={['--os-on-accent', '--os-on-selected', '--os-on-primary', '--os-on-bad']}
+  sample={swatch}
+/>
+
+## Navigation on the canvas
+
+<TokenTable
+  tokens={['--os-chrome', '--os-chrome-hover', '--os-chrome-current', '--os-on-chrome']}
+  sample={swatch}
+/>
+
+## Status
+
+<TokenTable tokens={['--os-ok', '--os-warn', '--os-bad', '--os-info']} sample={swatch} />
+
+## Tone tints and danger fill
+
+<TokenTable
+  tokens={[
+    '--os-ok-surface',
+    '--os-warn-surface',
+    '--os-bad-surface',
+    '--os-info-surface',
+    '--os-bad-fill',
+  ]}
+  sample={swatch}
+/>

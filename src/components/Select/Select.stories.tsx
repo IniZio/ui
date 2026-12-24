@@ -34,6 +34,10 @@ const meta = {
   },
   argTypes: {
     children: { control: false, description: 'The option elements.' },
+    'aria-label': {
+      control: 'text',
+      description: 'Accessible name of the select, when no label names it.',
+    },
     size: { control: 'inline-radio', options: SIZES },
     invalid: { control: 'boolean' },
     variant: { control: 'inline-radio', options: VARIANTS },

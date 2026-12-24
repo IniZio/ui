@@ -9,7 +9,10 @@ const meta = {
   title: 'Base Components/Data Display/PropertyList',
   component: PropertyList,
   args: { 'aria-label': 'Properties' },
-  argTypes: { children: { control: false } },
+  argTypes: {
+    'aria-label': { control: 'text', description: 'Accessible name of the list.' },
+    children: { control: false, description: 'The Property rows.' },
+  },
 } satisfies Meta<typeof PropertyList>;
 
 export default meta;

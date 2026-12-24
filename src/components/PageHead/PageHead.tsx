@@ -11,7 +11,7 @@ export type PageHeadProps = Omit<ComponentProps<'div'>, 'title' | 'children'> & 
   subtitle?: ReactNode;
   /** A muted paragraph under the title that says what the page is for. It breaks at 72ch. */
   description?: ReactNode;
-  /** Buttons for the page, set as a toolbar at the right edge. */
+  /** Buttons for the page, set as a toolbar at the right edge. Below 640px wide they go under the text when they do not fit beside the title. */
   actions?: ReactNode;
   /** start sets the title at the left. center sets it in the middle, for a greeting. */
   align?: 'start' | 'center';

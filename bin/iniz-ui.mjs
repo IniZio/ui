@@ -93,6 +93,35 @@ const olderAdvice = (stamp) =>
 
 // What a component is made of, and how a copy is rendered. Pure functions of file contents.
 
+const MODULE_EXTENSIONS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
+const RELATIVE_IMPORT = /(\bfrom\s+|\bimport\s+)(['"])(\.\.?\/[^'"]+)\2/g;
+
+/** The package path of the module a relative import names, or undefined. */
+const moduleAt = (root, target) =>
+  MODULE_EXTENSIONS.map((ext) => target + ext).find(
+    (path) => existsSync(join(root, path)) && statSync(join(root, path)).isFile(),
+  );
+
+/** The modules of the component's own folder that one file imports. */
+function ownImports(root, dir, from) {
+  if (from.endsWith('.css')) return [];
+  return [...readFileSync(join(root, from), 'utf8').matchAll(RELATIVE_IMPORT)]
+    .map((found) => posix.join(posix.dirname(from), found[3]))
+    .filter((target) => target.startsWith(`${dir}/`))
+    .flatMap((target) => moduleAt(root, target) ?? []);
+}
+
+/** A React component's first files, and every file of its own folder that they import, directly or through another. */
+function ownFiles(root, dir, first) {
+  const plan = first.map((to) => ({ from: `${dir}/${to}`, to }));
+  for (const { from } of plan) {
+    for (const found of ownImports(root, dir, from))
+      if (!plan.some((file) => file.from === found))
+        plan.push({ from: found, to: posix.relative(dir, found) });
+  }
+  return plan;
+}
+
 /** The files eject copies for one rendering, as a package path and a name in the product folder. */
 function planFiles(root, name, rendering) {
   const dir = `src/components/${name}`;
@@ -100,10 +129,7 @@ function planFiles(root, name, rendering) {
     throw new UsageError(`No component named ${name}. Run iniz-ui list --available.`);
   }
   if (rendering === 'react') {
-    return [
-      { from: `${dir}/${name}.tsx`, to: `${name}.tsx` },
-      { from: `${dir}/${name}.module.css`, to: `${name}.module.css` },
-    ];
+    return ownFiles(root, dir, [`${name}.tsx`, `${name}.module.css`]);
   }
   const behaviour = `src/behaviour/${BEHAVIOUR_OF[name] ?? kebab(name)}.ts`;
   return [
@@ -113,20 +139,16 @@ function planFiles(root, name, rendering) {
   ].filter((file) => existsSync(join(root, file.from)));
 }
 
-const MODULE_EXTENSIONS = ['', '.ts', '.tsx', '/index.ts', '/index.tsx'];
-
 /** Relative imports that leave the copied files point at the package's public entry instead. */
 function rewriteImports(code, from, plan) {
-  return code.replace(
-    /(\bfrom\s+|\bimport\s+)(['"])(\.\.?\/[^'"]+)\2/g,
-    (_, keyword, quote, spec) => {
-      const target = posix.join(posix.dirname(from), spec);
-      const copied = plan.find((file) =>
-        MODULE_EXTENSIONS.some((ext) => file.from === target + ext),
-      );
-      return keyword + quote + (copied ? './' + copied.to : PUBLIC_ENTRY) + quote;
-    },
-  );
+  const here = plan.find((file) => file.from === from)?.to ?? '';
+  return code.replace(RELATIVE_IMPORT, (_, keyword, quote, spec) => {
+    const target = posix.join(posix.dirname(from), spec);
+    const copied = plan.find((file) => MODULE_EXTENSIONS.some((ext) => file.from === target + ext));
+    if (!copied) return keyword + quote + PUBLIC_ENTRY + quote;
+    const path = posix.relative(posix.dirname(here), copied.to).replace(/\.tsx?$/, '');
+    return keyword + quote + (path.startsWith('.') ? path : './' + path) + quote;
+  });
 }
 
 const CLASS = /(?<![\w-])\.([A-Za-z_][\w-]*)/g;
@@ -406,7 +428,10 @@ function git(args, cwd) {
 
 async function writeTree(dir, files) {
   await mkdir(dir, { recursive: true });
-  for (const [name, text] of files) await writeFile(join(dir, name), text);
+  for (const [name, text] of files) {
+    await mkdir(dirname(join(dir, name)), { recursive: true });
+    await writeFile(join(dir, name), text);
+  }
 }
 
 async function inScratch(work) {
@@ -553,6 +578,7 @@ async function mergeOne(path, to, sidesOf, labels, dir) {
   const { base, next } = sidesOf;
   if (ours === null) {
     if (base.has(to)) return `${to}: deleted here, left deleted`;
+    await mkdir(dirname(path), { recursive: true });
     await writeFile(path, next.get(to));
     return `${to}: added upstream`;
   }

@@ -552,7 +552,10 @@ const meta = {
   args: { 'aria-label': 'Runs' },
   argTypes: {
     'aria-label': { control: 'text', description: 'Accessible name of the table.' },
-    children: { control: false },
+    children: {
+      control: false,
+      description: 'The thead and tbody, with TableRow and TableCell inside.',
+    },
   },
 } satisfies Meta<typeof Table>;
 

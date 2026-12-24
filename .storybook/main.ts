@@ -2,6 +2,7 @@ import type { StorybookConfig } from '@storybook/react-vite';
 import { dirname, join, relative, sep } from 'node:path';
 import { createRequire } from 'node:module';
 import process from 'node:process';
+import remarkGfm from 'remark-gfm';
 import type { Plugin } from 'vite';
 
 const require = createRequire(import.meta.url);
@@ -31,7 +32,10 @@ function relativeDocgenPaths(root: string): Plugin {
 const config: StorybookConfig = {
   stories: ['../src/**/*.mdx', '../src/**/*.stories.@(ts|tsx)'],
   addons: [
-    getAbsolutePath('@storybook/addon-docs'),
+    {
+      name: getAbsolutePath('@storybook/addon-docs'),
+      options: { mdxPluginOptions: { mdxCompileOptions: { remarkPlugins: [remarkGfm] } } },
+    },
     getAbsolutePath('@storybook/addon-a11y'),
     getAbsolutePath('storybook-addon-pseudo-states'),
   ],

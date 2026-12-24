@@ -11,8 +11,19 @@ const meta = {
   title: 'Base Components/Data Display/Conversation Cards',
   component: Conversation,
   args: { 'aria-label': 'Upgrade Node in the CI images' },
-  argTypes: { 'aria-label': { control: 'text' }, children: { control: false } },
-  parameters: { controls: { disable: true } },
+  argTypes: {
+    'aria-label': { control: 'text', description: 'Names the log.' },
+    children: { control: false, description: 'The messages, cards and notices, in order.' },
+  },
+  parameters: {
+    controls: { disable: true },
+    docs: {
+      description: {
+        component:
+          'Cards and notices between the messages of a Conversation, at the width of a phone and of a desktop column.',
+      },
+    },
+  },
 } satisfies Meta<typeof Conversation>;
 
 export default meta;

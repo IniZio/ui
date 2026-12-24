@@ -18,7 +18,7 @@ const meta = {
     wrap: 'normal',
   },
   argTypes: {
-    children: { control: 'text' },
+    children: { control: 'text', description: 'The text to show.' },
     as: { control: 'inline-radio', options: ['span', 'p', 'div'] },
     tone: { control: 'inline-radio', options: TONES },
     size: { control: 'inline-radio', options: SIZES },

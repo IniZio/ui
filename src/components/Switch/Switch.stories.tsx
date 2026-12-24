@@ -16,7 +16,10 @@ const meta = {
   args: { children: 'Notify me', defaultChecked: false, disabled: false },
   argTypes: {
     children: { description: 'Label text.' },
-    defaultChecked: { control: 'boolean' },
+    defaultChecked: {
+      control: 'boolean',
+      description: 'Whether the switch starts on, when React does not hold the state.',
+    },
     disabled: { control: 'boolean', description: 'Blocks interaction and drops the fill.' },
   },
 } satisfies Meta<typeof Switch>;

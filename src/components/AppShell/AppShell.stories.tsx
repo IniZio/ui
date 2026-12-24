@@ -106,6 +106,7 @@ const meta = {
     topBar: { control: false },
     sidebar: { control: false },
     children: { control: false },
+    className: { control: 'text', description: 'Class names added to the root element.' },
     phoneNav: { control: 'inline-radio', options: ['drawer', 'bar'] },
   },
 } satisfies Meta<typeof AppShell>;

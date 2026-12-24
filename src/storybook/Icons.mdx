@@ -1,5 +1,7 @@
 import { Meta } from '@storybook/addon-docs/blocks';
 import { Icon } from '../components/Icon';
+import { Table, TableCell } from '../components/Table';
+import { VisuallyHidden } from '../components/VisuallyHidden';
 import { GLYPHS, GLYPH_NAMES, GRID, STROKE } from '../icons/glyphs';
 import './specimen.css';
 
@@ -23,25 +25,33 @@ Plain HTML products use the sprite.
 
 The Source column marks each glyph. The Sheet Light and Sheet Dark stories under Base Components show all of them at 14 and 16 px.
 
-<table className="token-table">
-  <thead>
-    <tr>
-      <th scope="col">Glyph</th>
-      <th scope="col">Name</th>
-      <th scope="col">Source</th>
-    </tr>
-  </thead>
-  <tbody>
-    {GLYPH_NAMES.map((name) => (
-      <tr key={name}>
-        <td>
-          <Icon name={name} />
-        </td>
-        <td>
-          <code>{name}</code>
-        </td>
-        <td>{GLYPHS[name].source === 'lucide' ? 'Lucide' : 'Drawn here'}</td>
+<div className="sb-unstyled token-table">
+  <Table rows="lined">
+    <thead>
+      <tr>
+        <TableCell header kind="mark">
+          <VisuallyHidden>Glyph</VisuallyHidden>
+        </TableCell>
+        <TableCell header>Name</TableCell>
+        <TableCell header width="fill">
+          Source
+        </TableCell>
       </tr>
-    ))}
-  </tbody>
-</table>
+    </thead>
+    <tbody>
+      {GLYPH_NAMES.map((name) => (
+        <tr key={name}>
+          <TableCell kind="mark">
+            <Icon name={name} />
+          </TableCell>
+          <TableCell>
+            <code>{name}</code>
+          </TableCell>
+          <TableCell kind="muted">
+            {GLYPHS[name].source === 'lucide' ? 'Lucide' : 'Drawn here'}
+          </TableCell>
+        </tr>
+      ))}
+    </tbody>
+  </Table>
+</div>

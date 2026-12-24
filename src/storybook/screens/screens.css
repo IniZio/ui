@@ -61,6 +61,17 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
+/* On a phone the tables stack and the stats go two to a row. */
+@media (width < 640px) {
+  .scr-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .scr-grid-3,
+  .scr-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .scr-filters {
   display: flex;
   align-items: center;

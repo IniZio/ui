@@ -17,7 +17,7 @@ const meta = {
     countLabel: { control: 'text' },
     add: { control: false },
     mode: { control: false },
-    children: { control: false },
+    children: { control: false, description: 'The filter chips, in order.' },
   },
 } satisfies Meta<typeof FilterBar>;
 

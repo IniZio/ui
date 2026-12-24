@@ -4,7 +4,7 @@ This package's Storybook follows one Storybook standard. This page records how t
 
 | Topic       | Choice                                                                                                    |
 | ----------- | --------------------------------------------------------------------------------------------------------- |
-| Live        | Not deployed yet.                                                                                         |
+| Live        | <https://inizio.github.io/ui/>. CI deploys it from `main` after the checks pass.                          |
 | Run locally | `make storybook` serves on port 6006.                                                                     |
 | Workflow    | Design first. The designer builds the component and its stories and opens the PR. A developer reviews it. |
 | Config      | [`main.ts`](../.storybook/main.ts) and [`preview.tsx`](../.storybook/preview.tsx)                         |
@@ -35,10 +35,12 @@ This package's Storybook follows one Storybook standard. This page records how t
 
 | Group                          | Contains                                                      | How the title is set |
 | ------------------------------ | ------------------------------------------------------------- | -------------------- |
-| `Introduction/*`               | Overview                                                      | MDX `<Meta title>`   |
+| `Introduction/*`               | Overview, the landing page                                    | MDX `<Meta title>`   |
 | `Foundations/*`                | Colors, Typography, Spacing, Radius, Elevation, Motion, Icons | MDX `<Meta title>`   |
 | `Base Components/<Category>/*` | Every component                                               | explicit `title`     |
 | `Screens/*`                    | Full product screens composed from the components             | explicit `title`     |
+
+The Overview lists every component with a story. [`registry.ts`](../src/storybook/registry.ts) reads the story files for the names and groups, and each component's JSDoc for its line. A page whose `component` is a demo sets `parameters.docs.description.component` instead. Nothing on the list is typed by hand.
 
 Base Components are grouped by category. The categories are Forms, Feedback, Overlays, Navigation and Data Display. The system has no product knowledge, so it has no `Components` or `Legacy` group. `Screens` holds synthetic product screens that judge the look as a whole. `make screens` writes a PNG of each in every theme and scheme to `.local-shots/screens`.
 
@@ -66,7 +68,19 @@ Two toolbar globals set attributes on the document element.
 | Theme  | default, review, host, moor, authgear, workflow | `data-theme`, removed for default |
 | Scheme | light, dark                                     | `data-scheme`                     |
 
+[`look.ts`](../.storybook/look.ts) also sets them from the toolbar's events, because an MDX page runs no decorator.
+
 There are no languages and no breakpoints.
+
+## Docs pages
+
+Docs pages take the package's look and follow Theme and Scheme.
+
+- [`docs.tsx`](../.storybook/docs.tsx) wraps each page. It builds Storybook's own theme from the `--os-*` tokens, so the props tables and story frames match.
+- [`docs.css`](../.storybook/docs.css) sets the type of the prose.
+- `remark-gfm` in [`main.ts`](../.storybook/main.ts) turns on markdown tables in MDX. They render as the package's Table.
+- Storybook's prose styles sit outside every layer and beat the package's. Put package components used in MDX inside `Unstyled` or an element with `sb-unstyled`.
+- [`preview-head.html`](../.storybook/preview-head.html) declares the layer order before any stylesheet loads.
 
 ## Writing a story
 
@@ -89,3 +103,4 @@ There are no languages and no breakpoints.
 ## History
 
 - 2026-12-08. Set up on the Storybook standard.
+- 2026-12-23. The Overview became a landing page, and docs pages took the package's look.

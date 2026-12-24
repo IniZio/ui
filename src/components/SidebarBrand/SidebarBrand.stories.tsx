@@ -18,6 +18,8 @@ const meta = {
   argTypes: {
     name: { control: 'text' },
     href: { control: 'text' },
+    mark: { control: false },
+    end: { control: false },
   },
 } satisfies Meta<typeof SidebarBrand>;
 

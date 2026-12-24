@@ -27,7 +27,7 @@ Start at lane 1 and move down only when the lane above cannot do it. Each lane d
 
 ## Lane 1. Theme or override
 
-The product sets knobs in its theme file, passes `className` to a component, or writes CSS that matches `os-*` classes and data attributes. Every package rule sits in the `os` cascade layer, so an unlayered product rule wins without `!important`. See [Use it](../README.md#use-it).
+The product sets knobs in its theme file, passes `className` to a component, or writes CSS that matches `os-*` classes and data attributes. Every package rule sits in the `os` cascade layer, so an unlayered product rule wins without `!important`. See [Layer order](using.md#layer-order).
 
 It costs nothing to keep. A class or token the product reads is in [`public-api.lock`](../public-api.lock), so a release that removes it is a breaking change.
 
@@ -65,7 +65,7 @@ The copy does keep the package element defaults. These are border-box, the focus
 
 ### What it copies
 
-For React, eject copies `<Name>.tsx` and `<Name>.module.css`. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@iniz/ui`. The copy imports other package components from the package, not from other copies.
+For React, eject copies `<Name>.tsx`, `<Name>.module.css` and any file of the component's own folder that they import. Most components are two files. `DataTable` is more than thirty. The product's bundler scopes the module's class names, so they never collide with `os-*`. An import that pointed inside the package now points at `@iniz/ui`. The copy imports other package components from the package, not from other copies.
 
 The package element defaults in [`scope.css`](../src/styles/scope.css) match elements with an `os-*` class, and a scoped name is not one. So eject starts the copied module with one rule per class, `composes: os-scope from global`. Every element of the copy then also carries `os-scope`, a public class with no rules of its own. Without it, the copy takes box-sizing and the focus ring from whatever the product's CSS sets. Vite, webpack's css-loader and Lightning CSS all support `composes` from global. Keep those rules when you edit the copy.
 

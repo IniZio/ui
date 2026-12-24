@@ -16,6 +16,7 @@ const LONG = 'Runs the full regression suite against every supported browser';
 const BODY = `<table class="os-table" data-phone="list" aria-label="Saved"><tbody>
 ${row('truncate', title('Nightly regression') + meta('Daily', 'data-probe="first"') + meta(LONG, 'data-truncate="" data-probe="cut"') + meta('7d', 'data-align="end" data-probe="end"') + button)}
 ${row('shared', title('Nightly regression') + meta('Daily', 'data-probe="first"') + meta(LONG, 'data-probe="cut"') + meta('7d', 'data-align="end" data-probe="end"') + button)}
+${row('two', title('Nightly regression') + meta('Daily', 'data-probe="first"') + meta('2m 14s', 'data-align="end" data-probe="earlier"') + '<td data-part="trailing">SK</td>' + meta('Just now', 'data-align="end" data-probe="end"'))}
 ${row('noEnd', title('Nightly regression') + meta('Daily', 'data-probe="first"') + meta(LONG, 'data-truncate="" data-probe="cut"') + button)}
 </tbody></table>`;
 
@@ -66,6 +67,26 @@ for (const id of ['truncate', 'shared']) {
     );
   });
 }
+
+test('of two end meta cells the last sits at the end and the one before it joins the cells at the start', async () => {
+  const [first, earlier, end, line] = await Promise.all([
+    box('#two [data-probe="first"]'),
+    box('#two [data-probe="earlier"]'),
+    endCell('two'),
+    box('#two'),
+  ]);
+  assert.ok(end.fits, 'the end text fits its cell');
+  assert.ok(end.right > line.x + line.width - 16, `${end.right} in ${line.x + line.width}`);
+  assert.ok(Math.abs(earlier.x - (first.x + first.width)) <= 0.5, 'it follows the cell before it');
+  assert.ok(
+    earlier.x + earlier.width < end.textX,
+    `ends at ${earlier.x + earlier.width}, the end text starts at ${end.textX}`,
+  );
+  const dot = await page
+    .locator('#two [data-probe="earlier"]')
+    .evaluate((cell) => globalThis.getComputedStyle(cell, '::before').content);
+  assert.equal(dot, '"·"');
+});
 
 test('a row without an end cell still gives the truncate cell the line up to the trailing cell', async () => {
   const [cut, trailing] = await Promise.all([

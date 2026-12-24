@@ -9,5 +9,11 @@
     "types": ["vite/client"]
   },
   "include": ["src"],
-  "exclude": ["src/**/*.stories.tsx", "src/**/*.gates.ts", "src/**/*.types.tsx", "src/behaviour"]
+  "exclude": [
+    "src/storybook",
+    "src/**/*.stories.tsx",
+    "src/**/*.gates.ts",
+    "src/**/*.types.tsx",
+    "src/behaviour"
+  ]
 }

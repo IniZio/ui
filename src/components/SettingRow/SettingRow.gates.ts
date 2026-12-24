@@ -3,17 +3,26 @@ import type { ComponentGates } from '../../../gates/density.ts';
 export default {
   density: [
     {
-      name: 'SettingRow one line',
+      name: 'SettingRow one line with a switch',
       selector:
-        '.os-setting-row:not([data-layout="stacked"], :has(.os-setting-row-error)):not(.specimen-row-narrow *)',
+        '.os-setting-row:not([data-layout="stacked"]):has(.os-switch):not(.specimen-row-narrow *)',
       height: 52,
       coarse: { height: 60 },
+    },
+    {
+      name: 'SettingRow one line with a field or buttons, where the description keeps one line',
+      selector:
+        '.os-setting-row:not([data-layout="stacked"], :has(.os-setting-row-error, .os-switch)):not(.specimen-row-narrow *)',
+      height: 52,
+      coarse: { height: 60 },
+      at: ['desktop', 'tablet'],
     },
     {
       name: 'SettingRow with an error',
       selector: '.os-setting-row:has(.os-setting-row-error):not(.specimen-row-narrow *)',
       height: 60,
       coarse: { height: 74 },
+      phone: { height: 84 },
     },
     {
       name: 'SettingRow stacked by prop',
