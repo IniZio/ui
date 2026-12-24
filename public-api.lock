@@ -72,6 +72,8 @@ os-conversation-status-lead
 os-conversation-step
 os-data-table
 os-data-table-across
+os-data-table-band
+os-data-table-band-name
 os-data-table-between
 os-data-table-cell
 os-data-table-column-list
@@ -81,6 +83,7 @@ os-data-table-detail-button
 os-data-table-drop-line
 os-data-table-editor
 os-data-table-editor-error
+os-data-table-exporting
 os-data-table-filter-form
 os-data-table-filters
 os-data-table-foot
@@ -489,7 +492,10 @@ os-workspace-switcher-name
 --os-control-light
 --os-control-light-hover
 --os-control-light-pressed
+--os-data-table-bands
 --os-data-table-group
+--os-data-table-head
+--os-data-table-over
 --os-data-table-row
 --os-data-table-tint
 --os-disabled

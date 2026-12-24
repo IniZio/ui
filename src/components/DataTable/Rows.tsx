@@ -25,6 +25,8 @@ export type RowCalls = {
 /** What is the same for every row, so a row can be compared by reference. */
 export type RowShared<R> = {
   slots: readonly Slot<R>[];
+  /** How many rows of bands the head has, which count before the rows of the body. */
+  bands: number;
   /** The columns a list row below 640px shows, or undefined where rows stay rows. */
   list: ListColumns<R> | undefined;
   columns: ReadonlyMap<string, Column<R>>;
@@ -231,7 +233,7 @@ export function totalsLine<R>(
   return [...columns]
     .flatMap((column) => {
       const text = column.aggregate ? totalText(column, values[column.id]) : '';
-      return text === '' ? [] : [`${column.header} ${text}`];
+      return text === '' ? [] : [`${column.name} ${text}`];
     })
     .join(' · ');
 }
@@ -355,7 +357,7 @@ function DetailCell<R>({
 function rowAria<R>({ view, shared, marked }: RowProps<R>, treegrid: boolean) {
   const picks = shared.selectable && (view.kind === 'row' || view.kind === 'group');
   const place = {
-    'aria-rowindex': view.index + 2,
+    'aria-rowindex': view.index + shared.bands + 2,
     'aria-selected': picks ? marked === 'all' : undefined,
   };
   if (!treegrid || view.kind === 'detail') return place;

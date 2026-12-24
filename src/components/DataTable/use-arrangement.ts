@@ -1,5 +1,6 @@
 import { useMemo } from 'react';
 import type { Column } from './column.ts';
+import { bandsOf, type Bands } from './engine/bands.ts';
 import { arrange, resolveLayout, type Arrangement } from './engine/columns.ts';
 import type { ColumnLayout } from './engine/types.ts';
 import type { ListColumns } from './Rows';
@@ -23,6 +24,7 @@ function partColumn<R>(
     id: `$${part}`,
     part,
     header,
+    name: header,
     width,
     minWidth: width,
     fixed: true,
@@ -66,6 +68,8 @@ export type Arranged<R> = {
   layout: ColumnLayout;
   /** What is on screen, the table's own columns with it. */
   shown: Arrangement<Column<R>>;
+  /** The bands over the columns on screen. A list row below 640px has none. */
+  bands: Bands;
   list: ListColumns<R> | undefined;
   /** Places a layout that is not saved yet. */
   place: (layout: ColumnLayout) => Arrangement<Column<R>>;
@@ -114,6 +118,7 @@ export function useArrangement<R>(
         width,
       );
     };
-    return { layout, shown: place(layout), list, place };
+    const shown = place(layout);
+    return { layout, shown, bands: bandsOf(shown.columns), list, place };
   }, [columns, state, width, coarse, levels, select, detail, menu]);
 }

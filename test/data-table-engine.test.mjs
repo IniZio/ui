@@ -1,21 +1,34 @@
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import process from 'node:process';
 import { describe, test } from 'node:test';
 import { setImmediate } from 'node:timers';
+import { crc32, inflateRawSync } from 'node:zlib';
 import { toColumn, totalText } from '../src/components/DataTable/column.ts';
+import {
+  bandMembers,
+  bandPath,
+  bandsOf,
+  besideBand,
+  cutGaps,
+  headRows,
+} from '../src/components/DataTable/engine/bands.ts';
 import {
   arrange,
   columnWindow,
   moveColumn,
+  moveColumns,
   NO_LAYOUT,
   pinColumn,
   resizeColumn,
   resolveLayout,
 } from '../src/components/DataTable/engine/columns.ts';
+import { toCsv } from '../src/components/DataTable/engine/csv.ts';
 import { rowAt, slices, topOf } from '../src/components/DataTable/engine/layout.ts';
 import { localSource } from '../src/components/DataTable/engine/local.ts';
 import { createModel } from '../src/components/DataTable/engine/model.ts';
 import { groupValue, matches, sortRows } from '../src/components/DataTable/engine/query.ts';
+import { readRows } from '../src/components/DataTable/engine/read-rows.ts';
 import {
   afterScopeChange,
   isSelected,
@@ -33,6 +46,8 @@ import {
   parseTableState,
 } from '../src/components/DataTable/engine/state.ts';
 import { toTsv } from '../src/components/DataTable/engine/tsv.ts';
+import { toXlsx } from '../src/components/DataTable/engine/xlsx.ts';
+import { exportTable } from '../src/components/DataTable/export-table.ts';
 
 // The DataTable engine with no DOM: what a filter keeps, how rows order and group, where each row
 // sits, what is asked of a source and when, and what a selection holds.
@@ -607,6 +622,73 @@ describe('columns', () => {
   });
 });
 
+describe('bands', () => {
+  /** Columns written as "a:X/Y", with < or > in front for a pinned one. */
+  const place = (text) =>
+    text.split(' ').map((one) => {
+      const [name, band] = one.split(':');
+      const zone = { '<': 'start', '>': 'end' }[name[0]] ?? 'centre';
+      return { zone, column: { id: name.replace(/[<>]/, ''), band: band?.split('/') } };
+    });
+  const drawn = (bands) =>
+    bands.levels.map((level) => level.map((one) => `${one.name} ${one.from}-${one.to}`).join(', '));
+  const slotsOf = (bands, ...slices) => cutGaps(slices, bands);
+  const at = (index) => ({ gap: false, index });
+  const gap = (from, to) => ({ gap: true, from, to });
+
+  test('neighbours share a band, and columns moved apart draw it once over each run', () => {
+    assert.deepEqual(drawn(bandsOf(place('a b:X c:X d e:X'))), ['X 1-3, X 4-5']);
+  });
+  test('a pin zone ends a band', () => {
+    assert.deepEqual(drawn(bandsOf(place('<a:X b:X c:X >d:X'))), ['X 0-1, X 1-3, X 3-4']);
+  });
+  test('an inner band is shared only under one outer band', () => {
+    assert.deepEqual(drawn(bandsOf(place('a:X/Q b:X/Q c:Y/Q d:Y'))), [
+      'X 0-2, Y 2-4',
+      'Q 0-2, Q 2-3',
+    ]);
+  });
+  test('a column with fewer bands than the deepest goes down to the last row', () => {
+    const rows = headRows(bandsOf(place('a b:X c:X/Q')), [at(0), at(1), at(2), gap(0, 0)]);
+    const short = rows.map((row) =>
+      row.map((cell) => (cell.band ? `${cell.band.name}*${cell.slots.length}` : cell.rows)),
+    );
+    assert.deepEqual(short, [[3, 'X*2', 3], [2, 'Q*1'], [1]]);
+  });
+  test('a band partly out of view ends inside the gap, and one all out of view is left out', () => {
+    const bands = bandsOf(place('a:X b:X c:X d:Y e:Y f:Z g:Z h:Z'));
+    const slots = slotsOf(bands, at(0), gap(1, 6), at(6), at(7));
+    assert.deepEqual(slots, [at(0), gap(1, 3), gap(3, 5), gap(5, 6), at(6), at(7)]);
+    const [row] = headRows(bands, slots);
+    assert.deepEqual(
+      row.map((cell) =>
+        cell.band ? [cell.band.name, cell.band.from, cell.slots.length] : cell.rows,
+      ),
+      [['X', 0, 2], 2, ['Z', 5, 3]],
+    );
+  });
+  test('a band steps past a whole band beside it, but not out of the one that holds both', () => {
+    const bands = bandsOf(place('a b:X/P c:X/Q d:X/Q e:Y f:Y'));
+    const [[x], [p, q]] = bands.levels;
+    assert.deepEqual([besideBand(bands, x, -1).from, besideBand(bands, x, 1).to], [0, 6]);
+    assert.equal(besideBand(bands, p, 1), q);
+    assert.equal(besideBand(bands, q, 1), bands.levels[0][1]);
+  });
+  test('a band moves whole, takes its hidden columns along, and takes the pin it lands in', () => {
+    const paths = { b: 'X', h: 'X', c: 'X' };
+    const layout = { ...NO_LAYOUT, order: ['a', 'b', 'h', 'c', 'd'], hidden: ['h'], start: ['d'] };
+    const [band] = bandsOf(place('a b:X c:X')).levels[0];
+    const ids = bandMembers(band, ['b', 'c'], layout.order, layout.hidden, (id) =>
+      bandPath(paths[id]),
+    );
+    assert.deepEqual(ids, ['b', 'h', 'c']);
+    const pinned = moveColumns(layout, ids, 'd', 'after');
+    assert.deepEqual(pinned.order, ['a', 'd', 'b', 'h', 'c']);
+    assert.deepEqual(pinned.start, ['d', 'b', 'h', 'c']);
+    assert.deepEqual(moveColumns(pinned, ids, 'a', 'before').start, ['d']);
+  });
+});
+
 describe('saved state', () => {
   test('comes back as it was, without the selection', () => {
     const state = {
@@ -648,4 +730,178 @@ test('copied text quotes a cell that would break the grid', () => {
     ]),
     'a\t"b\tc"\n"say ""hi"""\t',
   );
+});
+
+describe('reading rows for an export', () => {
+  const read = (source, extra = {}) =>
+    readRows({
+      source,
+      rowId: (row) => row.id,
+      columns: byId,
+      sort: [],
+      filter: NO_FILTER,
+      search: '',
+      signal: new globalThis.AbortController().signal,
+      ...extra,
+    });
+  const local = localSource(ROWS, { columns: COLUMNS, rowId: (row) => row.id });
+
+  test('asks for one block at a time with no groups, and says how far it is', async () => {
+    const { calls, source } = server(250);
+    const progress = [];
+    const work = read(source, { onProgress: (at) => progress.push(at) });
+    for (const count of [1, 2, 3]) {
+      await settled();
+      assert.equal(calls.length, count);
+      assert.deepEqual(calls[count - 1].query.groupBy, []);
+      calls[count - 1].answer();
+    }
+    assert.equal((await work).rows.length, 250);
+    assert.deepEqual(
+      progress,
+      [100, 200, 250].map((done) => ({ done, total: 250 })),
+    );
+  });
+  test('a list of unknown length ends at the first short answer', async () => {
+    const { calls, source } = server(-1, { length: 130 });
+    const work = read(source);
+    await settled();
+    calls[0].answer();
+    await settled();
+    calls[1].answer();
+    assert.equal((await work).rows.length, 130);
+  });
+  test('a server that sends fewer rows than asked is asked for the rest, and one that stops early is an error', async () => {
+    const all = Array.from({ length: 5 }, (_, at) => ({ id: String(at) }));
+    const few = (most) => ({
+      load: ({ start }) => ({ rows: all.slice(start, Math.min(start + 2, most)), count: 5 }),
+    });
+    assert.equal(ids((await read(few(5))).rows), '01234');
+    await assert.rejects(read(few(4)), /sent none after row 4/);
+  });
+  test('an error of the source and an abort both reject, and an abort reaches the request', async () => {
+    const failing = server(250);
+    const failed = read(failing.source);
+    await settled();
+    failing.calls[0].reject(new Error('The server answered 503'));
+    await assert.rejects(failed, /503/);
+
+    const { calls, source } = server(250);
+    const abort = new globalThis.AbortController();
+    const stopped = read(source, { signal: abort.signal });
+    await settled();
+    abort.abort();
+    await assert.rejects(stopped, { name: 'AbortError' });
+    assert.equal(calls[0].signal.aborted, true);
+  });
+  test('selected rows come in order, also those a filter hides, and an exclude selection keeps its own scope', async () => {
+    const filter = all({ column: 'name', operator: 'is', value: 'Other' });
+    const sort = [{ column: 'name', direction: 'ascending' }];
+    const include = { mode: 'include', ids: ['a', 'c'] };
+    assert.equal(ids((await read(local, { filter, sort, selection: include })).rows), 'ca');
+    const north = scopeOf(all({ column: 'region', operator: 'is', value: 'North' }), '');
+    const exclude = { mode: 'exclude', ids: ['a'], scope: north, count: 2 };
+    const aggregates = [{ column: 'amount', function: 'sum' }];
+    const { rows, totals } = await read(local, { filter, selection: exclude, aggregates });
+    assert.equal(ids(rows), 'c');
+    assert.deepEqual(totals, { amount: 20 }, 'the totals are of the rows in the file');
+  });
+  test('a tree is walked at every depth, children after their parent', async () => {
+    const tree = [
+      { id: 'a', name: 'x', kids: [{ id: 'b', name: 'x', kids: [{ id: 'c', name: 'x' }] }] },
+      { id: 'd', name: 'x' },
+    ];
+    const children = (row) => row.kids;
+    const source = localSource(tree, { columns: COLUMNS, rowId: (row) => row.id, children });
+    const { rows } = await read(source, { hasChildren: (row) => row.kids !== undefined });
+    assert.equal(ids(rows), 'abcd');
+  });
+});
+
+describe('exported files', () => {
+  const columns = [
+    { id: 'name', header: 'Name' },
+    { id: 'amount', header: 'Amount', band: ['Money', 'Q1'], type: 'number', aggregate: 'sum' },
+    { id: 'rate', header: 'Rate', band: 'Money', type: 'number' },
+    { id: 'due', header: 'Due', type: 'date' },
+    { id: 'paid', header: 'Paid', type: 'boolean' },
+  ].map(toColumn);
+  const make = (...rows) => exportTable('Orders: 1/2', columns, rows, { amount: 7 });
+  const plain = { name: 'Plain', amount: -5, rate: 0.5, due: '2026-03-01', paid: true };
+
+  test('cells keep their kind: a number, a day, a yes or no, and text as the cell shows it', () => {
+    const { rows, totals } = make(plain, { name: null, amount: null, due: 'soon', paid: false });
+    assert.deepEqual(rows, [
+      ['Plain', -5, 0.5, '2026-03-01', true],
+      [null, null, null, 'soon', false],
+    ]);
+    assert.deepEqual(totals, ['Total', 7, null, null, null]);
+  });
+  test('CSV quotes what needs it, ends lines with CRLF, and starts with a byte order mark', () => {
+    const csv = toCsv(make({ ...plain, name: 'A "b", c\nd' }));
+    assert.equal(csv.codePointAt(0), 0xfeff);
+    assert.deepEqual(csv.slice(1).split('\r\n'), [
+      'Name,Money / Q1 / Amount,Money / Rate,Due,Paid',
+      '"A ""b"", c\nd",-5,0.5,2026-03-01,TRUE',
+      'Total,7,,,',
+      '',
+    ]);
+  });
+  test('CSV puts an apostrophe before text a spreadsheet would run, and never before a number', () => {
+    for (const start of ['=', '+', '-', '@', '\t', '\r']) {
+      const [, line] = toCsv(make({ ...plain, name: `${start}1+1` })).split('\r\n');
+      assert.match(line, /^"?'/, JSON.stringify(start));
+      assert.match(line, /,-5,/);
+    }
+  });
+
+  /** Reads a zip archive by its list at the end, and checks each file against its checksum. */
+  const unzip = async (blob) => {
+    const bytes = Buffer.from(await blob.arrayBuffer());
+    const end = bytes.length - 22;
+    const files = {};
+    let at = bytes.readUInt32LE(end + 16);
+    for (let left = bytes.readUInt16LE(end + 10); left > 0; left--) {
+      const [method, crc] = [bytes.readUInt16LE(at + 10), bytes.readUInt32LE(at + 16)];
+      const [size, length] = [bytes.readUInt32LE(at + 20), bytes.readUInt16LE(at + 28)];
+      const name = bytes.toString('utf8', at + 46, at + 46 + length);
+      const from = bytes.readUInt32LE(at + 42) + 30 + length;
+      const packed = bytes.subarray(from, from + size);
+      const data = method === 8 ? inflateRawSync(packed) : packed;
+      assert.equal(crc32(data), crc, name);
+      files[name] = { method, text: data.toString('utf8') };
+      at += 46 + length;
+    }
+    return files;
+  };
+  const SHEET = 'xl/worksheets/sheet1.xml';
+
+  test('Excel gets typed cells, merged bands and a head that stays', async () => {
+    const files = await unzip(await toXlsx(make(plain)));
+    const sheet = files[SHEET].text;
+    assert.match(sheet, /<c r="B4"><v>-5<\/v><\/c>/);
+    assert.match(sheet, /<c r="D4" s="3"><v>46082<\/v><\/c>/);
+    assert.match(sheet, /<c r="E4" t="b"><v>1<\/v><\/c>/);
+    assert.match(sheet, /<pane ySplit="3" topLeftCell="A4"/);
+    const merges = [...sheet.matchAll(/mergeCell ref="([^"]+)"/g)].map(([, ref]) => ref);
+    assert.deepEqual(merges.sort(), ['A1:A3', 'B1:C1', 'C2:C3', 'D1:D3', 'E1:E3']);
+    assert.match(files['xl/workbook.xml'].text, /<sheet name="Orders 1 2"/);
+  });
+  test('Excel text is escaped, loses characters XML cannot hold, and is never a formula', async () => {
+    const name = `=1+1 <a> & ${String.fromCharCode(0, 11, 0xffff, 0xd800)}_x0041_`;
+    const sheet = (await unzip(await toXlsx(make({ ...plain, name }))))[SHEET].text;
+    assert.match(sheet, />=1\+1 &lt;a&gt; &amp; _x005F_x0041_<\/t>/);
+    assert.doesNotMatch(sheet, /<f>/);
+  });
+  test('without a compressor the files are stored as they are', async () => {
+    const before = globalThis.CompressionStream;
+    globalThis.CompressionStream = undefined;
+    try {
+      const files = await unzip(await toXlsx(make(plain)));
+      assert.equal(files[SHEET].method, 0);
+      assert.match(files[SHEET].text, /<\/worksheet>$/);
+    } finally {
+      globalThis.CompressionStream = before;
+    }
+  });
 });

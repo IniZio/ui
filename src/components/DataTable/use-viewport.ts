@@ -15,7 +15,15 @@ const ASK_EVERY = 90;
 /** Rows past the view that are asked for with it. */
 const AHEAD = 15;
 
-export type Size = { width: number; height: number; row: number; group: number; head: number };
+export type Size = {
+  width: number;
+  height: number;
+  row: number;
+  group: number;
+  head: number;
+  /** One row of bands over the column heads. */
+  band: number;
+};
 
 /** The size of the scrolling area and the heights the size tokens give now. A finger or a density knob changes them. */
 export function useSize(
@@ -28,17 +36,20 @@ export function useSize(
     row: 36,
     group: 36,
     head: 28,
+    band: 28,
   });
   useLayoutEffect(() => {
     const [box, row] = [scroller.current, probe.current];
     if (!box || !row) return;
     const measure = () => {
+      const inner = row.firstElementChild as HTMLElement | null;
       const next = {
         width: box.clientWidth,
         height: box.clientHeight,
         row: row.offsetHeight || 36,
-        group: (row.firstElementChild as HTMLElement | null)?.offsetHeight || 36,
+        group: inner?.offsetHeight || 36,
         head: row.offsetWidth || 28,
+        band: inner?.offsetWidth || 28,
       };
       setSize((now) => (JSON.stringify(now) === JSON.stringify(next) ? now : next));
     };
@@ -73,6 +84,8 @@ type Options<R> = {
   size: Size;
   model: Model<R>;
   arrangement: Arrangement<unknown>;
+  /** How many rows of bands stick over the column heads. */
+  bands: number;
   hasFoot: boolean;
   instant: boolean;
 };
@@ -102,7 +115,7 @@ function markEdges(box: HTMLElement, left: number, over: number) {
 }
 
 export function useViewport<R>(options: Options<R>): Viewport {
-  const { scroller, size, model, arrangement, hasFoot, instant } = options;
+  const { scroller, size, model, arrangement, bands, hasFoot, instant } = options;
   const [origin, setOrigin] = useState({ top: 0, left: 0 });
   const [stuck, setStuck] = useState<readonly number[]>([]);
   const anchor = useRef<Anchor | undefined>(undefined);
@@ -114,7 +127,8 @@ export function useViewport<R>(options: Options<R>): Viewport {
   const runs = useRef(model.runs());
   const layout = model.layout();
   const drawnLayout = useRef(layout);
-  const room = Math.max(size.row, size.height - size.head - (hasFoot ? size.row : 0));
+  const heads = size.head + size.band * bands;
+  const room = Math.max(size.row, size.height - heads - (hasFoot ? size.row : 0));
 
   const windowAt = (top: number): [number, number] => [
     rowAt(layout, top),

@@ -47,5 +47,6 @@ export function useHeadCalls<R>(options: Options<R>): HeadCalls {
     },
     resizeFrom: gestures.resizeFrom,
     dragFrom: gestures.dragFrom,
+    dragBand: gestures.dragBand,
   } satisfies HeadCalls);
 }

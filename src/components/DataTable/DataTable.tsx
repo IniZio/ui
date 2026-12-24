@@ -14,6 +14,7 @@ import {
 import { cx } from '../../cx';
 import { ErrorState } from '../ErrorState';
 import { VisuallyHidden } from '../VisuallyHidden';
+import { Cols } from './BandHead';
 import { Body } from './Body';
 import type { Column, DataColumn } from './column.ts';
 import { copyText } from './copy.ts';
@@ -23,17 +24,20 @@ import type { DataSource, RowSelection } from './engine/types.ts';
 import type { FilterDraft } from './Filters';
 import { Foot, Nothing } from './Foot';
 import { Head } from './Head';
+import { rowOfLine } from './keys.ts';
 import { FootRow, type RowCalls, type RowShared } from './Rows';
 import { applyWidths, slotsKey, slotsOf, type Slot } from './slots.ts';
 import { Tools, type Tool } from './Tools';
 import { useArrangement, type Arranged } from './use-arrangement.ts';
 import { useColumnGestures } from './use-column-gestures.ts';
+import { useExport, type ExportRows } from './use-export.ts';
 import { useEditing, type EditingApi, type OnEdit } from './use-editing.ts';
 import { useFocus, type FocusApi } from './use-focus.ts';
 import { useHeadCalls } from './use-head-calls.ts';
 import { gridKeys } from './use-keyboard.ts';
 import {
   configOf,
+  hasChildrenOf,
   isLocal,
   useColumns,
   useHeldRow,
@@ -58,6 +62,13 @@ export type DataTableHandle = {
   refresh: () => void;
   /** Scrolls a loaded row into view, by id, and says whether it was found. */
   showRow: (id: string) => boolean;
+  /**
+   * Reads the rows for a file: every row that matches the filter and the search, in the order of the
+   * sort, loaded or not. Give the answer to toCsv or toXlsx. Nothing on the page changes. It rejects
+   * when the source fails, when the signal aborts and when the table leaves the page. An edit still open
+   * in its editor is not in it.
+   */
+  exportRows: ExportRows;
 };
 
 type OwnProps<R> = StateProps & {
@@ -80,7 +91,7 @@ type OwnProps<R> = StateProps & {
   /** Draws the rows as a tree under the first column. A tree does not group. */
   tree?: DataTableTree<R>;
   /** The tools over the table. None when left out. */
-  tools?: readonly ('search' | 'filter' | 'columns')[];
+  tools?: readonly Tool[];
   /** Your own controls, at the end of the tools. */
   actions?: ReactNode;
   /** Shows pages of this many rows in place of one long table. */
@@ -151,6 +162,7 @@ type Core<R> = Arranged<R> & {
   picks: SelectionApi<R>;
   editing: EditingApi;
   held: string | undefined;
+  exportRows: ExportRows;
   menu: string | undefined;
   openMenu: (key: string | undefined) => void;
   toggleOpen: (index: number) => void;
@@ -232,12 +244,13 @@ function useCore<R>(props: DataTableProps<R>, { scroller, probe, grid }: Refs): 
     !model.failure() &&
     !model.waiting() &&
     [...columns.values()].some((column) => column.aggregate);
-  const { shown } = arranged;
+  const { shown, bands } = arranged;
   const viewport = useViewport({
     scroller,
     size,
     model,
     arrangement: shown,
+    bands: bands.depth,
     hasFoot,
     instant: local,
   });
@@ -245,13 +258,29 @@ function useCore<R>(props: DataTableProps<R>, { scroller, probe, grid }: Refs): 
     table: grid,
     model,
     arrangement: shown,
+    bands,
     viewport: () => viewport,
     onLeaveRow: (key) => {
       if (key !== held?.key) editing.release();
     },
   });
   const picks = useSelection({ mode: selection, table, model, say });
+  const exportRows = useExport({
+    label: props.label,
+    source: newest,
+    local,
+    model,
+    table,
+    columns,
+    layout: arranged.layout,
+    shown: arranged.list
+      ? undefined
+      : shown.columns.flatMap(({ column }) => (column.part ? [] : [column.id])),
+    rowId,
+    hasChildren: hasChildrenOf(tree),
+  });
   return {
+    exportRows,
     ...arranged,
     columns,
     table,
@@ -329,7 +358,7 @@ function useShared<R>(
   core: Core<R>,
   slots: readonly Slot<R>[],
 ): RowShared<R> {
-  const { columns, list, shown } = core;
+  const { columns, list, shown, bands } = core;
   const id = useId();
   const calls = useRowCalls(core);
   const latest = useRef(props);
@@ -347,6 +376,7 @@ function useShared<R>(
     const named = columns.get(lead ?? '') ?? list?.title ?? [...columns.values()][0];
     return {
       slots,
+      bands: bands.depth,
       list,
       columns,
       rowMenu: menu ? (row) => latest.current.rowMenu?.(row) : undefined,
@@ -359,7 +389,20 @@ function useShared<R>(
       calls,
       id,
     };
-  }, [slots, list, columns, lead, calls, id, menu, detail, editable, tree, selectable]);
+  }, [
+    slots,
+    bands.depth,
+    list,
+    columns,
+    lead,
+    calls,
+    id,
+    menu,
+    detail,
+    editable,
+    tree,
+    selectable,
+  ]);
 }
 
 function allLabel(total: number | undefined, { selection }: TableState['state']): string {
@@ -370,7 +413,7 @@ function allLabel(total: number | undefined, { selection }: TableState['state'])
 }
 
 /** The pointer on a row: Shift and Cmd or Ctrl select it, and a double click edits. */
-function pointerProps<R>({ picks, editing, focus }: Core<R>, selects: boolean) {
+function pointerProps<R>({ picks, editing, focus, bands }: Core<R>, selects: boolean) {
   return {
     onClick(event: MouseEvent<HTMLTableElement>) {
       const target = event.target as Element;
@@ -378,7 +421,7 @@ function pointerProps<R>({ picks, editing, focus }: Core<R>, selects: boolean) {
       if (!(event.shiftKey || event.metaKey || event.ctrlKey)) return;
       if (target.closest(CONTROL) || row?.dataset.key === undefined) return;
       if (target.closest('table') !== event.currentTarget) return;
-      picks.pick(Number(row.getAttribute('aria-rowindex')) - 2, event.shiftKey);
+      picks.pick(rowOfLine(row, bands), event.shiftKey);
     },
     onMouseDown(event: MouseEvent<HTMLTableElement>) {
       // Shift+click picks a range of rows, so it must not select the text between them.
@@ -427,9 +470,9 @@ function Instead<R>({ core, empty }: { core: Core<R>; empty: ReactNode }) {
 }
 
 /** How many rows assistive technology is told of: the head and the totals too, and -1 while the end is not known. */
-function rowCount<R>({ model, hasFoot }: Core<R>, grouped: boolean): number {
+function rowCount<R>({ model, bands, hasFoot }: Core<R>, grouped: boolean): number {
   if (!grouped && !model.waiting() && model.total() === undefined) return -1;
-  return model.layout().rows + 1 + Number(hasFoot);
+  return model.layout().rows + bands.depth + 1 + Number(hasFoot);
 }
 
 /**
@@ -446,17 +489,17 @@ export function DataTable<R>(props: DataTableProps<R>) {
   const line = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<FilterDraft | undefined>(undefined);
   const core = useCore(props, { scroller, probe, grid });
-  const { columns, table, model, viewport, focus, picks, editing, layout, shown, list, width } =
-    core;
+  const { columns, table, model, viewport, focus, picks, editing } = core;
+  const { layout, shown, bands, list, width } = core;
   const { state } = table;
 
   const editedAt = shown.columns.findIndex((one) => one.column.id === editing.editing?.column);
-  const made = slotsOf(shown, viewport.columns, [focus.spot.column, editedAt]);
+  const made = slotsOf(shown, viewport.columns, [focus.spot.column, editedAt], bands);
   // The slots stay the same object while they draw the same cells, so a resize draws no row again.
   const slots = useMemo(() => made, [slotsKey(made), columns]);
   const shared = useShared(props, core, slots);
   useLayoutEffect(() => {
-    if (grid.current) applyWidths(grid.current, slots, shown, width);
+    if (grid.current) applyWidths(grid.current, slots, shown, width, bands);
     if (scroller.current)
       scroller.current.style.maxHeight = typeof height === 'number' ? `${height}px` : '';
   });
@@ -467,6 +510,7 @@ export function DataTable<R>(props: DataTableProps<R>) {
       if (index !== undefined) viewport.reveal(index, focus.spot.column);
       return index !== undefined;
     },
+    exportRows: core.exportRows,
   }));
 
   const gestures = useColumnGestures({
@@ -476,8 +520,10 @@ export function DataTable<R>(props: DataTableProps<R>) {
     columns,
     layout,
     arrangement: shown,
+    bands,
     model,
-    preview: (next) => grid.current && applyWidths(grid.current, slots, core.place(next), width),
+    preview: (next) =>
+      grid.current && applyWidths(grid.current, slots, core.place(next), width, bands),
     save: (next) => table.change({ columns: next }),
     say: core.say,
   });
@@ -493,10 +539,12 @@ export function DataTable<R>(props: DataTableProps<R>) {
   const onKeyDown = gridKeys({
     spot: focus.spot,
     column: focus.column,
+    band: focus.band,
     bounds: () => ({
       rows: model.layout().rows,
       columns: shown.columns.length,
       page: viewport.page,
+      bands,
       rtl: scroller.current !== null && getComputedStyle(scroller.current).direction === 'rtl',
     }),
     view: model.view,
@@ -516,6 +564,7 @@ export function DataTable<R>(props: DataTableProps<R>) {
     sort: headCalls.sort,
     resize: gestures.resizeBy,
     nudge: gestures.nudge,
+    nudgeBand: gestures.nudgeBand,
   });
   const treegrid = props.tree !== undefined || state.groupBy.length > 0;
   const loading = model.busy() || model.waiting();
@@ -535,6 +584,10 @@ export function DataTable<R>(props: DataTableProps<R>) {
         layout={layout}
         draft={draft}
         onDraft={setDraft}
+        exportRows={core.exportRows}
+        total={model.total()}
+        selected={picks.count}
+        say={core.say}
       />
       <div
         ref={scroller}
@@ -560,17 +613,15 @@ export function DataTable<R>(props: DataTableProps<R>) {
           onBlur={focus.onBlur}
           onCopy={(event) => copyFrom(event, core)}
         >
-          <colgroup>
-            {slots.map((slot) => (
-              <col key={slot.gap ? slot.id : slot.column.id} />
-            ))}
-          </colgroup>
+          <Cols slots={slots} bands={bands} />
           <Head
             slots={slots}
+            bands={bands}
             sort={state.sort}
             groupBy={state.groupBy}
             layout={layout}
-            active={focus.spot.row < 0 ? focus.column : undefined}
+            active={focus.spot.row === -1 ? focus.column : undefined}
+            activeBand={focus.band}
             menu={core.menu}
             marked={picks.head}
             allLabel={allLabel(model.total(), state)}
@@ -594,7 +645,11 @@ export function DataTable<R>(props: DataTableProps<R>) {
             width={width}
           />
           {core.hasFoot && model.layout().rows > 0 && (
-            <FootRow shared={shared} totals={model.totals()} index={model.layout().rows + 2} />
+            <FootRow
+              shared={shared}
+              totals={model.totals()}
+              index={model.layout().rows + bands.depth + 2}
+            />
           )}
         </table>
         <Instead core={core} empty={props.empty} />

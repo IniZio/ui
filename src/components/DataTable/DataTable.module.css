@@ -69,7 +69,8 @@
   .scroller[data-list] {
     --os-data-table-row: 52px;
   }
-  /* Its height is a row's and its width a head's height, so the script reads both from the tokens. */
+  /* Its height is a row's and its width a head's height, and inside it are a group's and a band's, so
+     the script reads all four from the tokens. */
   .probe {
     position: absolute;
     visibility: hidden;
@@ -78,16 +79,24 @@
     pointer-events: none;
   }
   .probe > div {
+    width: var(--os-h-head-fine);
     height: var(--os-data-table-group);
   }
 
   .table {
+    /* The script sets how many rows of bands there are, and on a head row how many are over it. */
+    --os-data-table-bands: 0;
+    --os-data-table-head: calc(
+      var(--os-h-head) + var(--os-h-head-fine) * var(--os-data-table-bands)
+    );
+
     border-collapse: separate;
     border-spacing: 0;
     table-layout: fixed;
     text-align: start;
   }
   .table tr {
+    --os-data-table-over: 0;
     --os-data-table-tint: transparent;
   }
   .table > * > tr > :is(td, th) {
@@ -166,7 +175,7 @@
   .table > thead > tr > * {
     position: sticky;
     z-index: 4;
-    inset-block-start: 0;
+    inset-block-start: calc(var(--os-h-head-fine) * var(--os-data-table-over));
     height: var(--os-h-head);
     background: var(--os-raised);
     box-shadow: inset 0 -1px 0 var(--os-line);
@@ -238,7 +247,7 @@
     gap: 6px;
     padding-inline: 8px;
   }
-  .table > thead > tr > [data-dragging] > .head {
+  .table > thead > tr > [data-dragging] > :is(.head, .band) {
     opacity: 0.4;
   }
   .handle {
@@ -270,6 +279,52 @@
     inset-block: 0;
     width: 2px;
     background: var(--os-focus);
+  }
+
+  /* Bands: a name over its columns with a hairline under the run, which stops short of the next one.
+     A column with fewer bands than the deepest keeps its name in the last row. */
+  .table > thead > tr[data-bands],
+  .table > thead > tr > [data-band] {
+    height: var(--os-h-head-fine);
+  }
+  .table > thead > [data-bands] ~ :last-child {
+    height: var(--os-h-head);
+  }
+  .table > thead > tr > [rowspan] {
+    vertical-align: bottom;
+  }
+  .table > thead > tr > [rowspan] > :is(.head, .part) {
+    height: var(--os-h-head);
+  }
+  .table > thead > tr > [rowspan] > .head > .menu {
+    inset-block: auto 1px;
+    height: calc(var(--os-h-head) - 1px);
+  }
+  .table > thead > tr > [rowspan] > .handle:not(:hover, [data-active])::after {
+    inset-block: auto 6px;
+    height: calc(var(--os-h-head) - 12px);
+  }
+  .table > thead > tr > [data-band] {
+    box-shadow: none;
+  }
+  .table [data-band]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline: 12px;
+    height: 1px;
+    background: var(--os-line);
+  }
+  /* The name stays in view while its columns scroll. The script sets how far in the pinned columns end. */
+  .bandName {
+    position: sticky;
+    display: inline-block;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding-inline: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    vertical-align: top;
   }
 
   /* Totals. */
@@ -365,16 +420,16 @@
   .table > tbody > tr[data-stuck] > td {
     position: sticky;
     z-index: 2;
-    inset-block-start: var(--os-h-head);
+    inset-block-start: var(--os-data-table-head);
   }
   .table > tbody > tr[data-stuck='1'] > td {
-    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group));
+    inset-block-start: calc(var(--os-data-table-head) + var(--os-data-table-group));
   }
   .table > tbody > tr[data-stuck='2'] > td {
-    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group) * 2);
+    inset-block-start: calc(var(--os-data-table-head) + var(--os-data-table-group) * 2);
   }
   .table > tbody > tr[data-stuck='3'] > td {
-    inset-block-start: calc(var(--os-h-head) + var(--os-data-table-group) * 3);
+    inset-block-start: calc(var(--os-data-table-head) + var(--os-data-table-group) * 3);
   }
   .table > tbody > tr[data-stuck] > [data-pin] {
     z-index: 3;
@@ -569,6 +624,36 @@
     pointer-events: none;
   }
 
+  /* A long export, or why one failed, beside the Export button. */
+  .exporting {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: center;
+    gap: var(--os-space-2);
+    min-width: 0;
+    margin-inline-start: auto;
+    color: var(--os-muted);
+    font-size: var(--os-text-small);
+    font-variant-numeric: tabular-nums;
+    line-height: var(--os-lh-small);
+    white-space: nowrap;
+  }
+  .exporting + .toolsEnd {
+    margin-inline-start: 0;
+  }
+  .exporting > span:not([role]) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .exporting[data-failed] {
+    color: var(--os-text);
+    white-space: normal;
+  }
+  .exporting[data-failed] > svg {
+    flex: none;
+    color: var(--os-bad);
+  }
+
   /* The forms in the popovers. */
   .filterForm {
     display: grid;
@@ -643,6 +728,13 @@
     }
     .search {
       flex-grow: 1;
+    }
+    /* Under the other tools, so they stay where they are. */
+    .exporting {
+      flex: 1 0 100%;
+      order: 1;
+      margin-inline-start: 0;
+      padding-block-end: var(--os-space-1);
     }
   }
   @media (pointer: coarse) {

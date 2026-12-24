@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useMemo, useState } from 'react';
 import {
+  branchesOf,
   CATEGORIES,
   fakeServer,
   FOLDERS,
@@ -8,6 +9,7 @@ import {
   planOf,
   productsOf,
   STATUSES,
+  type Branch,
   type FakeServer,
   type Folder,
   type Order,
@@ -244,6 +246,83 @@ function PlanTable() {
 /** 199 columns, pinned at both ends. Resize, move, pin and hide them, then reload: the layout comes back. */
 export const WideTable: Story = { render: () => <PlanTable /> };
 
+const short = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const shortTotal = (value: number | string) => short.format(Number(value));
+
+const QUARTERS = ['First half', 'First half', 'Second half', 'Second half'].map(
+  (half, at) => [half, `Quarter ${at + 1}`] as const,
+);
+const BRANCH_COLUMNS: readonly DataColumn<Branch>[] = [
+  { id: 'name', header: 'Branch', width: 168, pin: 'start', hideable: false },
+  { id: 'region', header: 'Region', band: 'About', width: 128 },
+  { id: 'opened', header: 'Opened', band: 'About', type: 'date', width: 112, tone: 'muted' },
+  { id: 'staff', header: 'Staff', band: 'About', type: 'number', width: 80 },
+  ...QUARTERS.flatMap((band, at) => [
+    computedColumn({
+      id: `planned${at + 1}`,
+      header: 'Planned',
+      band,
+      type: 'number',
+      width: 104,
+      aggregate: 'sum',
+      formatAggregate: shortTotal,
+      value: (branch: Branch) => branch.planned[at],
+    }),
+    computedColumn({
+      id: `sold${at + 1}`,
+      header: 'Sold',
+      band,
+      type: 'number',
+      width: 104,
+      aggregate: 'sum',
+      formatAggregate: shortTotal,
+      value: (branch: Branch) => branch.sold[at],
+    }),
+  ]),
+  { id: 'open', header: 'Trading', type: 'boolean', width: 92 },
+];
+const BRANCHES = branchesOf(100_000);
+
+function BandTable() {
+  return (
+    <div className="specimen-data-table">
+      <DataTable
+        label="Branches by quarter"
+        data={BRANCHES}
+        columns={BRANCH_COLUMNS}
+        rowId={(branch) => branch.id}
+        selection="multiple"
+        tools={['search', 'filter', 'columns', 'export']}
+        height={560}
+      />
+    </div>
+  );
+}
+
+/** Bands over columns, two deep. Drag a band to move all its columns, or drag one column out and the band comes twice. */
+export const Bands: Story = { render: () => <BandTable /> };
+
+function ExportTable() {
+  const [server] = useServer(100_000);
+  return (
+    <div className="specimen-data-table">
+      <DataTable
+        label="Orders"
+        data={server.source}
+        columns={ORDER_COLUMNS}
+        rowId={(order) => order.id}
+        selection="multiple"
+        tools={['search', 'filter', 'columns', 'export']}
+        actions={<Failing server={server} />}
+        height={560}
+      />
+    </div>
+  );
+}
+
+/** A file of every row that matches, or of the selected ones, as CSV or Excel. The server sends 1,000 rows at a time. */
+export const Export: Story = { render: () => <ExportTable /> };
+
 function SelectTable() {
   const [server] = useServer(100_000);
   const [sent, setSent] = useState<RowSelection | undefined>(undefined);
@@ -369,6 +448,7 @@ function Specimen(props: Omit<DataTableProps<Order>, 'columns' | 'rowId'>) {
 
 const THREE = FEW.slice(0, 3);
 const FIVE = FEW.slice(0, 5);
+const BRANCHES_SHOWN = BRANCHES.slice(0, 3);
 
 function Folders() {
   const tree = useMemo(() => ({ children: (folder: Folder) => folder.children }), []);
@@ -417,6 +497,12 @@ export const AllVariants: Story = {
         defaultState={{ groupBy: ['status'], expanded: ['["shipped"]'] }}
       />
       <Folders />
+      <DataTable
+        label="With bands"
+        data={BRANCHES_SHOWN}
+        columns={BRANCH_COLUMNS.slice(0, 6)}
+        rowId={(branch) => branch.id}
+      />
       <Specimen
         label="With a detail"
         data={THREE}

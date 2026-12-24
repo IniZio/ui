@@ -1,4 +1,6 @@
-/** Where focus is, as row and column indexes. The head is row -1. */
+import { bandAt, bandsOver, type Bands } from './engine/bands.ts';
+
+/** Where focus is, as row and column indexes. The column heads are row -1, and each row of bands over them is one less. */
 export type Spot = { row: number; column: number };
 
 export type Bounds = {
@@ -6,6 +8,7 @@ export type Bounds = {
   columns: number;
   /** How many rows a page moves by. */
   page: number;
+  bands: Bands;
   rtl: boolean;
 };
 
@@ -34,18 +37,42 @@ const MOVES: Readonly<Record<string, Move>> = {
   PageUp: (at, _, { page }) => ({ ...at, row: Math.max(Math.min(at.row, 0), at.row - page) }),
 };
 
+/** The level of the bands in a head row, from 0 at the top. For the column heads it is the depth. */
+export const levelAt = (row: number, { depth }: Bands) => row + depth + 1;
+
+/** The head row a column's cell is in: itself where a band is over the column, or the column head that goes down through it. */
+export const headRowAt = ({ row, column }: Spot, bands: Bands) =>
+  row < -1 && levelAt(row, bands) >= bandsOver(bands, column) ? -1 : row;
+
+/** The moves that a head with bands makes its own: up into them, down out of them, and past a whole band to a side. */
+const bandMove: Move = (at, press, { bands, rtl }) => {
+  const over = bandsOver(bands, at.column);
+  const level = Math.min(levelAt(at.row, bands), over);
+  if (press.key === 'ArrowUp') return level > 0 ? { ...at, row: level - bands.depth - 2 } : at;
+  if (press.key === 'ArrowDown') return { ...at, row: at.row + 1 };
+  const band = bandAt(bands, level, at.column);
+  if (!band) return at;
+  return { ...at, column: across(press, rtl) < 0 ? band.from - 1 : band.to };
+};
+
+const movesBand = (at: Spot, { key }: Press) =>
+  key === 'ArrowUp' ? at.row < 0 : at.row < -1 && key.startsWith('Arrow');
+
 const clamp = (value: number, low: number, high: number) => Math.min(Math.max(value, low), high);
 
 /** Where a key moves focus to, or undefined when it is not a key that moves. It stops at the edges. */
 export function moveFocus(at: Spot, press: Press, bounds: Bounds): Spot | undefined {
   const move = MOVES[press.key];
   if (!move) return undefined;
-  const to = move(at, press, bounds);
-  return {
-    row: clamp(to.row, -1, bounds.rows - 1),
-    column: clamp(to.column, 0, bounds.columns - 1),
-  };
+  const to = (movesBand(at, press) ? bandMove : move)(at, press, bounds);
+  const row = clamp(to.row, -1 - bounds.bands.depth, bounds.rows - 1);
+  const column = clamp(to.column, 0, bounds.columns - 1);
+  return { row: headRowAt({ row, column }, bounds.bands), column };
 }
+
+/** The row index a line of the body was drawn for. The head rows are counted before it. */
+export const rowOfLine = (line: Element, { depth }: Bands) =>
+  Number(line.getAttribute('aria-rowindex')) - depth - 2;
 
 /** Controls a cell can hold. The table keeps them out of the tab order, since the grid is one tab stop. */
 const CONTROLS =

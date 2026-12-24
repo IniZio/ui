@@ -53,7 +53,54 @@ function Paged({ data }) {
 }
 const PagedRows = { render: () => h(Paged, { data: NUMBERS }) };
 const PagedServer = { render: () => h(Paged, { data: numbers }) };
-const all = { ...stories, PagedRows, PagedServer, Silent, Prices: { render: () => h(Prices) } };
+// 1 pinned column and 12 bands of 10 columns, each 100px wide, in 3 groups of 200 rows.
+const WIDE_COLUMNS = [
+  { id: 'id', header: 'Id', width: 100, pin: 'start' },
+  { id: 'team', header: 'Team', width: 100, hidden: true },
+  ...Array.from({ length: 120 }, (_, at) => ({
+    id: 'c' + at, header: 'Column ' + at, width: 100, band: ['Band ' + Math.floor(at / 10)],
+  })),
+];
+const WIDE_ROWS = Array.from({ length: 600 }, (_, at) => ({ id: 'r' + at, team: 'Team ' + Math.floor(at / 200) }));
+const GROUPED = { groupBy: ['team'], expanded: ['["Team 0"]'] };
+const wide = (state) => () =>
+  h(DataTable, { label: 'Wide', data: WIDE_ROWS, columns: WIDE_COLUMNS, rowId, height: 400, defaultState: state });
+const WideBands = { render: wide({}) };
+const GroupedBands = { render: wide(GROUPED) };
+
+// Two columns with one header, in a list row below 640px.
+const LIST_COLUMNS = [
+  { id: 'id', header: 'Id', phone: 'title' },
+  { id: 'a', header: 'Amount', band: 'First', type: 'number', aggregate: 'sum' },
+  { id: 'b', header: 'Amount', band: 'Second', type: 'number', aggregate: 'sum' },
+];
+const LIST_ROWS = [{ id: 'x', a: 1, b: 2 }, { id: 'y', a: 3, b: 4 }];
+const ListBands = { render: () => h(DataTable, { label: 'List', data: LIST_ROWS, columns: LIST_COLUMNS, rowId, tools: ['filter', 'columns'] }) };
+// A grouped table with its handle, over an array or a server that never answers.
+const STOCK = [
+  { id: 'a', kind: 'Lamp', count: 2 },
+  { id: 'b', kind: 'Bowl', count: 5 },
+  { id: 'c', kind: 'Lamp', count: 1 },
+];
+const STOCK_COLUMNS = [
+  { id: 'kind', header: 'Kind' },
+  { id: 'count', header: 'Count', type: 'number', edit: true, aggregate: 'sum' },
+  { id: 'id', header: 'Id', hidden: true },
+];
+const STOCK_STATE = { sort: [{ column: 'count', direction: 'ascending' }] };
+const STOCK_GROUPS = { ...STOCK_STATE, groupBy: ['kind'] };
+function Stock({ state, data }) {
+  const [rows, setRows] = useState(STOCK);
+  return h(DataTable, {
+    label: 'Stock', data: data ?? rows, columns: STOCK_COLUMNS, rowId, defaultState: state,
+    ref: (handle) => { if (handle) globalThis.handle = handle; },
+    onEdit: ({ rowId: id, row }) => setRows((now) => now.map((one) => (one.id === id ? row : one))),
+  });
+}
+const StockRows = { render: () => h(Stock, { state: STOCK_STATE }) };
+const StockGroups = { render: () => h(Stock, { state: STOCK_GROUPS }) };
+const StockSilent = { render: () => h(Stock, { data: silent }) };
+const all = { ...stories, StockRows, StockGroups, StockSilent, PagedRows, PagedServer, WideBands, GroupedBands, ListBands, Silent, Prices: { render: () => h(Prices) } };
 
 globalThis.show = (name, strict) => {
   const root = createRoot(globalThis.document.getElementById('root'));
@@ -435,4 +482,208 @@ test('a page that forbids style attributes sees no violation and the same widths
     assert.deepEqual(await page.evaluate(() => globalThis.violations), ['style-src-attr'], name);
   }
   assert.equal(await head('name').evaluate((element) => element.offsetWidth), 200);
+});
+
+const band = (name) => page.locator('thead th[data-band]').filter({ hasText: name });
+const boxOf = (locator) => locator.evaluate((element) => element.getBoundingClientRect().toJSON());
+const sideways = (to) =>
+  table().evaluate((element, left) => {
+    element.parentElement.scrollLeft = left;
+  }, to);
+
+test('bands: one partly out of view keeps its true place and span, and its name stays clear of the pinned column', async () => {
+  await show('WideBands');
+  await sideways(3800);
+  await band('Band 3').waitFor();
+  const place = await band('Band 3').evaluate((element) => ({
+    column: element.getAttribute('aria-colindex'),
+    span: element.getAttribute('aria-colspan'),
+    drawn: element.colSpan,
+  }));
+  assert.equal(place.column, '32');
+  assert.equal(place.span, '10');
+  assert.ok(place.drawn < 10, 'the columns far out of view are one gap');
+  const [box, first, pinned] = [
+    await boxOf(band('Band 3')),
+    await boxOf(head('c39')),
+    await boxOf(head('id')),
+  ];
+  const name = await boxOf(band('Band 3').locator('span'));
+  assert.equal(Math.round(box.width), 1000);
+  assert.equal(Math.round(box.right), Math.round(first.right));
+  assert.equal(Math.round(name.left), Math.round(pinned.right));
+  assert.equal(await table().getAttribute('aria-rowcount'), '602');
+  assert.equal(await rows().first().getAttribute('aria-rowindex'), '3');
+});
+
+test('bands: arrows go up into a band and down to the column they came from, and Alt+Shift+Arrow moves the whole band', async () => {
+  await show('Bands');
+  await head('sold2').focus();
+  for (const name of ['Quarter 2', 'First half', 'First half']) {
+    await page.keyboard.press('ArrowUp');
+    assert.equal(await page.evaluate(() => globalThis.document.activeElement.innerText), name);
+  }
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  assert.equal((await focused()).column, 'sold2');
+
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Alt+Shift+ArrowLeft');
+  await said('First half moved before Region');
+  const order = () =>
+    page.locator('thead th[data-head]').evaluateAll((heads) =>
+      heads
+        .sort((a, b) => a.ariaColIndex - b.ariaColIndex)
+        .map((one) => one.dataset.col)
+        .slice(0, 6),
+    );
+  assert.deepEqual(await order(), ['name', 'planned1', 'sold1', 'planned2', 'sold2', 'region']);
+  assert.equal(
+    await page.evaluate(() => globalThis.document.activeElement.innerText),
+    'First half',
+    'focus stays on the band that moved',
+  );
+  await page.keyboard.press('Enter');
+  assert.equal(await page.locator('th[aria-sort]').count(), 0, 'a band does not sort');
+});
+
+test('bands: a dragged band moves whole and takes the pin it lands in, and one column dragged out splits it', async () => {
+  await show('Bands');
+  const drag = async (from, to, side) => {
+    const [a, b] = [await boxOf(from), await boxOf(to)];
+    await page.mouse.move(a.left + 20, a.top + 14);
+    await page.mouse.down();
+    await page.mouse.move(b.left + (side === 'before' ? 5 : b.width - 5), a.top + 14, { steps: 8 });
+    await page.mouse.up();
+  };
+  await drag(band('Quarter 1'), head('name'), 'after');
+  await page.locator('thead th[data-band="1"][data-pin="start"]').waitFor();
+  assert.equal(await band('First half').count(), 2);
+  assert.equal(await page.locator('thead th[data-head][data-pin="start"]').count(), 3);
+
+  await drag(head('opened'), head('sold2'), 'after');
+  await said('Opened moved');
+  assert.equal(await band('About').count(), 2);
+});
+
+test('bands: group rows stick under every head row, and a row scrolled to is clear of them', async () => {
+  await show('GroupedBands');
+  await scroll(1000);
+  await page.locator('tbody tr[data-stuck="0"]').waitFor();
+  const headBottom = (await boxOf(page.locator('thead'))).bottom;
+  const stuck = await boxOf(page.locator('tr[data-stuck="0"] td').first());
+  assert.equal(stuck.top, (await boxOf(head('id'))).bottom);
+  assert.ok(headBottom <= stuck.top);
+  await cell('c0', 14).click();
+  for (let step = 0; step < 14; step++) await page.keyboard.press('ArrowUp');
+  const at = await page.evaluate(() =>
+    globalThis.document.activeElement.getBoundingClientRect().toJSON(),
+  );
+  assert.ok(at.top >= stuck.bottom, `${at.top} is under ${stuck.bottom}`);
+});
+
+test('bands: a list row has none, and menus tell two columns with one header apart', async () => {
+  await show('ListBands');
+  await page.getByRole('button', { name: 'Columns' }).click();
+  await page.getByRole('checkbox', { name: 'First / Amount' }).waitFor();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Filter', exact: true }).click();
+  const options = page.getByLabel('Column', { exact: true }).locator('option');
+  assert.deepEqual(await options.allInnerTexts(), ['Id', 'First / Amount', 'Second / Amount']);
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.locator('[data-list]').waitFor();
+  assert.equal(await page.locator('thead th[data-band]').count(), 0);
+  assert.equal(await page.locator('thead tr').count(), 1);
+  await page.getByRole('button', { name: 'Sort' }).click();
+  await page.getByRole('menuitem', { name: 'Second / Amount' }).waitFor();
+});
+
+const exportAs = async (group, kind) => {
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  await page.getByRole('group', { name: group }).getByRole('menuitem', { name: kind }).click();
+};
+
+test('export: a long one shows how far it is and can be cancelled, and the rows on show stay', async () => {
+  await show('Export');
+  await said('100,000 results');
+  const before = await page.locator('tbody').innerText();
+  await exportAs('All 100,000 rows', 'CSV');
+  await page.getByText(/^[1-9]\d?,000 of 100,000 rows$/).waitFor();
+  assert.equal(await page.locator('tbody').innerText(), before);
+  await page.getByRole('button', { name: 'Cancel' }).click();
+  await said('Export cancelled');
+  assert.equal(await page.getByRole('progressbar').count(), 0);
+  assert.equal(await page.evaluate(() => globalThis.document.activeElement.innerText), 'Export');
+});
+
+test('export: a failure says why and can be tried again, and selected rows go to a file', async () => {
+  await show('Export');
+  await said('100,000 results');
+  await page.locator('tbody input[type="checkbox"]').nth(2).click();
+  await page.locator('tbody input[type="checkbox"]').nth(0).click();
+  await page.getByRole('switch', { name: 'Server fails' }).click();
+  await exportAs('All 100,000 rows', 'Excel');
+  await said('The export failed. The server answered 503');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByRole('button', { name: 'Dismiss' }).click();
+
+  const download = page.waitForEvent('download');
+  await exportAs('2 selected', 'CSV');
+  const file = await download;
+  assert.equal(file.suggestedFilename(), 'Orders.csv');
+  await said('Exported 2 rows to Orders.csv');
+  const lines = (await readFile(await file.path(), 'utf8')).trim().split('\r\n');
+  assert.deepEqual(
+    lines.map((line) => line.split(',')[0].replace(/^\W/, '')),
+    ['Order', 'ORD-000001', 'ORD-000003'],
+  );
+});
+
+test('export: the handle gives a grouped table as plain rows, the shown columns alone, with totals', async () => {
+  await show('StockGroups');
+  const before = await page.locator('tbody').innerHTML();
+  const table = await page.evaluate(() => globalThis.handle.exportRows({ totals: true }));
+  assert.deepEqual(
+    table.columns.map((column) => column.id),
+    ['kind', 'count'],
+  );
+  assert.deepEqual(table.rows, [
+    ['Lamp', 1],
+    ['Lamp', 2],
+    ['Bowl', 5],
+  ]);
+  assert.deepEqual(table.totals, ['Total', 8]);
+  assert.equal(await page.locator('tbody').innerHTML(), before);
+  const wrong = page.evaluate(() => globalThis.handle.exportRows({ columns: ['nope'] }));
+  await assert.rejects(wrong, /no column "nope"/);
+});
+
+test('export: a saved edit is in it while its row still waits, and one still open is not', async () => {
+  await show('StockRows');
+  const counts = () =>
+    page.evaluate(async () => (await globalThis.handle.exportRows()).rows.map((row) => row[1]));
+  await cell('count', 0).click();
+  await page.keyboard.type('9');
+  assert.deepEqual(await counts(), [1, 2, 5]);
+  await page.keyboard.press('Tab');
+  await said('Saved');
+  await page.locator('tr[data-held]').waitFor();
+  assert.deepEqual(await counts(), [2, 5, 9]);
+});
+
+test('export: a table that leaves the page ends its export', async () => {
+  await open();
+  await page.goto(ORIGIN);
+  await page.addScriptTag({ content: code.production });
+  await page.evaluate(() => globalThis.show('StockSilent'));
+  await table().waitFor();
+  const name = await page.evaluate(async () => {
+    const work = globalThis.handle.exportRows().catch((reason) => reason.name);
+    globalThis.leave();
+    return work;
+  });
+  assert.equal(name, 'AbortError');
+  assert.equal(await page.evaluate(() => globalThis.signals.every((one) => one.aborted)), true);
 });

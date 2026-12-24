@@ -4,11 +4,14 @@ import { InputGroup } from '../InputGroup';
 import { ColumnList } from './ColumnList';
 import type { Column } from './column.ts';
 import type { ColumnLayout } from './engine/types.ts';
+import { ExportMenu, ExportState } from './Export';
 import { Filters, type FilterDraft } from './Filters';
+import { useExportTool } from './use-export-tool.ts';
+import type { ExportRows } from './use-export.ts';
 import type { TableState } from './use-table-state.ts';
 import s from './DataTable.module.css';
 
-export type Tool = 'search' | 'filter' | 'columns';
+export type Tool = 'search' | 'filter' | 'columns' | 'export';
 
 /** How long after the last letter a search runs, in ms. */
 const SEARCH_WAIT = 200;
@@ -51,14 +54,22 @@ type ToolsProps<R> = {
   layout: ColumnLayout;
   draft: FilterDraft | undefined;
   onDraft: (draft: FilterDraft | undefined) => void;
+  exportRows: ExportRows;
+  /** How many rows match, when it is known, and how many are selected. */
+  total: number | undefined;
+  selected: number;
+  say: (text: string) => void;
 };
 
 /** The line over the table: search, filters, the column list and the product's own controls. */
 export function Tools<R>(props: ToolsProps<R>) {
   const { tools, actions, columns, table, layout, draft, onDraft } = props;
+  const { exportRows, total, selected, say } = props;
+  const tool = useExportTool(exportRows, say);
+  const line = useRef<HTMLDivElement>(null);
   if (tools.length === 0 && !actions) return null;
   return (
-    <div className={s.tools}>
+    <div ref={line} className={s.tools}>
       {tools.includes('search') && <Search table={table} />}
       {tools.includes('filter') && (
         <Filters
@@ -69,6 +80,12 @@ export function Tools<R>(props: ToolsProps<R>) {
           onDraft={onDraft}
         />
       )}
+      {tools.includes('export') && (
+        <ExportState
+          tool={tool}
+          onLeave={() => line.current?.querySelector<HTMLElement>('[data-export]')?.focus()}
+        />
+      )}
       <span className={s.toolsEnd}>
         {tools.includes('columns') && (
           <ColumnList
@@ -77,6 +94,7 @@ export function Tools<R>(props: ToolsProps<R>) {
             onLayout={(next) => table.change({ columns: next })}
           />
         )}
+        {tools.includes('export') && <ExportMenu tool={tool} total={total} selected={selected} />}
         {actions}
       </span>
     </div>

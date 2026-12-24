@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { bandPath } from './engine/bands.ts';
 import type { Width } from './engine/columns.ts';
 import { dayOf } from './engine/query.ts';
 import type {
@@ -53,6 +54,8 @@ export type DataColumnEdit<R, V> = {
 export type DataColumnOptions<R, V> = {
   /** The name on the column head, in menus and for assistive technology. */
   header: string;
+  /** The name over the column and its neighbours of the same band. Give a list for bands in bands, outermost first. */
+  band?: string | readonly string[];
   /** How values compare, which filters fit, and which editor opens. number sets figures at the end. Leave it out for text, or for a column with options. */
   type?: ColumnType;
   /** A width in px, or a share of the room left, such as '2fr'. One share when left out. */
@@ -120,6 +123,8 @@ export type Column<R> = DataColumnOptions<R, CellValue> &
     fixed?: boolean;
     /** Drawn by the table itself: the checkboxes, the detail button, the row menu, or a list row. */
     part?: 'select' | 'detail' | 'menu' | 'list';
+    /** The header, with its bands in front when another column has the same one. It names the column where its bands do not show. */
+    name: string;
     align: 'start' | 'end';
     formatted: (value: CellValue) => string;
   };
@@ -170,6 +175,7 @@ export function toColumn<R>(column: DataColumn<R>): Column<R> {
   };
   return {
     ...given,
+    name: given.header,
     type,
     read,
     formatted,
@@ -178,6 +184,19 @@ export function toColumn<R>(column: DataColumn<R>): Column<R> {
     align: given.align ?? (type === 'number' ? 'end' : 'start'),
     compare: given.compare?.bind(given),
   };
+}
+
+/** The header with its bands in front. */
+export const bandedName = <R>({ band, header }: Column<R>) =>
+  [...bandPath(band), header].join(' / ');
+
+/** Names two columns with the same header by their bands, so menus and messages can tell them apart. */
+export function named<R>(columns: readonly Column<R>[]): Column<R>[] {
+  const headers = columns.map((column) => column.header);
+  const twice = (header: string) => headers.indexOf(header) !== headers.lastIndexOf(header);
+  return columns.map((column) =>
+    twice(column.header) ? { ...column, name: bandedName(column) } : column,
+  );
 }
 
 /** A total as text. Without a formatAggregate a count is a plain number and the rest read as the cells do. */

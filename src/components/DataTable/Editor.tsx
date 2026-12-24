@@ -122,7 +122,7 @@ export function Editor<R>(props: EditorProps<R>) {
     calls.commit(exit === 'next' && event.shiftKey ? 'back' : exit);
   };
   const control: ControlProps = {
-    'aria-label': `${column.header}, ${rowName}`,
+    'aria-label': `${column.name}, ${rowName}`,
     'aria-invalid': editing.error === undefined ? undefined : true,
     'aria-describedby': editing.error === undefined ? undefined : id,
   };

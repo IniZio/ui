@@ -102,6 +102,35 @@ export type DataSource<R> = {
   blockSize?: number;
 };
 
+/** One exported cell. A date is a day such as 2026-03-01, and a blank is null. */
+export type ExportCell = string | number | boolean | null;
+
+export type ExportColumn = {
+  id: string;
+  header: string;
+  /** The names over the column, outermost first. Empty for a column with no band. */
+  band: readonly string[];
+  type: ColumnType;
+};
+
+/** What exportRows gives, as plain values. toCsv and toXlsx write it to a file. */
+export type ExportTable = {
+  /** The table's label. An Excel sheet takes it as its name. */
+  label: string;
+  columns: readonly ExportColumn[];
+  /** One list of cells for each row, in the order of the columns. */
+  rows: readonly (readonly ExportCell[])[];
+  /** The cells of the totals row, when the export asked for one. */
+  totals?: readonly ExportCell[];
+};
+
+export type ExportProgress = {
+  /** How many rows the source has sent. */
+  done: number;
+  /** How many it will send in all, or undefined while that is not known. */
+  total: number | undefined;
+};
+
 /** The rows a select all was made over. */
 export type SelectionScope = { filter: FilterGroup; search: string };
 

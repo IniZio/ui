@@ -4,7 +4,7 @@ import { Checkbox } from '../Checkbox';
 import { Icon } from '../Icon';
 import { InputGroup } from '../InputGroup';
 import { Popover, PopoverSection } from '../Popover';
-import type { Column } from './column.ts';
+import { bandedName, type Column } from './column.ts';
 import { NO_LAYOUT, setHidden } from './engine/columns.ts';
 import type { ColumnLayout } from './engine/types.ts';
 import s from './DataTable.module.css';
@@ -24,7 +24,7 @@ export function ColumnList<R>({ columns, layout, onLayout }: ColumnListProps<R>)
   const wanted = find.trim().toLowerCase();
   const listed = layout.order.flatMap((id) => {
     const column = columns.get(id);
-    return column?.header.toLowerCase().includes(wanted) ? [column] : [];
+    return column && bandedName(column).toLowerCase().includes(wanted) ? [column] : [];
   });
   return (
     <Popover
@@ -67,7 +67,7 @@ export function ColumnList<R>({ columns, layout, onLayout }: ColumnListProps<R>)
                 onLayout(setHidden(layout, column.id, !event.currentTarget.checked))
               }
             >
-              {column.header}
+              {bandedName(column)}
             </Checkbox>
           ))}
         </div>

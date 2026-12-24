@@ -9,7 +9,7 @@ export default {
   density: [
     {
       name: 'DataTable head',
-      selector: `${TABLE} thead th[data-head]:not([aria-sort])`,
+      selector: `${TABLE} thead th[data-head]:not([aria-sort], [rowspan])`,
       at: DESKTOP,
       height: 28,
       fontSize: 12,
@@ -19,6 +19,18 @@ export default {
       color: 'muted',
       background: 'raised',
       coarse: { height: 44, fontSize: 13, lineHeight: 18 },
+    },
+    {
+      name: 'DataTable band head',
+      selector: `${TABLE} thead th[data-band]`,
+      at: DESKTOP,
+      height: 28,
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: 480,
+      color: 'muted',
+      background: 'raised',
+      coarse: { height: 28, fontSize: 13, lineHeight: 18 },
     },
     {
       name: 'DataTable sorted head is ink',
@@ -91,7 +103,7 @@ export default {
       name: 'DataTable heads line up with their cells',
       check: 'column',
       at: DESKTOP,
-      table: TABLE,
+      table: `${TABLE}:not(:has([data-band]))`,
       head: 'th[data-head]',
       body: 'tbody tr[data-kind="row"] > td:not([data-part])',
       content: ':scope > :is(.os-data-table-head, .os-data-table-cell)',
