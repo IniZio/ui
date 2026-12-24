@@ -11,7 +11,7 @@ const source = await readFile(
 );
 
 test('the Table doc says the rows take the row height token, not a pixel pitch', () => {
-  const doc = source.match(/\/\*\* A data table[^\n]*\*\//)?.[0] ?? '';
+  const doc = source.match(/\/\*\* A table for[^\n]*\*\//)?.[0] ?? '';
   assert.match(doc, /row height token/);
   assert.doesNotMatch(doc, /36px/);
 });

@@ -1124,7 +1124,9 @@
     .root[data-phone='list']
       > tbody
       > tr
-      > :is(td, th:where([scope='row']))[data-part='meta']:where(:not(:empty, [data-align='end']))
+      > :is(td, th:where([scope='row']))[data-part='meta']:where(
+        :not(:empty, :nth-last-child(1 of [data-part='meta'][data-align='end']:not(:empty)))
+      )
       ~ :is(td, th:where([scope='row']))[data-part='meta'],
     .root[data-phone='list'] > tbody > tr > :is(td, th:where([scope='row']))[data-part='trailing'] {
       padding-inline-start: var(--os-space-2);
@@ -1177,13 +1179,16 @@
       > :is(td, th:where([scope='row'])):nth-child(6 of [data-part='meta']) {
       grid-column: 7;
     }
-    /* An end meta cell sits at the end of the second line, apart from the cells before it, so it has no
-       dot. An empty one is dropped, and the dots count only the cells that show, an end one aside. It keeps its width: its
-       column's auto minimum holds it, and the cells before it give way. */
+    /* The last end meta cell that shows sits at the end of the second line, apart from the cells before
+       it, so it has no dot. An end cell before that one joins the cells at the start, in order, with a
+       dot. An empty one is dropped, and the dots count only the cells that show, the last end one aside.
+       It keeps its width: its column's auto minimum holds it, and the cells before it give way. */
     .root[data-phone='list']
       > tbody
       > tr
-      > :is(td, th:where([scope='row']))[data-part='meta'][data-align='end'] {
+      > :is(td, th:where([scope='row'])):nth-last-child(
+        1 of [data-part='meta'][data-align='end']:not(:empty)
+      ) {
       grid-column: 8;
       justify-self: end;
       min-width: max-content;
@@ -1198,7 +1203,9 @@
             :is(button, a, input, select, textarea, [role='button'])
         )
       )
-      > :is(td, th:where([scope='row']))[data-part='meta'][data-align='end'],
+      > :is(td, th:where([scope='row'])):nth-last-child(
+        1 of [data-part='meta'][data-align='end']:not(:empty)
+      ),
     .root[data-phone='list']
       > tbody
       > tr:not(
@@ -1222,8 +1229,14 @@
     .root[data-phone='list']
       > tbody
       > tr
-      > :is(td, th:where([scope='row']))[data-part='meta']:not(:empty, [data-align='end'])
-      ~ :is(td, th:where([scope='row']))[data-part='meta']:not(:empty, [data-align='end'])::before {
+      > :is(td, th:where([scope='row']))[data-part='meta']:not(
+        :empty,
+        :nth-last-child(1 of [data-part='meta'][data-align='end']:not(:empty))
+      )
+      ~ :is(td, th:where([scope='row']))[data-part='meta']:not(
+        :empty,
+        :nth-last-child(1 of [data-part='meta'][data-align='end']:not(:empty))
+      )::before {
       content: '\00b7';
       margin-right: var(--os-space-2);
       color: var(--os-faint);

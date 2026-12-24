@@ -2,7 +2,7 @@
   /* The text block is a wrapping row. The subtitle sits on the title's baseline while it fits whole;
      otherwise it drops to its own line under the title, where it stays on one line and truncates. The
      description always takes a line of its own and breaks at 72ch. Actions stay at the right of the
-     title line. */
+     title line, and on a phone wrap under the text when the title and they do not fit on one line. */
   .root {
     display: flex;
     align-items: flex-start;
@@ -75,6 +75,29 @@
     gap: 8px;
     margin-top: calc((var(--os-lh-title) - var(--os-h-control)) / 2);
     margin-left: auto;
+  }
+
+  /* Only the title counts toward the wrap. The subtitle and the description add no width of their own:
+     they take what the title line leaves, or the next line. Actions wider than the row wrap in it. */
+  @media (width < 640px) {
+    .root {
+      flex-wrap: wrap;
+      row-gap: 12px;
+    }
+    .subtitle {
+      flex-basis: max-content;
+      width: 0;
+    }
+    .description {
+      width: 0;
+      min-width: 100%;
+    }
+    .actions {
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      max-width: 100%;
+      margin-left: 0;
+    }
   }
 
   /* Below 640px wide a head marked hideOnPhone gives up its place: the app bar already names the page.

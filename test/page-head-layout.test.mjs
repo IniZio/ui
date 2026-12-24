@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { after, before, test } from 'node:test';
 import { URL, fileURLToPath } from 'node:url';
+import { open } from './support/styled-page.mjs';
 import { withStyles } from './support/styled-html.mjs';
 
 const css = await readFile(fileURLToPath(import.meta.resolve('@iniz/ui/os.css')), 'utf8');
@@ -93,4 +94,27 @@ test('the actions keep their place when the subtitle grows too long for its line
   const after = await measure('.os-page-head:first-of-type');
   assert.ok(after.subtitle.clipped, 'subtitle is cut');
   assert.deepEqual(after.actions, before.actions);
+});
+
+test('on a phone wide actions wrap under the text, and narrow ones stay on the title line', async () => {
+  const phone = await open(
+    browser,
+    `<div class="os-page-head" id="wide"><div><h1 class="os-page-head-title">Wishlist button, kept</h1><p class="os-page-head-subtitle">Harbor shop</p><p class="os-page-head-description">Three versions so far, the latest from the last answer.</p></div><div class="os-page-head-actions"><button class="os-button" data-size="md" style="width:290px">Pull request</button></div></div>
+    <div class="os-page-head" id="narrow"><div><h1 class="os-page-head-title">Runs</h1><p class="os-page-head-subtitle">24 runs in the last 7 days, all branches and schedules</p><p class="os-page-head-description">Every run from the last seven days, grouped by pipeline.</p></div><div class="os-page-head-actions"><button class="os-button" data-size="md">New run</button></div></div>`,
+    { width: 390, touch: true },
+  );
+  const read = (id) =>
+    phone.locator(id).evaluate((root) => {
+      const rect = (name) =>
+        root
+          .querySelector('.os-page-head-' + name)
+          .getBoundingClientRect()
+          .toJSON();
+      return { title: rect('title'), text: rect('description'), actions: rect('actions') };
+    });
+  const [wide, narrow] = [await read('#wide'), await read('#narrow')];
+  await phone.context().close();
+  assert.ok(wide.title.height <= 28.5, `the title is ${wide.title.height}px tall`);
+  assert.ok(wide.actions.top >= wide.text.bottom, 'the actions sit under the text');
+  assert.ok(narrow.actions.top < narrow.title.bottom, 'the action stays on the title line');
 });
