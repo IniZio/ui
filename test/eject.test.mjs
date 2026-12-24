@@ -87,6 +87,9 @@ test('every component ejects for React and the copies type-check against the pub
   const ejected = await readFile(join(dir, 'src/ui/Button/Button.tsx'), 'utf8');
   assert.match(ejected, /from '@iniz\/ui'/);
   assert.doesNotMatch(ejected, /from '\.\.\//);
+  const model = await readFile(join(dir, 'src/ui/DataTable/engine/model.ts'), 'utf8');
+  assert.match(model, /from '\.\/types'/);
+  assert.doesNotMatch(model, /@iniz\/ui/);
   await rm(dir, { recursive: true, force: true });
 });
 
