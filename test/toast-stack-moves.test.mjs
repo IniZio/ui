@@ -26,6 +26,8 @@ import { open } from './support/styled-page.mjs';
 const GLIDE = 400;
 const EXIT = 200;
 const DROP = 8;
+/** Firefox lays out in steps of 1/60px, so a toast read while it is paused can sit one step off. */
+const LAYOUT_STEP = 0.02;
 /** The rate the pages run at: a fifth of full speed in Chromium, full speed where it cannot be slowed. */
 let rate = 1;
 const entry = JSON.stringify(fileURLToPath(import.meta.resolve('@iniz/ui')));
@@ -229,7 +231,8 @@ function stepsOf(run, i, tolerance = 0.01) {
 }
 
 /** The first frame after the change where a top moved up, against the way a closing gap moves. */
-const turn = (run, i) => values(run, i).findIndex((v, n, list) => n > 0 && v < list[n - 1] - 0.01);
+const turn = (run, i) =>
+  values(run, i).findIndex((v, n, list) => n > 0 && v < list[n - 1] - LAYOUT_STEP);
 
 /** A toast that stays glides down to its new place: at least 3 values between, never back. */
 function glideProblems(run, i) {
@@ -592,8 +595,8 @@ for (const form of FORMS) {
     const rest = run.frames.at(-1);
     assert.equal(rest.state, NAMES[TOP], 'two presses did not leave the top toast alone');
     const tops = run.frames.map((f) => f.value[TOPOF(TOP)]);
-    const back = tops.findIndex((v, n) => n > 0 && v < tops[n - 1] - 0.01);
-    assert.equal(back, -1, `the top toast moved up at frame ${back + 1}`);
+    const back = tops.findIndex((v, n) => n > 0 && v < tops[n - 1] - LAYOUT_STEP);
+    assert.equal(back, -1, `the top toast went from ${tops[back - 1]} up to ${tops[back]}`);
     // Just before the second press it is where the first glide has it; just after, the next glide starts there.
     const jump = startOf(run).value[TOPOF(TOP)] - later(run)[0].value[TOPOF(TOP)];
     assert.ok(
