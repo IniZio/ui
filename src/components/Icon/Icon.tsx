@@ -1,5 +1,5 @@
 import type { ComponentProps } from 'react';
-import { GLYPHS, GRID, type GlyphName } from '../../icons/glyphs';
+import { GLYPHS, GLYPH_NAMES, GRID, type GlyphName } from '../../icons/glyphs';
 import { cx } from '../../cx';
 import s from './Icon.module.css';
 
@@ -12,6 +12,10 @@ export type IconProps = Omit<ComponentProps<'svg'>, 'children' | 'dangerouslySet
   label?: string;
 };
 
+const MARKUP = Object.fromEntries(
+  GLYPH_NAMES.map((name) => [name, { __html: GLYPHS[name].body }]),
+) as Record<GlyphName, { __html: string }>;
+
 /** A glyph from the icon table, sized by --os-glyph and coloured by the text colour. */
 export function Icon({ name, label, className, ...rest }: IconProps) {
   const a11y = label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true };
@@ -22,7 +26,7 @@ export function Icon({ name, label, className, ...rest }: IconProps) {
       className={cx(s.root, className)}
       viewBox={`0 0 ${GRID} ${GRID}`}
       data-glyph={name}
-      dangerouslySetInnerHTML={{ __html: GLYPHS[name].body }}
+      dangerouslySetInnerHTML={MARKUP[name]}
     />
   );
 }
