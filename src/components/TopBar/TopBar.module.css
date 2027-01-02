@@ -41,15 +41,33 @@
       color var(--os-dur-state) var(--os-ease);
     user-select: none;
   }
+  /* A button whose variant brings its own ink and fill keeps that ink: the chrome ink on its fill would read
+     at nearly the same lightness. Plain and quiet buttons take the bar's. */
   .link:hover,
-  .end > button:where([class^='os-'], [class*=' os-']):hover {
+  .end
+    > button:where([class^='os-'], [class*=' os-']):where(
+      :not(
+        [data-variant='primary'],
+        [data-variant='destructive'],
+        [data-variant='accent'],
+        [data-variant='danger']
+      )
+    ):hover {
     background: var(--os-chrome-hover);
     color: var(--os-on-chrome);
     transition-duration: 0s;
   }
   .link:active,
   .link[aria-current='page'],
-  .end > button:where([class^='os-'], [class*=' os-']):active {
+  .end
+    > button:where([class^='os-'], [class*=' os-']):where(
+      :not(
+        [data-variant='primary'],
+        [data-variant='destructive'],
+        [data-variant='accent'],
+        [data-variant='danger']
+      )
+    ):active {
     background: var(--os-chrome-current);
     color: var(--os-on-chrome);
   }
